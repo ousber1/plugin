@@ -178,6 +178,7 @@ final class ProductController extends Controller
             'production_days' => 'nullable|integer|between:0,60',
             // v1.7: product page style, customer photo / text switches
             'page_layout' => 'nullable|in:' . implode(',', \App\Services\Theme::LAYOUT['product']),
+            'cp_mode' => 'nullable|in:upload,builder',
             'cp_price' => 'nullable|decimal:2|min:0',
             'cp_width' => 'nullable|decimal:1|between:0,500',
             'cp_height' => 'nullable|decimal:1|between:0,500',
@@ -213,7 +214,7 @@ final class ProductController extends Controller
             'cost_price' => Money::normalize((string) ($d['cost_price'] ?: '0')),
             'track_stock' => $this->request->bool('track_stock') ? 1 : 0, 'stock_quantity' => (int) ($d['stock_quantity'] ?? 0),
             // wall art: "the customer sends a photo" = the photo builder; gifts & laser use a photo field instead
-            'is_customizable' => \App\Services\Catalog\ProductFamily::of((string) $d['product_type']) === 'wall' && $this->request->bool('client_photo') ? 1 : 0, 'allow_custom_size' => $this->request->bool('allow_custom_size') ? 1 : 0,
+            'is_customizable' => \App\Services\Catalog\ProductFamily::of((string) $d['product_type']) === 'wall' && $this->request->bool('client_photo') && $this->request->str('cp_mode', 'upload') === 'builder' ? 1 : 0, 'allow_custom_size' => $this->request->bool('allow_custom_size') ? 1 : 0,
             'min_panels' => (int) $d['min_panels'], 'max_panels' => (int) $d['max_panels'],
             'is_featured' => $this->request->bool('is_featured') ? 1 : 0, 'is_best_seller' => $this->request->bool('is_best_seller') ? 1 : 0,
             'is_new' => $this->request->bool('is_new') ? 1 : 0, 'is_active' => $this->request->bool('is_active') ? 1 : 0,
@@ -227,7 +228,8 @@ final class ProductController extends Controller
         $dim = fn ($v) => $v !== null && $v !== '' && (float) $v > 0 ? number_format((float) $v, 1, '.', '') : null;
         $wall = \App\Services\Catalog\ProductFamily::of((string) $d['product_type']) === 'wall';
         $this->clientInputs = [
-            'photo' => ['on' => !$wall && $this->request->bool('client_photo'), 'required' => $this->request->bool('cp_required'), 'price' => (string) ($d['cp_price'] ?? ''), 'width' => $dim($d['cp_width'] ?? null), 'height' => $dim($d['cp_height'] ?? null)],
+            // the upload field on the product page: gifts & laser always, wall art unless the photo builder is chosen
+            'photo' => ['on' => $this->request->bool('client_photo') && (!$wall || $this->request->str('cp_mode', 'upload') !== 'builder'), 'required' => $this->request->bool('cp_required'), 'price' => (string) ($d['cp_price'] ?? ''), 'width' => $dim($d['cp_width'] ?? null), 'height' => $dim($d['cp_height'] ?? null)],
             'text' => ['on' => $this->request->bool('client_text'), 'required' => $this->request->bool('ct_required'), 'label' => trim((string) ($d['ct_label'] ?? '')), 'max' => (int) ($d['ct_max'] ?? 30), 'price' => (string) ($d['ct_price'] ?? '')],
         ];
         $ar = [];

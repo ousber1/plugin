@@ -353,9 +353,9 @@ produits en onglets, carrousel d'avis, collections, mosaïque photos, tableau co
 ## 12 sexies. Ajouter un produit complet, photo du client, optimisation
 
 **Produits → Ajouter un produit** : tout se règle en une fois.
-* *Personnalisation par le client* : « Le client envoie sa photo » — pour un tableau, ouvre le créateur de tableau
-  photo ; pour un cadeau ou un objet laser, ajoute un bouton « Ajouter ma photo » sur la fiche (zone imprimée,
-  supplément, obligatoire ou non). « Le client écrit un texte » ajoute un champ prénom / message (nombre de
+* *Personnalisation par le client* : « Le client envoie sa photo » ajoute un bouton « Ajouter ma photo » sur la fiche
+  produit (zone imprimée, supplément, obligatoire ou non). Pour un tableau, choisissez entre ce bouton (par défaut)
+  et le créateur de tableau photo (recadrage, formats). « Le client écrit un texte » ajoute un champ prénom / message (nombre de
   caractères, supplément). Décochez pour retirer.
 * Onglet *Cadeau & personnalisation* : noms des options (Couleur, Taille), puis les valeurs séparées par des
   virgules (« Blanc, Noir » et « S, M, L ») : toutes les variantes sont créées avec le produit, ainsi que les prix

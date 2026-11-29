@@ -2550,7 +2550,22 @@ $t->test('wall art keeps its wall preview; the photo switch turns the photo buil
         'client_managed' => '1', 'client_photo' => '1'], '/admin/products/create');
     preg_match('#/admin/products/(\d+)/edit#', $o->location(), $mm);
     $o->get('/admin/products/' . $mm[1] . '/edit');
-    $t->contains('name="client_photo" value="1" form="product-form" data-reveal="#cp-opts" checked', $o->body, 'wall art: switch on = photo builder on');
+    $t->contains('name="client_photo" value="1" form="product-form" data-reveal="#cp-opts" checked', $o->body, 'wall art: switch kept on');
+    // default mode: the customer uploads the photo right on the product page (with the wall preview kept)
+    $g->get('/shop?q=' . rawurlencode('Toile photo v17'));
+    preg_match('#href="/product/([a-z0-9-]+)"#', $g->body, $sm);
+    $g->get('/product/' . $sm[1]);
+    $t->contains('perso[client_photo]', $g->body, 'wall art: "add my photo" on the product page');
+    $t->contains('data-photo-input', $g->body);
+    $t->contains('data-buy', $g->body, 'still added to the cart from the product page');
+    // builder mode: the photo builder instead of the upload field
+    $o->post('/admin/products/' . $mm[1], ['title' => 'Toile photo v17', 'product_type' => 'canvas', 'selling_price' => '249.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1', 'cp_mode' => 'builder'], '/admin/products/' . $mm[1] . '/edit');
+    $g->get('/product/' . $sm[1]);
+    $t->contains('custom-wall-art?product=' . $sm[1], $g->body, 'builder mode: "Personnaliser" opens the photo builder');
+    $t->assert(!str_contains($g->body, 'perso[client_photo]'), 'no upload field in builder mode');
+    $o->get('/admin/products/' . $mm[1] . '/edit');
+    $t->contains('value="builder" selected', $o->body, 'mode remembered');
 });
 $t->test('optimisation page: score, checks and every action', function (TestRunner $t) use ($o): void {
     $o->get('/admin/optimize');

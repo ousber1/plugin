@@ -82,7 +82,7 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
                 <?php
                 $cpRow = $clientInputs['photo'];
                 $ctRow = $clientInputs['text'];
-                $cpOn = old('client_photo', null) !== null ? (bool) old('client_photo') : ($family === 'wall' ? (int) ($p['is_customizable'] ?? 0) === 1 : $cpRow !== null);
+                $cpOn = old('client_photo', null) !== null ? (bool) old('client_photo') : ($family === 'wall' ? ((int) ($p['is_customizable'] ?? 0) === 1 || $cpRow !== null) : $cpRow !== null);
                 $ctOn = old('client_text', null) !== null ? (bool) old('client_text') : $ctRow !== null;
                 $num = fn ($x) => $x === null || $x === '' ? '' : rtrim(rtrim((string) $x, '0'), '.');
                 ?>
@@ -94,9 +94,17 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
                         <input class="form-check-input" type="checkbox" role="switch" name="client_photo" value="1" form="product-form" data-reveal="#cp-opts" <?= $cpOn ? 'checked' : '' ?>>
                         <span class="form-check-label fw-semibold"><i class="bi bi-camera me-1"></i><?= e(__('admin2.client_photo')) ?></span>
                     </label>
-                    <div class="small text-muted-bwa mb-2" data-family-note="wall"><?= e(__('admin2.client_photo_wall')) ?></div>
+                    <div class="mb-2" data-family-note="wall">
+                        <label class="form-label small mb-1" for="cp_mode"><?= e(__('admin2.photo_mode')) ?></label>
+                        <select class="form-select form-select-sm" id="cp_mode" name="cp_mode" form="product-form" data-photo-mode>
+                            <?php $cpMode = (string) old('cp_mode', (int) ($p['is_customizable'] ?? 0) === 1 && $cpRow === null ? 'builder' : 'upload'); ?>
+                            <option value="upload" <?= $cpMode === 'upload' ? 'selected' : '' ?>><?= e(__('admin2.photo_mode_upload')) ?></option>
+                            <option value="builder" <?= $cpMode === 'builder' ? 'selected' : '' ?>><?= e(__('admin2.photo_mode_builder')) ?></option>
+                        </select>
+                        <div class="small text-muted-bwa mt-1"><?= e(__('admin2.client_photo_wall')) ?></div>
+                    </div>
                     <div class="small text-muted-bwa mb-2" data-family-note="other"><?= e(__('admin2.client_photo_other')) ?></div>
-                    <div class="client-opts" id="cp-opts" data-family-only="other">
+                    <div class="client-opts" id="cp-opts">
                         <div class="row g-2">
                             <div class="col-6"><label class="form-label small"><?= e(__('admin2.print_area')) ?></label><div class="input-group input-group-sm"><input class="form-control" name="cp_width" form="product-form" inputmode="decimal" value="<?= e((string) old('cp_width', $num($cpRow['print_width_cm'] ?? ''))) ?>" placeholder="20" aria-label="W"><span class="input-group-text">×</span><input class="form-control" name="cp_height" form="product-form" inputmode="decimal" value="<?= e((string) old('cp_height', $num($cpRow['print_height_cm'] ?? ''))) ?>" placeholder="9" aria-label="H"><span class="input-group-text">cm</span></div></div>
                             <div class="col-6"><label class="form-label small"><?= e(__('admin2.extra_price')) ?></label><div class="input-group input-group-sm"><span class="input-group-text">+</span><input class="form-control" name="cp_price" form="product-form" inputmode="decimal" value="<?= e((string) old('cp_price', $num($cpRow['price_add'] ?? ''))) ?>" placeholder="0"></div></div>

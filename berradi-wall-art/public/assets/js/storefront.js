@@ -166,7 +166,7 @@
             };
             // gifts & laser: base price + personalisation extras, then the quantity price break
             const refreshPrice = function (baseCents) {
-                if (mode !== 'options' || !priceEl) return;
+                if (!priceEl) return;
                 let cents = baseCents;
                 form.querySelectorAll('[data-perso-field]').forEach(function (box) {
                     const extra = Math.round(parseFloat(box.getAttribute('data-price') || '0') * 100);
@@ -241,7 +241,9 @@
 
                 variantInput.value = String(match.id);
                 document.dispatchEvent(new CustomEvent('bwa:variant', { detail: match }));
+                currentBase = match.cents;
                 if (priceEl) priceEl.textContent = match.price;
+                refreshPrice(currentBase); // personalisation extras / price breaks on top
                 if (regularEl) {
                     regularEl.textContent = match.regular;
                     regularEl.classList.toggle('d-none', !match.onSale);
@@ -266,7 +268,7 @@
             };
 
             form.addEventListener('change', update);
-            form.addEventListener('input', function (e) { if (mode === 'options' && e.target && (e.target.name === 'quantity' || /^perso\[/.test(e.target.name || ''))) refreshPrice(currentBase); });
+            form.addEventListener('input', function (e) { if (e.target && (e.target.name === 'quantity' || /^perso\[/.test(e.target.name || ''))) refreshPrice(currentBase); });
             form.addEventListener('submit', function (e) {
                 if (form.getAttribute('action') === '#') e.preventDefault();
             });

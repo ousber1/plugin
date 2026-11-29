@@ -1,7 +1,8 @@
 <?php
 /**
  * Gifts & laser products: option chips (Option 1 × Option 2), personalisation fields and quantity price breaks.
- * Inside the product <form>. Vars: $p (product), $variants, $default.
+ * Inside the product <form>. Vars: $p (product), $variants, $default, $skipOptions (wall art: its own size / material /
+ * frame chips are shown instead, only the personalisation fields and notes come from here).
  */
 $o1 = [];
 $o2 = [];
@@ -15,7 +16,7 @@ foreach ($variants as $vr) {
 }
 $groups = [['opt1', $p['option1_name'] ?: __('personalize.choose'), $o1, $default['option1'] ?? null], ['opt2', $p['option2_name'] ?: __('personalize.choose'), $o2, $default['option2'] ?? null]];
 ?>
-<?php foreach ($groups as [$name, $legend, $values, $selected]): if ($values === []) continue; ?>
+<?php foreach ($groups as [$name, $legend, $values, $selected]): if ($values === [] || !empty($skipOptions)) continue; ?>
     <fieldset class="option-group">
         <legend><?= e($legend) ?> <span class="option-value" data-label="<?= $name ?>"><?= e((string) ($values[$selected]['label'] ?? '')) ?></span></legend>
         <div class="option-chips">
@@ -26,7 +27,7 @@ $groups = [['opt1', $p['option1_name'] ?: __('personalize.choose'), $o1, $defaul
         </div>
     </fieldset>
 <?php endforeach; ?>
-<?php if ($variants !== []): ?><p class="small text-danger d-none" data-unavailable><?= e(__('product.combination_unavailable')) ?></p><?php endif; ?>
+<?php if ($variants !== [] && empty($skipOptions)): ?><p class="small text-danger d-none" data-unavailable><?= e(__('product.combination_unavailable')) ?></p><?php endif; ?>
 
 <?php if ($p['personalization'] !== []): ?>
     <div class="perso-box" data-perso data-upload-url="<?= e(app()->router()->has('builder.upload') ? route('builder.upload') : '') ?>" data-uploading="<?= e(__('personalize.uploading')) ?>" data-change="<?= e(__('personalize.change_photo')) ?>">

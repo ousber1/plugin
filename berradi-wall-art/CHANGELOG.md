@@ -4,6 +4,16 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.7.1] — 2026-11-29
+
+### Fixed
+- **"Le client envoie sa photo" now shows on the product page for wall art too.** Before, on a tableau the switch
+  only enabled the photo builder, so no upload button appeared. Wall art now has a choice: "Ajouter ma photo" button
+  on the product page (default: the photo is checked for quality, kept private and attached to the order line, the
+  wall preview stays available) or the photo builder.
+- Personalisation extras and price breaks update the displayed price on wall-art products as well.
+- No database change.
+
 ## [1.7.0] — 2026-11-29
 
 Database update: migration `000015` (product page style per product) — run *Maintenance → Update*.

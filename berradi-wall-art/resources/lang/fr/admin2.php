@@ -5,7 +5,7 @@ return [
     'client_title' => 'Personnalisation par le client',
     'client_help' => 'Activez ce que le client fournit en commandant. Les champs sont créés automatiquement (FR/AR).',
     'client_photo' => 'Le client envoie sa photo',
-    'client_photo_wall' => 'Tableau : le bouton « Personnaliser » ouvre le créateur de tableau photo (recadrage, formats, aperçu mural).',
+    'client_photo_wall' => 'Tableau : la photo du client est envoyée avec la commande (contrôle de qualité) ou via le créateur de tableau.',
     'client_photo_other' => 'Cadeau / laser : un bouton « Ajouter ma photo » apparaît sur la fiche produit (photo privée, qualité vérifiée).',
     'print_area' => 'Zone imprimée',
     'extra_price' => 'Supplément (DH)',
@@ -87,4 +87,7 @@ return [
     'done_seo' => ':n descriptions Google ajoutées.',
     'done_cleanup' => ':n éléments supprimés.',
     'unknown_action' => 'Action inconnue.',
+    'photo_mode' => 'Comment le client envoie sa photo',
+    'photo_mode_upload' => 'Bouton « Ajouter ma photo » sur la fiche produit',
+    'photo_mode_builder' => 'Créateur de tableau photo (recadrage, formats)',
 ];

@@ -261,8 +261,9 @@
         card.querySelectorAll('[data-reveal]').forEach(function (sw) {
             var box = card.querySelector(sw.getAttribute('data-reveal'));
             if (!box) return;
-            var onlyOther = box.getAttribute('data-family-only') === 'other';
-            box.hidden = !sw.checked || (onlyOther && wall);
+            var mode = card.querySelector('[data-photo-mode]');
+            // wall art in "photo builder" mode: the upload settings do not apply
+            box.hidden = !sw.checked || (box.id === 'cp-opts' && wall && mode && mode.value === 'builder');
         });
     };
     card.addEventListener('change', refresh);

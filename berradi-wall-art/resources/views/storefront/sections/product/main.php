@@ -160,6 +160,9 @@
                             <?php endif; ?>
                             <p class="small text-danger d-none" data-unavailable><?= e(__('product.combination_unavailable')) ?></p>
                         <?php endif; ?>
+                        <?php if ($p['family'] === 'wall' && ($p['personalization'] !== [] || $p['tiers'] !== [])): ?>
+                            <?= $this->insert('storefront/product/gift_options', ['p' => $p, 'variants' => $variants, 'default' => $default, 'skipOptions' => true]) ?>
+                        <?php endif; ?>
 
                         <div class="d-flex flex-wrap gap-2 align-items-stretch mt-4">
                             <div class="qty-input" data-qty>
