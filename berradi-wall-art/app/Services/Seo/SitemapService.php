@@ -40,6 +40,10 @@ final class SitemapService
         foreach ($db->fetchAll('SELECT slug, COALESCE(updated_at, created_at) AS m FROM collections WHERE is_active = 1 AND (ends_at IS NULL OR ends_at >= NOW()) ORDER BY sort_order, id') as $c) {
             $out[] = ['path' => '/collections/' . $c['slug'], 'lastmod' => $c['m'], 'priority' => '0.7', 'changefreq' => 'weekly'];
         }
+        // landing pages made with the page builder (published, not set to noindex)
+        foreach (\App\Services\PageBuilder\Pages::sitemapEntries() as $pg) {
+            $out[] = ['path' => '/p/' . $pg['slug'], 'lastmod' => $pg['updated_at'], 'priority' => '0.6', 'changefreq' => 'weekly'];
+        }
         foreach ($db->fetchAll(
             "SELECT p.id, p.slug, p.main_image, COALESCE(p.updated_at, p.created_at) AS m,
                     (SELECT GROUP_CONCAT(path ORDER BY sort_order SEPARATOR '|') FROM product_images WHERE product_id = p.id) AS imgs

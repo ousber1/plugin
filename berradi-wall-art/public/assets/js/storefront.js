@@ -296,3 +296,98 @@
         });
     });
 })();
+
+/* Page builder blocks: countdown, product slider, video on click, gallery light box, promo code copy, reveal animation. */
+(function () {
+    'use strict';
+    var pad = function (n) { return (n < 10 ? '0' : '') + n; };
+
+    document.querySelectorAll('[data-pb-countdown]').forEach(function (box) {
+        var end = Date.parse(box.getAttribute('data-pb-countdown'));
+        if (isNaN(end)) return;
+        var section = box.closest('.pb-block');
+        var tick = function () {
+            var left = Math.max(0, Math.floor((end - Date.now()) / 1000));
+            var parts = { d: Math.floor(left / 86400), h: Math.floor(left % 86400 / 3600), m: Math.floor(left % 3600 / 60), s: left % 60 };
+            Object.keys(parts).forEach(function (k) {
+                var el = box.querySelector('[data-cd="' + k + '"]');
+                if (el) el.textContent = k === 'd' ? String(parts[k]) : pad(parts[k]);
+            });
+            if (left === 0) {
+                clearInterval(timer);
+                if (section && !document.body.classList.contains('pb-preview')) section.hidden = true; // the offer is over
+            }
+        };
+        var timer = setInterval(tick, 1000);
+        tick();
+    });
+
+    document.querySelectorAll('[data-pb-slider]').forEach(function (slider) {
+        var track = slider.querySelector('.pb-slider-track');
+        var rtl = document.documentElement.dir === 'rtl';
+        slider.querySelectorAll('.pb-slider-btn').forEach(function (btn) {
+            btn.addEventListener('click', function () {
+                var dir = parseInt(btn.getAttribute('data-dir'), 10) * (rtl ? -1 : 1);
+                track.scrollBy({ left: dir * track.clientWidth * 0.8, behavior: 'smooth' });
+            });
+        });
+    });
+
+    document.querySelectorAll('[data-pb-video]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var src = btn.getAttribute('data-pb-video');
+            if (!/^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com)\//.test(src)) return;
+            var frame = document.createElement('iframe');
+            frame.src = src;
+            frame.title = btn.getAttribute('aria-label') || 'video';
+            frame.allow = 'autoplay; fullscreen; picture-in-picture';
+            frame.allowFullscreen = true;
+            btn.replaceWith(frame);
+        });
+    });
+
+    document.querySelectorAll('[data-pb-lightbox]').forEach(function (link) {
+        link.addEventListener('click', function (ev) {
+            ev.preventDefault();
+            var box = document.createElement('div');
+            box.className = 'pb-lightbox';
+            box.setAttribute('role', 'dialog');
+            box.setAttribute('aria-modal', 'true');
+            var img = document.createElement('img');
+            img.src = link.getAttribute('href');
+            img.alt = (link.querySelector('img') || {}).alt || '';
+            var close = document.createElement('button');
+            close.type = 'button';
+            close.setAttribute('aria-label', 'Fermer');
+            close.innerHTML = '&times;';
+            box.appendChild(img);
+            box.appendChild(close);
+            var done = function () { box.remove(); document.removeEventListener('keydown', onKey); link.focus(); };
+            var onKey = function (e) { if (e.key === 'Escape') done(); };
+            box.addEventListener('click', function (e) { if (e.target !== img) done(); });
+            document.addEventListener('keydown', onKey);
+            document.body.appendChild(box);
+            close.focus();
+        });
+    });
+
+    document.querySelectorAll('[data-pb-copy]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var code = btn.getAttribute('data-pb-copy');
+            var ok = function () { btn.classList.add('copied'); setTimeout(function () { btn.classList.remove('copied'); }, 1600); };
+            if (navigator.clipboard) navigator.clipboard.writeText(code).then(ok, function () {});
+        });
+    });
+
+    var anim = document.querySelectorAll('.pb-anim');
+    if (anim.length && 'IntersectionObserver' in window && !document.body.classList.contains('pb-preview')) {
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.remove('pb-pending'); io.unobserve(en.target); }
+            });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        anim.forEach(function (el) {
+            if (el.getBoundingClientRect().top > window.innerHeight) { el.classList.add('pb-pending'); io.observe(el); }
+        });
+    }
+})();

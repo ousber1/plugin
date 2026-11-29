@@ -276,6 +276,35 @@ bois, décoration murale, sous-verres, porte-clés cuir, marque-page, plaque pro
 
 ---
 
+## 12 ter. Éditeur de pages (accueil, fiches produit, pages promotionnelles)
+
+*Marketing → Éditeur de pages*. Trois types de pages :
+* **Page d'accueil** : « Personnaliser la page d'accueil » reprend les 15 sections actuelles (bannières, univers,
+  meilleures ventes…) sous forme de blocs. Déplacez-les, masquez-les, programmez-les et ajoutez vos propres blocs.
+* **Modèles de fiche produit** : choisissez à quoi le modèle s'applique (tous les produits, un univers, une catégorie
+  ou un produit précis). Le plus précis l'emporte. Le bloc « Achat » (photos, options, panier) est toujours présent.
+  Écrivez `{product}` dans un texte pour afficher le nom du produit.
+* **Pages d'atterrissage** (`/p/adresse`) : promotions, fête des mères, cadeaux d'entreprise… Partez d'un modèle,
+  réglez le titre Google, et cochez « Lien dans le pied de page » si besoin.
+
+Dans l'éditeur :
+1. Onglet **Ajouter** : cliquez sur un bloc (il s'ajoute après le bloc sélectionné) ou glissez-le dans la structure.
+2. Onglet **Structure** : glissez les blocs pour changer l'ordre ; l'œil masque un bloc ; flèches haut / bas.
+3. Cliquez sur un bloc (dans la liste ou directement dans l'aperçu) : onglets **Contenu**, **Style** (fond, couleurs,
+   largeur, marges, alignement) et **Avancé** (ancre, masquer sur mobile / ordinateur, animation, dates d'affichage).
+4. En haut : ordinateur / tablette / mobile, **FR / ع** (vous modifiez alors le texte arabe ; vide = texte français),
+   annuler / rétablir, historique des versions, aperçu dans un nouvel onglet.
+5. Le brouillon s'enregistre tout seul. Rien ne change sur le site avant **Publier** (vous pouvez nommer la version).
+   *Historique* permet de revenir à une version publiée ; *Mettre hors ligne* rend la mise en page par défaut.
+
+Bon à savoir : les blocs « Produits », « Catégories » et « Avis » affichent toujours des données réelles et
+disparaissent s'ils sont vides ; un compte à rebours se masque automatiquement à la fin de l'offre ; les vidéos
+YouTube / Vimeo ne se chargent qu'au clic du visiteur. Raccourcis : Ctrl+Z, Ctrl+Y, Ctrl+S, Ctrl+C / Ctrl+V
+(copier un bloc vers une autre page), Échap. Droit d'accès : « Modifier les pages » (rôles Administrateur,
+Responsable commercial, Designer).
+
+---
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

@@ -31,6 +31,14 @@ final class Csp
         }
     }
 
+    /** Let this page frame pages of the same site (page builder preview). Only the 'self' keyword is accepted. */
+    public static function allowSelf(string $directive): void
+    {
+        if (in_array($directive, ['frame-src', 'child-src'], true) && !in_array("'self'", self::$extra[$directive] ?? [], true)) {
+            self::$extra[$directive][] = "'self'";
+        }
+    }
+
     /** Let this page use a browser feature (camera…) for its own origin only. */
     public static function allowFeature(string $feature): void
     {

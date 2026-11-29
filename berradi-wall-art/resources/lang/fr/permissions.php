@@ -46,6 +46,7 @@ return [
     'marketing_manage' => 'Gérer les campagnes & bannières',
     'reviews_manage' => 'Modérer les avis',
     'newsletter_manage' => 'Gérer la newsletter',
+    'pages_manage' => 'Modifier les pages (éditeur de pages)',
     'shipping_manage' => 'Configurer la livraison',
     'shipments_manage' => 'Gérer les expéditions',
     'settings_manage' => 'Modifier les paramètres',

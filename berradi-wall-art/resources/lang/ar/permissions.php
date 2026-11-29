@@ -46,6 +46,7 @@ return [
     'marketing_manage' => 'إدارة الحملات واللافتات',
     'reviews_manage' => 'مراجعة الآراء',
     'newsletter_manage' => 'إدارة النشرة البريدية',
+    'pages_manage' => 'تعديل الصفحات (محرر الصفحات)',
     'shipping_manage' => 'إعداد التوصيل',
     'shipments_manage' => 'إدارة الشحنات',
     'settings_manage' => 'تعديل الإعدادات',

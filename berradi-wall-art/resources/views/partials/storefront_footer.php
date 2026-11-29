@@ -37,6 +37,9 @@ $socials = array_filter([
                         <?php if (app()->router()->has($r)): ?><li><a href="<?= e(route($r)) ?>"><?= e(__($label)) ?></a></li><?php endif; ?>
                     <?php endforeach; ?>
                     <li><a href="<?= e(auth_customer() ? route('customer.account') : route('customer.login')) ?>"><?= e(__('nav.account')) ?></a></li>
+                    <?php if (\App\Core\App::instance()->isInstalled()): ?>
+                        <?php foreach (\App\Services\PageBuilder\Pages::footerLinks() as $fl): ?><li><a href="<?= e($fl['url']) ?>"><?= e($fl['title']) ?></a></li><?php endforeach; ?>
+                    <?php endif; ?>
                 </ul>
             </div>
             <div class="col-lg-4">

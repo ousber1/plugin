@@ -399,6 +399,7 @@ return [
     'nav_backups' => 'النسخ الاحتياطية',
     'nav_emails' => 'سجل البريد',
     'nav_content' => 'محتوى المتجر',
+    'nav_pages' => 'محرر الصفحات',
     'nav_newsletter' => 'النشرة البريدية',
     'nav_payment_methods' => 'وسائل الدفع',
     'nav_seo' => 'أدوات SEO',

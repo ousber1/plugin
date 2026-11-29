@@ -244,3 +244,17 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Announcement strip FR / AR, unsafe link (`javascript:`) refused | ✅ | HTTP |
 | Landing hero, pills, type circles, occasions, info tabs, FAQ, reviews; direct add-to-basket form; footer payment chips | ✅ | HTTP |
 | Desktop mega hover and mobile accordion, 1440 / 390 px, FR / AR, no overflow or JS error | ✅ | Playwright |
+
+## v1.4: page builder — home page, product templates, landing pages ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Migration 000013 (`pages`, `page_revisions`) up / down / up; permission `pages.manage` (administrator, sales manager, designer) | ✅ | integration |
+| Sanitizer: unknown blocks / options dropped, `javascript:` links refused, images only from the upload folder, lengths, existing products only, site sections once, buy box always present and visible | ✅ | integration + HTTP |
+| Rich text escaped (bold / italic / safe links / lists only); YouTube / Vimeo only through privacy-friendly embeds | ✅ | integration + HTTP |
+| Draft → publish → revisions (30 kept) → restore into draft; one home page; unpublish → default layout | ✅ | integration + HTTP |
+| Product template priority product > category > universe > all; `{product}` placeholder; other universes unchanged | ✅ | integration + HTTP |
+| Landing pages: 404 before publishing, FR / AR, canonical, footer link, sitemap, noindex option; schedules and countdown end | ✅ | integration + HTTP |
+| Editor: guests refused, CSRF on autosave, preview framed only from the editor, preview noindex and untracked, image upload (fake image refused) | ✅ | HTTP |
+| Editor UI: add, edit, drag & drop, undo / redo, select from preview, mobile + Arabic preview, publish; no JS error | ✅ | Playwright |
+| Existing pages unchanged when nothing is published (110 earlier HTTP tests still pass) | ✅ | HTTP |

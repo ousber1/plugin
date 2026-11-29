@@ -39,6 +39,7 @@ $sections = [
     'admin.nav_marketing' => [
         ['admin.coupons.index', 'bi-ticket-perforated', 'admin.nav_coupons', 'coupons.manage'],
         ['admin.reviews.index', 'bi-star', 'admin.nav_reviews', 'reviews.manage'],
+        ['admin.pages.index', 'bi-layout-text-window-reverse', 'admin.nav_pages', 'pages.manage'],
         ['admin.content.index', 'bi-easel', 'admin.nav_content', 'marketing.manage'],
         ['admin.newsletter.index', 'bi-envelope-heart', 'admin.nav_newsletter', 'newsletter.manage'],
         ['admin.seo.index', 'bi-search', 'admin.nav_seo', 'marketing.manage'],

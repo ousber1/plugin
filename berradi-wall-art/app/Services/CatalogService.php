@@ -214,6 +214,26 @@ final class CatalogService
     }
 
     /**
+     * Active products in the given order (page builder "chosen products" block).
+     *
+     * @param list<int> $ids
+     * @return list<array<string,mixed>>
+     */
+    public static function byIds(array $ids): array
+    {
+        $ids = array_values(array_unique(array_filter(array_map('intval', $ids), fn ($i) => $i > 0)));
+        if ($ids === []) {
+            return [];
+        }
+        [$where, $params] = self::filters([]);
+        $rows = Database::instance()->fetchAll(
+            self::baseSelect() . $where . ' AND p.id IN (' . implode(',', $ids) . ') ORDER BY FIELD(p.id, ' . implode(',', $ids) . ')',
+            $params
+        );
+        return self::decorate($rows);
+    }
+
+    /**
      * Add translated title/category, promo flags and percent off.
      *
      * @param list<array<string,mixed>> $rows

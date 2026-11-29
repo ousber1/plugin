@@ -4,7 +4,7 @@
     <?= $this->insert('partials/head', ['seo' => $seo ?? null, 'title' => $title ?? '', 'metaDescription' => $metaDescription ?? null, 'noindex' => $noindex ?? false]) ?>
     <?= $this->section('head') ?>
 </head>
-<body class="d-flex flex-column min-vh-100">
+<body class="d-flex flex-column min-vh-100<?= !empty($pagePreview) ? ' pb-preview' : '' ?>">
     <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main"><?= e(__('common.skip_to_content')) ?></a>
     <?= $this->insert('partials/storefront_header') ?>
     <?= $this->insert('partials/alerts') ?>
@@ -12,7 +12,7 @@
         <?= $this->section('content') ?>
     </main>
     <?= $this->insert('partials/storefront_footer') ?>
-    <?php $tracking = \App\Services\Tracking\TrackingService::pageConfig(); ?>
+    <?php $tracking = empty($pagePreview) ? \App\Services\Tracking\TrackingService::pageConfig() : null; // never track the staff preview ?>
     <?php if ($tracking !== null): ?>
         <script type="application/json" id="bwa-tracking"><?= json_encode($tracking, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
         <?php if ($tracking['consentRequired']): ?><?= $this->insert('partials/consent_banner') ?><?php endif; ?>
@@ -23,5 +23,6 @@
     <script src="<?= e(asset('js/checkout.js')) ?>"></script>
     <?php if ($tracking !== null): ?><script src="<?= e(asset('js/tracking.js')) ?>"></script><?php endif; ?>
     <?= $this->section('scripts') ?>
+    <?php if (!empty($pagePreview)): ?><script src="<?= e(asset('js/page-preview.js')) ?>"></script><?php endif; ?>
 </body>
 </html>

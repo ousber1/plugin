@@ -253,6 +253,25 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/content/{type}/{id}/delete', [ContentController::class, 'destroy'])->name('content.destroy');
             $router->post('/content-announcements', [ContentController::class, 'announcements'])->name('content.announcements');
         });
+        $router->group(['middleware' => ['can:pages.manage']], function ($router): void {
+            $pb = \App\Controllers\Admin\PageBuilderController::class;
+            $router->get('/pages', [$pb, 'index'])->name('pages.index');
+            $router->get('/pages/new', [$pb, 'create'])->name('pages.create');
+            $router->post('/pages', [$pb, 'store'])->name('pages.store');
+            $router->post('/pages/upload', [$pb, 'upload'])->middleware('throttle:60,10')->name('pages.upload');
+            $router->get('/pages/lookup', [$pb, 'lookup'])->name('pages.lookup');
+            $router->get('/pages/{id}/settings', [$pb, 'settings'])->name('pages.settings');
+            $router->post('/pages/{id}/settings', [$pb, 'update'])->name('pages.update');
+            $router->get('/pages/{id}/edit', [$pb, 'edit'])->name('pages.edit');
+            $router->post('/pages/{id}/draft', [$pb, 'draft'])->name('pages.draft');
+            $router->post('/pages/{id}/publish', [$pb, 'publish'])->name('pages.publish');
+            $router->post('/pages/{id}/unpublish', [$pb, 'unpublish'])->name('pages.unpublish');
+            $router->post('/pages/{id}/duplicate', [$pb, 'duplicate'])->name('pages.duplicate');
+            $router->post('/pages/{id}/delete', [$pb, 'destroy'])->name('pages.destroy');
+            $router->get('/pages/{id}/preview', [$pb, 'preview'])->name('pages.preview');
+            $router->get('/pages/{id}/revisions', [$pb, 'revisions'])->name('pages.revisions');
+            $router->post('/pages/{id}/revisions/{revision}', [$pb, 'restore'])->name('pages.restore');
+        });
         $router->group(['middleware' => ['can:marketing.manage']], function ($router): void {
             $seo = \App\Controllers\Admin\SeoController::class;
             $router->get('/seo', [$seo, 'index'])->name('seo.index');

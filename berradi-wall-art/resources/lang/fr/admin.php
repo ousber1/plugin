@@ -399,6 +399,7 @@ return [
     'nav_backups' => 'Sauvegardes',
     'nav_emails' => 'Journal des e-mails',
     'nav_content' => 'Contenu boutique',
+    'nav_pages' => 'Éditeur de pages',
     'nav_newsletter' => 'Newsletter',
     'nav_payment_methods' => 'Moyens de paiement',
     'nav_seo' => 'Outils SEO',

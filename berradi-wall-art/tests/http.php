@@ -2098,4 +2098,166 @@ $t->test('gift landing page and product cards: hero, recipient pills, types, inf
     $t->contains('Paiement à la livraison', (function () use ($base) { $x = new Browser($base); $x->get('/'); return $x->body; })(), 'payment methods in the footer');
 });
 
+$t->section('v1.4 page builder: editor, drafts, preview, publishing, landing pages, product templates');
+$t->test('access: staff only, CSRF on autosave, the editor frames its own preview', function (TestRunner $t) use ($o, $base): void {
+    $g = new Browser($base);
+    $g->get('/admin/pages');
+    $t->equals(302, $g->status, 'guests are sent to the login page');
+    $o->get('/admin/pages');
+    $t->equals(200, $o->status);
+    $t->contains('Éditeur de pages', $o->body);
+    $o->post('/admin/pages', ['kind' => 'landing', 'title' => 'Offres de mai', 'slug' => 'Mauvais Slug!', 'starter' => 'promo'], '/admin/pages/new?kind=landing');
+    $o->follow();
+    $t->contains('is-invalid', $o->body, 'invalid address refused');
+    $o->post('/admin/pages', ['kind' => 'landing', 'title' => 'Offres de mai', 'slug' => '', 'starter' => 'promo', 'show_in_footer' => '1'], '/admin/pages/new?kind=landing');
+    $t->equals(302, $o->status);
+    $edit = $o->location();
+    $t->assert((bool) preg_match('#^/admin/pages/(\d+)/edit$#', $edit), 'redirected to the editor');
+    $o->get($edit);
+    $t->equals(200, $o->status);
+    $t->contains('id="pb-config"', $o->body);
+    $t->contains("frame-src https://www.google.com https://maps.google.com 'self'", $o->headers['content-security-policy'] ?? '', 'preview frame allowed on the editor only');
+    $o->get('/');
+    $t->assert(!str_contains($o->headers['content-security-policy'] ?? '', "frame-src https://www.google.com https://maps.google.com 'self'"), 'not on the shop');
+    $id = (int) preg_replace('#\D#', '', $edit);
+    $o->get($edit);
+    $o->json('/admin/pages/' . $id . '/draft', ['layout' => ['sections' => []]], 'forged-token');
+    $t->equals(419, $o->status, 'autosave needs the CSRF token');
+});
+$t->test('landing page: draft autosave (sanitized), preview, publish, live page, footer, sitemap, unpublish', function (TestRunner $t) use ($o, $base, $mkJpeg): void {
+    $o->get('/admin/pages');
+    preg_match('#/admin/pages/(\d+)/edit#', $o->body, $m);
+    $id = (int) $m[1];
+    $o->get('/admin/pages/' . $id . '/edit');
+    $token = $o->token();
+    // image upload from the editor
+    $o->post('/admin/pages/upload', [], '/admin/pages/' . $id . '/edit', ['image' => [$mkJpeg(1600, 900), 'image/jpeg', 'hero.jpg']]);
+    $up = $o->data();
+    $t->equals(true, $up['ok'] ?? false, 'image uploaded');
+    $t->assert((bool) preg_match('#^pages/\d{4}/\d{2}/[a-f0-9]{32}\.jpg$#', (string) ($up['path'] ?? '')));
+    $fake = tempnam(sys_get_temp_dir(), 'pb') . '.jpg';
+    file_put_contents($fake, '<?php echo 1;');
+    $o->post('/admin/pages/upload', [], '/admin/pages/' . $id . '/edit', ['image' => [$fake, 'image/jpeg', 'x.jpg']]);
+    $t->equals(422, $o->status, 'fake image refused');
+    $layout = ['sections' => [
+        ['id' => 'bhero00001', 'type' => 'hero', 'data' => ['title' => ['fr' => 'Fête des mères chez BERRADI', 'ar' => 'عيد الأم عند برادي'], 'subtitle' => ['fr' => '<script>alert(1)</script>', 'ar' => ''],
+            'button' => ['fr' => 'Voir', 'ar' => ''], 'url' => 'javascript:alert(1)', 'image' => $up['path'], 'heading' => 'h1']],
+        ['id' => 'bprod00001', 'type' => 'products', 'data' => ['title' => ['fr' => 'Mugs personnalisés', 'ar' => ''], 'source' => 'family', 'family' => 'gift', 'count' => 4]],
+        ['id' => 'btext00001', 'type' => 'text', 'data' => ['body' => ['fr' => "**Livraison offerte** dès 500 DH. [Contact](/contact)", 'ar' => '']]],
+        ['id' => 'bhide00001', 'type' => 'heading', 'hidden' => true, 'data' => ['title' => ['fr' => 'Bloc masqué secret', 'ar' => '']]],
+        ['id' => 'bvid000001', 'type' => 'video', 'data' => ['video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ']],
+    ]];
+    $o->json('/admin/pages/' . $id . '/draft', ['layout' => $layout], $token);
+    $t->equals(200, $o->status);
+    $saved = $o->data()['layout']['sections'];
+    $t->equals('', $saved[0]['data']['url'], 'unsafe link removed by the server');
+    $t->equals($up['path'], $saved[0]['data']['image']);
+    $o->get('/admin/pages/' . $id . '/preview');
+    $t->equals(200, $o->status);
+    $t->contains('noindex', $o->headers['x-robots-tag'] ?? '', 'preview never indexed');
+    $t->contains('data-pb-id="bhero00001"', $o->body, 'blocks selectable in the preview');
+    $t->contains('Bloc masqué secret', $o->body, 'hidden block visible (dimmed) to staff');
+    $t->contains('page-preview.js', $o->body);
+    $t->assert(!str_contains($o->body, 'bwa-tracking'), 'no tracking in the preview');
+    $g = new Browser($base);
+    $g->get('/p/offres-de-mai');
+    $t->equals(404, $g->status, 'not online before publishing');
+    $o->json('/admin/pages/' . $id . '/publish', ['label' => 'Mai'], $token);
+    $t->equals(true, $o->data()['ok'] ?? false);
+    $g->get('/p/offres-de-mai');
+    $t->equals(200, $g->status);
+    $t->contains('<h1 class="pb-hero-title">Fête des mères chez BERRADI</h1>', $g->body);
+    $t->contains('&lt;script&gt;alert(1)&lt;/script&gt;', $g->body, 'text escaped');
+    $t->contains('<strong>Livraison offerte</strong>', $g->body);
+    $t->contains('Mugs personnalisés', $g->body);
+    $t->contains('product-card', $g->body, 'real products listed');
+    $t->assert(!str_contains($g->body, 'Bloc masqué secret'), 'hidden block not shown to visitors');
+    $t->assert(!str_contains($g->body, 'data-pb-id'), 'no editor markers online');
+    $t->contains('data-pb-video="https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', $g->body, 'video loaded only on click');
+    $t->contains('https://www.youtube-nocookie.com', $g->headers['content-security-policy'] ?? '', 'player host allowed on this page');
+    $t->contains('href="/p/offres-de-mai"', $g->body, 'footer link');
+    $t->contains('rel="canonical" href="' . $base . '/p/offres-de-mai"', $g->body);
+    $g->get('/lang/ar');
+    $g->get('/p/offres-de-mai');
+    $t->contains('عيد الأم عند برادي', $g->body, 'Arabic version');
+    $g->get('/lang/fr');
+    $g->get('/sitemap.xml');
+    $t->contains('/p/offres-de-mai', $g->body);
+    $o->get('/admin/pages/' . $id . '/revisions');
+    $t->equals('Mai', $o->data()['revisions'][0]['label'] ?? null);
+    $o->post('/admin/pages/' . $id . '/unpublish', [], '/admin/pages');
+    $g->get('/p/offres-de-mai');
+    $t->equals(404, $g->status, 'offline again');
+});
+$t->test('home page: sections reordered and hidden, new block, published, default sections when unpublished', function (TestRunner $t) use ($o, $base): void {
+    $g = new Browser($base);
+    $g->get('/');
+    $defaultBody = $g->body;
+    $t->contains('trust-bar', $defaultBody, 'default home before any edit');
+    $o->post('/admin/pages', ['kind' => 'home', 'title' => 'Accueil'], '/admin/pages/new?kind=home');
+    $edit = $o->location();
+    $id = (int) preg_replace('#\D#', '', $edit);
+    $o->get($edit);
+    preg_match('#<script type="application/json" id="pb-config">(.*?)</script>#s', $o->body, $m);
+    $cfg = json_decode($m[1], true);
+    $t->equals(15, count($cfg['layout']['sections']), 'editor starts from the current home sections');
+    $t->assert(isset($cfg['blocks']['types']['home_best']) && !isset($cfg['blocks']['types']['product_main']), 'home blocks only');
+    $sections = $cfg['layout']['sections'];
+    foreach ($sections as &$s) {
+        if ($s['type'] === 'home_trust') {
+            $s['hidden'] = true;
+        }
+    }
+    unset($s);
+    array_unshift($sections, ['id' => 'bctahome01', 'type' => 'cta', 'data' => ['title' => ['fr' => 'Soldes d’hiver -20 %', 'ar' => ''], 'code' => 'HIVER20', 'button' => ['fr' => 'J’en profite', 'ar' => ''], 'url' => '/offers'], 'style' => ['bg' => 'gold', 'hide_mobile' => true, 'animation' => 'fade-up']]);
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => $sections]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false);
+    $g->get('/');
+    $t->contains('Soldes d’hiver -20 %', $g->body);
+    $t->contains('data-pb-copy="HIVER20"', $g->body);
+    $t->contains('pb-hide-mobile', $g->body);
+    $t->contains('pb-anim-fade-up', $g->body);
+    $t->assert(!str_contains($g->body, 'trust-bar'), 'hidden section removed');
+    $t->assert(strpos($g->body, 'Soldes d’hiver') < strpos($g->body, 'section-head'), 'new block first');
+    $o->post('/admin/pages', ['kind' => 'home', 'title' => 'Encore'], '/admin/pages/new?kind=home');
+    $o->follow();
+    $t->contains('existe déjà', $o->body, 'only one home page');
+    $o->post('/admin/pages/' . $id . '/unpublish', [], '/admin/pages');
+    $g->get('/');
+    $t->contains('trust-bar', $g->body, 'back to the default home');
+});
+$t->test('product template: applies to its universe only, {product} placeholder, buy box always kept', function (TestRunner $t) use ($o, $base): void {
+    $o->post('/admin/pages', ['kind' => 'product', 'title' => 'Fiche cadeaux', 'target' => 'family:gift'], '/admin/pages/new?kind=product');
+    $edit = $o->location();
+    $id = (int) preg_replace('#\D#', '', $edit);
+    $o->get($edit);
+    $sections = [
+        ['id' => 'bcta000001', 'type' => 'cta', 'data' => ['title' => ['fr' => 'Offrez {product} à vos proches', 'ar' => ''], 'button' => ['fr' => 'Contact', 'ar' => ''], 'url' => '/contact']],
+        ['id' => 'brel000001', 'type' => 'product_related'],
+    ];
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => $sections]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false);
+    $g = new Browser($base);
+    $g->get('/personalized-gifts');
+    preg_match('#href="/product/([a-z0-9-]+)"#', $g->body, $m);
+    $g->get('/product/' . $m[1]);
+    $t->equals(200, $g->status);
+    preg_match('#<h1[^>]*>(.*?)</h1>#s', $g->body, $h);
+    $t->contains('Offrez ' . trim(strip_tags($h[1])) . ' à vos proches', $g->body, 'product name inserted');
+    $t->contains('data-product-form', $g->body, 'buy box kept even though it was left out');
+    $t->assert(!str_contains($g->body, 'tab-desc'), 'description tabs removed by the template');
+    $g->get('/wall-art');
+    preg_match('#href="/product/([a-z0-9-]+)"#', $g->body, $m2);
+    $g->get('/product/' . $m2[1]);
+    $t->assert(!str_contains($g->body, 'à vos proches'), 'other universes keep their layout');
+    $t->contains('tab-desc', $g->body);
+    $o->get('/admin/pages/' . $id . '/preview');
+    $t->contains('Offrez', $o->body, 'template preview with a sample product');
+    $o->get('/admin/pages/lookup?q=mug');
+    $t->assert(count($o->data()['items'] ?? []) > 0, 'product search for the picker');
+    $o->post('/admin/pages/' . $id . '/delete', [], '/admin/pages');
+    $g->get('/product/' . $m[1]);
+    $t->contains('tab-desc', $g->body, 'template deleted → default layout');
+});
+
 exit($t->finish());

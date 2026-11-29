@@ -17,7 +17,7 @@ return [
         'inventory' => ['inventory.view', 'inventory.manage', 'suppliers.manage', 'purchases.manage'],
         'documents' => ['invoices.view', 'invoices.manage', 'quotations.view', 'quotations.manage'],
         'finance' => ['payments.view', 'payments.manage', 'expenses.manage', 'finance.view', 'reports.view'],
-        'marketing' => ['coupons.manage', 'marketing.manage', 'reviews.manage', 'newsletter.manage'],
+        'marketing' => ['coupons.manage', 'marketing.manage', 'reviews.manage', 'newsletter.manage', 'pages.manage'],
         'shipping' => ['shipping.manage', 'shipments.manage'],
         'system' => ['settings.manage', 'users.manage', 'roles.manage', 'logs.view', 'backups.manage'],
     ],
@@ -40,7 +40,7 @@ return [
                 'dashboard.view', 'products.view', 'customers.view', 'customers.manage',
                 'orders.view', 'orders.manage', 'orders.status', 'orders.create', 'artwork.view',
                 'quotations.view', 'quotations.manage', 'invoices.view', 'payments.view',
-                'coupons.manage', 'marketing.manage', 'reviews.manage', 'newsletter.manage',
+                'coupons.manage', 'marketing.manage', 'reviews.manage', 'newsletter.manage', 'pages.manage',
                 'shipping.manage', 'shipments.manage', 'reports.view',
             ],
         ],
@@ -49,7 +49,7 @@ return [
             'description' => 'Catalogue and customer artwork preparation',
             'permissions' => [
                 'dashboard.view', 'products.view', 'products.manage', 'categories.manage', 'collections.manage',
-                'orders.view', 'artwork.view', 'artwork.approve', 'production.view',
+                'orders.view', 'artwork.view', 'artwork.approve', 'production.view', 'pages.manage',
             ],
         ],
         'production_manager' => [

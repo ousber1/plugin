@@ -6,34 +6,18 @@ namespace App\Controllers\Storefront;
 
 use App\Core\Controller;
 use App\Core\Response;
-use App\Services\CatalogService;
 use App\Services\SeoService;
 
 /**
- * Premium homepage. Every section is fed by real database content and is hidden when empty
- * (no invented products, reviews or statistics).
+ * Home page. Its sections are arranged in the page builder (Apparence → Éditeur de pages); until the owner
+ * publishes a layout, the default sections are shown. Every section is fed by real database content and is
+ * hidden when empty (no invented products, reviews or statistics).
  */
 final class HomeController extends Controller
 {
     public function index(): Response
     {
-        $data = [
-            'heroBanners' => CatalogService::banners('hero', 3),
-            'promoBanners' => CatalogService::banners('promo', 2),
-            'collections' => CatalogService::collections(true, 4),
-            'bestSellers' => CatalogService::byFlag('best_seller', 8),
-            'newArrivals' => CatalogService::byFlag('new', 8, 'newest'),
-            'offers' => CatalogService::byFlag('promo', 4),
-            'categories' => CatalogService::categories(true),
-            'reviews' => CatalogService::featuredReviews(6),
-            'reviewStats' => CatalogService::reviewStats(),
-            'gallery' => CatalogService::gallery(8),
-            'universes' => CatalogService::universes(),
-            'faqs' => CatalogService::faqs(6),
-        ];
-        if ($data['categories'] === []) {
-            $data['categories'] = array_slice(CatalogService::categories(), 0, 8);
-        }
+        $data = ['layout' => \App\Services\PageBuilder\Pages::homeLayout()];
         $data['seo'] = SeoService::page('', null, [
             'canonical' => '/',
             'jsonLd' => [SeoService::organization(), [

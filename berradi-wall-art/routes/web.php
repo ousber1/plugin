@@ -88,6 +88,7 @@ $router->get('/contact', [PageController::class, 'contact'])->name('page.contact
 $router->post('/contact', [PageController::class, 'sendContact'])->middleware('throttle:5,10')->name('page.contact.send');
 $router->get('/faq', [PageController::class, 'faq'])->name('page.faq');
 $router->get('/terms', [PageController::class, 'terms'])->name('page.terms');
+$router->get('/p/{slug}', [PageController::class, 'landing'])->name('page.landing');
 
 // newsletter
 $router->post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware('throttle:10,10')->name('newsletter.subscribe');

@@ -4,6 +4,39 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.4.0] — 2026-11-29
+
+Professional page builder (*Marketing → Éditeur de pages*), in the spirit of Elementor. Database update:
+migration `000013` + new permission `pages.manage` (run *Maintenance → Update*). Until a page is published,
+the site looks exactly as before.
+
+### Visual editor
+- Full-screen editor: block library, page structure with drag & drop, settings panel with **Content / Style /
+  Advanced** tabs, live preview of the draft (click a block in the preview to edit it).
+- Desktop / tablet / mobile preview, **French / Arabic** editing and preview (Arabic falls back to French).
+- Automatic draft saving, **undo / redo** (Ctrl+Z / Ctrl+Y), Ctrl+S, copy / paste blocks between pages,
+  duplicate, hide, move.
+- **Publish** with a named version; **version history** (last 30) with restore into the draft.
+- 20 blocks: banner (background or side image, mobile image, 2 buttons), heading, formatted text (bold, italic,
+  links, lists), image + text, image, gallery with light box, video (YouTube / Vimeo loaded only on click),
+  button (incl. WhatsApp), space, call to action with promo code to copy, countdown (hidden when the offer ends),
+  icon boxes / cards / steps, key figures, client logos, Q&A (own or site FAQ), newsletter, products (best sellers,
+  new, on sale, category, universe, recipient, occasion or hand-picked; grid or slider), categories, real
+  customer reviews, recipients & occasions.
+- Style on every block: background (colours of the brand, custom colour, image with darkening), text colour,
+  accent colour, width (centred, narrow, wide, full), alignment, spacing, card effect; advanced: anchor,
+  hide on mobile / desktop, appearance animation, **start / end dates**.
+
+### Pages
+- **Home page**: the 15 existing sections become movable blocks (hide, reorder, schedule), mixed with new blocks.
+- **Product page templates** for all products, a universe, a category or one product (most specific wins);
+  the buy box is always kept; `{product}` inserts the product name.
+- **Landing pages** `/p/{slug}` with FR / AR title, Google title & description, noindex option, footer link,
+  sitemap, canonical / hreflang. Starters: blank, promotions, corporate gifts, celebration.
+- Safety: every layout is re-checked on the server (allowed blocks and options, local or https links only,
+  images from the site's upload folder, existing products), texts are always escaped, previews are never indexed
+  or tracked.
+
 ## [1.3.0] — 2026-11-28
 
 Gift-shop storefront: a header and navigation built like the big personalised-gift shops, in BERRADI's own

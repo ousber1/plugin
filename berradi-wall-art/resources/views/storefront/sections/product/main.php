@@ -1,0 +1,145 @@
+<?php
+/** Product page section (gallery, options, add to cart). Vars: product page context (see storefront/product/show.php). */
+?>
+<section class="pt-4 pb-4 product-main-section">
+    <div class="container">
+        <?= $this->insert('storefront/partials/breadcrumbs', ['crumbs' => $crumbs]) ?>
+        <div class="row g-4 g-lg-5 mt-1">
+            <div class="col-lg-7">
+                <div class="product-gallery" data-gallery>
+                    <div class="gallery-stage">
+                        <?php if ($default !== null && ($p['family'] === 'wall' || $p['product_type'] === 'laser_cut') && (float) $default['width_cm'] > 0): ?>
+                            <div class="gallery-views">
+                                <button type="button" class="view-toggle active" data-view="art"><?= e(__('product.view_art')) ?></button>
+                                <button type="button" class="view-toggle" data-open-wall aria-haspopup="dialog"><i class="bi bi-house me-1"></i><?= e(__('product.view_room')) ?></button>
+                            </div>
+                        <?php endif; ?>
+                        <div class="stage-art" data-stage="art">
+                            <span class="art-wall is-large">
+                                <?php if ($images !== []): ?>
+                                    <img class="art-piece <?= $effect ?>" src="<?= e(upload_url($images[0]['path'])) ?>" alt="<?= e($images[0]['alt'] ?: $p['title']) ?>" data-main-image>
+                                <?php else: ?>
+                                    <span class="art-piece art-placeholder <?= $effect ?>"><?= e(mb_substr((string) $p['title'], 0, 1)) ?></span>
+                                <?php endif; ?>
+                            </span>
+                        </div>
+                    </div>
+                    <?php if (count($images) > 1): ?>
+                        <div class="gallery-thumbs">
+                            <?php foreach ($images as $i => $img): ?>
+                                <button type="button" class="thumb<?= $i === 0 ? ' active' : '' ?>" data-thumb="<?= e(upload_url($img['path'])) ?>" aria-label="<?= e(__('product.image_n', ['n' => $i + 1])) ?>">
+                                    <img src="<?= e(upload_url($img['thumb_path'] ?: $img['path'])) ?>" alt="" loading="lazy">
+                                </button>
+                            <?php endforeach; ?>
+                        </div>
+                    <?php endif; ?>
+                </div>
+            </div>
+
+            <div class="col-lg-5">
+                <div class="product-summary">
+                    <?php if ($p['collection']): ?>
+                        <a class="eyebrow" href="<?= e(route('collections.show', ['slug' => $p['collection']['slug']])) ?>"><?= e($p['collection']['name']) ?></a>
+                    <?php elseif ($p['category']): ?>
+                        <a class="eyebrow" href="<?= e(route('shop.category', ['slug' => $p['category']['slug']])) ?>"><?= e($p['category']['name']) ?></a>
+                    <?php endif; ?>
+                    <h1 class="product-name mt-2"><?= e($p['title']) ?></h1>
+                    <?php if ((int) $p['review_count'] > 0): ?>
+                        <a href="#reviews" class="product-rating mb-2 d-inline-flex">
+                            <?= $this->insert('storefront/partials/stars', ['rating' => (float) $p['avg_rating']]) ?>
+                            <span><?= e(__('product.reviews_count', ['count' => (int) $p['review_count'], 'rating' => (string) $p['avg_rating']])) ?></span>
+                        </a>
+                    <?php endif; ?>
+
+                    <div class="product-price-lg my-3" data-price-box>
+                        <?php if ($default !== null): ?>
+                            <span class="now" data-price><?= e(money($default['effective_price'])) ?></span>
+                            <del class="was<?= $default['effective_price'] === $default['regular_price'] ? ' d-none' : '' ?>" data-regular><?= e(money($default['regular_price'])) ?></del>
+                        <?php else: ?>
+                            <span class="now"><?= e(money($p['display_price'])) ?></span>
+                            <?php if ($p['on_sale']): ?><del class="was"><?= e(money($p['compare_price'])) ?></del><?php endif; ?>
+                        <?php endif; ?>
+                        <?php if ($p['on_sale'] && !empty($p['promo_ends_at'])): ?>
+                            <div class="promo-ends"><i class="bi bi-clock me-1"></i><?= e(__('product.promo_until', ['date' => format_date($p['promo_ends_at'])])) ?></div>
+                        <?php endif; ?>
+                        <div class="tax-note"><?= e(setting('tax_enabled', true) && setting('tax_prices_include_tax', true) ? __('product.price_ttc', ['tax' => (string) setting('tax_label', 'TVA')]) : __('product.price_ht')) ?></div>
+                    </div>
+
+                    <?php if (!empty($p['short_description'])): ?><p class="product-lead"><?= e($p['short_description']) ?></p><?php endif; ?>
+
+                    <form class="product-form" data-product-form data-base-cents="<?= \App\Helpers\Money::toCents((string) ($default['effective_price'] ?? $p['display_price'])) ?>"
+                          data-currency="<?= e((string) setting('currency_symbol', 'DH')) ?>" data-currency-before="<?= setting('currency_position', 'after') === 'before' ? '1' : '0' ?>" data-mode="<?= $p['family'] === 'wall' ? 'wall' : 'options' ?>" data-variants="<?= e(json_encode($variantJson, JSON_UNESCAPED_UNICODE)) ?>" data-whatsapp="<?= e($whatsapp) ?>"
+                          method="post" action="<?= e($router->has('cart.add') ? route('cart.add') : '#') ?>">
+                        <?= csrf_field() ?>
+                        <input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                        <input type="hidden" name="variant_id" value="<?= (int) ($default['id'] ?? 0) ?>" data-variant-input>
+
+                        <?php if ($p['family'] !== 'wall'): ?>
+                            <?= $this->insert('storefront/product/gift_options', ['p' => $p, 'variants' => $variants, 'default' => $default]) ?>
+                        <?php elseif (count($variants) > 0): ?>
+                            <?php if (count($sizes) > 0): ?>
+                                <fieldset class="option-group">
+                                    <legend><?= e(__('product.size')) ?> <span class="option-value" data-label="size"><?= e($default['size_label'] ?? '') ?></span></legend>
+                                    <div class="option-chips">
+                                        <?php foreach ($sizes as $s): ?>
+                                            <label class="chip"><input type="radio" name="opt_size" value="<?= e($s) ?>" <?= ($default['size_label'] ?? '') === $s ? 'checked' : '' ?>><span><?= e($s) ?></span></label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </fieldset>
+                            <?php endif; ?>
+                            <?php if (count($materials) > 1): ?>
+                                <fieldset class="option-group">
+                                    <legend><?= e(__('product.material')) ?> <span class="option-value" data-label="material"><?= e($materials[(string) ($default['product_material_id'] ?? '')] ?? '') ?></span></legend>
+                                    <div class="option-chips">
+                                        <?php foreach ($materials as $id => $name): ?>
+                                            <label class="chip"><input type="radio" name="opt_material" value="<?= e((string) $id) ?>" data-name="<?= e($name) ?>" <?= (string) ($default['product_material_id'] ?? '') === (string) $id ? 'checked' : '' ?>><span><?= e($name) ?></span></label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </fieldset>
+                            <?php else: ?>
+                                <input type="hidden" name="opt_material" value="<?= e((string) array_key_first($materials)) ?>">
+                            <?php endif; ?>
+                            <?php if (count($frames) > 1): ?>
+                                <fieldset class="option-group">
+                                    <legend><?= e(__('product.frame')) ?> <span class="option-value" data-label="frame"><?= e($frames[(string) ($default['frame_id'] ?? '')] ?? '') ?></span></legend>
+                                    <div class="option-chips">
+                                        <?php foreach ($frames as $id => $name): ?>
+                                            <label class="chip"><input type="radio" name="opt_frame" value="<?= e((string) $id) ?>" data-name="<?= e($name) ?>" <?= (string) ($default['frame_id'] ?? '') === (string) $id ? 'checked' : '' ?>><span><?= e($name) ?></span></label>
+                                        <?php endforeach; ?>
+                                    </div>
+                                </fieldset>
+                            <?php else: ?>
+                                <input type="hidden" name="opt_frame" value="<?= e((string) array_key_first($frames)) ?>">
+                            <?php endif; ?>
+                            <p class="small text-danger d-none" data-unavailable><?= e(__('product.combination_unavailable')) ?></p>
+                        <?php endif; ?>
+
+                        <div class="d-flex flex-wrap gap-2 align-items-stretch mt-4">
+                            <div class="qty-input" data-qty>
+                                <button type="button" data-step="-1" aria-label="<?= e(__('product.decrease')) ?>">−</button>
+                                <input type="number" name="quantity" value="<?= (int) old('quantity', max(1, (int) $p['min_qty'])) ?>" min="<?= max(1, (int) $p['min_qty']) ?>" max="<?= max(1, (int) $p['max_qty']) ?>" aria-label="<?= e(__('product.quantity')) ?>">
+                                <button type="button" data-step="1" aria-label="<?= e(__('product.increase')) ?>">+</button>
+                            </div>
+                            <?php if ((int) $p['is_customizable'] === 1 && $router->has('builder.index')): ?>
+                                <a class="btn btn-bwa btn-lg flex-grow-1" href="<?= e(route('builder.index', ['product' => $p['slug']])) ?>"><i class="bi bi-camera me-2"></i><?= e(__('product.customize')) ?></a>
+                            <?php elseif ($router->has('cart.add')): ?>
+                                <button type="submit" class="btn btn-bwa btn-lg flex-grow-1" data-buy <?= $p['out_of_stock'] ? 'disabled' : '' ?>><i class="bi bi-bag me-2"></i><?= e(__('product.add_to_cart')) ?></button>
+                            <?php elseif ($whatsapp !== ''): ?>
+                                <a class="btn btn-bwa btn-lg flex-grow-1" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener" data-whatsapp-order><i class="bi bi-whatsapp me-2"></i><?= e(__('product.order_whatsapp')) ?></a>
+                            <?php endif; ?>
+                        </div>
+
+                        <?php if ($p['out_of_stock']): ?><p class="small text-danger mt-2"><?= e(__('shop.out_of_stock')) ?></p><?php endif; ?>
+                    </form>
+
+                    <ul class="trust-list">
+                        <li><i class="bi bi-truck"></i><?= e(__('product.trust_delivery', ['days' => $shipDays])) ?></li>
+                        <li><i class="bi bi-cash-coin"></i><?= e(__('product.trust_cod')) ?></li>
+                        <li><i class="bi bi-brush"></i><?= e(__('product.trust_handmade')) ?></li>
+                    </ul>
+                    <p class="small text-muted-bwa mb-0"><?= e(__('product.sku')) ?>: <span data-sku><?= e($default['sku'] ?? $p['sku']) ?></span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>

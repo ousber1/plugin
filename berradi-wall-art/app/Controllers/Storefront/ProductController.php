@@ -48,6 +48,7 @@ final class ProductController extends Controller
             'product' => $product,
             'related' => CatalogService::related($product, 4),
             'crumbs' => $crumbs,
+            'pageLayout' => \App\Services\PageBuilder\Pages::productTemplate($product),
             'seo' => SeoService::page(
                 (string) ($product['seo_title'] ?: $product['title']),
                 $product['seo_description'] ?: ($product['short_description'] ?: $product['description']),

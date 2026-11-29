@@ -38,6 +38,41 @@ final class PageController extends Controller
         ]);
     }
 
+    /** Landing page made with the page builder (/p/{slug}). */
+    public function landing(string $slug): Response
+    {
+        $page = \App\Services\PageBuilder\Pages::landing($slug);
+        if ($page === null) {
+            throw new \App\Core\HttpException(404);
+        }
+        return $this->view('storefront/pages/landing', self::landingData($page, \App\Services\PageBuilder\Layout::decode($page['layout_published'])));
+    }
+
+    /**
+     * View data of a landing page (also used by the staff preview with the draft layout).
+     *
+     * @param array<string,mixed> $page
+     * @return array<string,mixed>
+     */
+    public static function landingData(array $page, ?array $layout): array
+    {
+        $ar = Translator::locale() === 'ar';
+        $title = $ar && (string) $page['title_ar'] !== '' ? (string) $page['title_ar'] : (string) $page['title'];
+        $seoTitle = (string) (($ar ? ($page['seo_title_ar'] ?: $page['seo_title']) : $page['seo_title']) ?: $title);
+        $desc = (string) (($ar ? ($page['seo_description_ar'] ?: $page['seo_description']) : $page['seo_description']) ?? '');
+        $path = '/p/' . $page['slug'];
+        return [
+            'page' => $page,
+            'layout' => $layout,
+            'seo' => SeoService::page($seoTitle, $desc !== '' ? $desc : null, [
+                'canonical' => $path,
+                'noindex' => (int) $page['noindex'] === 1,
+                'image' => $page['og_image'] ?: null,
+                'jsonLd' => [SeoService::breadcrumbs([[__('nav.home'), '/'], [$title, null]])],
+            ]),
+        ];
+    }
+
     public function contact(): Response
     {
         $order = preg_replace('/[^A-Z0-9-]/', '', strtoupper((string) $this->request->query('order', '')));

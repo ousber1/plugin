@@ -1859,6 +1859,145 @@ $t->test('duplicating a gift copies personalisation (with Arabic), price breaks,
     $t->equals(0, (int) $db->value('SELECT is_active FROM products WHERE id = ?', [$copy]), 'copy hidden');
 });
 
+$t->section('v1.4 page builder: blocks, sanitizing, drafts, publishing, revisions, templates');
+$t->test('layout sanitizer: unknown blocks, unsafe links, foreign images, lengths, products, site sections', function (TestRunner $t) use ($db): void {
+    $L = \App\Services\PageBuilder\Layout::class;
+    $mug = (int) $db->value("SELECT id FROM products WHERE sku = 'MUG-PHOTO'");
+    $raw = ['sections' => [
+        ['id' => 'bAAAAAA1', 'type' => 'evil_block', 'data' => []],
+        ['id' => 'x"><script>', 'type' => 'hero', 'data' => [
+            'title' => ['fr' => str_repeat('a', 500), 'ar' => '<b>عنوان</b>'],
+            'url' => 'javascript:alert(1)', 'url2' => '/shop?x=1',
+            'image' => '../../.env', 'height' => 'gigantic', 'overlay' => 900, 'heading' => 'h1',
+        ], 'style' => ['bg' => 'custom', 'bg_color' => 'red;background:url(x)', 'anchor' => 'Offres <x>', 'starts_at' => '2026-13-45T99:99']],
+        ['type' => 'products', 'data' => ['source' => 'manual', 'product_ids' => [$mug, 999999, 'x', $mug]]],
+        ['type' => 'home_best', 'data' => []],
+        ['type' => 'home_best', 'data' => []],
+        ['type' => 'product_main', 'data' => []],
+    ]];
+    $out = $L::sanitize($raw, 'home');
+    $types = array_column($out['sections'], 'type');
+    $t->equals(['hero', 'products', 'home_best'], $types, 'unknown block, duplicate site section and product-only block dropped');
+    $hero = $out['sections'][0];
+    $t->assert(preg_match('/^b[a-z0-9]{6,16}$/', $hero['id']) === 1, 'invalid id replaced');
+    $t->equals(160, mb_strlen($hero['data']['title']['fr']), 'title cut to its maximum');
+    $t->equals('<b>عنوان</b>', $hero['data']['title']['ar'], 'stored as text (escaped when shown)');
+    $t->equals('', $hero['data']['url'], 'javascript: link refused');
+    $t->equals('/shop?x=1', $hero['data']['url2']);
+    $t->equals('', $hero['data']['image'], 'path outside the upload folder refused');
+    $t->equals('m', $hero['data']['height'], 'unknown option back to default');
+    $t->equals(90, $hero['data']['overlay'], 'range clamped');
+    $t->equals('', $hero['style']['bg_color'], 'colour must be #rrggbb');
+    $t->equals('offresx', $hero['style']['anchor']);
+    $t->equals('', $hero['style']['starts_at'], 'invalid date dropped');
+    $t->equals([$mug], $out['sections'][1]['data']['product_ids'], 'only existing products, no duplicates');
+    $p = $L::sanitize(['sections' => [['type' => 'cta', 'data' => []]]], 'product');
+    $t->equals('product_main', $p['sections'][0]['type'], 'the buy box is always on a product page');
+    $p2 = $L::sanitize(['sections' => [['type' => 'product_main', 'hidden' => true]]], 'product');
+    $t->equals(false, $p2['sections'][0]['hidden'], 'the buy box cannot be hidden');
+    \App\Core\Translator::setLocale('ar');
+    $d = $L::localize(['title' => ['fr' => 'Bonjour', 'ar' => ''], 'subtitle' => ['fr' => 'x', 'ar' => 'مرحبا']], 'heading', 'ar');
+    \App\Core\Translator::setLocale('fr');
+    $t->equals('Bonjour', $d['title'], 'Arabic falls back to French');
+    $t->equals('مرحبا', $d['subtitle']);
+});
+$t->test('rich text: escaped, light formatting, only safe links', function (TestRunner $t): void {
+    $M = \App\Services\PageBuilder\Markup::class;
+    $html = $M::html("**Gras** et *italique* <script>alert(1)</script>\n- un\n- deux\n\n[Boutique](/shop) [x](javascript:alert(1)) [y](https://example.com)");
+    $t->contains('<strong>Gras</strong>', $html);
+    $t->contains('<em>italique</em>', $html);
+    $t->contains('&lt;script&gt;', $html, 'HTML is never rendered');
+    $t->assert(!str_contains($html, '<script>'));
+    $t->contains('<a href="/shop">Boutique</a>', $html);
+    $t->contains('[x](javascript:alert(1))', $html, 'unsafe link left as plain text');
+    $t->contains('target="_blank" rel="noopener"', $html, 'external link opens in a new tab');
+    $t->equals('<ul><li>un</li><li>deux</li></ul>', trim(explode("\n", $M::html("- un\n- deux"))[0]));
+    $t->equals('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0', $M::videoEmbed('https://youtu.be/dQw4w9WgXcQ')['src']);
+    $t->equals(null, $M::videoEmbed('https://evil.example/video'));
+});
+$t->test('pages: home once, draft → publish → revision → restore; product template priority; landing slug; schedule', function (TestRunner $t) use ($db): void {
+    $P = \App\Services\PageBuilder\Pages::class;
+    $L = \App\Services\PageBuilder\Layout::class;
+    $db->query('DELETE FROM pages');
+    $P::forget();
+    $t->equals(null, $P::homeLayout(), 'no published home → default sections');
+    $home = $P::create(['kind' => 'home', 'title' => 'Accueil'], 'blank', null);
+    $t->throws(fn () => $P::create(['kind' => 'home', 'title' => 'Encore'], 'blank', null), \DomainException::class);
+    $page = $P::find($home);
+    $layout = $P::draftLayout($page);
+    $t->equals(15, count($layout['sections']), 'home starts with the 15 site sections');
+    $layout['sections'][] = $L::newSection('cta');
+    $P::saveDraft($page, $layout, null);
+    $t->equals(null, $P::homeLayout(), 'a draft is not online');
+    $P::publish($P::find($home), null, 'v1');
+    $P::forget();
+    $t->equals(16, count($P::homeLayout()['sections']), 'published');
+    $layout['sections'] = array_slice($layout['sections'], 0, 3);
+    $P::saveDraft($P::find($home), $layout, null);
+    $P::publish($P::find($home), null);
+    $revs = $P::revisions($home);
+    $t->equals(2, count($revs));
+    $restored = $P::restore($P::find($home), (int) $revs[1]['id'], null);
+    $t->equals(16, count($restored['sections']), 'old version back in the draft');
+    $P::forget();
+    $t->equals(3, count($P::homeLayout()['sections']), 'restoring does not change what is online');
+    $t->equals(null, $P::restore($P::find($home), 999999, null));
+    // product templates: product > category > family > all
+    $mug = $db->fetch("SELECT id, category_id, product_type FROM products WHERE sku = 'MUG-PHOTO'");
+    $mug['family'] = \App\Services\Catalog\ProductFamily::of((string) $mug['product_type']);
+    $mk = function (string $target, string $title) use ($P, $L): int {
+        $id = $P::create(['kind' => 'product', 'title' => $title, 'target' => $target], 'blank', null);
+        $l = $L::defaults('product');
+        $s = $L::newSection('heading');
+        $s['data']['title'] = ['fr' => $title, 'ar' => ''];
+        $l['sections'][] = $s;
+        $P::saveDraft($P::find($id), $l, null);
+        $P::publish($P::find($id), null);
+        return $id;
+    };
+    $title = fn () => (string) (end($P::productTemplate($mug)['sections'])['data']['title']['fr'] ?? '');
+    $t->equals(null, $P::productTemplate($mug));
+    $mk('all', 'ALL');
+    $t->equals('ALL', $title());
+    $mk('family:gift', 'FAMILY');
+    $t->equals('FAMILY', $title());
+    $mk('category:' . $mug['category_id'], 'CATEGORY');
+    $t->equals('CATEGORY', $title());
+    $own = $mk('product:' . $mug['id'], 'PRODUCT');
+    $t->equals('PRODUCT', $title(), 'the most specific template wins');
+    $P::unpublish($P::find($own), null);
+    $t->equals('CATEGORY', $title(), 'unpublished template no longer applies');
+    // landing pages
+    $a = $P::create(['kind' => 'landing', 'title' => 'Fête des mères', 'slug' => $P::slugify('Fête des mères')], 'occasion', null);
+    $t->equals('fete-des-meres', $P::find($a)['slug']);
+    $t->equals('fete-des-meres-2', $P::slugify('Fête des mères'), 'slug kept unique');
+    $t->equals(null, $P::landing('fete-des-meres'), 'not online before publishing');
+    $t->assert(in_array('countdown', array_column($P::draftLayout($P::find($a))['sections'], 'type'), true), 'occasion starter');
+    $P::publish($P::find($a), null);
+    $t->equals($a, (int) $P::landing('fete-des-meres')['id']);
+    $t->equals(null, $P::landing("x' OR 1=1"));
+    $t->assert(in_array('fete-des-meres', array_column($P::sitemapEntries(), 'slug'), true), 'in the sitemap');
+    $copy = $P::duplicate($P::find($home), null);
+    $t->equals('landing', $P::find($copy)['kind'], 'a copy of the home page becomes a landing page');
+    $t->equals(0, (int) $P::find($copy)['is_published']);
+    // schedule & countdown
+    $s = $L::newSection('text');
+    $now = new DateTimeImmutable('2026-06-15 12:00');
+    $t->assert($L::isLive($s, $now));
+    $s['style']['starts_at'] = '2026-06-20T00:00';
+    $t->assert(!$L::isLive($s, $now), 'not before its start date');
+    $s['style']['starts_at'] = '';
+    $s['style']['ends_at'] = '2026-06-15T11:00';
+    $t->assert(!$L::isLive($s, $now), 'hidden after its end date');
+    $c = $L::newSection('countdown');
+    $t->assert(!$L::isLive($c, $now), 'countdown without a date is not shown');
+    $c['data']['ends_at'] = '2026-06-16T00:00';
+    $t->assert($L::isLive($c, $now));
+    $t->assert(!$L::isLive($c, new DateTimeImmutable('2026-06-17')), 'finished offer never shown as running');
+    $db->query('DELETE FROM pages');
+    $P::forget();
+});
+
 $demo->remove();
 
 exit($t->finish());
