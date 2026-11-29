@@ -17,7 +17,7 @@ use App\Helpers\Str;
 final class Pages
 {
     public const KEEP_REVISIONS = 30;
-    public const STARTERS = ['blank', 'promo', 'b2b', 'occasion'];
+    public const STARTERS = ['blank', 'promo', 'b2b', 'occasion', 'photo_gifts'];
 
     /** @var array<string,mixed> */
     private static array $cache = [];
@@ -341,6 +341,44 @@ final class Pages
                 $sec('products', ['title' => $T('Cadeaux personnalisés', 'هدايا مخصصة'), 'source' => 'family', 'family' => 'gift']),
                 $sec('countdown', [], ['hide_desktop' => false]),
                 $sec('accordion', ['source' => 'site_faq', 'title' => $T('Questions fréquentes', 'أسئلة شائعة')]),
+            ],
+            // v1.8: home page for the "cadeaux photo" catalogue (owner's plan) — only real products and reviews are shown
+            'photo_gifts' => [
+                $sec('slider', ['height' => 'l', 'items' => [
+                    ['image' => '', 'mobile_image' => '', 'eyebrow' => $T('Cadeaux personnalisés', 'هدايا مخصصة'), 'title' => $T('Vos photos deviennent des cadeaux uniques', 'صوركم تصبح هدايا فريدة'), 'text' => $T('Mugs, puzzles, porte-clés, lampes, coques… fabriqués dans notre atelier.', 'أكواب، ألغاز، ميداليات، مصابيح، أغلفة… تُصنع في ورشتنا.'), 'button' => $T('Je personnalise', 'أخصّص الآن'), 'url' => '/personalized-gifts'],
+                    ['image' => '', 'mobile_image' => '', 'eyebrow' => $T('Art mural', 'فن جداري'), 'title' => $T('Portraits & affiches à votre histoire', 'بورتريهات وملصقات بقصتكم'), 'text' => $T('Portrait de famille, carte des étoiles, affiche de naissance…', 'بورتريه عائلي، خريطة النجوم، ملصق الولادة…'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/shop/category/custom-portraits'],
+                    ['image' => '', 'mobile_image' => '', 'eyebrow' => $T('Prêts à offrir', 'جاهزة للإهداء'), 'title' => $T('Des coffrets pour chaque occasion', 'علب لكل مناسبة'), 'text' => $T('Anniversaire, mariage, naissance, fête des mères, diplôme.', 'عيد ميلاد، زفاف، ولادة، عيد الأم، تخرج.'), 'button' => $T('Voir les coffrets', 'شاهد العلب'), 'url' => '/shop/category/gift-boxes'],
+                ]]),
+                $sec('marquee', ['items' => [
+                    ['icon' => 'camera', 'text' => $T('Envoyez votre photo en ligne', 'أرسل صورتك عبر الإنترنت')],
+                    ['icon' => 'patch-check', 'text' => $T('Maquette avant fabrication', 'نموذج قبل التصنيع')],
+                    ['icon' => 'truck', 'text' => $T('Livraison partout au Maroc', 'توصيل لكل المغرب')],
+                    ['icon' => 'cash-coin', 'text' => $T('Paiement à la livraison', 'الدفع عند الاستلام')],
+                ]]),
+                $sec('categories', ['title' => $T('Que voulez-vous personnaliser ?', 'ماذا تريد أن تخصّص؟'), 'family' => 'all', 'look' => 'circles', 'count' => 12]),
+                $sec('tabbed_products', ['title' => $T('Nos créations personnalisées', 'إبداعاتنا المخصصة'), 'items' => [
+                    ['label' => $T('Cadeaux photo', 'هدايا بالصور'), 'source' => 'family', 'family' => 'gift', 'category_id' => 0],
+                    ['label' => $T('Portraits & affiches', 'بورتريهات وملصقات'), 'source' => 'family', 'family' => 'wall', 'category_id' => 0],
+                    ['label' => $T('Lumière, bois & acrylique', 'إضاءة وخشب وأكريليك'), 'source' => 'family', 'family' => 'laser', 'category_id' => 0],
+                    ['label' => $T('Nouveautés', 'الجديد'), 'source' => 'new', 'family' => 'gift', 'category_id' => 0],
+                ]]),
+                $sec('recipients', ['title' => $T('Un cadeau pour qui ?', 'هدية لمن؟')]),
+                $sec('promo_tiles', ['columns' => '3', 'items' => [
+                    ['image' => '', 'eyebrow' => $T('Art illustré', 'فن مرسوم'), 'title' => $T('Portraits personnalisés', 'بورتريهات مخصصة'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/shop/category/custom-portraits'],
+                    ['image' => '', 'eyebrow' => $T('Pour les murs', 'للجدران'), 'title' => $T('Affiches & toiles', 'ملصقات ولوحات'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/shop/category/personalized-posters'],
+                    ['image' => '', 'eyebrow' => $T('Prêts à offrir', 'جاهزة للإهداء'), 'title' => $T('Coffrets cadeaux', 'علب الهدايا'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/shop/category/gift-boxes'],
+                ]]),
+                $sec('gift_finder'),
+                $sec('timeline', ['title' => $T('Comment ça marche ?', 'كيف يعمل؟'), 'items' => [
+                    ['label' => $T('1', '1'), 'title' => $T('Choisissez votre produit', 'اختر منتجك'), 'text' => $T('Mug, portrait, lampe, coffret…', 'كوب، بورتريه، مصباح، علبة…')],
+                    ['label' => $T('2', '2'), 'title' => $T('Ajoutez votre photo et votre texte', 'أضف صورتك ونصك'), 'text' => $T('Directement sur la page du produit.', 'مباشرة في صفحة المنتج.')],
+                    ['label' => $T('3', '3'), 'title' => $T('Validez la maquette', 'وافق على النموذج'), 'text' => $T('Nous vous envoyons un aperçu avant fabrication.', 'نرسل لك معاينة قبل التصنيع.')],
+                    ['label' => $T('4', '4'), 'title' => $T('Recevez votre cadeau', 'استلم هديتك'), 'text' => $T('Livraison partout au Maroc, paiement à la livraison.', 'توصيل لكل المغرب، الدفع عند الاستلام.')],
+                ]], ['width' => 'narrow']),
+                $sec('reviews_carousel', ['min_rating' => 4]),
+                $sec('features', ['columns' => '4', 'look' => 'icons']),
+                $sec('accordion', ['source' => 'site_faq', 'title' => $T('Questions fréquentes', 'أسئلة شائعة')]),
+                $sec('newsletter'),
             ],
             default => [$sec('heading'), $sec('text')],
         };

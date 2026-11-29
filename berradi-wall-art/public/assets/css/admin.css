@@ -248,3 +248,5 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .opt-action > i { font-size: 1.3rem; color: #a98b52; width: 1.6rem; text-align: center; }
 .opt-action strong { display: block; font-size: .85rem; }
 .opt-action small { display: block; color: #8a847a; font-size: .75rem; }
+.catalogue-setup { border: 2px solid #e9dcc0; background: linear-gradient(135deg, #fffdf8, #fbf6ec); }
+.setup-icon { width: 52px; height: 52px; border-radius: 14px; background: #c6a66b; color: #171717; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex: 0 0 52px; }

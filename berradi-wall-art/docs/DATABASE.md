@@ -36,4 +36,5 @@ Every change is written to `order_status_history`.
 ## Seed data (idempotent)
 7 roles + 40 permissions, default settings (company, taxes, shipping, mail, SEO, tracking — all trackers empty), 5 payment methods with Arabic texts (online ones inactive), gift & laser categories, the Laser CO2 4040 machine (40 × 40 cm bed) and common blanks / laser sheets at zero stock, 4 Moroccan
 shipping zones with city rates, 13 categories (FR + AR), 5 print substrates, 6 frames, 17 builder options.
+Seeder `10_photo_gift_categories` (v1.8) adds the photo-gift categories; it runs with `seed` and is idempotent.
 Prices are editable starting defaults. No fake orders, customers or statistics are ever seeded.

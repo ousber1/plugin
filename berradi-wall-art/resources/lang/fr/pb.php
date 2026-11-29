@@ -441,4 +441,6 @@ return [
     'finder_budget' => 'Budget',
     'finder_any_budget' => 'Tous les budgets',
     'finder_up_to' => 'Jusqu’à :amount',
+    'starter_photo_gifts' => 'Boutique cadeaux photo',
+    'starter_photo_gifts_text' => 'Diaporama, catégories, produits en onglets, pour qui ?, trouveur de cadeaux, étapes, avis, FAQ.',
 ];

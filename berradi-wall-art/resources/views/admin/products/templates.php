@@ -1,17 +1,22 @@
-<?php $this->layout('layouts/admin', ['title' => __('templates.title')]); ?>
-<p class="text-muted-bwa small"><?= e(__('templates.intro')) ?></p>
-<?php foreach (['gift' => 'bi-gift', 'laser' => 'bi-lightning-charge'] as $family => $icon): ?>
-    <h2 class="h5 mt-4 mb-3"><i class="bi <?= $icon ?> text-gold me-2"></i><?= e(__('templates.family_' . $family)) ?></h2>
-    <div class="row g-3">
-        <?php foreach ($templates as $key => $t): if ($t['family'] !== $family) continue;
-            $title = locale() === 'ar' ? $t['title'][1] : $t['title'][0];
-            $short = locale() === 'ar' ? $t['short'][1] : $t['short'][0];
-            $exists = in_array($t['sku'], $existing, true); ?>
+<?php
+$this->layout('layouts/admin', ['title' => __('templates.title')]);
+use App\Services\Catalog\PhotoGiftCatalog;
+
+$grouped = array_merge(...array_values(PhotoGiftCatalog::GROUPS));
+$priority = PhotoGiftCatalog::PRIORITY;
+$created = fn (array $keys) => count(array_filter($keys, fn ($k) => isset($templates[$k]) && \App\Services\Catalog\PhotoGiftShop::inCatalogue($templates[$k]['sku'], $existing)));
+$card = function (string $key, array $t) use ($existing, $priority): string {
+    ob_start();
+    $title = locale() === 'ar' ? $t['title'][1] : $t['title'][0];
+    $short = locale() === 'ar' ? $t['short'][1] : $t['short'][0];
+    $exists = \App\Services\Catalog\PhotoGiftShop::inCatalogue($t['sku'], $existing); ?>
             <div class="col-md-6 col-xl-4">
                 <div class="admin-card h-100"><div class="card-body d-flex flex-column">
-                    <div class="d-flex justify-content-between align-items-start gap-2">
-                        <h3 class="h6 mb-1"><?= e($title) ?></h3>
-                        <span class="badge-status is-muted text-nowrap"><?= e(__('shop.type_' . $t['type'])) ?></span>
+                    <h3 class="h6 mb-2"><?= e($title) ?></h3>
+                    <div class="d-flex flex-wrap gap-1 mb-2">
+                        <span class="badge-status is-muted"><?= e(__('shop.type_' . $t['type'])) ?></span>
+                        <?php if (in_array($key, $priority, true)): ?><span class="badge-status is-success"><i class="bi bi-star-fill me-1"></i><?= e(__('templates.priority')) ?></span><?php endif; ?>
+                        <?php if ($exists): ?><span class="badge-status"><i class="bi bi-check2 me-1"></i><?= e(__('templates.in_catalogue')) ?></span><?php endif; ?>
                     </div>
                     <p class="small text-muted-bwa mb-2"><?= e($short) ?></p>
                     <ul class="small mb-3 ps-3">
@@ -27,6 +32,43 @@
                     </form>
                 </div></div>
             </div>
-        <?php endforeach; ?>
+    <?php return (string) ob_get_clean();
+};
+?>
+<div class="admin-card mb-4 catalogue-setup"><div class="card-body">
+    <div class="d-flex flex-wrap gap-3 align-items-start">
+        <span class="setup-icon"><i class="bi bi-gift"></i></span>
+        <div class="flex-grow-1" style="min-width:260px">
+            <h2 class="h5 mb-1"><?= e(__('templates.setup_title')) ?></h2>
+            <p class="small text-muted-bwa mb-2"><?= e(__('templates.setup_text')) ?></p>
+            <p class="small mb-0"><strong><?= e(__('templates.setup_counts', ['priority' => $created($priority) . '/' . count($priority), 'new' => $created($grouped) . '/' . count($grouped)])) ?></strong></p>
+        </div>
+    </div>
+    <form method="post" action="<?= e(route('admin.products.templates.install')) ?>" class="mt-3" data-once>
+        <?= csrf_field() ?>
+        <div class="row g-2">
+            <?php foreach (['priority' => count($priority), 'new' => count($grouped), 'all' => count($templates)] as $scope => $n): ?>
+                <div class="col-md-4">
+                    <label class="pb-starter h-100"><input type="radio" name="scope" value="<?= $scope ?>" <?= $scope === 'priority' ? 'checked' : '' ?>><span><strong><?= e(__('templates.scope_' . $scope, ['n' => $n])) ?></strong><small><?= e(__('templates.scope_' . $scope . '_text')) ?></small></span></label>
+                </div>
+            <?php endforeach; ?>
+        </div>
+        <label class="form-check form-switch mt-3"><input class="form-check-input" type="checkbox" role="switch" name="home" value="1" checked><span class="form-check-label"><?= e(__('templates.setup_home')) ?></span></label>
+        <button class="btn btn-bwa mt-2" type="submit"><i class="bi bi-magic me-1"></i><?= e(__('templates.setup_button')) ?></button>
+        <p class="small text-muted-bwa mt-2 mb-0"><i class="bi bi-info-circle me-1"></i><?= e(__('templates.setup_note')) ?></p>
+    </form>
+</div></div>
+
+<p class="text-muted-bwa small"><?= e(__('templates.intro')) ?></p>
+<?php foreach (PhotoGiftCatalog::GROUPS as $group => $keys): ?>
+    <h2 class="h5 mt-4 mb-3"><i class="bi <?= ['photo' => 'bi-camera', 'wall' => 'bi-easel', 'creative' => 'bi-lightbulb', 'occasion' => 'bi-box2-heart'][$group] ?> text-gold me-2"></i><?= e(__('templates.group_' . $group)) ?></h2>
+    <div class="row g-3">
+        <?php foreach ($keys as $key): if (isset($templates[$key])) echo $card($key, $templates[$key]); endforeach; ?>
+    </div>
+<?php endforeach; ?>
+<?php foreach (['gift' => 'bi-gift', 'laser' => 'bi-lightning-charge'] as $family => $icon): ?>
+    <h2 class="h5 mt-4 mb-3"><i class="bi <?= $icon ?> text-gold me-2"></i><?= e(__('templates.family_' . $family)) ?></h2>
+    <div class="row g-3">
+        <?php foreach ($templates as $key => $t): if ($t['family'] !== $family || in_array($key, $grouped, true)) continue; echo $card($key, $t); endforeach; ?>
     </div>
 <?php endforeach; ?>

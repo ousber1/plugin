@@ -51,6 +51,12 @@ final class ProductTemplates
     /** @return array<string,array<string,mixed>> */
     public static function all(): array
     {
+        return self::base() + PhotoGiftCatalog::templates();
+    }
+
+    /** @return array<string,array<string,mixed>> */
+    private static function base(): array
+    {
         $font = fn (bool $req = false) => self::f('font', 'font', 'Police', 'نوع الخط', $req);
         $name = fn (int $max = 30, bool $req = true, string $price = '0') => self::f('text', 'name', 'Prénom / texte à graver', 'الاسم / النص المراد نقشه', $req, $max, [], $price, null, null, 'Ex. Sara & Youssef');
         $giftTiers = [[10, 5], [25, 10], [50, 15], [100, 20]];
@@ -236,6 +242,7 @@ final class ProductTemplates
         }
         $db = Database::instance();
         return $db->transaction(function (Database $db) use ($t, $key): int {
+            PhotoGiftCatalog::ensureCategories();
             $categoryId = $db->value('SELECT id FROM categories WHERE slug = ?', [$t['category']]);
             $o1 = $t['options'][0] ?? null;
             $o2 = $t['options'][1] ?? null;
@@ -288,7 +295,7 @@ final class ProductTemplates
                     $db->insert('product_components', ['product_id' => $id, 'material_id' => (int) $mid, 'quantity' => number_format((float) $qty, 3, '.', '')]);
                 }
             }
-            [$recipients, $occasions] = self::TAGS[$key] ?? [[], []];
+            [$recipients, $occasions] = self::TAGS[$key] ?? PhotoGiftCatalog::TAGS[$key] ?? [[], []];
             Tags::attachSlugs($id, $recipients, $occasions);
             ActivityLogger::log('product.created_from_template', 'product', $id, $key);
             Personalization::forget();

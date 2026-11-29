@@ -42,6 +42,25 @@ final class ProductExtrasController extends Controller
         return $this->view('admin/products/templates', ['templates' => ProductTemplates::all(), 'existing' => $existing]);
     }
 
+    /** One click: the "cadeaux photo" catalogue (categories, products, home page draft). */
+    public function installCatalog(): Response
+    {
+        $scope = $this->request->str('scope', 'priority');
+        if (!in_array($scope, \App\Services\Catalog\PhotoGiftShop::SCOPES, true)) {
+            throw new HttpException(422);
+        }
+        $user = auth_user();
+        $r = \App\Services\Catalog\PhotoGiftShop::install($scope, $this->request->bool('home'), $user ? (int) $user['id'] : null);
+        $msg = __('templates.installed', ['n' => $r['created'], 'skipped' => $r['skipped']]);
+        if ($r['home'] !== null) {
+            $msg .= ' ' . __('templates.home_ready');
+        } elseif ($r['landing'] !== null) {
+            $msg .= ' ' . __('templates.landing_ready');
+        }
+        $this->flash('success', $msg);
+        return $this->redirect(route('admin.products.index') . '?status=inactive');
+    }
+
     public function createFromTemplate(): Response
     {
         $key = $this->request->str('template');

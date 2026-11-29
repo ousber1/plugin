@@ -373,6 +373,21 @@ les images » plusieurs fois s'il reste des images lourdes (traitement par lots)
 
 ---
 
+## 12 septies. Boutique « cadeaux photo » en un clic
+
+**Produits → Créer depuis un modèle**, carte du haut :
+1. Choisissez *Les 15 prioritaires* (conseillé pour démarrer), *Les 28 nouveaux produits* ou *Toute la
+   bibliothèque*. Les produits déjà présents ne sont pas recréés.
+2. Laissez cochée « Préparer la page d'accueil cadeaux photo » puis cliquez sur **Installer**.
+3. Vous arrivez sur la liste des produits masqués : pour chacun, ajoutez vos photos (maquettes), vérifiez prix,
+   coûts et délais, puis activez-le. Les nouvelles catégories (Coques, Magnets, Néons, Coffrets, Portraits,
+   Affiches) apparaissent dans le menu dès qu'elles contiennent un produit actif.
+4. **Apparence → Éditeur de pages** : ouvrez « Accueil — cadeaux photo » (ou « Boutique cadeaux photo » si vous
+   aviez déjà une page d'accueil — copiez-y les blocs voulus), remplacez les images du diaporama, puis **Publier**.
+
+Les prix sont indicatifs : adaptez-les à vos coûts. Les champs demandés au client (photo, prénoms, date, modèle de
+téléphone…) se modifient dans l'onglet *Cadeau & personnalisation* de chaque produit.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

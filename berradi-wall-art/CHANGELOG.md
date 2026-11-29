@@ -4,6 +4,31 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.8.0] — 2026-11-29
+
+### Added
+- **Photo-gift catalogue (28 new product templates)** following the shop plan:
+  - *Cadeaux photo*: acrylic photo keychain, double-sided metal keychain, phone case (brand / model / photo), mouse
+    pad, photo snow globe, photo magnets (packs of 4 / 9 / 12, one photo per magnet);
+  - *Art mural*: family portrait, couple line-art portrait, baby birth poster (name, date, time, weight, size, city),
+    pet portrait, family name canvas, wedding canvas, city map, star map (date + place), anime-style portrait, car poster;
+  - *Créations*: round LED photo lamp, music plaque with scannable code, wooden name plaque, acrylic photo block,
+    custom neon, 3D name decoration;
+  - *Coffrets*: anniversary, wedding, mother, graduation, baby and birthday gift boxes.
+  Each has French/Arabic texts, sizes with dimensions, personalisation fields (photo, text, date, list), price
+  breaks, "proof before production" where relevant, recipient / occasion tags and its category.
+- **7 categories**: Magnets photo, Coques personnalisées, Bureau & tapis de souris, Néons & créations lumineuses,
+  Coffrets cadeaux (under Cadeaux personnalisés), Portraits personnalisés and Affiches personnalisées (FR/AR).
+- **One-click set-up** (Produits → Créer depuis un modèle): install the 15 priority products, the 28 new products or
+  the whole library (46); products already in the catalogue are skipped. Products are created hidden, without
+  photos, with indicative prices.
+- **"Boutique cadeaux photo" home layout** in the page builder (slider, categories, products in tabs, "pour qui ?",
+  portrait / poster / box tiles, gift finder, steps, reviews, FAQ, newsletter), prepared as a draft — as the home
+  page if there is none, otherwise as a separate page so the current home page is never changed.
+
+### Database
+- No migration. Seeder `10_photo_gift_categories` adds the categories (idempotent).
+
 ## [1.7.3] — 2026-11-29
 
 ### Fixed

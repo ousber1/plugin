@@ -2618,4 +2618,43 @@ $t->test('v1.7.3: product without variants keeps its photo upload (the price scr
     $t->contains("querySelector('[data-price-box] [data-price]')", $js, 'price updates only touch the price');
 });
 
+$t->section('v1.8 photo-gift catalogue: one-click shop');
+$t->test('v1.8: install the priority catalogue from the admin (hidden products, categories, home layout draft), product pages work once activated', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $o->get('/admin/products/templates');
+    $t->equals(200, $o->status);
+    foreach (['Boutique « cadeaux photo » en un clic', 'Coque de téléphone personnalisée', 'Affiche de naissance', 'Portrait de famille illustré', 'Coffret anniversaire', 'Prioritaire'] as $s) {
+        $t->contains($s, $o->body);
+    }
+    $before = (int) $q6('SELECT COUNT(*) FROM products');
+    $o->post('/admin/products/templates/install', ['scope' => 'bogus'], '/admin/products/templates');
+    $t->equals(422, $o->status, 'unknown scope refused');
+    $o->post('/admin/products/templates/install', ['scope' => 'priority', 'home' => '1'], '/admin/products/templates');
+    $t->equals('/admin/products?status=inactive', $o->location());
+    $o->follow();
+    $t->contains('produits créés (masqués)', $o->body);
+    $after = (int) $q6('SELECT COUNT(*) FROM products');
+    $t->assert($after > $before, 'products created: ' . ($after - $before));
+    $t->equals(0, (int) $q6("SELECT COUNT(*) FROM products WHERE sku IN ('CASE-PHOTO','POSTER-BIRTH','PORTRAIT-FAMILY','BOX-BIRTHDAY') AND is_active = 1"), 'all hidden');
+    $t->equals(1, (int) $q6("SELECT COUNT(*) FROM categories WHERE slug = 'phone-cases'"));
+    $t->equals(1, (int) $q6("SELECT COUNT(*) FROM pages WHERE is_published = 0 AND (title = 'Boutique cadeaux photo' OR title = 'Accueil — cadeaux photo')"), 'home layout prepared as a draft');
+    $o->post('/admin/products/templates/install', ['scope' => 'priority'], '/admin/products/templates');
+    $t->equals($after, (int) $q6('SELECT COUNT(*) FROM products'), 'second install creates no duplicate');
+    $pdo5->exec("UPDATE products SET is_active = 1 WHERE sku IN ('CASE-PHOTO','POSTER-BIRTH','PORTRAIT-FAMILY','BOX-BIRTHDAY')");
+    $g = new Browser($base);
+    foreach (['CASE-PHOTO' => ['data-photo-input', '<select'], 'POSTER-BIRTH' => ['type="date"', 'data-photo-input'], 'PORTRAIT-FAMILY' => ['data-photo-input', 'data-wall-studio'], 'BOX-BIRTHDAY' => ['data-photo-input', '<textarea']] as $sku => $needles) {
+        $slug = (string) $q6("SELECT slug FROM products WHERE sku = '{$sku}'");
+        $g->get('/product/' . $slug);
+        $t->equals(200, $g->status, $sku);
+        foreach ($needles as $n) {
+            $t->contains($n, $g->body, $sku . ' shows ' . $n);
+        }
+    }
+    $g->get('/shop/category/phone-cases');
+    $t->equals(200, $g->status);
+    $t->contains('Coque de téléphone personnalisée', $g->body);
+    $g->get('/shop/category/phone-cases?lang=ar');
+    $t->equals(200, $g->status);
+    $pdo5->exec("UPDATE products SET is_active = 0 WHERE sku IN ('CASE-PHOTO','POSTER-BIRTH','PORTRAIT-FAMILY','BOX-BIRTHDAY')");
+});
+
 exit($t->finish());

@@ -97,6 +97,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->get('/products/create', [ProductController::class, 'create'])->name('products.create');
             $router->get('/products/templates', [\App\Controllers\Admin\ProductExtrasController::class, 'templates'])->name('products.templates');
             $router->post('/products/templates', [\App\Controllers\Admin\ProductExtrasController::class, 'createFromTemplate'])->name('products.templates.create');
+            $router->post('/products/templates/install', [\App\Controllers\Admin\ProductExtrasController::class, 'installCatalog'])->name('products.templates.install');
             $router->post('/products', [ProductController::class, 'store'])->name('products.store');
             $router->post('/products/bulk', [ProductController::class, 'bulk'])->name('products.bulk');
             $router->get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');

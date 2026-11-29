@@ -258,7 +258,7 @@ $t->test('seeders run and are idempotent', function (TestRunner $t) use ($migrat
     $migrator->seed();
     $t->equals($first, $counts(), 'second run changes nothing');
     $t->equals(7, $first[0], 'roles');
-    $t->equals(24, $first[7], 'categories');
+    $t->equals(31, $first[7], 'categories');
     $t->equals(0, (int) $db->value("SELECT COUNT(*) FROM payment_methods WHERE is_online = 1 AND is_active = 1"), 'online payments inactive by default');
 });
 
@@ -315,9 +315,9 @@ $t->test('query builder binds values safely', function (TestRunner $t) use ($db)
     $t->throws(fn () => $db->table('users')->orderBy('id; --')->get(), InvalidArgumentException::class);
     $t->throws(fn () => $db->table('users')->delete(), LogicException::class);
     $p = $db->table('categories')->orderBy('sort_order')->paginate(5, 2);
-    $t->equals(24, $p->total);
+    $t->equals(31, $p->total);
     $t->equals(5, count($p->items));
-    $t->equals(5, $p->lastPage());
+    $t->equals(7, $p->lastPage());
 });
 
 $t->section('Authentication & RBAC');
@@ -572,7 +572,7 @@ $t->test('demo catalogue removal deletes everything it created', function (TestR
     $t->equals(0, (int) $db->value("SELECT COUNT(*) FROM faqs"));
     $t->equals(0, (int) $db->value("SELECT COUNT(*) FROM translations WHERE entity_type IN ('product','collection','faq')"));
     $t->equals(0, (int) $db->value("SELECT COUNT(*) FROM categories WHERE image LIKE 'products/demo/%'"));
-    $t->equals(24, (int) $db->value("SELECT COUNT(*) FROM translations WHERE entity_type = 'category'"), 'seeded category translations kept');
+    $t->equals(31, (int) $db->value("SELECT COUNT(*) FROM translations WHERE entity_type = 'category'"), 'seeded category translations kept');
     $t->equals([], glob($tmpPublic . '/uploads/products/demo/*.jpg') ?: []);
     $t->equals(0, CatalogService::listing([], 60, 1)->total);
 });
@@ -2131,6 +2131,64 @@ $t->test('product data: rating breakdown from approved reviews only', function (
     $p = \App\Services\CatalogService::product($slug);
     $t->equals([5 => 2, 4 => 1, 3 => 0, 2 => 1, 1 => 0], $p['rating_breakdown'], 'unapproved review not counted');
     $db->query('DELETE FROM reviews WHERE product_id = ?', [$pid]);
+});
+
+$t->section('v1.8 photo-gift catalogue & one-click shop');
+$t->test('photo-gift catalogue: 28 consistent templates, categories FR/AR, priority & groups, one-click install idempotent, home layout', function (TestRunner $t) use ($db): void {
+    $C = \App\Services\Catalog\PhotoGiftCatalog::class;
+    $all = \App\Services\Catalog\ProductTemplates::all();
+    $new = $C::templates();
+    $t->equals(28, count($new), 'templates of the plan');
+    $skus = array_column($all, 'sku');
+    $t->equals(count($skus), count(array_unique($skus)), 'no duplicate SKU in the library');
+    $grouped = array_merge(...array_values($C::GROUPS));
+    $t->equals([], array_values(array_diff(array_keys($new), $grouped)), 'every new template is in a group');
+    $t->equals([], array_values(array_diff($C::PRIORITY, array_keys($all))), 'priority keys exist');
+    $t->equals(15, count($C::PRIORITY), '15 priority products');
+    foreach ($all as $key => $tpl) {
+        $t->equals($tpl['family'], \App\Services\Catalog\ProductFamily::of($tpl['type']), $key . ' family matches type');
+        $t->assert(!isset($new[$key]) || isset($C::TAGS[$key]), $key . ' tagged');
+    }
+    $C::ensureCategories();
+    $C::ensureCategories();
+    foreach (array_column($C::CATEGORIES, 0) as $slug) {
+        $t->equals(1, (int) $db->value('SELECT COUNT(*) FROM categories WHERE slug = ?', [$slug]), $slug . ' once');
+        $cid = (int) $db->value('SELECT id FROM categories WHERE slug = ?', [$slug]);
+        $t->assert((string) $db->value("SELECT value FROM translations WHERE entity_type = 'category' AND entity_id = ? AND locale = 'ar' AND field = 'name'", [$cid]) !== '', $slug . ' Arabic name');
+    }
+    $phone = $db->fetch("SELECT id, category_id, is_active FROM products WHERE sku = ? AND deleted_at IS NULL ORDER BY id LIMIT 1", [$new['phone_case_photo']['sku']]);
+    $t->assert($phone !== null && (int) $phone['is_active'] === 0, 'phone case created hidden by the library test');
+    $t->equals((int) $db->value("SELECT id FROM categories WHERE slug = 'phone-cases'"), (int) $phone['category_id'], 'in its category');
+    // install: everything already exists, nothing duplicated
+    $before = (int) $db->value('SELECT COUNT(*) FROM products');
+    $S = \App\Services\Catalog\PhotoGiftShop::class;
+    $r = $S::install('new', false, null);
+    $t->equals(0, $r['created'], 'existing SKUs skipped');
+    $t->equals(28, $r['skipped']);
+    $t->equals($before, (int) $db->value('SELECT COUNT(*) FROM products'));
+    $db->query('UPDATE products SET deleted_at = NOW() WHERE sku = ?', [$new['mug_ceramic']['sku'] ?? $all['mug_ceramic']['sku']]);
+    $r = $S::install('priority', true, null);
+    $t->equals(1, $r['created'], 'only the missing priority product is created');
+    $t->assert(($r['home'] === null) !== ($r['landing'] === null), 'either a new home draft or a separate page');
+    $land = \App\Services\PageBuilder\Pages::find((int) ($r['home'] ?? $r['landing']));
+    $r2 = $S::install('priority', true, null);
+    $t->equals(0, $r2['created'], 'second install: nothing new');
+    $t->equals(null, $r2['home'], 'existing home page never overwritten');
+    $t->assert($r2['landing'] !== null, 'layout prepared on a separate page instead');
+    $t->equals(0, (int) $land['is_published'], 'prepared as a draft');
+    $types = array_column(\App\Services\PageBuilder\Pages::draftLayout($land)['sections'], 'type');
+    foreach (['slider', 'categories', 'tabbed_products', 'recipients', 'gift_finder', 'reviews_carousel', 'newsletter'] as $ty) {
+        $t->assert(in_array($ty, $types, true), 'photo_gifts layout has ' . $ty);
+    }
+    $layout = \App\Services\PageBuilder\Layout::sanitize(\App\Services\PageBuilder\Pages::starter('photo_gifts'), 'home');
+    $t->equals(count($types), count($layout['sections']), 'starter passes the sanitizer');
+    foreach (['fr', 'ar'] as $loc) {
+        \App\Core\Translator::setLocale($loc);
+        $html = \App\Core\View::make('pagebuilder/render', ['layout' => $layout, 'context' => 'home', 'preview' => true]);
+        $t->contains('custom-portraits', $html, "links to the new categories ({$loc})");
+    }
+    \App\Core\Translator::setLocale('fr');
+    $t->equals('priority', in_array('bad', $S::SCOPES, true) ? 'bad' : 'priority');
 });
 
 $demo->remove();

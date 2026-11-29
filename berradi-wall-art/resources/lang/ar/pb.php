@@ -433,4 +433,6 @@ return [
     'finder_budget' => 'الميزانية',
     'finder_any_budget' => 'كل الميزانيات',
     'finder_up_to' => 'حتى :amount',
+    'starter_photo_gifts' => 'متجر الهدايا بالصور',
+    'starter_photo_gifts_text' => 'عرض شرائح، فئات، منتجات في تبويبات، لمن؟، باحث الهدايا، مراحل، آراء، أسئلة.',
 ];

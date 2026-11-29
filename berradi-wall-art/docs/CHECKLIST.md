@@ -281,6 +281,15 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v1.8: photo-gift catalogue & one-click shop ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 28 new templates: unique SKUs, family = type, groups, tags, categories FR/AR; every template creates a complete hidden product | ✅ | integration |
+| One-click install: priority / new / all, unknown scope refused, existing products (and their "-2" copies) skipped | ✅ | integration + HTTP |
+| Home layout prepared as a draft; an existing home page is never overwritten (separate page) | ✅ | integration + HTTP |
+| Product pages once activated: phone case list, birth date, wall portrait upload + "Sur mon mur", box message; category pages FR/AR | ✅ | HTTP + Playwright |
+
 ## v1.7: wall preview for wall art, one-step product creation, page styles, optimisation ✅
 
 | Item | Status | Verified by |
