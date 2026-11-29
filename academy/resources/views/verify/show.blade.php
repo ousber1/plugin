@@ -29,8 +29,23 @@
                 @if ($result['issued_on'])<dt>{{ __('تاريخ الإصدار') }}</dt><dd>{{ $result['issued_on']->translatedFormat('j F Y') }}</dd>@endif
                 @if ($result['public_note'])<dt>{{ __('ملاحظة') }}</dt><dd dir="auto">{{ $result['public_note'] }}</dd>@endif
             </dl>
+            @if ($pdf)
+                <button class="btn btn--primary" type="button" data-cert-pdf data-error="{{ __('تعذّر إنشاء الملف. حاول من متصفح آخر.') }}" style="margin-top:12px"><x-icon name="download" size="18"/> {{ __('تحميل الشهادة PDF') }}</button>
+            @endif
         </div>
     @endif
     <p style="text-align:center;margin-top:20px"><a class="btn btn--outline" href="{{ route('verify.index') }}">{{ __('تحقّق من رمز آخر') }}</a></p>
 </div>
 @endsection
+@if ($pdf ?? null)
+@push('head')
+<link rel="stylesheet" href="{{ asset('css/cert.css') }}?v={{ filemtime(public_path('css/cert.css')) }}">
+@endpush
+@push('scripts')
+<script src="{{ asset('js/vendor/html-to-image.js') }}?v=1.11.11" defer></script>
+<script src="{{ asset('js/vendor/jspdf.umd.min.js') }}?v=2.5.2" defer></script>
+<script src="{{ asset('js/cert-core.js') }}?v={{ filemtime(public_path('js/cert-core.js')) }}" defer></script>
+<script src="{{ asset('js/cert-pdf.js') }}?v={{ filemtime(public_path('js/cert-pdf.js')) }}" defer></script>
+<script>document.addEventListener('DOMContentLoaded', function () { var s = @json($pdf); window.CertPdf.bind([s], s.file); });</script>
+@endpush
+@endif

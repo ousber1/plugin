@@ -7,13 +7,23 @@ use Illuminate\Support\Str;
 
 class IssuedCertificate extends Model
 {
-    protected $fillable = ['code', 'certificate_request_id', 'user_id', 'course_id', 'holder_name', 'course_title', 'issued_on', 'public_note', 'created_by'];
+    protected $fillable = ['code', 'certificate_request_id', 'user_id', 'course_id', 'holder_name', 'course_title', 'issued_on', 'public_note', 'created_by', 'city', 'phone', 'gender', 'duration', 'lang', 'cert_type', 'template'];
 
     protected $casts = ['issued_on' => 'date', 'revoked_at' => 'datetime'];
 
     public function request()
     {
         return $this->belongsTo(CertificateRequest::class, 'certificate_request_id');
+    }
+
+    public function course()
+    {
+        return $this->belongsTo(Course::class);
+    }
+
+    public function creator()
+    {
+        return $this->belongsTo(User::class, 'created_by');
     }
 
     public function isRevoked(): bool

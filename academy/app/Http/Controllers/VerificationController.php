@@ -41,7 +41,14 @@ class VerificationController extends Controller
             ];
         }
 
-        return response()->view('verify.show', ['code' => $code, 'result' => $public], $certificate ? 200 : 404)
+        // Optional: the holder can download the PDF (never contains city/phone).
+        $pdf = null;
+        if ($certificate && ! $certificate->isRevoked() && \App\Support\CertStudio::get()['publicPdf']
+            && $public['holder_name'] !== null && $public['course_title'] !== null) {
+            $pdf = \App\Support\CertStudio::state($certificate);
+        }
+
+        return response()->view('verify.show', ['code' => $code, 'result' => $public, 'pdf' => $pdf], $certificate ? 200 : 404)
             ->header('X-Robots-Tag', 'noindex');
     }
 }

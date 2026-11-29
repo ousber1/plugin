@@ -3,6 +3,7 @@
 @section('description', $tool->tr('description'))
 @push('head')
 <link rel="stylesheet" href="{{ asset('css/tools.css') }}?v={{ filemtime(public_path('css/tools.css')) }}">
+<link rel="stylesheet" href="{{ asset('css/cert.css') }}?v={{ filemtime(public_path('css/cert.css')) }}">
 @endpush
 @section('content')
 <div class="container no-print">
@@ -20,5 +21,6 @@
 @endsection
 @push('scripts')
 <script src="{{ asset('js/tools/engine.js') }}?v={{ filemtime(public_path('js/tools/engine.js')) }}" defer></script>
+<script src="{{ asset('js/cert-core.js') }}?v={{ filemtime(public_path('js/cert-core.js')) }}" defer></script>
 <script src="{{ asset('js/tools/cert.js') }}?v={{ filemtime(public_path('js/tools/cert.js')) }}" defer></script>
 @endpush

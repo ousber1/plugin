@@ -43,6 +43,8 @@ class Audit
             'system.optimized' => 'تحسين الموقع',
             'theme.applied' => 'تطبيق ثيم',
             'order.created' => 'طلب جديد في المتجر',
+            'certificate.updated' => 'تعديل بيانات شهادة',
+            'certificate.exported' => 'تصدير سجل الشهادات (Excel)',
             'order.receipt_uploaded' => 'رفع وصل دفع',
             'center.created' => 'إضافة مركز',
             'center.updated' => 'تعديل مركز',

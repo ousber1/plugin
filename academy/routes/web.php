@@ -240,8 +240,13 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(fun
 
         Route::get('certificates', [A\IssuedCertificateController::class, 'index'])->name('certificates.index');
         Route::get('certificates/create', [A\IssuedCertificateController::class, 'create'])->name('certificates.create');
+        Route::get('certificates/studio', [A\CertificateStudioController::class, 'edit'])->name('certificates.studio');
+        Route::put('certificates/studio', [A\CertificateStudioController::class, 'update'])->name('certificates.studio.update');
+        Route::get('certificates/export', [A\IssuedCertificateController::class, 'export'])->name('certificates.export');
+        Route::get('certificates/pdf', [A\IssuedCertificateController::class, 'pdf'])->name('certificates.pdf');
         Route::post('certificates', [A\IssuedCertificateController::class, 'store'])->name('certificates.store');
         Route::get('certificates/{certificate}', [A\IssuedCertificateController::class, 'show'])->name('certificates.show');
+        Route::put('certificates/{certificate}', [A\IssuedCertificateController::class, 'update'])->name('certificates.update');
         Route::post('certificates/{certificate}/revoke', [A\IssuedCertificateController::class, 'revoke'])->name('certificates.revoke');
         Route::post('certificates/{certificate}/restore', [A\IssuedCertificateController::class, 'restore'])->name('certificates.restore');
         Route::get('certificates/{certificate}/qr.svg', [A\IssuedCertificateController::class, 'qr'])->name('certificates.qr');
