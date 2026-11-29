@@ -2420,4 +2420,77 @@ $t->test('new blocks on a published page: tabs, columns, timeline, pricing, marq
     $o->post('/admin/pages/' . $id . '/delete', [], '/admin/pages');
 });
 
+$t->section('v1.6 structural themes, professional product page, more blocks');
+$t->test('product page: gallery, savings, stock / made-to-order, delivery dates, buy now → checkout, reviews summary', function (TestRunner $t) use ($base, $simpleProduct): void {
+    $slug = $simpleProduct();
+    $g = new Browser($base);
+    $g->get('/product/' . $slug);
+    $t->equals(200, $g->status);
+    if (str_contains($g->body, 'data-main-image')) {
+        $t->contains('data-lightbox-open', $g->body, 'photos open in a light box');
+    }
+    foreach (['data-lightbox-images=', 'pdp-facts', 'data-stock-line', 'Livraison estimée', 'data-buy-now', 'name="buy_now"', 'data-saving'] as $needle) {
+        $t->contains($needle, $g->body);
+    }
+    $t->contains('id="tab-desc"', $g->body, 'classic theme: details in tabs');
+    preg_match('/name="product_id" value="(\d+)"/', $g->body, $p);
+    preg_match('/name="variant_id" value="(\d+)"/', $g->body, $v);
+    $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1', 'buy_now' => '1'], '/product/' . $slug);
+    $t->equals('/checkout', $g->location(), 'buy now goes straight to checkout');
+    $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1'], '/product/' . $slug);
+    $t->equals('/cart', $g->location(), 'add to cart still goes to the cart');
+});
+$t->test('structural themes: header, cards, product layout, accordion details, footer on the shop', function (TestRunner $t) use ($o, $base, $simpleProduct): void {
+    $slug = $simpleProduct();
+    $o->post('/admin/appearance/theme', ['preset' => 'artisan'], '/admin/appearance/theme');
+    $g = new Browser($base);
+    $g->get('/product/' . $slug);
+    foreach (['hdr-classic', 'card-marketplace', 'pdp-thumbs_left', 'layout-thumbs_left'] as $c) {
+        $t->contains($c, $g->body);
+    }
+    $t->contains('pdp-accordion', $g->body, 'artisan: details beside the buy button');
+    $t->assert(!str_contains($g->body, 'id="tab-desc"'), 'no tabs in accordion mode');
+    $t->contains('pdp-reviews-section', $g->body);
+    $o->post('/admin/appearance/theme', ['preset' => 'luxe', 'product' => 'grid', 'header' => 'compact', 'footer_layout' => 'minimal', 'card' => 'nope'], '/admin/appearance/theme');
+    $o->follow();
+    $t->contains('is-invalid', $o->body . (str_contains($o->body, 'alert-danger') ? 'is-invalid' : ''), 'unknown layout refused');
+    $o->post('/admin/appearance/theme', ['preset' => 'luxe', 'product' => 'grid', 'header' => 'compact', 'footer_layout' => 'minimal'], '/admin/appearance/theme');
+    $g->get('/');
+    foreach (['theme-luxe', 'hdr-compact', 'ftr-minimal', 'data-search-toggle'] as $c) {
+        $t->contains($c, $g->body);
+    }
+    $o->get('/admin/appearance/theme');
+    $t->contains('Mise en page', $o->body);
+    $t->contains('tc-layout', $o->body, 'layout preview on each theme card');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1'], '/admin/appearance/theme');
+    $g->get('/');
+    $t->contains('hdr-classic', $g->body);
+});
+$t->test('v1.6 blocks on a published page: slider, product tabs, comparison, gift finder, collections, reviews carousel', function (TestRunner $t) use ($o, $base): void {
+    $o->post('/admin/pages', ['kind' => 'landing', 'title' => 'Blocs v16', 'slug' => 'blocs-v16', 'starter' => 'blank'], '/admin/pages/new?kind=landing');
+    $id = (int) preg_replace('#\D#', '', $o->location());
+    $o->get('/admin/pages/' . $id . '/edit');
+    $sections = [
+        ['id' => 'bslide0001', 'type' => 'slider'],
+        ['id' => 'bptabs0001', 'type' => 'tabbed_products'],
+        ['id' => 'bcompa0001', 'type' => 'comparison'],
+        ['id' => 'bfind00001', 'type' => 'gift_finder'],
+        ['id' => 'bcoll00001', 'type' => 'collections'],
+        ['id' => 'brevca0001', 'type' => 'reviews_carousel', 'data' => ['min_rating' => 1]],
+        ['id' => 'bhots00001', 'type' => 'hotspots'],
+    ];
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => $sections]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false);
+    $g = new Browser($base);
+    $g->get('/p/blocs-v16');
+    $t->equals(200, $g->status);
+    foreach (['data-pb-slides', 'Personnalisez votre cadeau', 'pb-ptabs', 'product-card', 'pb-compare', 'bi-check-circle-fill', 'pb-finder-form', 'name="occasion"', 'Jusqu’à 200,00 DH'] as $needle) {
+        $t->contains($needle, $g->body);
+    }
+    $t->assert(!str_contains($g->body, 'pb-hotspots'), 'empty "shop the look" hidden from visitors');
+    $g->get('/shop?for=maman&max=200');
+    $t->equals(200, $g->status, 'gift finder target works');
+    $o->post('/admin/pages/' . $id . '/delete', [], '/admin/pages');
+});
+
 exit($t->finish());

@@ -212,3 +212,21 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .widget-icon { width: 42px; height: 42px; border-radius: 10px; flex: 0 0 42px; background: #f4eee2; color: #a98b52; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
 .popup-stats { color: #6f6a62; }
 .popup-thumb { width: 64px; height: 42px; object-fit: cover; border-radius: 6px; }
+.tc-layout { display: flex; flex-direction: column; gap: 4px; padding: .55rem .8rem; background: #f8f7f4; border-top: 1px solid #f0ece4; }
+.tcl-header { display: flex; align-items: center; gap: 4px; height: 12px; }
+.tcl-header i { flex: 1; height: 5px; background: #d9d3c7; border-radius: 3px; }
+.tcl-header b { width: 26px; height: 9px; background: #171717; border-radius: 2px; }
+.tcl-header.is-classic b { order: -1; } .tcl-header.is-compact { height: 8px; } .tcl-header.is-compact b { width: 18px; height: 6px; order: -1; }
+.tcl-body { display: grid; grid-template-columns: 1.2fr 1fr; gap: 5px; height: 46px; }
+.tcl-gal { display: grid; gap: 3px; grid-template-columns: 1fr; grid-template-rows: 1fr 6px; }
+.tcl-gal i { background: #e3dccd; border-radius: 2px; }
+.tcl-gal i:nth-child(n+2) { display: none; }
+.tcl-body.is-classic .tcl-gal i:nth-child(2) { display: block; }
+.tcl-body.is-thumbs_left .tcl-gal { grid-template-columns: 8px 1fr; grid-template-rows: 1fr; }
+.tcl-body.is-thumbs_left .tcl-gal i:nth-child(2) { display: block; order: -1; }
+.tcl-body.is-grid .tcl-gal { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.tcl-body.is-grid .tcl-gal i { display: block; } .tcl-body.is-grid .tcl-gal i:first-child { grid-column: span 2; }
+.tcl-info { display: flex; flex-direction: column; gap: 4px; padding-top: 2px; }
+.tcl-info i { height: 5px; background: #d9d3c7; border-radius: 3px; } .tcl-info i:first-child { width: 80%; height: 7px; background: #b9b2a5; } .tcl-info i:last-child { width: 60%; height: 10px; background: #c6a66b; margin-top: auto; }
+.tc-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .3rem; }
+.tc-chips span { font-size: .64rem; background: #f4eee2; color: #6f5a32; padding: 1px 6px; border-radius: 8px; }

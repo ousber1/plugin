@@ -356,6 +356,86 @@ final class Blocks
             ]],
         ];
 
+        // ---------------- v1.6 blocks
+        $defs += [
+            'slider' => ['group' => 'layout', 'icon' => 'bi-collection-play', 'ctx' => $any, 'fields' => [
+                $f('height', 'select', ['options' => ['s', 'm', 'l', 'screen'], 'default' => 'l']),
+                $f('overlay', 'range', ['min' => 0, 'max' => 90, 'step' => 5, 'default' => 35]),
+                $f('autoplay', 'toggle', ['default' => true]),
+                $f('interval', 'range', ['min' => 3, 'max' => 12, 'step' => 1, 'default' => 6]),
+                $f('items', 'items', ['max' => 6, 'fields' => [
+                    $f('image', 'image'),
+                    $f('mobile_image', 'image'),
+                    $f('eyebrow', 'text', ['t' => true, 'max' => 80]),
+                    $f('title', 'text', ['t' => true, 'max' => 160]),
+                    $f('text', 'textarea', ['t' => true, 'max' => 300]),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                ], 'default' => [
+                    ['eyebrow' => $T('Nouveau', 'جديد'), 'title' => $T('Tableaux d’atelier', 'لوحات الورشة'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/wall-art'],
+                    ['eyebrow' => $T('Cadeaux', 'هدايا'), 'title' => $T('Personnalisez votre cadeau', 'خصّص هديتك'), 'button' => $T('Personnaliser', 'خصّص'), 'url' => '/personalized-gifts'],
+                ]]),
+            ], 'style' => ['width' => 'full', 'pt' => '0', 'pb' => '0', 'text' => 'light']],
+            'hotspots' => ['group' => 'shop', 'icon' => 'bi-bullseye', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Shoppez l’ambiance', 'تسوّق الأجواء')]),
+                $f('image', 'image'),
+                $f('items', 'items', ['max' => 8, 'fields' => [
+                    $f('x', 'range', ['min' => 0, 'max' => 100, 'step' => 1, 'default' => 50]),
+                    $f('y', 'range', ['min' => 0, 'max' => 100, 'step' => 1, 'default' => 50]),
+                    $f('product_ids', 'products', ['max' => 1]),
+                ]]),
+            ]],
+            'tabbed_products' => ['group' => 'shop', 'icon' => 'bi-ui-radios-grid', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Nos produits', 'منتجاتنا')]),
+                $f('count', 'range', ['min' => 2, 'max' => 12, 'step' => 1, 'default' => 8]),
+                $f('columns', 'select', ['options' => ['2', '3', '4', '5'], 'default' => '4']),
+                $f('items', 'items', ['max' => 6, 'fields' => [
+                    $f('label', 'text', ['t' => true, 'max' => 60]),
+                    $f('source', 'select', ['options' => ['best_seller', 'new', 'promo', 'family', 'category'], 'default' => 'best_seller']),
+                    $f('family', 'select', ['options' => ['wall', 'gift', 'laser'], 'default' => 'gift']),
+                    $f('category_id', 'category'),
+                ], 'default' => [
+                    ['label' => $T('Meilleures ventes', 'الأكثر مبيعاً'), 'source' => 'best_seller'],
+                    ['label' => $T('Nouveautés', 'الجديد'), 'source' => 'new'],
+                    ['label' => $T('Cadeaux', 'هدايا'), 'source' => 'family', 'family' => 'gift'],
+                ]]),
+            ]],
+            'reviews_carousel' => ['group' => 'shop', 'icon' => 'bi-chat-square-quote', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Ce que disent nos clients', 'ماذا يقول عملاؤنا')]),
+                $f('count', 'range', ['min' => 3, 'max' => 15, 'step' => 1, 'default' => 9]),
+                $f('min_rating', 'range', ['min' => 1, 'max' => 5, 'step' => 1, 'default' => 4]),
+            ], 'style' => ['bg' => 'cream', 'align' => 'center']],
+            'collections' => ['group' => 'shop', 'icon' => 'bi-collection', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Nos collections', 'مجموعاتنا')]),
+                $f('count', 'range', ['min' => 2, 'max' => 8, 'step' => 1, 'default' => 4]),
+            ]],
+            'mosaic' => ['group' => 'media', 'icon' => 'bi-grid-3x2-gap', 'ctx' => $any, 'fields' => [
+                $f('big_side', 'select', ['options' => ['start', 'end'], 'default' => 'start']),
+                $f('items', 'items', ['max' => 5, 'fields' => [
+                    $f('image', 'image'),
+                    $f('title', 'text', ['t' => true, 'max' => 100]),
+                    $f('url', 'url'),
+                ]]),
+            ]],
+            'comparison' => ['group' => 'marketing', 'icon' => 'bi-table', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Quel support choisir ?', 'أي حامل تختار؟')]),
+                $f('headers', 'text', ['t' => true, 'max' => 300, 'help' => 'pipe', 'default' => $T('Toile | Cadre | Poster', 'قماش | إطار | ملصق')]),
+                $f('items', 'items', ['max' => 15, 'fields' => [
+                    $f('feature', 'text', ['t' => true, 'max' => 120]),
+                    $f('values', 'text', ['t' => true, 'max' => 300, 'help' => 'pipe']),
+                ], 'default' => [
+                    ['feature' => $T('Prêt à accrocher', 'جاهز للتعليق'), 'values' => $T('oui | oui | non', 'نعم | نعم | لا')],
+                    ['feature' => $T('Verre de protection', 'زجاج حماية'), 'values' => $T('non | oui | non', 'لا | نعم | لا')],
+                ]]),
+            ], 'style' => ['width' => 'narrow']],
+            'gift_finder' => ['group' => 'shop', 'icon' => 'bi-search-heart', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Trouvez le cadeau parfait', 'اعثر على الهدية المثالية')]),
+                $f('text', 'textarea', ['t' => true, 'max' => 300, 'default' => $T('Pour qui, quelle occasion, quel budget : on vous montre les idées qui correspondent.', 'لمن، أي مناسبة، أي ميزانية: نعرض لك الأفكار المناسبة.')]),
+                $f('budgets', 'text', ['max' => 60, 'help' => 'budgets', 'default' => '100, 200, 400']),
+                $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Voir les idées', 'شاهد الأفكار')]),
+            ], 'style' => ['bg' => 'cream', 'align' => 'center']],
+        ];
+
         // ---------------- native sections (the existing, data-driven parts of the site)
         $home = ['hero' => 'bi-stars', 'trust' => 'bi-shield-check', 'universes' => 'bi-diagram-3', 'gifts' => 'bi-gift',
             'custom' => 'bi-camera', 'collections' => 'bi-collection', 'best' => 'bi-trophy', 'offers' => 'bi-percent',

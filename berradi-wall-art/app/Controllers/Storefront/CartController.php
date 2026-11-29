@@ -70,6 +70,10 @@ final class CartController extends Controller
                 }
             }
         }
+        // "Buy now": straight to checkout with this product in the cart
+        if ($result['ok'] && $this->request->bool('buy_now') && !$this->request->isAjax() && app()->router()->has('checkout.index')) {
+            return $this->redirectRoute('checkout.index');
+        }
         return $this->done($result, __('cart.added'));
     }
 

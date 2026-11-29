@@ -4,6 +4,35 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.6.0] — 2026-11-29
+
+Themes now change the structure of the shop, a professional product page, and 8 more page-builder blocks.
+No database change (just upload the files; *Maintenance → Update* is still recommended to clear caches).
+
+### Themes = layouts, not only colours (*Apparence → Thème → Mise en page*)
+- **Header**: classic (logo + large search), centred logo, or compact with the search behind an icon.
+- **Product cards**: classic, button on the image, framed cards, marketplace (rounded photo, two-line title,
+  rating first), minimal gallery.
+- **Product page**: large photo + thumbnails, thumbnails on the side, or photo grid with the details beside.
+- **Product details**: tabs under the page, or accordion next to the buy button.
+- **Footer**: columns, centred, or minimal. **Spacing**: compact, normal, airy.
+- Each of the 8 themes has its own combination (e.g. Atelier artisan: marketplace cards, side thumbnails,
+  accordion; Luxe: centred logo, cards with button on the image, photo grid); every option can be changed.
+  Theme cards show a small layout preview.
+
+### Professional product page
+- Gallery with arrows, counter, swipe on phones, hover zoom on photos, full-screen light box (keyboard, swipe).
+- Badges on the photo (sale, new, best seller, personalisable).
+- "You save X DH (−Y %)" that follows the chosen option.
+- Real stock status (in stock / only N left / out of stock) or "made to order (N days)".
+- Estimated delivery dates (production time + shipping delay), free-shipping threshold, WhatsApp question link.
+- **Buy now** button (straight to checkout) next to Add to cart.
+- Customer reviews with average and 5 → 1 star breakdown (approved, verified reviews only).
+
+### Page builder: 8 new blocks (59 on a landing page in total)
+- Slideshow, shop the look (photo with product points), products in tabs, reviews carousel, collections,
+  photo mosaic, comparison table, gift finder (recipient + occasion + budget → filtered shop).
+
 ## [1.5.0] — 2026-11-29
 
 Themes, popups, widgets and 16 more page-builder blocks. Database update: migration `000014` (popups)

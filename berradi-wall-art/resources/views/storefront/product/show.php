@@ -35,6 +35,8 @@ $variantJson = array_map(fn ($v) => [
     'frame' => (string) ($v['frame_id'] ?? ''),
     'frameColor' => $v['frame_color'],
     'cents' => \App\Helpers\Money::toCents((string) $v['effective_price']),
+    'regularCents' => \App\Helpers\Money::toCents((string) $v['regular_price']),
+    'stock' => (int) ($p['track_stock'] ?? 0) === 1 ? min((int) $p['stock_quantity'], (int) $v['stock_quantity']) : null,
     'o1' => (string) ($v['option1'] ?? ''),
     'o2' => (string) ($v['option2'] ?? ''),
     'width' => (float) $v['width_cm'],

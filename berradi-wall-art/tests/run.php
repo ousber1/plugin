@@ -2076,7 +2076,7 @@ $t->test('popups: page targeting, never on checkout pages, priority, dates, coup
 $t->test('every block (old and new) renders without error, in French and Arabic, live and in preview', function (TestRunner $t): void {
     $L = \App\Services\PageBuilder\Layout::class;
     $types = array_keys(array_filter(\App\Services\PageBuilder\Blocks::all(), fn ($d) => in_array('landing', $d['ctx'], true)));
-    $t->assert(count($types) >= 51, 'blocks available on landing pages: ' . count($types));
+    $t->assert(count($types) >= 59, 'blocks available on landing pages: ' . count($types));
     $layout = ['sections' => array_map(fn ($ty) => $L::newSection($ty), $types)];
     $layout = $L::sanitize($layout, 'landing');
     $t->equals(count($types), count($layout['sections']), 'defaults pass the sanitizer');
@@ -2093,6 +2093,44 @@ $t->test('every block (old and new) renders without error, in French and Arabic,
     $t->contains('pb-tabs', $html);
     $t->contains('pb-timeline', $html);
     $t->contains('Livraison partout au Maroc', $html, 'default texts filled in');
+});
+
+$t->section('v1.6 structural themes, product page, more blocks');
+$t->test('themes change the structure: every preset has valid layouts, body classes follow, invalid layout ignored', function (TestRunner $t): void {
+    $T = \App\Services\Theme::class;
+    $seen = [];
+    foreach ($T::PRESETS as $key => $preset) {
+        foreach ($T::LAYOUT as $field => $opts) {
+            $t->assert(in_array($preset[$field] ?? '', $opts, true), "{$key}.{$field}");
+            $seen[$field][$preset[$field]] = true;
+        }
+    }
+    foreach ($T::LAYOUT as $field => $opts) {
+        $t->equals(count($opts), count($seen[$field]), "every {$field} option is used by at least one theme");
+    }
+    \App\Services\SettingsService::set('theme_preset', 'luxe', 'theme', 'string');
+    \App\Services\SettingsService::set('theme_product', 'thumbs_left', 'theme', 'string');
+    \App\Services\SettingsService::set('theme_header', 'sideways', 'theme', 'string');
+    $T::forget();
+    $cls = $T::bodyClass();
+    foreach (['theme-luxe', 'hdr-centered', 'card-overlay', 'pdp-thumbs_left', 'ftr-centered', 'space-airy'] as $c) {
+        $t->contains($c, $cls);
+    }
+    foreach (['theme_preset', 'theme_product', 'theme_header'] as $k) {
+        \App\Services\SettingsService::set($k, '', 'theme', 'string');
+    }
+    $T::forget();
+});
+$t->test('product data: rating breakdown from approved reviews only', function (TestRunner $t) use ($db): void {
+    $slug = (string) $db->value("SELECT slug FROM products WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1");
+    $pid = (int) $db->value('SELECT id FROM products WHERE slug = ?', [$slug]);
+    $db->query('DELETE FROM reviews WHERE product_id = ?', [$pid]);
+    foreach ([[5, 1], [5, 1], [4, 1], [2, 1], [1, 0]] as [$rating, $ok]) {
+        $db->insert('reviews', ['product_id' => $pid, 'author_name' => 'Client', 'rating' => $rating, 'body' => 'Très bien', 'is_approved' => $ok]);
+    }
+    $p = \App\Services\CatalogService::product($slug);
+    $t->equals([5 => 2, 4 => 1, 3 => 0, 2 => 1, 1 => 0], $p['rating_breakdown'], 'unapproved review not counted');
+    $db->query('DELETE FROM reviews WHERE product_id = ?', [$pid]);
 });
 
 $demo->remove();

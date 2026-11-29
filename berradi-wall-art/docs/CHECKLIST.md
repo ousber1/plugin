@@ -270,3 +270,13 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Popup UI: opens on its trigger, Escape closes, not shown again within its frequency, newsletter form readable | ✅ | Playwright |
 | Widgets: on / off, WhatsApp side and label, sticky cart (not on builder-only products), share links, payments, recently viewed, free-shipping bar, unsafe social link refused | ✅ | HTTP |
 | 16 new blocks render (FR / AR, live / preview), no third-party frame before a click, no overflow at 1440 / 390 px | ✅ | integration + HTTP + Playwright |
+
+## v1.6: structural themes, professional product page, 8 more blocks ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Every theme has valid layout options (header, cards, product page, details, footer, spacing); every option used by at least one theme; invalid values refused / ignored | ✅ | integration + HTTP |
+| Layouts applied: body classes, compact header search toggle, accordion vs tabs, footer variants; admin layout preview | ✅ | HTTP + Playwright (8 themes, 1440 / 390 px, no overflow) |
+| Product page: gallery arrows / counter / light box / keyboard, savings, stock or made-to-order, delivery dates, buy now → /checkout (add to cart still → /cart) | ✅ | HTTP + Playwright |
+| Rating breakdown counts approved reviews only | ✅ | integration |
+| 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |

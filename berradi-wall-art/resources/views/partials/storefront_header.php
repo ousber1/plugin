@@ -59,6 +59,9 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
                 </form>
             <?php endif; ?>
             <div class="header-actions">
+                <?php if ($router->has('shop.index')): ?>
+                    <button type="button" class="header-action search-toggle" data-search-toggle aria-expanded="false" aria-label="<?= e(__('shop.search')) ?>"><i class="bi bi-search"></i><span><?= e(__('shop.search')) ?></span></button>
+                <?php endif; ?>
                 <?php if ($customer): ?>
                     <a class="header-action" href="<?= e(route('customer.account')) ?>"><i class="bi bi-person-circle"></i><span><?= e($customer['first_name']) ?></span></a>
                 <?php elseif ($router->has('customer.login')): ?>

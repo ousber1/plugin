@@ -27,14 +27,42 @@ $accentContrast = Theme::contrast($current['accent'], $current['bg']);
                                 </span>
                                 <span class="tc-cards"><?php for ($i = 0; $i < 3; $i++): ?><span style="border-radius:<?= e(Theme::CARDS[$t['cards']][1]) ?>;background:<?= e(Theme::mix($t['accent'], '#ffffff', .8)) ?>"></span><?php endfor; ?></span>
                             </span>
+                            <span class="tc-layout" aria-hidden="true">
+                                <span class="tcl-header is-<?= e($t['header']) ?>"><i></i><b></b><i></i></span>
+                                <span class="tcl-body is-<?= e($t['product']) ?>"><span class="tcl-gal"><i></i><i></i><i></i></span><span class="tcl-info"><i></i><i></i><i></i></span></span>
+                            </span>
                             <span class="tc-meta">
                                 <strong><?= e(__('appearance.preset_' . $key)) ?></strong>
                                 <small><?= e(__('appearance.preset_' . $key . '_text')) ?></small>
                                 <small class="text-muted-bwa"><?= e($fonts[0] . ($fonts[2] !== $fonts[0] ? ' · ' . $fonts[2] : '')) ?></small>
+                                <span class="tc-chips">
+                                    <span><?= e(__('appearance.lo_header_' . $t['header'])) ?></span>
+                                    <span><?= e(__('appearance.lo_card_' . $t['card'])) ?></span>
+                                    <span><?= e(__('appearance.lo_product_' . $t['product'])) ?></span>
+                                </span>
                             </span>
                             <a class="tc-preview-link" href="<?= e(url('/') . '?theme_preview=' . $key) ?>" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i><?= e(__('appearance.preview')) ?></a>
                             <?php if ($saved === $key): ?><span class="tc-current"><i class="bi bi-check-circle-fill"></i> <?= e(__('appearance.current')) ?></span><?php endif; ?>
                         </label>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card mb-4">
+        <div class="card-body">
+            <h2 class="h6 mb-1"><i class="bi bi-layout-wtf me-1"></i><?= e(__('appearance.layout_title')) ?></h2>
+            <p class="small text-muted-bwa"><?= e(__('appearance.layout_help')) ?></p>
+            <div class="row g-3">
+                <?php foreach (Theme::LAYOUT as $k => $opts): ?>
+                    <div class="col-sm-6 col-lg-4">
+                        <label class="form-label small" for="th-<?= $k ?>"><?= e(__('appearance.l_' . $k)) ?></label>
+                        <select class="form-select form-select-sm" id="th-<?= $k ?>" name="<?= $k ?>">
+                            <option value=""><?= e(__('appearance.follow_theme')) ?> (<?= e(__('appearance.lo_' . $k . '_' . Theme::PRESETS[$saved][$k])) ?>)</option>
+                            <?php foreach ($opts as $ov): ?><option value="<?= e($ov) ?>" <?= $val($k) === $ov ? 'selected' : '' ?>><?= e(__('appearance.lo_' . $k . '_' . $ov)) ?></option><?php endforeach; ?>
+                        </select>
+                        <div class="form-text"><?= e(__('appearance.lh_' . $k)) ?></div>
                     </div>
                 <?php endforeach; ?>
             </div>

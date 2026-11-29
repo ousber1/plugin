@@ -329,6 +329,12 @@ final class CatalogService
              FROM reviews WHERE product_id = ? AND is_approved = 1 ORDER BY created_at DESC LIMIT 20',
             [(int) $product['id']]
         );
+        // rating breakdown (5 → 1 stars) of the approved reviews
+        $product['rating_breakdown'] = array_fill_keys([5, 4, 3, 2, 1], 0);
+        foreach ($db->fetchAll('SELECT rating, COUNT(*) AS n FROM reviews WHERE product_id = ? AND is_approved = 1 GROUP BY rating', [(int) $product['id']]) as $r) {
+            $k = max(1, min(5, (int) $r['rating']));
+            $product['rating_breakdown'][$k] += (int) $r['n'];
+        }
         return $product;
     }
 

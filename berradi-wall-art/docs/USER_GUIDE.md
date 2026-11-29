@@ -330,6 +330,26 @@ carte (chargée au clic), produit vedette, vus récemment.
 
 ---
 
+## 12 quinquies. Mise en page des thèmes et fiche produit professionnelle
+
+**Apparence → Thème → Mise en page** : en plus des couleurs, chaque thème choisit la structure du site —
+en-tête (classique, logo centré, compact), cartes produit (classique, bouton sur l'image, encadrées,
+marketplace, minimal), fiche produit (grande photo + vignettes, vignettes à gauche, grille de photos), détails
+(onglets ou accordéon à côté du bouton d'achat), pied de page (colonnes, centré, minimal) et espacement. Chaque
+réglage peut être changé indépendamment ; « Selon le thème » garde le choix du thème.
+
+**Fiche produit** : galerie avec flèches, zoom au survol, plein écran ; badges ; « Vous économisez » ; état du
+stock réel (ou « fabriqué à la commande ») ; dates de livraison estimées calculées à partir du délai de
+fabrication du produit et des délais de livraison (Paramètres) ; bouton **Acheter maintenant** qui mène
+directement à la commande ; avis avec la répartition des notes. Ajoutez plusieurs photos à vos produits pour
+profiter de la galerie.
+
+**Nouveaux blocs** : diaporama, shoppez le look (placez des points sur une photo et reliez-les à vos produits),
+produits en onglets, carrousel d'avis, collections, mosaïque photos, tableau comparatif (colonnes séparées par
+« | », « oui » / « non » deviennent des icônes), trouveur de cadeaux (pour qui + occasion + budget).
+
+---
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).
