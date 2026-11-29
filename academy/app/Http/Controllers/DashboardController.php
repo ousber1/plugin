@@ -30,7 +30,7 @@ class DashboardController extends Controller
             'requests' => $user->certificateRequests()->with('course')->latest()->get(),
             'bookmarks' => $user->bookmarks()->with('lesson.course')->latest()->limit(8)->get()->filter(fn ($b) => $b->lesson?->course),
             'wishlist' => $user->wishlist()->published()->withCardData()->get(),
-            'orders' => Settings::feature('store') ? Order::where('user_id', $user->id)->with('product')->latest()->get() : collect(),
+            'orders' => Order::where('user_id', $user->id)->with(['product', 'items'])->latest()->limit(6)->get(),
         ]);
     }
 }

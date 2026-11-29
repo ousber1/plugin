@@ -95,6 +95,7 @@ class StoreTest extends TestCase
         $this->assertSame([], session('cart', []));
 
         $this->get(route('store.order', $order))->assertOk()->assertSee('230780000000000000000011')->assertSee('ارفع وصل الدفع');
+        $this->get(route('dashboard'))->assertOk()->assertSee('Medel Try-On'); // store enabled + cart order
         $this->get(route('store.download', [$order, $order->items[0]]))->assertForbidden();
         $this->post(route('store.receipt', $order), ['receipt' => UploadedFile::fake()->image('r.jpg')])->assertSessionHas('success');
         $this->assertSame('review', $order->fresh()->status);

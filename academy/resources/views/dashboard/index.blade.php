@@ -97,10 +97,12 @@
 
             @if ($orders->isNotEmpty())
                 <section class="card card--pad">
-                    <h2 class="card__title row" style="gap:8px"><x-icon name="store"/> {{ __('طلبات المتجر') }}</h2>
+                    <h2 class="card__title row" style="gap:8px"><x-icon name="store"/> {{ __('طلباتي') }}</h2>
                     @foreach ($orders as $o)
-                        <a class="row row--between small" style="padding:8px 0" href="{{ route('store.order', $o) }}"><span dir="auto">{{ $o->product->tr('title') }}</span><span class="badge">{{ $o->statusLabel() }}</span></a>
+                        @php $title = $o->items->pluck('title')->filter()->implode('، ') ?: ($o->product?->tr('title') ?: $o->reference); @endphp
+                        <a class="row row--between small" style="padding:8px 0;gap:8px" href="{{ route('store.order', $o) }}"><span dir="auto">{{ \Illuminate\Support\Str::limit($title, 60) }}</span><span class="badge badge--{{ $o->statusColor() }}">{{ $o->statusLabel() }}</span></a>
                     @endforeach
+                    <a class="small" href="{{ route('store.account') }}">{{ __('كل طلباتي ومشترياتي') }}</a>
                 </section>
             @endif
         </div>

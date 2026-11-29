@@ -77,12 +77,15 @@ class PaidCourseTest extends TestCase
         $this->assertSame($course->id, $order->items[0]->course_id);
         $this->assertSame(29900, $order->amount_cents);
         $this->assertFalse($student->fresh()->isEnrolledIn($course));
+        $this->get(route('dashboard'))->assertOk()->assertSee('بانتظار الدفع');
 
         $this->actingAs($this->admin())->put(route('admin.orders.update', $order), ['status' => 'paid'])->assertSessionHas('success');
         $this->assertTrue($student->fresh()->isEnrolledIn($course));
 
         $this->actingAs($student->fresh())->get(route('learn.show', [$course, $lesson]))->assertOk();
         $this->get(route('store.order', $order))->assertSee('ابدأ الدورة');
+        // Learning dashboard lists cart orders (no single product) without errors.
+        $this->get(route('dashboard'))->assertOk()->assertSee('طلباتي')->assertSee('دورة التسويق الرقمي');
         $this->get(route('store.account'))->assertSee('دوراتي المشتراة')->assertSee('دورة التسويق الرقمي');
         $this->get(route('courses.show', $course))->assertSee('تابع التعلم');
         $this->post(route('certificates.request', $course))->assertRedirect();
