@@ -89,6 +89,7 @@ $router->post('/contact', [PageController::class, 'sendContact'])->middleware('t
 $router->get('/faq', [PageController::class, 'faq'])->name('page.faq');
 $router->get('/terms', [PageController::class, 'terms'])->name('page.terms');
 $router->get('/p/{slug}', [PageController::class, 'landing'])->name('page.landing');
+$router->post('/popup/{id}/{event}', [\App\Controllers\Storefront\PopupController::class, 'event'])->middleware('throttle:60,1')->name('popup.event');
 
 // newsletter
 $router->post('/newsletter', [NewsletterController::class, 'subscribe'])->middleware('throttle:10,10')->name('newsletter.subscribe');

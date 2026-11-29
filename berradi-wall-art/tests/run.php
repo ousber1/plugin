@@ -1998,6 +1998,103 @@ $t->test('pages: home once, draft → publish → revision → restore; product 
     $P::forget();
 });
 
+$t->section('v1.5 themes, popups, widgets, more blocks');
+$t->test('themes: every preset is complete, readable (contrast), only allowed fonts; customisation validated', function (TestRunner $t) use ($db): void {
+    $T = \App\Services\Theme::class;
+    foreach ($T::PRESETS as $key => $preset) {
+        foreach (['accent', 'primary', 'bg', 'text', 'muted', 'line', 'fonts', 'font_ar', 'buttons', 'cards', 'nav', 'footer', 'caps'] as $k) {
+            $t->assert(isset($preset[$k]), "{$key}.{$k}");
+        }
+        $t->assert($T::contrast($preset['text'], $preset['bg']) >= 4.5, "{$key}: body text readable on the background");
+        $t->assert($T::contrast('#ffffff', $preset['primary']) >= 4.5, "{$key}: white text readable on the dark colour (menu, buttons)");
+        $t->assert($T::contrast($preset['muted'], $preset['bg']) >= 4.5, "{$key}: muted text readable");
+        $css = $T::css($preset + ['key' => $key]);
+        $t->contains('--bwa-gold:' . $preset['accent'], $css);
+        $t->contains('--bwa-black:' . $preset['primary'], $css);
+        $onAccent = $T::onAccent($preset['accent'], $preset['primary']);
+        $t->assert($T::contrast($onAccent, $preset['accent']) >= 3, "{$key}: button text readable on the accent colour");
+        $url = $T::fontsUrl($preset + ['key' => $key]);
+        $t->assert(str_starts_with($url, 'https://fonts.googleapis.com/css2?family='), 'Google Fonts only');
+    }
+    $t->equals('#ffffff', $T::mix('#000000', '#ffffff', 1));
+    $t->equals('#808080', $T::mix('#000000', '#ffffff', .5));
+    $t->equals(21.0, round($T::contrast('#000000', '#ffffff'), 1));
+    \App\Services\SettingsService::set('theme_preset', 'artisan', 'theme', 'string');
+    \App\Services\SettingsService::set('theme_accent', '#123456', 'theme', 'string');
+    \App\Services\SettingsService::set('theme_buttons', 'evil;}', 'theme', 'string');
+    $T::forget();
+    $cur = $T::current();
+    $t->equals('artisan', $cur['key']);
+    $t->equals('#123456', $cur['accent'], 'custom colour applied');
+    $t->equals('pill', $cur['buttons'], 'invalid stored value ignored (preset value kept)');
+    $t->contains('theme-artisan', $T::bodyClass());
+    $t->assert(!str_contains($T::css(), 'evil'), 'nothing unchecked reaches the CSS');
+    foreach (['theme_preset', 'theme_accent', 'theme_buttons'] as $k) {
+        \App\Services\SettingsService::set($k, '', 'theme', 'string');
+    }
+    $T::forget();
+    $t->equals('classic', $T::current()['key']);
+});
+$t->test('popups: page targeting, never on checkout pages, priority, dates, coupon only when valid, Arabic, counters', function (TestRunner $t) use ($db): void {
+    $P = \App\Services\Marketing\Popups::class;
+    $t->equals('home', $P::pageType('/'));
+    $t->equals('product', $P::pageType('/product/mug'));
+    $t->equals('shop', $P::pageType('/personalized-gifts'));
+    $t->equals('landing', $P::pageType('/p/promo'));
+    foreach (['/cart', '/checkout', '/checkout/pay', '/account/orders', '/admin', '/order/BWA-1'] as $x) {
+        $t->assert($P::excluded($x), $x . ' excluded');
+    }
+    $t->assert(!$P::excluded('/cartes'), 'only whole path segments');
+    $db->query('DELETE FROM popups');
+    $coupon = $db->insert('coupons', ['code' => 'POPUP15', 'discount_type' => 'percent', 'discount_value' => 15, 'is_active' => 1]);
+    $mk = fn (array $v) => $db->insert('popups', $v + ['name' => 'x', 'is_active' => 1, 'kind' => 'promo', 'layout' => 'modal', 'trigger_type' => 'delay', 'pages' => 'all']);
+    $low = $mk(['priority' => 1, 'title' => 'Bas']);
+    $high = $mk(['priority' => 5, 'title' => 'Haut', 'title_ar' => 'عالٍ', 'coupon_id' => $coupon]);
+    $bar = $mk(['layout' => 'bar_bottom', 'title' => 'Barre', 'pages' => 'product']);
+    $mk(['priority' => 99, 'title' => 'Futur', 'starts_at' => date('Y-m-d H:i:s', time() + 86400)]);
+    $mk(['priority' => 99, 'title' => 'Fini', 'ends_at' => date('Y-m-d H:i:s', time() - 60)]);
+    $mk(['priority' => 98, 'title' => 'Inactif', 'is_active' => 0]);
+    $mk(['priority' => 97, 'title' => 'Fête', 'pages' => 'custom', 'page_path' => '/p/fete']);
+    $home = $P::forPage('/', 'fr');
+    $t->equals(['Haut'], array_column($home, 'title'), 'one window, the highest priority one, within its dates');
+    $t->equals('POPUP15', $home[0]['coupon']);
+    $t->equals('عالٍ', $P::forPage('/', 'ar')[0]['title'], 'Arabic text');
+    $t->equals(['Haut', 'Barre'], array_column($P::forPage('/product/mug', 'fr'), 'title'), 'window + bar on product pages');
+    $t->equals(['Fête'], array_column($P::forPage('/p/fete-des-meres', 'fr'), 'title'), 'custom address');
+    $t->equals([], $P::forPage('/checkout', 'fr'));
+    $db->update('coupons', ['is_active' => 0], ['id' => $coupon]);
+    $t->equals('', $P::forPage('/', 'fr')[0]['coupon'], 'inactive coupon never advertised');
+    $t->assert($P::record($high, 'view'));
+    $t->assert($P::record($high, 'click'));
+    $t->assert(!$P::record($high, 'hack'));
+    $t->equals(['views' => 1, 'clicks' => 1], array_map('intval', $db->fetch('SELECT views, clicks FROM popups WHERE id = ?', [$high])));
+    $db->update('popups', ['is_active' => 0], ['id' => $low]);
+    $t->assert(!$P::record($low, 'view'), 'inactive popup not counted');
+    $db->query('DELETE FROM popups');
+    $db->delete('coupons', ['id' => $coupon]);
+});
+$t->test('every block (old and new) renders without error, in French and Arabic, live and in preview', function (TestRunner $t): void {
+    $L = \App\Services\PageBuilder\Layout::class;
+    $types = array_keys(array_filter(\App\Services\PageBuilder\Blocks::all(), fn ($d) => in_array('landing', $d['ctx'], true)));
+    $t->assert(count($types) >= 51, 'blocks available on landing pages: ' . count($types));
+    $layout = ['sections' => array_map(fn ($ty) => $L::newSection($ty), $types)];
+    $layout = $L::sanitize($layout, 'landing');
+    $t->equals(count($types), count($layout['sections']), 'defaults pass the sanitizer');
+    foreach (['fr', 'ar'] as $loc) {
+        \App\Core\Translator::setLocale($loc);
+        foreach ([false, true] as $preview) {
+            $html = \App\Core\View::make('pagebuilder/render', ['layout' => $layout, 'context' => 'landing', 'preview' => $preview]);
+            $t->assert(strlen($html) > 1000, "rendered ({$loc}, " . ($preview ? 'preview' : 'live') . ')');
+        }
+    }
+    \App\Core\Translator::setLocale('fr');
+    $html = \App\Core\View::make('pagebuilder/render', ['layout' => $layout, 'context' => 'landing', 'preview' => false]);
+    $t->contains('pb-marquee', $html);
+    $t->contains('pb-tabs', $html);
+    $t->contains('pb-timeline', $html);
+    $t->contains('Livraison partout au Maroc', $html, 'default texts filled in');
+});
+
 $demo->remove();
 
 exit($t->finish());

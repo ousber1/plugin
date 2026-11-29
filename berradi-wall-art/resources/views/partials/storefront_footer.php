@@ -4,11 +4,7 @@ $email = (string) setting('company_email', '');
 $phone = (string) setting('company_phone', '');
 $address = trim((string) setting('company_address', '') . ' ' . (string) setting('company_city', ''));
 $wa = whatsapp_link(null, __('common.whatsapp_greeting'));
-$socials = array_filter([
-    'instagram' => (string) setting('social_instagram', ''),
-    'facebook' => (string) setting('social_facebook', ''),
-    'tiktok' => (string) setting('social_tiktok', ''),
-]);
+$socials = \App\Core\App::instance()->isInstalled() ? \App\Services\Marketing\Widgets::socials() : [];
 ?>
 <footer class="site-footer pt-5 mt-auto">
     <div class="container py-4">
@@ -72,6 +68,4 @@ $socials = array_filter([
         </div>
     </div>
 </footer>
-<?php if ($wa !== ''): ?>
-    <a class="whatsapp-fab" href="<?= e($wa) ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
-<?php endif; ?>
+<?= $this->insert('partials/site_widgets', ['pagePreview' => $pagePreview ?? false]) ?>

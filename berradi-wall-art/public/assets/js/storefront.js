@@ -391,3 +391,148 @@
         });
     }
 })();
+
+/* v1.5 widgets & popups: back to top, sticky add-to-cart, copy link, before / after, map on click, marketing popups. */
+(function () {
+    'use strict';
+    var store = {
+        get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+        set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* private mode */ } },
+        sget: function (k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } },
+        sset: function (k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* private mode */ } }
+    };
+    var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+
+    // back to top
+    var top = document.querySelector('[data-back-to-top]');
+    if (top) {
+        var onScroll = function () { top.hidden = window.scrollY < 600; };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+        top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
+    }
+
+    // sticky add-to-cart (phones): shown once the real button is out of view; uses the real form
+    var sticky = document.querySelector('[data-sticky-cart]');
+    var buy = document.querySelector('[data-product-form] [data-buy]');
+    if (sticky && buy && 'IntersectionObserver' in window) {
+        new IntersectionObserver(function (entries) {
+            sticky.hidden = entries[0].isIntersecting || entries[0].boundingClientRect.top > 0;
+        }).observe(buy);
+        sticky.querySelector('[data-sticky-buy]').addEventListener('click', function () {
+            buy.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (!buy.disabled) buy.click();
+        });
+        var price = document.querySelector('[data-price]');
+        var out = sticky.querySelector('[data-sticky-price]');
+        if (price && out && 'MutationObserver' in window) {
+            new MutationObserver(function () { out.textContent = price.textContent; }).observe(price, { childList: true, characterData: true, subtree: true });
+        }
+    }
+
+    // copy product link
+    document.querySelectorAll('[data-copy-link]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            if (!navigator.clipboard) return;
+            navigator.clipboard.writeText(b.getAttribute('data-copy-link')).then(function () {
+                b.classList.add('copied');
+                setTimeout(function () { b.classList.remove('copied'); }, 1500);
+            }, function () {});
+        });
+    });
+
+    // before / after
+    document.querySelectorAll('[data-pb-ba]').forEach(function (box) {
+        var range = box.querySelector('input[type=range]');
+        range.addEventListener('input', function () { box.style.setProperty('--pos', range.value + '%'); });
+    });
+
+    // Google map, loaded on click only
+    document.querySelectorAll('[data-pb-map]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var src = btn.getAttribute('data-pb-map');
+            if (!/^https:\/\/www\.google\.com\/maps\?/.test(src)) return;
+            var f = document.createElement('iframe');
+            f.src = src;
+            f.title = btn.getAttribute('data-title') || 'map';
+            f.loading = 'lazy';
+            f.referrerPolicy = 'no-referrer-when-downgrade';
+            btn.replaceWith(f);
+        });
+    });
+
+    // ---------------------------------------------------------------- popups
+    if (document.body.classList.contains('pb-preview')) return;
+    var mobile = window.matchMedia('(max-width: 767.98px)').matches;
+    var openModal = null;
+    var send = function (el, event) {
+        var url = el.getAttribute('data-event-url') + '/' + event;
+        try {
+            fetch(url, { method: 'POST', credentials: 'same-origin', keepalive: true, headers: { 'X-CSRF-Token': csrf, Accept: 'application/json' } });
+        } catch (e) { /* ignore */ }
+    };
+    document.querySelectorAll('.bwa-popup[data-popup]').forEach(function (el) {
+        var cfg;
+        try { cfg = JSON.parse(el.getAttribute('data-popup')); } catch (e) { return; }
+        if ((cfg.device === 'mobile' && !mobile) || (cfg.device === 'desktop' && mobile)) return;
+        var key = 'bwa-popup-' + cfg.id + '-' + cfg.v;
+        var seen = store.get(key);
+        if (cfg.frequency === 'once' && seen) return;
+        if (cfg.frequency === 'days' && seen && Date.now() - parseInt(seen, 10) < cfg.days * 86400000) return;
+        if (cfg.frequency === 'session' && store.sget(key)) return;
+        var shown = false;
+        var lastFocus = null;
+        var isModal = el.classList.contains('is-modal');
+        var close = function () {
+            el.classList.remove('is-open');
+            setTimeout(function () { el.hidden = true; }, 250);
+            if (isModal) { openModal = null; document.body.classList.remove('popup-open'); if (lastFocus) lastFocus.focus(); }
+            send(el, 'close');
+        };
+        var show = function () {
+            if (shown || (isModal && openModal)) return;
+            shown = true;
+            store.set(key, String(Date.now()));
+            store.sset(key, '1');
+            lastFocus = document.activeElement;
+            el.hidden = false;
+            requestAnimationFrame(function () { el.classList.add('is-open'); });
+            if (isModal) {
+                openModal = el;
+                document.body.classList.add('popup-open');
+                var first = el.querySelector('.bwa-popup-close');
+                if (first) first.focus();
+            }
+            send(el, 'view');
+        };
+        el.querySelectorAll('[data-popup-close]').forEach(function (b) { b.addEventListener('click', close); });
+        el.querySelectorAll('[data-popup-click]').forEach(function (b) { b.addEventListener('click', function () { send(el, 'click'); }); });
+        el.addEventListener('keydown', function (e) {
+            if (e.key === 'Escape') close();
+            if (e.key === 'Tab' && isModal) {
+                var f = el.querySelectorAll('a[href], button:not([disabled]), input, textarea, select');
+                if (!f.length) return;
+                var a = f[0], z = f[f.length - 1];
+                if (e.shiftKey && document.activeElement === a) { e.preventDefault(); z.focus(); }
+                else if (!e.shiftKey && document.activeElement === z) { e.preventDefault(); a.focus(); }
+            }
+        });
+        switch (cfg.trigger) {
+            case 'load': show(); break;
+            case 'delay': setTimeout(show, Math.max(0, cfg.value) * 1000); break;
+            case 'scroll':
+                var onS = function () {
+                    var h = document.documentElement.scrollHeight - window.innerHeight;
+                    if (h <= 0 || window.scrollY / h * 100 >= Math.min(100, cfg.value)) { window.removeEventListener('scroll', onS); show(); }
+                };
+                window.addEventListener('scroll', onS, { passive: true });
+                break;
+            case 'exit':
+                if (mobile) { setTimeout(show, 20000); break; } // no mouse on phones: after 20 s instead
+                document.addEventListener('mouseout', function onOut(e) {
+                    if (!e.relatedTarget && e.clientY <= 0) { document.removeEventListener('mouseout', onOut); show(); }
+                });
+                break;
+        }
+    });
+})();

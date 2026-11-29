@@ -26,7 +26,7 @@ final class Layout
         $types = match ($context) {
             'home' => ['home_hero', 'home_trust', 'home_universes', 'home_gifts', 'home_custom', 'home_collections', 'home_best',
                 'home_offers', 'home_new', 'home_categories', 'home_how', 'home_reviews', 'home_gallery', 'home_faq', 'home_newsletter'],
-            'product' => ['product_main', 'product_tabs', 'product_studio', 'product_related'],
+            'product' => ['product_main', 'product_tabs', 'product_studio', 'product_related', 'product_recent'],
             default => ['heading', 'text'],
         };
         return ['v' => 1, 'sections' => array_map(fn ($t) => self::newSection($t), $types)];

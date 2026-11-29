@@ -254,6 +254,21 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/content-announcements', [ContentController::class, 'announcements'])->name('content.announcements');
         });
         $router->group(['middleware' => ['can:pages.manage']], function ($router): void {
+            $ap = \App\Controllers\Admin\AppearanceController::class;
+            $router->get('/appearance/theme', [$ap, 'theme'])->name('appearance.theme');
+            $router->post('/appearance/theme', [$ap, 'saveTheme'])->name('appearance.theme.save');
+            $router->get('/appearance/widgets', [$ap, 'widgets'])->name('appearance.widgets');
+            $router->post('/appearance/widgets', [$ap, 'saveWidgets'])->name('appearance.widgets.save');
+        });
+        $router->group(['middleware' => ['can:marketing.manage']], function ($router): void {
+            $ap = \App\Controllers\Admin\AppearanceController::class;
+            $router->get('/popups', [$ap, 'popups'])->name('appearance.popups');
+            $router->post('/popups', [$ap, 'savePopup'])->name('appearance.popups.store');
+            $router->post('/popups/{id}', [$ap, 'savePopup'])->name('appearance.popups.update');
+            $router->post('/popups/{id}/delete', [$ap, 'deletePopup'])->name('appearance.popups.destroy');
+            $router->post('/popups/{id}/reset', [$ap, 'resetPopupStats'])->name('appearance.popups.reset');
+        });
+        $router->group(['middleware' => ['can:pages.manage']], function ($router): void {
             $pb = \App\Controllers\Admin\PageBuilderController::class;
             $router->get('/pages', [$pb, 'index'])->name('pages.index');
             $router->get('/pages/new', [$pb, 'create'])->name('pages.create');

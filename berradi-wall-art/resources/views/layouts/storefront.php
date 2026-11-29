@@ -1,17 +1,17 @@
 <!doctype html>
 <html lang="<?= e(locale()) ?>" dir="<?= e(is_rtl() ? 'rtl' : 'ltr') ?>">
 <head>
-    <?= $this->insert('partials/head', ['seo' => $seo ?? null, 'title' => $title ?? '', 'metaDescription' => $metaDescription ?? null, 'noindex' => $noindex ?? false]) ?>
+    <?= $this->insert('partials/head', ['seo' => $seo ?? null, 'title' => $title ?? '', 'metaDescription' => $metaDescription ?? null, 'noindex' => $noindex ?? false, 'storefront' => true]) ?>
     <?= $this->section('head') ?>
 </head>
-<body class="d-flex flex-column min-vh-100<?= !empty($pagePreview) ? ' pb-preview' : '' ?>">
+<body class="d-flex flex-column min-vh-100 <?= e(\App\Core\App::instance()->isInstalled() ? \App\Services\Theme::bodyClass() : '') ?><?= !empty($pagePreview) ? ' pb-preview' : '' ?>">
     <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main"><?= e(__('common.skip_to_content')) ?></a>
     <?= $this->insert('partials/storefront_header') ?>
     <?= $this->insert('partials/alerts') ?>
     <main id="main" class="flex-grow-1">
         <?= $this->section('content') ?>
     </main>
-    <?= $this->insert('partials/storefront_footer') ?>
+    <?= $this->insert('partials/storefront_footer', ['pagePreview' => $pagePreview ?? false]) ?>
     <?php $tracking = empty($pagePreview) ? \App\Services\Tracking\TrackingService::pageConfig() : null; // never track the staff preview ?>
     <?php if ($tracking !== null): ?>
         <script type="application/json" id="bwa-tracking"><?= json_encode($tracking, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>

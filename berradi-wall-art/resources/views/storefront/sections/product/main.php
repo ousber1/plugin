@@ -137,6 +137,22 @@
                         <li><i class="bi bi-cash-coin"></i><?= e(__('product.trust_cod')) ?></li>
                         <li><i class="bi bi-brush"></i><?= e(__('product.trust_handmade')) ?></li>
                     </ul>
+                    <?php if (\App\Services\Marketing\Widgets::on('trust_payments')): $payMethods = \App\Services\Payments\PaymentRegistry::available(); ?>
+                        <?php if ($payMethods !== []): ?>
+                            <div class="trust-payments mb-3"><span class="small text-muted-bwa"><i class="bi bi-shield-lock me-1"></i><?= e(__('widgets.secure_payment')) ?></span>
+                                <div class="d-flex flex-wrap gap-1 mt-1"><?php foreach ($payMethods as $pm): ?><span class="chip-sm"><?= e((string) ($pm['label'] ?? $pm['name'] ?? '')) ?></span><?php endforeach; ?></div>
+                            </div>
+                        <?php endif; ?>
+                    <?php endif; ?>
+                    <?php if (\App\Services\Marketing\Widgets::on('share')): $shareUrl = absolute_url('product/' . $p['slug']); ?>
+                        <div class="share-row mb-3" aria-label="<?= e(__('widgets.share')) ?>">
+                            <span class="small text-muted-bwa me-1"><?= e(__('widgets.share')) ?></span>
+                            <a href="<?= e('https://wa.me/?text=' . rawurlencode($p['title'] . ' ' . $shareUrl)) ?>" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="bi bi-whatsapp"></i></a>
+                            <a href="<?= e('https://www.facebook.com/sharer/sharer.php?u=' . rawurlencode($shareUrl)) ?>" target="_blank" rel="noopener" aria-label="Facebook"><i class="bi bi-facebook"></i></a>
+                            <a href="<?= e('https://pinterest.com/pin/create/button/?url=' . rawurlencode($shareUrl) . '&description=' . rawurlencode((string) $p['title'])) ?>" target="_blank" rel="noopener" aria-label="Pinterest"><i class="bi bi-pinterest"></i></a>
+                            <button type="button" data-copy-link="<?= e($shareUrl) ?>" aria-label="<?= e(__('widgets.copy_link')) ?>" title="<?= e(__('widgets.copy_link')) ?>"><i class="bi bi-link-45deg"></i></button>
+                        </div>
+                    <?php endif; ?>
                     <p class="small text-muted-bwa mb-0"><?= e(__('product.sku')) ?>: <span data-sku><?= e($default['sku'] ?? $p['sku']) ?></span></p>
                 </div>
             </div>

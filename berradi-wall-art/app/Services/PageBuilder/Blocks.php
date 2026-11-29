@@ -22,7 +22,8 @@ final class Blocks
         'printer', 'lightning-charge', 'scissors', 'box-seam', 'clock', 'calendar-heart', 'chat-dots', 'whatsapp', 'telephone',
         'envelope', 'geo-alt', 'house-heart', 'people', 'person-check', 'emoji-smile', 'hand-thumbs-up', 'patch-check',
         'credit-card', 'tag', 'percent', 'rocket-takeoff', 'tree', 'flower1', 'moon-stars', 'cup-hot', 'building', 'briefcase',
-        'magic', 'stars', 'arrow-repeat', 'recycle', 'check2-circle',
+        'magic', 'stars', 'arrow-repeat', 'recycle', 'check2-circle', 'bag-heart', 'lightning-charge', 'hourglass-split', 'trophy',
+        'shield-lock', 'chat-heart', 'brightness-high', 'globe2', 'instagram', 'facebook',
     ];
 
     /** @var array<string,array<string,mixed>>|null */
@@ -212,6 +213,149 @@ final class Blocks
             ], 'style' => ['align' => 'center']],
         ];
 
+        // ---------------- v1.5 blocks
+        $defs += [
+            'tabs' => ['group' => 'layout', 'icon' => 'bi-segmented-nav', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('look', 'select', ['options' => ['underline', 'pills'], 'default' => 'pills']),
+                $f('items', 'items', ['max' => 8, 'fields' => [
+                    $f('title', 'text', ['t' => true, 'max' => 80]),
+                    $f('body', 'rich', ['t' => true, 'max' => 4000]),
+                ], 'default' => [
+                    ['title' => $T('Matériaux', 'المواد'), 'body' => $T('Décrivez vos matériaux et finitions.', 'صف موادك وتشطيباتك.')],
+                    ['title' => $T('Livraison', 'التوصيل'), 'body' => $T('Délais et zones de livraison.', 'مدة ومناطق التوصيل.')],
+                ]]),
+            ], 'style' => ['width' => 'narrow']],
+            'columns' => ['group' => 'layout', 'icon' => 'bi-layout-three-columns', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '3']),
+                $f('items', 'items', ['max' => 8, 'fields' => [
+                    $f('image', 'image'),
+                    $f('title', 'text', ['t' => true, 'max' => 120]),
+                    $f('text', 'rich', ['t' => true, 'max' => 2000]),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                ], 'default' => [
+                    ['title' => $T('Colonne 1', 'العمود 1'), 'text' => $T('Votre texte.', 'نصك.')],
+                    ['title' => $T('Colonne 2', 'العمود 2'), 'text' => $T('Votre texte.', 'نصك.')],
+                    ['title' => $T('Colonne 3', 'العمود 3'), 'text' => $T('Votre texte.', 'نصك.')],
+                ]]),
+            ]],
+            'icon_list' => ['group' => 'layout', 'icon' => 'bi-list-check', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('direction', 'select', ['options' => ['vertical', 'horizontal'], 'default' => 'vertical']),
+                $f('items', 'items', ['max' => 16, 'fields' => [
+                    $f('icon', 'icon', ['default' => 'check2-circle']),
+                    $f('text', 'text', ['t' => true, 'max' => 160]),
+                    $f('url', 'url'),
+                ], 'default' => [
+                    ['icon' => 'check2-circle', 'text' => $T('Fabriqué dans notre atelier', 'مصنوع في ورشتنا')],
+                    ['icon' => 'check2-circle', 'text' => $T('Maquette avant production', 'نموذج قبل الإنتاج')],
+                    ['icon' => 'check2-circle', 'text' => $T('Paiement à la livraison', 'الدفع عند الاستلام')],
+                ]]),
+            ]],
+            'quote' => ['group' => 'layout', 'icon' => 'bi-quote', 'ctx' => $any, 'fields' => [
+                $f('text', 'textarea', ['t' => true, 'max' => 600, 'default' => $T('Chaque pièce raconte une histoire : la vôtre.', 'كل قطعة تحكي قصة: قصتك.')]),
+                $f('author', 'text', ['max' => 80]),
+                $f('role', 'text', ['t' => true, 'max' => 120]),
+                $f('image', 'image'),
+            ], 'style' => ['align' => 'center', 'width' => 'narrow']],
+            'notice' => ['group' => 'marketing', 'icon' => 'bi-info-circle', 'ctx' => $any, 'fields' => [
+                $f('look', 'select', ['options' => ['info', 'success', 'warning', 'offer'], 'default' => 'info']),
+                $f('icon', 'icon', ['default' => 'truck']),
+                $f('text', 'rich', ['t' => true, 'max' => 600, 'default' => $T('**Livraison offerte** dès 500 DH d’achat.', '**توصيل مجاني** ابتداءً من 500 درهم.')]),
+            ], 'style' => ['pt' => 's', 'pb' => 's']],
+            'marquee' => ['group' => 'marketing', 'icon' => 'bi-arrow-left-right', 'ctx' => $any, 'fields' => [
+                $f('speed', 'select', ['options' => ['slow', 'normal', 'fast'], 'default' => 'normal']),
+                $f('items', 'items', ['max' => 10, 'fields' => [
+                    $f('icon', 'icon', ['default' => 'stars']),
+                    $f('text', 'text', ['t' => true, 'max' => 100]),
+                ], 'default' => [
+                    ['icon' => 'truck', 'text' => $T('Livraison partout au Maroc', 'توصيل لكل المغرب')],
+                    ['icon' => 'cash-coin', 'text' => $T('Paiement à la livraison', 'الدفع عند الاستلام')],
+                    ['icon' => 'gift', 'text' => $T('Cadeaux personnalisés', 'هدايا مخصصة')],
+                ]]),
+            ], 'style' => ['bg' => 'dark', 'text' => 'light', 'width' => 'full', 'pt' => 's', 'pb' => 's']],
+            'promo_tiles' => ['group' => 'marketing', 'icon' => 'bi-grid-1x2-fill', 'ctx' => $any, 'fields' => [
+                $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '3']),
+                $f('height', 'select', ['options' => ['s', 'm', 'l'], 'default' => 'm']),
+                $f('items', 'items', ['max' => 8, 'fields' => [
+                    $f('image', 'image'),
+                    $f('eyebrow', 'text', ['t' => true, 'max' => 60]),
+                    $f('title', 'text', ['t' => true, 'max' => 120]),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                ], 'default' => [
+                    ['title' => $T('Tableaux', 'لوحات'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/wall-art'],
+                    ['title' => $T('Cadeaux personnalisés', 'هدايا مخصصة'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/personalized-gifts'],
+                    ['title' => $T('Gravure laser', 'نقش بالليزر'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/laser-engraving'],
+                ]]),
+            ]],
+            'pricing' => ['group' => 'marketing', 'icon' => 'bi-tags-fill', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('items', 'items', ['max' => 4, 'fields' => [
+                    $f('name', 'text', ['t' => true, 'max' => 80]),
+                    $f('price', 'text', ['max' => 30]),
+                    $f('period', 'text', ['t' => true, 'max' => 40]),
+                    $f('features', 'textarea', ['t' => true, 'max' => 1200, 'help' => 'one_per_line']),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                    $f('featured', 'toggle', ['default' => false]),
+                ]]),
+            ], 'style' => ['align' => 'center']],
+            'timeline' => ['group' => 'marketing', 'icon' => 'bi-signpost-split', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('items', 'items', ['max' => 12, 'fields' => [
+                    $f('label', 'text', ['t' => true, 'max' => 40]),
+                    $f('title', 'text', ['t' => true, 'max' => 120]),
+                    $f('text', 'textarea', ['t' => true, 'max' => 500]),
+                ], 'default' => [
+                    ['label' => $T('1', '1'), 'title' => $T('Vous choisissez', 'تختار'), 'text' => $T('Produit, taille et personnalisation.', 'المنتج والمقاس والتخصيص.')],
+                    ['label' => $T('2', '2'), 'title' => $T('Nous préparons', 'نحضّر'), 'text' => $T('Maquette puis fabrication dans notre atelier.', 'نموذج ثم تصنيع في ورشتنا.')],
+                    ['label' => $T('3', '3'), 'title' => $T('Vous recevez', 'تستلم'), 'text' => $T('Livraison partout au Maroc.', 'توصيل لكل المغرب.')],
+                ]]),
+            ], 'style' => ['width' => 'narrow']],
+            'contact_form' => ['group' => 'marketing', 'icon' => 'bi-envelope-paper', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Une question, un devis ?', 'سؤال أو عرض سعر؟')]),
+                $f('text', 'textarea', ['t' => true, 'max' => 500]),
+                $f('subject', 'select', ['options' => ['order', 'custom', 'quote', 'b2b', 'other'], 'default' => 'quote']),
+            ], 'style' => ['width' => 'narrow']],
+            'whatsapp' => ['group' => 'marketing', 'icon' => 'bi-whatsapp', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Commandez sur WhatsApp', 'اطلب عبر واتساب')]),
+                $f('text', 'textarea', ['t' => true, 'max' => 400, 'default' => $T('Envoyez-nous votre photo ou votre idée, nous vous répondons rapidement.', 'أرسل لنا صورتك أو فكرتك وسنرد عليك بسرعة.')]),
+                $f('message', 'text', ['t' => true, 'max' => 300]),
+                $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Écrire sur WhatsApp', 'راسلنا على واتساب')]),
+            ], 'style' => ['bg' => 'cream', 'align' => 'center']],
+            'social' => ['group' => 'marketing', 'icon' => 'bi-instagram', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Suivez l’atelier', 'تابع الورشة')]),
+                $f('look', 'select', ['options' => ['icons', 'buttons'], 'default' => 'buttons']),
+            ], 'style' => ['align' => 'center']],
+            'before_after' => ['group' => 'media', 'icon' => 'bi-symmetry-vertical', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('before', 'image'),
+                $f('after', 'image'),
+                $f('before_label', 'text', ['t' => true, 'max' => 40, 'default' => $T('Avant', 'قبل')]),
+                $f('after_label', 'text', ['t' => true, 'max' => 40, 'default' => $T('Après', 'بعد')]),
+                $f('start', 'range', ['min' => 5, 'max' => 95, 'step' => 5, 'default' => 50]),
+            ], 'style' => ['width' => 'narrow']],
+            'map' => ['group' => 'media', 'icon' => 'bi-geo-alt', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('address', 'text', ['max' => 200, 'help' => 'address']),
+                $f('height', 'range', ['min' => 240, 'max' => 600, 'step' => 20, 'default' => 380]),
+            ]],
+            'spotlight' => ['group' => 'shop', 'icon' => 'bi-star', 'ctx' => $any, 'fields' => [
+                $f('product_ids', 'products', ['max' => 1]),
+                $f('eyebrow', 'text', ['t' => true, 'max' => 80, 'default' => $T('Coup de cœur', 'المفضّل')]),
+                $f('text', 'rich', ['t' => true, 'max' => 1500]),
+                $f('button', 'text', ['t' => true, 'max' => 60]),
+                $f('image_side', 'select', ['options' => ['start', 'end'], 'default' => 'start']),
+            ]],
+            'recent' => ['group' => 'shop', 'icon' => 'bi-clock-history', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Vus récemment', 'شاهدتها مؤخراً')]),
+                $f('count', 'range', ['min' => 2, 'max' => 12, 'step' => 1, 'default' => 4]),
+            ]],
+        ];
+
         // ---------------- native sections (the existing, data-driven parts of the site)
         $home = ['hero' => 'bi-stars', 'trust' => 'bi-shield-check', 'universes' => 'bi-diagram-3', 'gifts' => 'bi-gift',
             'custom' => 'bi-camera', 'collections' => 'bi-collection', 'best' => 'bi-trophy', 'offers' => 'bi-percent',
@@ -220,7 +364,7 @@ final class Blocks
         foreach ($home as $k => $icon) {
             $defs['home_' . $k] = ['group' => 'site', 'icon' => $icon, 'ctx' => $pages, 'native' => 'storefront/sections/home/' . $k, 'fields' => []];
         }
-        foreach (['main' => 'bi-bag-check', 'tabs' => 'bi-card-text', 'studio' => 'bi-easel', 'related' => 'bi-grid'] as $k => $icon) {
+        foreach (['main' => 'bi-bag-check', 'tabs' => 'bi-card-text', 'studio' => 'bi-easel', 'related' => 'bi-grid', 'recent' => 'bi-clock-history'] as $k => $icon) {
             $defs['product_' . $k] = ['group' => 'product', 'icon' => $icon, 'ctx' => ['product'], 'native' => 'storefront/sections/product/' . $k,
                 'fields' => [], 'locked' => $k === 'main'];
         }

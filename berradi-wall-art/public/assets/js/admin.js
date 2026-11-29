@@ -236,3 +236,14 @@
         }, 250);
     });
 })();
+
+/* Theme page: colour pickers mirrored into the hex fields. */
+(function () {
+    'use strict';
+    document.querySelectorAll('[data-color-for]').forEach(function (picker) {
+        var field = document.getElementById(picker.getAttribute('data-color-for'));
+        if (!field) return;
+        picker.addEventListener('input', function () { field.value = picker.value; });
+        field.addEventListener('input', function () { if (/^#[0-9a-f]{6}$/i.test(field.value)) picker.value = field.value; });
+    });
+})();

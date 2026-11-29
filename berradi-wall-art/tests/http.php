@@ -548,7 +548,7 @@ $t->test('add to cart from the product page, header badge, cart page', function 
     $t->contains('Vallée du Dadès', $shopper->body);
     $t->contains('data-cart-count>2<', $shopper->body);
     $shopper->get('/product/toile-photo-personnalisee');
-    $t->assert(!str_contains($shopper->body, 'Ajouter au panier'), 'customizable product: builder only');
+    $t->assert(!str_contains($shopper->body, 'data-buy') && !str_contains($shopper->body, 'data-sticky-cart'), 'customizable product: builder only (no add-to-cart form, no sticky bar)');
     $t->contains('/custom-wall-art?product=toile-photo-personnalisee', $shopper->body);
 });
 $t->test('coupon, live shipping estimate and quantity update', function (TestRunner $t) use ($shopper): void {
@@ -2258,6 +2258,166 @@ $t->test('product template: applies to its universe only, {product} placeholder,
     $o->post('/admin/pages/' . $id . '/delete', [], '/admin/pages');
     $g->get('/product/' . $m[1]);
     $t->contains('tab-desc', $g->body, 'template deleted → default layout');
+});
+
+$t->section('v1.5 themes, widgets, popups, more blocks');
+/** A live product that can be added to the cart directly (earlier tests delete or hide some demo products). */
+$simpleProduct = function () use ($base): string {
+    $g = new Browser($base);
+    $g->get('/shop?sort=newest');
+    preg_match_all('#href="/product/([a-z0-9-]+)"#', $g->body, $m);
+    foreach (array_unique($m[1]) as $slug) {
+        $g->get('/product/' . $slug);
+        if ($g->status === 200 && str_contains($g->body, 'data-buy') && str_contains($g->body, 'name="variant_id"') && !str_contains($g->body, 'data-buy disabled')) {
+            return $slug;
+        }
+    }
+    return '';
+};
+$t->test('theme: saved from the back office, applied to the shop, staff-only preview, invalid colour refused', function (TestRunner $t) use ($o, $base): void {
+    $o->get('/admin/appearance/theme');
+    $t->equals(200, $o->status);
+    $t->contains('Atelier artisan', $o->body);
+    $o->post('/admin/appearance/theme', ['preset' => 'artisan', 'accent' => 'red;}body{display:none'], '/admin/appearance/theme');
+    $o->follow();
+    $t->contains('is-invalid', $o->body, 'invalid colour refused');
+    $o->post('/admin/appearance/theme', ['preset' => 'artisan', 'buttons' => 'pill'], '/admin/appearance/theme');
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('theme-artisan', $g->body);
+    $t->contains('--bwa-gold:#f1641e', $g->body, 'theme colours in the page');
+    $t->contains('family=Poppins', $g->body, 'theme fonts loaded');
+    $t->contains('<meta name="theme-color" content="#222222">', $g->body);
+    $g->get('/?theme_preview=minimal');
+    $t->contains('theme-artisan', $g->body, 'visitors cannot switch the theme');
+    $o->get('/?theme_preview=minimal');
+    $t->contains('theme-minimal', $o->body, 'staff preview');
+    $o->get('/admin/dashboard');
+    $t->assert(!str_contains($o->body, 'bwa-theme'), 'the back office keeps its own look');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1'], '/admin/appearance/theme');
+    $g->get('/');
+    $t->contains('theme-classic', $g->body);
+});
+$t->test('widgets: WhatsApp side and label, back to top, share, payments, sticky cart, recently viewed, free-shipping bar', function (TestRunner $t) use ($o, $base, $simpleProduct): void {
+    $slug = $simpleProduct();
+    $t->assert($slug !== '', 'a purchasable product exists');
+    $o->post('/admin/appearance/widgets', ['back_to_top' => '1', 'sticky_cart' => '1', 'whatsapp' => '1', 'recently_viewed' => '1', 'trust_payments' => '1', 'free_shipping_bar' => '1', 'share' => '1',
+        'whatsapp_side' => 'start', 'whatsapp_label' => 'Besoin d’aide ?', 'social_youtube' => 'javascript:alert(1)'], '/admin/appearance/widgets');
+    $o->follow();
+    $t->contains('is-invalid', $o->body, 'unsafe social link refused');
+    $o->post('/admin/appearance/widgets', ['back_to_top' => '1', 'sticky_cart' => '1', 'whatsapp' => '1', 'recently_viewed' => '1', 'trust_payments' => '1', 'free_shipping_bar' => '1', 'share' => '1', 'social_float' => '1',
+        'whatsapp_side' => 'start', 'whatsapp_label' => 'Besoin d’aide ?', 'social_youtube' => 'https://youtube.com/@berradi'], '/admin/appearance/widgets');
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('whatsapp-fab side-start has-label', $g->body);
+    $t->contains('Besoin d’aide ?', $g->body);
+    $t->contains('data-back-to-top', $g->body);
+    $t->contains('href="https://youtube.com/@berradi"', $g->body, 'social link in the footer / floating bar');
+    $g->get('/product/' . $slug);
+    $t->contains('data-sticky-cart', $g->body);
+    $t->contains('share-row', $g->body);
+    $t->contains('https://www.facebook.com/sharer/sharer.php?u=', $g->body);
+    $t->contains('trust-payments', $g->body);
+    $g->get('/shop');
+    preg_match_all('#href="/product/([a-z0-9-]+)"#', $g->body, $m);
+    $other = array_values(array_filter(array_unique($m[1]), fn ($x) => $x !== $slug))[0];
+    $g->get('/product/' . $other);
+    $t->contains('Vus récemment', $g->body, 'recently viewed products');
+    $t->contains('href="/product/' . $slug . '"', $g->body, 'the first product is listed');
+    $g->get('/product/' . $slug);
+    preg_match('/name="product_id" value="(\d+)"/', $g->body, $p);
+    preg_match('/name="variant_id" value="(\d+)"/', $g->body, $v);
+    $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1']);
+    $g->get('/cart');
+    $t->contains('data-free-ship-bar', $g->body, 'free-shipping progress in the cart');
+    $o->post('/admin/appearance/widgets', ['back_to_top' => '1', 'whatsapp' => '', 'whatsapp_side' => 'end'], '/admin/appearance/widgets');
+    $g->get('/product/' . $slug);
+    $t->assert(!str_contains($g->body, 'whatsapp-fab'), 'WhatsApp button switched off');
+    $t->assert(!str_contains($g->body, 'data-sticky-cart'), 'sticky cart switched off');
+    $t->assert(!str_contains($g->body, 'share-row'));
+    $o->post('/admin/appearance/widgets', array_fill_keys(['back_to_top', 'sticky_cart', 'whatsapp', 'recently_viewed', 'trust_payments', 'free_shipping_bar', 'share'], '1') + ['whatsapp_side' => 'end', 'social_youtube' => 'https://youtube.com/@berradi'], '/admin/appearance/widgets');
+});
+$t->test('popups: created with coupon, targeted, never on the cart, counted anonymously, unsafe link refused', function (TestRunner $t) use ($o, $base, $simpleProduct): void {
+    $slug = $simpleProduct();
+    $o->get('/admin/popups');
+    $t->equals(200, $o->status);
+    $base_ = ['name' => 'Bienvenue', 'kind' => 'promo', 'layout' => 'modal', 'title' => 'Bienvenue chez BERRADI', 'title_ar' => 'مرحباً بكم', 'body' => '−10 % sur votre première commande',
+        'button_text' => 'J’en profite', 'trigger_type' => 'delay', 'trigger_value' => '3', 'pages' => 'all', 'device' => 'all', 'frequency' => 'days', 'frequency_days' => '7', 'priority' => '1', 'is_active' => '1'];
+    $o->post('/admin/popups', $base_ + ['button_url' => 'javascript:alert(1)'], '/admin/popups');
+    $o->follow();
+    $t->contains('is-invalid', $o->body . (str_contains($o->body, 'alert-danger') ? 'is-invalid' : ''), 'unsafe link refused');
+    $o->get('/admin/popups');
+    preg_match('#<option value="(\d+)"[^>]*>([A-Z0-9]+)</option>#', $o->body, $cm);
+    [$coupon, $code] = [$cm[1] ?? '', $cm[2] ?? ''];
+    $t->assert($code !== '', 'an active coupon to show');
+    $o->post('/admin/popups', $base_ + ['button_url' => '/offers', 'coupon_id' => $coupon], '/admin/popups');
+    $o->post('/admin/popups', ['name' => 'Barre fête', 'kind' => 'announcement', 'layout' => 'bar_top', 'title' => 'Fête des mères : commandez avant le 20', 'trigger_type' => 'load', 'pages' => 'product',
+        'device' => 'all', 'frequency' => 'session', 'is_active' => '1'], '/admin/popups');
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('class="bwa-popup is-modal kind-promo"', $g->body);
+    $t->contains('Bienvenue chez BERRADI', $g->body);
+    $t->contains('data-pb-copy="' . $code . '"', $g->body, 'coupon code to copy');
+    $t->assert(!str_contains($g->body, 'Fête des mères : commandez'), 'bar only on product pages');
+    $g->get('/product/' . $slug);
+    $t->contains('is-bar_top', $g->body);
+    $g->get('/cart');
+    $t->assert(!str_contains($g->body, 'bwa-popup'), 'never on the cart');
+    $g->get('/lang/ar');
+    $g->get('/');
+    $t->contains('مرحباً بكم', $g->body);
+    $g->get('/lang/fr');
+    $g->get('/');
+    preg_match('#data-event-url="[^"]*/popup/(\d+)"#', $g->body, $m);
+    $id = $m[1];
+    $tok = $g->token();
+    $g->json('/popup/' . $id . '/view', [], $tok);
+    $t->equals(true, $g->data()['ok'] ?? false);
+    $g->json('/popup/' . $id . '/click', [], $tok);
+    $g->json('/popup/' . $id . '/steal', [], $tok);
+    $t->equals(404, $g->status);
+    $g->json('/popup/' . $id . '/view', [], 'bad-token');
+    $t->equals(419, $g->status, 'CSRF protected');
+    $o->get('/admin/popups');
+    $t->contains('<strong>100,0 %</strong>', $o->body, 'click-through rate: 1 view, 1 click');
+    $o->post('/admin/popups/' . $id . '/delete', [], '/admin/popups');
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'Bienvenue chez BERRADI'), 'deleted');
+});
+$t->test('new blocks on a published page: tabs, columns, timeline, pricing, marquee, tiles, notice, quote, WhatsApp, social, contact form, map', function (TestRunner $t) use ($o, $base): void {
+    $o->post('/admin/pages', ['kind' => 'landing', 'title' => 'Blocs v15', 'slug' => 'blocs-v15', 'starter' => 'blank'], '/admin/pages/new?kind=landing');
+    $id = (int) preg_replace('#\D#', '', $o->location());
+    $o->get('/admin/pages/' . $id . '/edit');
+    preg_match('#<script type="application/json" id="pb-config">(.*?)</script>#s', $o->body, $m);
+    $cfg = json_decode($m[1], true);
+    foreach (['tabs', 'columns', 'icon_list', 'quote', 'notice', 'marquee', 'promo_tiles', 'pricing', 'timeline', 'contact_form', 'whatsapp', 'social', 'before_after', 'map', 'spotlight', 'recent'] as $type) {
+        $t->assert(isset($cfg['blocks']['types'][$type]), 'block in the editor: ' . $type);
+    }
+    $T = fn (string $fr) => ['fr' => $fr, 'ar' => ''];
+    $sections = [
+        ['id' => 'btabs00001', 'type' => 'tabs', 'data' => ['items' => [['title' => $T('Bois'), 'body' => $T('**Hêtre** massif')], ['title' => $T('Acrylique'), 'body' => $T('3 mm')]]]],
+        ['id' => 'bprice0001', 'type' => 'pricing', 'data' => ['items' => [['name' => $T('Pack 10 mugs'), 'price' => '690 DH', 'features' => $T("Logo imprimé\nMaquette offerte"), 'featured' => true, 'button' => $T('Devis'), 'url' => '/contact']]]],
+        ['id' => 'bmarq00001', 'type' => 'marquee'],
+        ['id' => 'btiles0001', 'type' => 'promo_tiles'],
+        ['id' => 'bnotic0001', 'type' => 'notice'],
+        ['id' => 'bquote0001', 'type' => 'quote', 'data' => ['author' => 'Atelier BERRADI']],
+        ['id' => 'btime00001', 'type' => 'timeline'],
+        ['id' => 'bcontac001', 'type' => 'contact_form'],
+        ['id' => 'bmap000001', 'type' => 'map', 'data' => ['address' => 'Casablanca, Maroc']],
+        ['id' => 'bwhats0001', 'type' => 'whatsapp'],
+        ['id' => 'bsocial001', 'type' => 'social'],
+    ];
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => $sections]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false);
+    $g = new Browser($base);
+    $g->get('/p/blocs-v15');
+    $t->equals(200, $g->status);
+    foreach (['<strong>Hêtre</strong> massif', 'Pack 10 mugs', 'Maquette offerte', 'pb-marquee', 'pb-tiles', 'Livraison offerte', 'Atelier BERRADI', 'pb-timeline',
+        'name="website"', 'data-pb-map="https://www.google.com/maps?q=Casablanca%2C%20Maroc&amp;output=embed"', 'pb-social'] as $needle) {
+        $t->contains($needle, $g->body);
+    }
+    $t->assert(!str_contains($g->body, '<iframe'), 'no third-party frame before a click');
+    $o->post('/admin/pages/' . $id . '/delete', [], '/admin/pages');
 });
 
 exit($t->finish());

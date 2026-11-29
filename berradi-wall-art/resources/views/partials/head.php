@@ -57,14 +57,21 @@ $robotsNo = !empty($seo['noindex']) || !empty($noindex);
     if ($twitter !== '' && preg_match('/^[A-Za-z0-9_]{1,15}$/', $twitter)): ?>
 <meta name="twitter:site" content="@<?= e($twitter) ?>">
 <?php endif; endif; ?>
-<meta name="theme-color" content="#171717">
+<meta name="theme-color" content="<?= e(!empty($storefront) && \App\Core\App::instance()->isInstalled() ? \App\Services\Theme::current()['primary'] : '#171717') ?>">
 <link rel="icon" href="<?= e(url('favicon.svg')) ?>" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<?php $themed = !empty($storefront) && \App\Core\App::instance()->isInstalled(); ?>
+<?php if ($themed): ?>
+<link rel="stylesheet" href="<?= e(\App\Services\Theme::fontsUrl()) ?>">
+<?php else: ?>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Inter:wght@400;500;600;700&family=Tajawal:wght@400;500;700&display=swap">
+<?php endif; ?>
 <link rel="stylesheet" href="<?= e(asset(is_rtl() ? 'vendor/bootstrap/bootstrap.rtl.min.css' : 'vendor/bootstrap/bootstrap.min.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('vendor/bootstrap-icons/bootstrap-icons.min.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+<?php if ($themed): ?><style id="bwa-theme"><?= \App\Services\Theme::css() ?></style>
+<?php endif; ?>
 <?php foreach (($extraCss ?? []) as $css): ?>
 <link rel="stylesheet" href="<?= e(asset($css)) ?>">
 <?php endforeach; ?>

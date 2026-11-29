@@ -1,6 +1,6 @@
 # Database schema
 
-MySQL ≥ 5.7 / MariaDB ≥ 10.3 · InnoDB · utf8mb4_unicode_ci · 74 tables (incl. `migrations`) · 122 foreign keys.
+MySQL ≥ 5.7 / MariaDB ≥ 10.3 · InnoDB · utf8mb4_unicode_ci · 75 tables (incl. `migrations`) · 123 foreign keys.
 Source of truth: `database/migrations/*.php`. A single importable file is generated with
 `php bin/console schema:dump` → `database/schema.sql`.
 
@@ -21,6 +21,7 @@ Money: `DECIMAL(12,2)` (unit costs `DECIMAL(12,4)`, quantities `DECIMAL(14,3)`, 
 | 000010 payments_seo_tracking (v1.1) | `payment_methods` + `min_order_amount`, `max_order_amount`, `test_mode`; `seo_pages` (title / description / noindex per page and language), `seo_redirects` (301/302 with hit counter), `seo_not_found` (404 monitor), `tracking_events` (Meta Conversions API queue, unique per event id) |
 | 000012 gift_tags (v1.3) | `product_tags` (recipient / occasion, slug, icon, order), `product_tag_map` (product ↔ tag) |
 | 000013 page_builder (v1.4) | `pages` (home / product template / landing, FR / AR title, slug, target, draft & published JSON layout, SEO, footer link), `page_revisions` (published versions) |
+| 000014 popups (v1.5) | `popups` (type, layout, FR / AR texts, image, button, coupon, trigger, pages, device, frequency, dates, priority, anonymous counters) |
 
 ## Order statuses (`orders.status`)
 `new`, `awaiting_confirmation`, `confirmed`, `awaiting_artwork_approval`, `approved_for_production`,

@@ -258,3 +258,15 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Editor: guests refused, CSRF on autosave, preview framed only from the editor, preview noindex and untracked, image upload (fake image refused) | ✅ | HTTP |
 | Editor UI: add, edit, drag & drop, undo / redo, select from preview, mobile + Arabic preview, publish; no JS error | ✅ | Playwright |
 | Existing pages unchanged when nothing is published (110 earlier HTTP tests still pass) | ✅ | HTTP |
+
+## v1.5: themes, popups, widgets, 16 more blocks ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 8 theme presets complete; contrast ≥ 4.5:1 (text, muted text, white on dark colour) and ≥ 3:1 on buttons; Google Fonts only from an allow-list | ✅ | integration |
+| Theme saved from the back office, applied to the shop (classes, variables, fonts, theme-color), invalid values refused / ignored, staff-only preview, admin unaffected | ✅ | integration + HTTP + Playwright (8 themes, no overflow) |
+| Migration 000014 (`popups`) up / down / up; popups targeted by page, address, device, dates, priority; never on cart / checkout / account | ✅ | integration + HTTP |
+| Popup coupon shown only when the code is active; Arabic texts; counters (view / click / close) only for active popups, CSRF protected | ✅ | integration + HTTP |
+| Popup UI: opens on its trigger, Escape closes, not shown again within its frequency, newsletter form readable | ✅ | Playwright |
+| Widgets: on / off, WhatsApp side and label, sticky cart (not on builder-only products), share links, payments, recently viewed, free-shipping bar, unsafe social link refused | ✅ | HTTP |
+| 16 new blocks render (FR / AR, live / preview), no third-party frame before a click, no overflow at 1440 / 390 px | ✅ | integration + HTTP + Playwright |

@@ -191,3 +191,24 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .pb-starter:has(input:checked) { border-color: #c6a66b; background: #fbf8f1; }
 .pb-starter span { display: flex; flex-direction: column; }
 .pb-starter small { color: #8a847a; }
+
+/* appearance: themes, widgets, popups (v1.5) */
+.theme-card { position: relative; display: flex; flex-direction: column; border: 2px solid var(--bwa-line, #e6e1d7); border-radius: 12px; overflow: hidden; cursor: pointer; background: #fff; height: 100%; transition: border-color .15s, box-shadow .15s; }
+.theme-card:hover { box-shadow: 0 8px 24px rgba(0, 0, 0, .08); }
+.theme-card:has(input:checked) { border-color: #c6a66b; box-shadow: 0 0 0 3px rgba(198, 166, 107, .25); }
+.theme-card input { position: absolute; opacity: 0; }
+.tc-preview { display: flex; flex-direction: column; gap: .5rem; padding: 0 0 .8rem; min-height: 150px; }
+.tc-bar { height: 16px; display: block; }
+.tc-title { font-size: 1.3rem; line-height: 1.1; padding: .2rem .8rem 0; }
+.tc-btns { display: flex; gap: .4rem; padding: 0 .8rem; }
+.tc-btns span { font-size: .72rem; font-weight: 700; padding: .25rem .8rem; }
+.tc-cards { display: grid; grid-template-columns: repeat(3, 1fr); gap: .35rem; padding: 0 .8rem; }
+.tc-cards span { height: 34px; display: block; }
+.tc-meta { display: flex; flex-direction: column; padding: .6rem .8rem 0; border-top: 1px solid #f0ece4; }
+.tc-meta strong { font-size: .9rem; }
+.tc-meta small { font-size: .74rem; }
+.tc-preview-link { padding: .3rem .8rem .7rem; font-size: .76rem; color: #a98b52; }
+.tc-current { position: absolute; top: 22px; inset-inline-end: 8px; font-size: .7rem; background: #2f7d5b; color: #fff; padding: 2px 8px; border-radius: 10px; }
+.widget-icon { width: 42px; height: 42px; border-radius: 10px; flex: 0 0 42px; background: #f4eee2; color: #a98b52; display: flex; align-items: center; justify-content: center; font-size: 1.2rem; }
+.popup-stats { color: #6f6a62; }
+.popup-thumb { width: 64px; height: 42px; object-fit: cover; border-radius: 6px; }

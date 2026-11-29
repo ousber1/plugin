@@ -305,6 +305,31 @@ Responsable commercial, Designer).
 
 ---
 
+## 12 quater. Thème, widgets et popups
+
+**Apparence → Thème** : choisissez parmi 8 thèmes (Classique BERRADI, Atelier artisan, Minimal, Bohème, Luxe,
+Pastel cadeaux, Moderne, Nature). « Aperçu » ouvre la boutique avec ce thème, visible par vous seul. Vous pouvez
+ensuite ajuster la couleur principale, la couleur foncée, le fond, les polices (dont la police arabe), la forme des
+boutons et des cartes, et la couleur du menu et du pied de page. Un indicateur vous prévient si le texte devient
+difficile à lire. « Revenir au thème d'origine » efface vos ajustements.
+
+**Apparence → Widgets** : activez ou désactivez le bouton haut de page, l'ajout au panier fixe sur mobile, le
+bouton WhatsApp (côté et petit texte), les réseaux sociaux flottants, les produits vus récemment, les moyens de
+paiement sous le bouton d'achat, la barre « livraison offerte » du panier et les boutons de partage.
+
+**Apparence → Popups** : créez une fenêtre promotionnelle (avec image et code promo choisi parmi vos codes),
+une inscription à la newsletter, une annonce ou un bouton WhatsApp. Choisissez l'affichage (fenêtre centrée,
+encart en coin, barre en haut ou en bas), le déclenchement (à l'ouverture, après X secondes, après X % de
+défilement, quand le visiteur s'apprête à partir), les pages, les appareils, la fréquence et les dates. Les compteurs
+(affichages, clics, taux de clic, fermetures) sont anonymes. Un popup ne s'affiche jamais dans le panier, la commande
+ou l'espace client. Astuce : un seul popup « fenêtre » à la fois — utilisez la priorité pour choisir lequel.
+
+**Nouveaux blocs de l'éditeur de pages** : onglets, colonnes, liste à icônes, citation, encadré info, bandeau
+défilant, tuiles promo, offres & tarifs, étapes, formulaire de contact, WhatsApp, réseaux sociaux, avant / après,
+carte (chargée au clic), produit vedette, vus récemment.
+
+---
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

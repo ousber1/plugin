@@ -55,6 +55,13 @@ $hasStudio = $default !== null && ($p['family'] === 'wall' || $p['product_type']
     'preview' => $pagePreview ?? false,
     'ctx' => compact('p', 'router', 'effect', 'images', 'variants', 'default', 'sizes', 'materials', 'frames', 'variantJson', 'whatsapp', 'shipDays', 'crumbs', 'related'),
 ]) ?>
+<?php if (\App\Services\Marketing\Widgets::on('sticky_cart') && !$p['out_of_stock'] && empty($pagePreview) && !((int) $p['is_customizable'] === 1 && $router->has('builder.index'))): ?>
+    <div class="sticky-cart" data-sticky-cart hidden>
+        <?php if ($images !== []): ?><img src="<?= e(upload_url($images[0]['thumb_path'] ?? $images[0]['path'])) ?>" alt=""><?php endif; ?>
+        <div class="sc-text"><strong><?= e($p['title']) ?></strong><span data-sticky-price><?= e(money($default['effective_price'] ?? $p['display_price'])) ?></span></div>
+        <button type="button" class="btn btn-bwa btn-sm" data-sticky-buy><?= e(__('product.add_to_cart')) ?></button>
+    </div>
+<?php endif; ?>
 <?php if ($hasStudio): ?>
     <?php $this->start('scripts'); ?>
     <script src="<?= e(asset('js/wall-studio.js')) ?>"></script>

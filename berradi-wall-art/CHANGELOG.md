@@ -4,6 +4,36 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.5.0] — 2026-11-29
+
+Themes, popups, widgets and 16 more page-builder blocks. Database update: migration `000014` (popups)
+(run *Maintenance → Update*). The shop keeps its current look until another theme is chosen.
+
+### Themes (*Apparence → Thème*)
+- 8 ready-made themes: **Classique BERRADI**, **Atelier artisan** (marketplace-style: white, warm orange, rounded
+  buttons and cards, friendly fonts), **Minimal**, **Bohème**, **Luxe**, **Pastel cadeaux**, **Moderne**, **Nature**.
+- Each theme sets colours, fonts (Latin and Arabic), button shape, card corners, light or dark menu and footer.
+- Customisation on top of a theme: main colour, dark colour, background, fonts, Arabic font, buttons, cards, menu,
+  footer; live contrast check; staff-only preview of any theme before saving; one click to go back to the theme.
+- Every theme is tested for readable text (contrast ≥ 4.5:1 on body text, ≥ 3:1 on buttons).
+
+### Popups (*Apparence → Popups*)
+- Promotion (image, button, promo code to copy), newsletter sign-up (with consent), announcement, WhatsApp.
+- Centred window, corner box, top or bottom bar; on opening, after a delay, after scrolling, on exit intent.
+- Targeting by page (all, home, product pages, shop, landing pages, an address) and device; frequency (every page,
+  once per visit, every X days, once); start / end dates; priority.
+- Anonymous statistics: views, clicks, click-through rate, closes. Never shown on cart, checkout, customer area or
+  payment pages; keyboard accessible (Escape, focus kept in the window).
+
+### Widgets (*Apparence → Widgets*)
+- Back-to-top button, sticky add-to-cart bar on phones, WhatsApp button (side, label), floating social bar,
+  recently viewed products, payment methods under the buy button, free-shipping progress bar in the cart,
+  share buttons (WhatsApp, Facebook, Pinterest, copy link — plain links, no external script). YouTube and Pinterest links.
+
+### Page builder: 16 new blocks
+- Tabs, columns, icon list, quotation, notice, scrolling band, promo tiles, offers & prices, steps, contact form,
+  WhatsApp, social networks, before / after slider, map (loaded on click), featured product, recently viewed.
+
 ## [1.4.0] — 2026-11-29
 
 Professional page builder (*Marketing → Éditeur de pages*), in the spirit of Elementor. Database update:
