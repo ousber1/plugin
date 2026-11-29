@@ -33,4 +33,26 @@ class CacheGuardTest extends TestCase
         $this->assertFileDoesNotExist($base.'/bootstrap/cache/routes-v7.php');
         $this->assertFileDoesNotExist($base.'/bootstrap/cache/academy-cache.stamp');
     }
+
+    public function test_new_upload_drops_pages_compiled_from_the_previous_version(): void
+    {
+        $base = sys_get_temp_dir().'/cg-'.uniqid();
+        mkdir($base.'/storage/framework/views', 0777, true);
+        mkdir($base.'/bootstrap/cache', 0777, true);
+        file_put_contents($base.'/storage/framework/views/old.php', 'compiled v1');
+        file_put_contents($base.'/VERSION', 'build-1');
+
+        CacheGuard::checkDeployment($base);
+        $this->assertFileDoesNotExist($base.'/storage/framework/views/old.php');
+
+        // Same version: compiled pages are kept.
+        file_put_contents($base.'/storage/framework/views/page.php', 'compiled');
+        CacheGuard::checkDeployment($base);
+        $this->assertFileExists($base.'/storage/framework/views/page.php');
+
+        // New upload: cleared again.
+        file_put_contents($base.'/VERSION', 'build-2');
+        CacheGuard::checkDeployment($base);
+        $this->assertFileDoesNotExist($base.'/storage/framework/views/page.php');
+    }
 }

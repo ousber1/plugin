@@ -29,6 +29,7 @@ class CacheGuard
     /** Called on every request before the app boots; cheap when nothing is cached. */
     public static function check(string $base): void
     {
+        self::checkDeployment($base);
         $dir = $base.'/bootstrap/cache';
         $present = array_filter(self::CACHES, fn ($f) => is_file($dir.'/'.$f));
         if (! $present) {
@@ -45,6 +46,34 @@ class CacheGuard
         if (function_exists('opcache_reset')) {
             @opcache_reset();
         }
+    }
+
+    /**
+     * A new upload ships a new VERSION file. Archive extraction keeps the files' original
+     * (older) dates, so Laravel would keep serving pages compiled from the previous version;
+     * when VERSION changes we drop compiled views and all caches once.
+     */
+    public static function checkDeployment(string $base): void
+    {
+        $version = @file_get_contents($base.'/VERSION');
+        if ($version === false || ($version = trim($version)) === '') {
+            return;
+        }
+        $marker = $base.'/storage/framework/deployed-version';
+        $seen = @file_get_contents($marker);
+        if ($seen !== false && trim($seen) === $version) {
+            return;
+        }
+        foreach (glob($base.'/storage/framework/views/*.php') ?: [] as $f) {
+            @unlink($f);
+        }
+        foreach (array_merge(self::CACHES, ['academy-cache.stamp']) as $f) {
+            @unlink($base.'/bootstrap/cache/'.$f);
+        }
+        if (function_exists('opcache_reset')) {
+            @opcache_reset();
+        }
+        @file_put_contents($marker, $version);
     }
 
     /** Record that the current caches match the current files. */
