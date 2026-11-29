@@ -28,7 +28,7 @@ class SystemController extends AdminController
         $pending = self::pendingMigrations();
         try {
             Artisan::call('migrate', ['--force' => true]);
-            Artisan::call('view:clear');
+            Artisan::call('optimize:clear');
         } catch (\Throwable $e) {
             report($e);
 

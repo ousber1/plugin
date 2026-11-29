@@ -95,6 +95,7 @@ class OptimizeController extends AdminController
             Artisan::call('route:cache');
             Artisan::call('view:cache');
             Artisan::call('event:cache');
+            \App\Support\CacheGuard::stamp(base_path());
         } catch (\Throwable $e) {
             report($e);
             Artisan::call('optimize:clear');

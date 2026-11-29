@@ -24,6 +24,12 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Caches built from the command line are fingerprinted too.
+        \Illuminate\Support\Facades\Event::listen(\Illuminate\Console\Events\CommandFinished::class, function ($e) {
+            if (in_array($e->command, ['optimize', 'config:cache', 'route:cache', 'event:cache'], true) && $e->exitCode === 0) {
+                \App\Support\CacheGuard::stamp(base_path());
+            }
+        });
         Paginator::defaultView('partials.pagination');
 
         Gate::define('admin', fn (User $user) => $user->isAdmin());
