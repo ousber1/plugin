@@ -4,6 +4,16 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.7.2] — 2026-11-29
+
+### Fixed
+- **Turning on "Le client envoie sa photo" could silently fail.** If the printed area or the extra price was typed
+  with a unit or a decimal ("20 cm", "20.25", "5 DH"), the whole product was refused with only "Veuillez corriger
+  les champs indiqués" and no field highlighted — so the switch was not saved and no upload button appeared.
+  These settings now accept what is typed naturally and keep the number.
+- The error message now lists each problem (every form of the site).
+- After saving, a confirmation says what the customer will see ("Ajouter ma photo" button, or "Personnaliser").
+
 ## [1.7.1] — 2026-11-29
 
 ### Fixed

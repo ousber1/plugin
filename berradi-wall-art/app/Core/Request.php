@@ -122,6 +122,14 @@ final class Request
         }
     }
 
+    /** Replace some POST values (after cleaning them), before validation. @param array<string,mixed> $values */
+    public function merge(array $values): void
+    {
+        foreach ($values as $k => $v) {
+            $this->post[$k] = $v;
+        }
+    }
+
     public function str(string $key, string $default = ''): string
     {
         $v = $this->input($key, $default);

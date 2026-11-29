@@ -2583,4 +2583,24 @@ $t->test('optimisation page: score, checks and every action', function (TestRunn
     $t->contains('Action inconnue', $o->body);
 });
 
+$t->test('v1.7.2: photo settings typed naturally ("20 cm", "20,5", "5 DH") never block the save; errors are listed', function (TestRunner $t) use ($o, $base): void {
+    $o->post('/admin/products', ['title' => 'Coussin photo v172', 'product_type' => 'gift_print', 'selling_price' => '149.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1', 'cp_width' => '40 cm', 'cp_height' => '40,5', 'cp_price' => '10 DH', 'client_text' => '1', 'ct_max' => '20 caractères'], '/admin/products/create');
+    $t->equals(302, $o->status);
+    $t->assert(str_contains($o->location(), '/edit'), 'saved (not sent back with an error)');
+    $o->follow();
+    $t->contains('Ajouter ma photo', $o->body, 'confirmation that the button is shown');
+    $t->contains('name="cp_width" form="product-form" inputmode="decimal" value="40"', $o->body);
+    $t->contains('value="40.5"', $o->body);
+    $g = new Browser($base);
+    $g->get('/shop?q=' . rawurlencode('Coussin photo v172'));
+    preg_match('#href="/product/([a-z0-9-]+)"#', $g->body, $m);
+    $g->get('/product/' . $m[1]);
+    $t->contains('data-photo-input', $g->body, 'upload button on the product page');
+    $t->contains('maxlength="20"', $g->body);
+    $o->post('/admin/products', ['title' => '', 'product_type' => 'gift_print', 'selling_price' => 'abc', 'min_panels' => '1', 'max_panels' => '1'], '/admin/products/create');
+    $o->follow();
+    $t->contains('<ul class="mb-0 mt-1 ps-3 small"><li>', $o->body, 'each problem listed in the error message');
+});
+
 exit($t->finish());

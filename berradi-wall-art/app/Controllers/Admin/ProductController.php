@@ -136,12 +136,43 @@ final class ProductController extends Controller
     }
 
     /** @return array{0:array<string,mixed>,1:array<string,string>,2:list<int>,3:list<int>,4:list<int>} */
+    /**
+     * The customer photo / text settings accept what people naturally type ("20 cm", "20,5", "5 DH", "30 caractères"):
+     * the number is kept, anything else is dropped, so these optional settings never block the product from saving.
+     */
+    private function cleanClientNumbers(): void
+    {
+        $post = $this->request->post();
+        $clean = [];
+        foreach (['cp_width' => 1, 'cp_height' => 1, 'cp_price' => 2, 'ct_price' => 2, 'ct_max' => 0] as $k => $dec) {
+            if (!array_key_exists($k, $post)) {
+                continue;
+            }
+            $raw = str_replace(',', '.', (string) $post[$k]);
+            $clean[$k] = preg_match('/\d+(?:\.\d+)?/', $raw, $m) ? number_format(min((float) $m[0], $k === 'ct_max' ? 500 : ($dec === 1 ? 500 : 999999)), $dec, '.', '') : '';
+        }
+        $this->request->merge($clean);
+    }
+
+    /** Confirmation of what the customer will see on the product page. */
+    private function clientNotice(string $type, int $customizable): string
+    {
+        if (!empty($this->clientInputs['photo']['on'])) {
+            return __('admin2.notice_upload');
+        }
+        if ($customizable === 1 && \App\Services\Catalog\ProductFamily::of($type) === 'wall') {
+            return __('admin2.notice_builder');
+        }
+        return '';
+    }
+
     /** @var array<string,array<string,mixed>> customer photo / text switches of the last validated form */
     private array $clientInputs = [];
 
     private function validated(?int $id): array
     {
-        $this->request->normalizeDecimals(['base_price', 'selling_price', 'promo_price', 'cost_price', 'cp_price', 'ct_price', 'cp_width', 'cp_height']);
+        $this->request->normalizeDecimals(['base_price', 'selling_price', 'promo_price', 'cost_price']);
+        $this->cleanClientNumbers();
         $d = $this->validate([
             'title' => 'required|max:191',
             'slug' => 'nullable|slug|max:180',
@@ -269,7 +300,7 @@ final class ProductController extends Controller
                 return $this->redirect(route('admin.products.edit', ['id' => $id]) . '#gift');
             }
         }
-        $this->flash('success', trim(__('admin.product_created') . ' ' . implode(' ', $notes)));
+        $this->flash('success', trim(__('admin.product_created') . ' ' . implode(' ', $notes) . ' ' . $this->clientNotice((string) $row['product_type'], (int) $row['is_customizable'])));
         return $this->redirectRoute('admin.products.edit', ['id' => $id]);
     }
 
@@ -283,7 +314,7 @@ final class ProductController extends Controller
             \App\Services\Admin\ProductExtras::syncClientInputs((int) $p['id'], $this->clientInputs);
         }
         $this->storeUploadedImages((int) $p['id']);
-        $this->flash('success', __('common.saved'));
+        $this->flash('success', trim(__('common.saved') . ' ' . $this->clientNotice((string) $row['product_type'], (int) $row['is_customizable'])));
         return $this->redirect(route('admin.products.edit', ['id' => $p['id']]) . '#' . $this->request->str('tab', 'general'));
     }
 

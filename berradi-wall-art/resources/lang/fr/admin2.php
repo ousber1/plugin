@@ -90,4 +90,6 @@ return [
     'photo_mode' => 'Comment le client envoie sa photo',
     'photo_mode_upload' => 'Bouton « Ajouter ma photo » sur la fiche produit',
     'photo_mode_builder' => 'Créateur de tableau photo (recadrage, formats)',
+    'notice_upload' => 'Le bouton « Ajouter ma photo » est affiché sur la fiche produit.',
+    'notice_builder' => 'Le bouton « Personnaliser » (créateur de tableau photo) est affiché sur la fiche produit.',
 ];
