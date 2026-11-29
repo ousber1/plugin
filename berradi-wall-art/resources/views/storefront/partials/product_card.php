@@ -1,7 +1,8 @@
 <?php
 /** @var array<string,mixed> $p decorated product row from CatalogService */
 $url = route('product.show', ['slug' => $p['slug']]);
-$effect = match ($p['product_type']) {
+$isWall = \App\Services\Catalog\ProductFamily::of((string) $p['product_type']) === 'wall';
+$effect = !$isWall ? 'is-photo' : match ($p['product_type']) {
     'framed' => 'is-framed',
     'canvas', 'multi_panel' => 'is-canvas',
     'poster', 'photo_print' => 'is-poster',
@@ -10,7 +11,7 @@ $effect = match ($p['product_type']) {
 ?>
 <article class="product-card">
     <a href="<?= e($url) ?>" class="product-media" aria-label="<?= e($p['title']) ?>">
-        <span class="art-wall">
+        <span class="art-wall<?= $isWall ? '' : ' is-photo' ?>">
             <?php if (!empty($p['main_image'])): ?>
                 <img class="art-piece <?= $effect ?>" src="<?= e(upload_url($p['main_image'])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" decoding="async">
             <?php else: ?>

@@ -247,3 +247,31 @@
         field.addEventListener('input', function () { if (/^#[0-9a-f]{6}$/i.test(field.value)) picker.value = field.value; });
     });
 })();
+
+/* Product form: customer photo / text switches (options shown when on; wall art vs gift wording follows the product type). */
+(function () {
+    'use strict';
+    var card = document.querySelector('.client-inputs');
+    if (!card) return;
+    var wallTypes = (card.getAttribute('data-wall-types') || '').split(',');
+    var typeSelect = document.querySelector('select[name="product_type"]');
+    var refresh = function () {
+        var wall = typeSelect ? wallTypes.indexOf(typeSelect.value) >= 0 : false;
+        card.querySelectorAll('[data-family-note]').forEach(function (n) { n.hidden = n.getAttribute('data-family-note') !== (wall ? 'wall' : 'other'); });
+        card.querySelectorAll('[data-reveal]').forEach(function (sw) {
+            var box = card.querySelector(sw.getAttribute('data-reveal'));
+            if (!box) return;
+            var onlyOther = box.getAttribute('data-family-only') === 'other';
+            box.hidden = !sw.checked || (onlyOther && wall);
+        });
+    };
+    card.addEventListener('change', refresh);
+    if (typeSelect) typeSelect.addEventListener('change', refresh);
+    refresh();
+    document.querySelectorAll('[data-open-tab]').forEach(function (a) {
+        a.addEventListener('click', function (e) {
+            var btn = document.querySelector('[data-bs-target="' + a.getAttribute('data-open-tab') + '"]');
+            if (btn && window.bootstrap) { e.preventDefault(); bootstrap.Tab.getOrCreateInstance(btn).show(); window.scrollTo({ top: 0, behavior: 'smooth' }); }
+        });
+    });
+})();

@@ -150,6 +150,8 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         // ---------------------------------------------------------------- maintenance
         $router->group(['middleware' => ['can:settings.manage']], function ($router): void {
             $router->get('/maintenance', [MaintenanceController::class, 'index'])->name('maintenance');
+            $router->get('/optimize', [\App\Controllers\Admin\OptimizeController::class, 'index'])->name('optimize');
+            $router->post('/optimize', [\App\Controllers\Admin\OptimizeController::class, 'run'])->middleware('throttle:30,10')->name('optimize.run');
             $router->post('/maintenance/update', [MaintenanceController::class, 'update'])->name('maintenance.update');
             $router->post('/maintenance/demo', [MaintenanceController::class, 'demo'])->name('maintenance.demo');
         });

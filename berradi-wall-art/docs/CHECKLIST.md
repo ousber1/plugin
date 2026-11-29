@@ -280,3 +280,15 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Product page: gallery arrows / counter / light box / keyboard, savings, stock or made-to-order, delivery dates, buy now → /checkout (add to cart still → /cart) | ✅ | HTTP + Playwright |
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
+
+## v1.7: wall preview for wall art, one-step product creation, page styles, optimisation ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| "Sur mon mur" and the wall mock-up only for wall art; gifts / laser shown as photos (card and product page) | ✅ | HTTP + Playwright |
+| Customer photo / text switches create, update and remove the fields; wall art: switch = photo builder | ✅ | HTTP |
+| Variants (2 × 2) and price breaks created with the product; own page style applied | ✅ | HTTP |
+| Migration 000015 (`products.page_layout`) up / down / up; update from 1.6.0 | ✅ | upgrade test |
+| 6 product page layouts, 3 buy box styles, 11 themes all readable (contrast) and complete | ✅ | integration + Playwright |
+| Optimisation page: score, checks, every action; unknown action refused | ✅ | HTTP |
+| Crawl of 427 pages (admin, mobile shop, Arabic shop): no 5xx, PHP warning, JS error or overflow | ✅ | Playwright crawler |

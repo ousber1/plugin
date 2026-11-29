@@ -1,17 +1,27 @@
 <?php
 /** Product page section (gallery, options, add to cart). Vars: product page context (see storefront/product/show.php). */
+
+            // product page style: the product's own choice, else the theme's
+            $layout = (string) (($p['page_layout'] ?? '') ?: (\App\Core\App::instance()->isInstalled() ? \App\Services\Theme::current()['product'] : 'classic'));
+            if (!in_array($layout, \App\Services\Theme::LAYOUT['product'], true)) {
+                $layout = 'classic';
+            }
+            [$galleryCol, $summaryCol] = match ($layout) {
+                'wide' => ['col-12', 'col-12 col-lg-10 col-xl-8 mx-auto'],
+                'centered' => ['col-12 col-lg-8 col-xl-7 mx-auto', 'col-12 col-lg-7 col-xl-6 mx-auto'],
+                default => ['col-lg-7', 'col-lg-5'],
+            };
 ?>
-<section class="pt-4 pb-4 product-main-section">
+<section class="pt-4 pb-4 product-main-section pdp-layout-<?= e($layout) ?>">
     <div class="container">
         <?= $this->insert('storefront/partials/breadcrumbs', ['crumbs' => $crumbs]) ?>
         <div class="row g-4 g-lg-5 mt-1">
             <?php
-            $layout = \App\Core\App::instance()->isInstalled() ? \App\Services\Theme::current()['product'] : 'classic';
-            $wallStage = $default !== null && ($p['family'] === 'wall' || $p['product_type'] === 'laser_cut') && (float) $default['width_cm'] > 0;
+            $wallStage = $default !== null && $p['family'] === 'wall' && (float) $default['width_cm'] > 0;
             $zoomable = $p['family'] !== 'wall' && $images !== [];
             $lightbox = array_map(fn ($img) => ['src' => upload_url($img['path']), 'alt' => (string) ($img['alt'] ?: $p['title'])], $images);
             ?>
-            <div class="col-lg-7">
+            <div class="<?= e($galleryCol) ?>">
                 <div class="product-gallery layout-<?= e($layout) ?><?= count($images) > 1 ? ' has-thumbs' : '' ?>" data-gallery data-lightbox-images="<?= e((string) json_encode($lightbox, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
                     <div class="gallery-stage<?= $zoomable ? ' is-zoomable' : '' ?>" data-stage>
                         <?php if ($wallStage): ?>
@@ -27,7 +37,7 @@
                             <?php if ((int) $p['is_customizable'] === 1 || !empty($p['personalization'])): ?><span class="pbadge is-gold"><i class="bi bi-pencil"></i> <?= e(__('pdp.personalizable')) ?></span><?php endif; ?>
                         </span>
                         <div class="stage-art" data-stage="art">
-                            <span class="art-wall is-large">
+                            <span class="art-wall is-large<?= $p['family'] !== 'wall' ? ' is-photo' : '' ?>">
                                 <?php if ($images !== []): ?>
                                     <img class="art-piece <?= $effect ?>" src="<?= e(upload_url($images[0]['path'])) ?>" alt="<?= e($images[0]['alt'] ?: $p['title']) ?>" data-main-image data-index="0">
                                 <?php else: ?>
@@ -44,7 +54,7 @@
                             <?php endif; ?>
                         <?php endif; ?>
                     </div>
-                    <?php if (count($images) > 1 && $layout !== 'grid'): ?>
+                    <?php if (count($images) > 1 && !in_array($layout, ['grid', 'stacked'], true)): ?>
                         <div class="gallery-thumbs">
                             <?php foreach ($images as $i => $img): ?>
                                 <button type="button" class="thumb<?= $i === 0 ? ' active' : '' ?>" data-thumb="<?= e(upload_url($img['path'])) ?>" data-index="<?= $i ?>" aria-label="<?= e(__('product.image_n', ['n' => $i + 1])) ?>">
@@ -53,7 +63,7 @@
                             <?php endforeach; ?>
                         </div>
                     <?php elseif (count($images) > 1): ?>
-                        <div class="gallery-grid">
+                        <div class="gallery-grid<?= $layout === 'stacked' ? ' is-stacked' : '' ?>">
                             <?php foreach (array_slice($images, 1, null, true) as $i => $img): ?>
                                 <button type="button" class="grid-shot" data-lightbox-open="<?= $i ?>" aria-label="<?= e(__('product.image_n', ['n' => $i + 1])) ?>">
                                     <img src="<?= e(upload_url($img['path'])) ?>" alt="<?= e($img['alt'] ?: $p['title']) ?>" loading="lazy">
@@ -64,7 +74,7 @@
                 </div>
             </div>
 
-            <div class="col-lg-5">
+            <div class="<?= e($summaryCol) ?>">
                 <div class="product-summary">
                     <?php if ($p['collection']): ?>
                         <a class="eyebrow" href="<?= e(route('collections.show', ['slug' => $p['collection']['slug']])) ?>"><?= e($p['collection']['name']) ?></a>

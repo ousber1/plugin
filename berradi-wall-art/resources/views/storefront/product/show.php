@@ -2,7 +2,7 @@
 $this->layout('layouts/storefront', ['seo' => $seo]);
 $p = $product;
 $router = app()->router();
-$effect = match ($p['product_type']) {
+$effect = $p['family'] !== 'wall' ? 'is-photo' : match ($p['product_type']) {
     'framed' => 'is-framed',
     'poster', 'photo_print' => 'is-poster',
     default => 'is-canvas',
@@ -49,7 +49,7 @@ $variantJson = array_map(fn ($v) => [
 ], $variants);
 $whatsapp = whatsapp_link(null, __('product.whatsapp_message', ['title' => $p['title'], 'url' => absolute_url('product/' . $p['slug'])]));
 $shipDays = (int) setting('production_days', 3) + (int) setting('shipping_max_days', 5);
-$hasStudio = $default !== null && ($p['family'] === 'wall' || $p['product_type'] === 'laser_cut') && (float) $default['width_cm'] > 0;
+$hasStudio = $default !== null && $p['family'] === 'wall' && (float) $default['width_cm'] > 0;
 ?>
 <?= $this->insert('pagebuilder/render', [
     'layout' => $pageLayout,

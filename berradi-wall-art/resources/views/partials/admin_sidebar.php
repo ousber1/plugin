@@ -52,6 +52,7 @@ $sections = [
     ],
     'admin.nav_system' => [
         ['admin.settings', 'bi-gear', 'admin.nav_settings', 'settings.manage'],
+        ['admin.optimize', 'bi-speedometer2', 'admin.nav_optimize', 'settings.manage'],
         ['admin.maintenance', 'bi-tools', 'admin.nav_maintenance', 'settings.manage'],
         ['admin.backups.index', 'bi-database-down', 'admin.nav_backups', 'backups.manage'],
         ['admin.users.index', 'bi-person-badge', 'admin.nav_users', 'users.manage'],

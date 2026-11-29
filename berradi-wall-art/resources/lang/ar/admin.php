@@ -93,6 +93,7 @@ return [
     'nav_coupons' => 'رموز التخفيض',
     'nav_reviews' => 'آراء العملاء',
     'nav_system' => 'النظام',
+    'nav_optimize' => 'التحسين',
     'nav_appearance' => 'المظهر',
     'nav_theme' => 'السمة',
     'nav_widgets' => 'الأدوات',

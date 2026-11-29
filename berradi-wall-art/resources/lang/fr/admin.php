@@ -93,6 +93,7 @@ return [
     'nav_coupons' => 'Codes promo',
     'nav_reviews' => 'Avis clients',
     'nav_system' => 'Système',
+    'nav_optimize' => 'Optimisation',
     'nav_appearance' => 'Apparence',
     'nav_theme' => 'Thème',
     'nav_widgets' => 'Widgets',

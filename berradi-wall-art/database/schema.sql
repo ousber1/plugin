@@ -1,4 +1,4 @@
--- BERRADI WALL ART — full schema generated from database/migrations on 2026-11-29 14:00
+-- BERRADI WALL ART — full schema generated from database/migrations on 2026-11-29 15:22
 -- Optional: import with phpMyAdmin, then run the web installer anyway: it detects the
 -- migrations already applied and only inserts the default data (roles, settings...).
 
@@ -1610,5 +1610,10 @@ CREATE TABLE IF NOT EXISTS popups (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO migrations (migration, batch) VALUES ('2026_01_01_000014_popups', 1);
+
+-- 2026_01_01_000015_product_page_style
+ALTER TABLE products ADD COLUMN page_layout VARCHAR(20) NULL DEFAULT NULL COMMENT 'product page style, NULL = theme' AFTER production_days;
+
+INSERT IGNORE INTO migrations (migration, batch) VALUES ('2026_01_01_000015_product_page_style', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;

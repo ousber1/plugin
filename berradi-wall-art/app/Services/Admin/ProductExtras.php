@@ -128,6 +128,71 @@ final class ProductExtras
         return $kept;
     }
 
+    /**
+     * Quick switches of the product form: "the customer sends a photo" / "the customer writes a text".
+     * Wall art: the photo switch opens the photo builder (is_customizable, handled by the caller).
+     * Gifts & laser: a photo upload field / a text field on the product page, created, updated or removed here.
+     *
+     * @param array{photo:array<string,mixed>,text:array<string,mixed>} $in
+     */
+    public static function syncClientInputs(int $productId, array $in): void
+    {
+        $db = Database::instance();
+        $defs = [
+            'photo' => ['type' => 'photo', 'key' => 'client_photo', 'label' => 'Votre photo', 'ar' => 'صورتك'],
+            'text' => ['type' => 'text', 'key' => 'client_text', 'label' => 'Prénom ou message', 'ar' => 'الاسم أو الرسالة'],
+        ];
+        foreach ($defs as $kind => $def) {
+            $cfg = $in[$kind] ?? [];
+            $existing = $db->fetch('SELECT id FROM product_personalization_fields WHERE product_id = ? AND field_type = ? ORDER BY sort_order, id LIMIT 1', [$productId, $def['type']]);
+            if (empty($cfg['on'])) {
+                if ($existing !== null) {
+                    foreach ($db->fetchAll('SELECT id FROM product_personalization_fields WHERE product_id = ? AND field_type = ?', [$productId, $def['type']]) as $f) {
+                        $db->query('DELETE FROM product_personalization_fields WHERE id = ?', [(int) $f['id']]);
+                        $db->query("DELETE FROM translations WHERE entity_type = 'personalization_field' AND entity_id = ?", [(int) $f['id']]);
+                    }
+                }
+                continue;
+            }
+            $row = [
+                'is_required' => !empty($cfg['required']) ? 1 : 0,
+                'price_add' => Money::normalize((string) ($cfg['price'] ?? '0') ?: '0'),
+            ];
+            if ($kind === 'photo') {
+                $row['print_width_cm'] = $cfg['width'] ?? null;
+                $row['print_height_cm'] = $cfg['height'] ?? null;
+            } else {
+                $row['max_length'] = (int) ($cfg['max'] ?? 30) ?: 30;
+                if (($cfg['label'] ?? '') !== '') {
+                    $row['label'] = mb_substr((string) $cfg['label'], 0, 120);
+                }
+            }
+            if ($existing !== null) {
+                $db->update('product_personalization_fields', $row, ['id' => (int) $existing['id']]);
+            } else {
+                $key = $def['key'];
+                if ($db->value('SELECT id FROM product_personalization_fields WHERE product_id = ? AND field_key = ?', [$productId, $key]) !== null) {
+                    $key .= '_' . bin2hex(random_bytes(2));
+                }
+                $sort = (int) $db->value('SELECT COALESCE(MAX(sort_order), -1) + 1 FROM product_personalization_fields WHERE product_id = ?', [$productId]);
+                $id = $db->insert('product_personalization_fields', $row + [
+                    'product_id' => $productId, 'field_key' => $key, 'field_type' => $def['type'],
+                    'label' => $row['label'] ?? $def['label'], 'sort_order' => $sort,
+                ]);
+                TranslationService::save('personalization_field', $id, 'ar', ['label' => $def['ar']]);
+            }
+        }
+        Personalization::forget();
+    }
+
+    /** @return array{photo:array<string,mixed>|null,text:array<string,mixed>|null} current photo / text fields (for the form) */
+    public static function clientInputs(int $productId): array
+    {
+        $db = Database::instance();
+        $get = fn (string $type) => $db->fetch('SELECT * FROM product_personalization_fields WHERE product_id = ? AND field_type = ? ORDER BY sort_order, id LIMIT 1', [$productId, $type]);
+        return ['photo' => $get('photo'), 'text' => $get('text')];
+    }
+
     /** @param array<int|string,mixed> $rows rows[i][min_qty|discount_percent] */
     public static function saveTiers(int $productId, array $rows): int
     {

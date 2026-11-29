@@ -1481,7 +1481,7 @@ html[dir="rtl"] .stage-nav i { transform: scaleX(-1); }
 .grid-shot:hover img { transform: scale(1.04); }
 .grid-shot:only-child { grid-column: span 2; aspect-ratio: 16 / 10; }
 @media (max-width: 991.98px) { .gallery-grid { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; } .grid-shot { flex: 0 0 42%; scroll-snap-align: start; } }
-@media (min-width: 992px) { .pdp-grid .product-summary, .pdp-thumbs_left .product-summary { position: sticky; top: 140px; } }
+@media (min-width: 992px) { .pdp-layout-grid .product-summary, .pdp-layout-thumbs_left .product-summary, .pdp-layout-stacked .product-summary { position: sticky; top: 140px; } }
 /* summary */
 .price-save { display: inline-flex; align-items: center; gap: .5rem; font-size: .88rem; margin-top: -.25rem; margin-bottom: .75rem; color: var(--bwa-success); }
 .price-save .save-pct { background: var(--bwa-danger); color: #fff; font-weight: 700; font-size: .75rem; padding: .1rem .45rem; border-radius: 4px; }
@@ -1589,3 +1589,37 @@ a.pb-mosaic-item:hover img { transform: scale(1.05); }
 .pb-finder-form label { flex: 1 1 200px; display: flex; flex-direction: column; gap: .3rem; font-size: .8rem; font-weight: 600; }
 .pb-finder-form .btn { flex: 0 0 auto; }
 @media (max-width: 575.98px) { .pb-finder-form .btn { width: 100%; } }
+
+/* v1.7: gifts & laser products shown as real photos (the wall mock-up is for wall art only) */
+.art-wall.is-photo { padding: 0; background: #fff; }
+.art-wall.is-photo .art-piece.is-photo, .art-piece.is-photo { width: 100%; height: 100%; object-fit: cover; box-shadow: none; border: 0; outline: 0; }
+.product-card:hover .art-wall.is-photo { background: #fff; }
+.product-card:hover .art-piece.is-photo { transform: scale(1.03); }
+.art-wall.is-photo { overflow: hidden; }
+.art-piece.is-photo.art-placeholder { display: flex; align-items: center; justify-content: center; background: var(--bwa-gold-tint); color: var(--bwa-gold-dark); font-family: var(--bwa-font-display); font-size: 3rem; }
+
+/* ===================================================================== Product page styles (v1.7) */
+/* stacked: every photo full width, one under the other; details stay in view */
+.gallery-grid.is-stacked { grid-template-columns: 1fr; }
+.gallery-grid.is-stacked .grid-shot { aspect-ratio: 4 / 5; }
+.gallery-grid.is-stacked .grid-shot:only-child { grid-column: auto; aspect-ratio: 4 / 5; }
+@media (max-width: 991.98px) { .gallery-grid.is-stacked { display: flex; } .gallery-grid.is-stacked .grid-shot { flex: 0 0 78%; } }
+/* wide: large gallery across the page, details centred below */
+.pdp-layout-wide .art-wall.is-large { aspect-ratio: 16 / 9; padding: 5% 18%; }
+.pdp-layout-wide .art-wall.is-large.is-photo { padding: 0; }
+.pdp-layout-wide .gallery-thumbs { justify-content: center; }
+.pdp-layout-wide .product-summary { position: static; margin-top: 1rem; }
+.pdp-layout-wide .product-name { font-size: clamp(2rem, 4vw, 3rem); }
+@media (max-width: 767.98px) { .pdp-layout-wide .art-wall.is-large { aspect-ratio: 1; padding: 8%; } }
+/* centred: boutique look, everything on one axis */
+.pdp-layout-centered .breadcrumb { justify-content: center; }
+.pdp-layout-centered .product-summary { position: static; text-align: center; margin-top: .5rem; }
+.pdp-layout-centered .product-summary .product-form, .pdp-layout-centered .product-summary .pdp-facts, .pdp-layout-centered .product-summary .pdp-accordion, .pdp-layout-centered .product-summary .trust-list { text-align: start; }
+.pdp-layout-centered .product-price-lg, .pdp-layout-centered .product-rating { justify-content: center; }
+.pdp-layout-centered .price-save { justify-content: center; }
+.pdp-layout-centered .gallery-thumbs { justify-content: center; }
+.pdp-layout-centered .share-row { justify-content: center; }
+/* buy box styles */
+.buybox-card .product-summary { background: #fff; border: 1px solid var(--bwa-line); border-radius: var(--bwa-card-radius, 14px); padding: clamp(1.25rem, 2.5vw, 2rem); }
+.buybox-shadow .product-summary { background: #fff; border-radius: var(--bwa-card-radius, 14px); padding: clamp(1.25rem, 2.5vw, 2rem); box-shadow: 0 18px 50px rgba(0, 0, 0, .08); }
+.buybox-card .pdp-facts, .buybox-shadow .pdp-facts { background: var(--bwa-bg); }

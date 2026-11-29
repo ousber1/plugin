@@ -230,3 +230,21 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .tcl-info i { height: 5px; background: #d9d3c7; border-radius: 3px; } .tcl-info i:first-child { width: 80%; height: 7px; background: #b9b2a5; } .tcl-info i:last-child { width: 60%; height: 10px; background: #c6a66b; margin-top: auto; }
 .tc-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: .3rem; }
 .tc-chips span { font-size: .64rem; background: #f4eee2; color: #6f5a32; padding: 1px 6px; border-radius: 8px; }
+.client-switch { padding-inline-start: 2.6em; }
+.client-opts { background: #f8f7f4; border-radius: 8px; padding: .7rem; margin-top: .4rem; }
+.client-opts[hidden] { display: none; }
+.tcl-body.is-stacked .tcl-gal { grid-template-rows: 1fr 1fr; } .tcl-body.is-stacked .tcl-gal i:nth-child(2) { display: block; }
+.tcl-body.is-wide { grid-template-columns: 1fr; grid-template-rows: 30px 1fr; } .tcl-body.is-wide .tcl-info { flex-direction: row; } .tcl-body.is-wide .tcl-info i { flex: 1; }
+.tcl-body.is-centered { grid-template-columns: 1fr; padding: 0 22%; } .tcl-body.is-centered .tcl-info { display: none; }
+/* optimisation (v1.7) */
+.opt-score { --c: #2f7d5b; width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; display: flex; align-items: center; justify-content: center; background: conic-gradient(var(--c) calc(var(--score) * 1%), #ece8df 0); position: relative; }
+.opt-score::before { content: ""; position: absolute; inset: 12px; background: #fff; border-radius: 50%; }
+.opt-score span, .opt-score small { position: relative; }
+.opt-score span { font-size: 2.6rem; font-weight: 700; line-height: 1; }
+.opt-score small { color: #8a847a; margin-top: .9rem; }
+.opt-score.is-mid { --c: #b7862f; } .opt-score.is-low { --c: #b3413a; }
+.opt-actions { display: grid; gap: .6rem; }
+.opt-action { display: flex; align-items: center; gap: .8rem; padding: .6rem .75rem; border: 1px solid #ece8df; border-radius: 10px; }
+.opt-action > i { font-size: 1.3rem; color: #a98b52; width: 1.6rem; text-align: center; }
+.opt-action strong { display: block; font-size: .85rem; }
+.opt-action small { display: block; color: #8a847a; font-size: .75rem; }

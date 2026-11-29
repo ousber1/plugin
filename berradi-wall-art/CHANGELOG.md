@@ -4,6 +4,40 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.7.0] — 2026-11-29
+
+Database update: migration `000015` (product page style per product) — run *Maintenance → Update*.
+
+### Wall preview for wall art only
+- "Sur mon mur" and the wall mock-up (frame, shadow, wall background) are now kept for wall art (canvas, frame,
+  poster, photo print, multi-panel, limited edition). Gifts and laser products show their real photo, in the shop
+  and on the product page.
+
+### Products: everything in one step
+- **"Le client envoie sa photo"** switch on the product form: wall art → photo builder; gifts & laser → an
+  "add my photo" upload on the product page (printed area, extra price, required or not). Switch off to remove it.
+- **"Le client écrit un texte"** switch (label, max characters, extra price, required).
+- When adding a product: option variants (e.g. Blanc, Noir × S, M, L) and quantity price breaks are created
+  together with the product.
+- **Product page style per product** (or the theme's).
+
+### Product page styles
+- Three more layouts: stacked photos (details stay in view), full-width gallery, centred boutique page; buy box
+  styles (plain, framed card, card with shadow).
+- Three more themes using them: **Galerie**, **Éditorial**, **Boutique** (11 themes in total).
+
+### Optimisation (*Système → Optimisation*)
+- Health score; server & speed checks (PHP, OPcache, GD / WebP, intl, debug, HTTPS, database up to date, recent
+  backup, folders, memory, upload size) with how to fix each one.
+- Catalogue quality: products without photo / with one photo, short descriptions, missing Google descriptions,
+  images without description, products without category or Arabic title, categories without image, heavy images.
+- One-click actions: compress images (batches, never larger), clear caches, optimise the database, clean old data,
+  fill image descriptions, fill Google descriptions.
+
+### Checked
+- Crawl of 427 pages (back office, shop on mobile, shop in Arabic): no server error, PHP warning, JavaScript error
+  or horizontal overflow.
+
 ## [1.6.0] — 2026-11-29
 
 Themes now change the structure of the shop, a professional product page, and 8 more page-builder blocks.

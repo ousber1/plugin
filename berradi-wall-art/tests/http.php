@@ -2493,4 +2493,79 @@ $t->test('v1.6 blocks on a published page: slider, product tabs, comparison, gif
     $o->post('/admin/pages/' . $id . '/delete', [], '/admin/pages');
 });
 
+$t->section('v1.7 product creation in one step, customer photo switch, wall preview for wall art only, page styles, optimisation');
+$t->test('add a gift product with everything at once: customer photo + text, Colour × Size variants, price breaks', function (TestRunner $t) use ($o, $base): void {
+    $o->get('/admin/products/create');
+    $t->contains('name="client_photo"', $o->body);
+    $t->contains('name="ov_values1"', $o->body, 'variants at creation');
+    $t->contains('name="page_layout"', $o->body);
+    $o->post('/admin/products', [
+        'title' => 'Mug photo prénom v17', 'product_type' => 'gift_print', 'selling_price' => '89.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1', 'cp_required' => '1', 'cp_width' => '20', 'cp_height' => '9', 'cp_price' => '0',
+        'client_text' => '1', 'ct_label' => 'Prénom', 'ct_max' => '15', 'ct_price' => '5',
+        'option1_name' => 'Couleur', 'option2_name' => 'Taille', 'ov_values1' => 'Blanc, Noir', 'ov_values2' => '330 ml, 450 ml',
+        'tiers' => [['min_qty' => '10', 'discount_percent' => '10'], ['min_qty' => '50', 'discount_percent' => '20']],
+        'page_layout' => 'centered',
+    ], '/admin/products/create');
+    $t->equals(302, $o->status);
+    $edit = $o->location();
+    $t->assert((bool) preg_match('#/admin/products/(\d+)/edit#', $edit), 'created → edit page');
+    $o->follow();
+    $t->contains('4 variante', $o->body, '2 × 2 variants generated');
+    $g = new Browser($base);
+    $g->get('/shop?q=' . rawurlencode('Mug photo prénom v17'));
+    preg_match('#href="/product/([a-z0-9-]+)"#', $g->body, $m);
+    $g->get('/product/' . $m[1]);
+    $t->equals(200, $g->status);
+    $t->contains('perso[client_photo]', $g->body, 'photo upload on the product page');
+    $t->contains('Prénom', $g->body);
+    $t->contains('maxlength="15"', $g->body);
+    $t->contains('Noir', $g->body);
+    $t->contains('450 ml', $g->body);
+    $t->contains('pdp-layout-centered', $g->body, 'own page style');
+    $t->contains('art-wall is-large is-photo', $g->body, 'gift shown as a real photo, not on a wall');
+    $t->assert(!str_contains($g->body, 'data-open-wall'), 'no "Sur mon mur" for a gift');
+    // switch the photo off from the form: the field disappears
+    preg_match('#/admin/products/(\d+)/edit#', $edit, $mm);
+    $o->get($edit);
+    $o->post('/admin/products/' . $mm[1], ['title' => 'Mug photo prénom v17', 'product_type' => 'gift_print', 'selling_price' => '89.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_text' => '1', 'ct_label' => 'Prénom', 'ct_max' => '15'], $edit);
+    $g->get('/product/' . $m[1]);
+    $t->assert(!str_contains($g->body, 'perso[client_photo]'), 'photo switched off');
+    $t->contains('Prénom', $g->body, 'text kept');
+});
+$t->test('wall art keeps its wall preview; the photo switch turns the photo builder on', function (TestRunner $t) use ($o, $base): void {
+    $g = new Browser($base);
+    $g->get('/wall-art');
+    preg_match_all('#href="/product/([a-z0-9-]+)"#', $g->body, $m);
+    foreach (array_unique($m[1]) as $slug) {
+        $g->get('/product/' . $slug);
+        if (str_contains($g->body, 'data-open-wall')) {
+            break;
+        }
+    }
+    $t->contains('data-open-wall', $g->body, 'wall art: "Sur mon mur" available');
+    $t->assert(!str_contains($g->body, 'art-wall is-large is-photo'), 'wall art keeps the wall mock-up');
+    $o->post('/admin/products', ['title' => 'Toile photo v17', 'product_type' => 'canvas', 'selling_price' => '249.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1'], '/admin/products/create');
+    preg_match('#/admin/products/(\d+)/edit#', $o->location(), $mm);
+    $o->get('/admin/products/' . $mm[1] . '/edit');
+    $t->contains('name="client_photo" value="1" form="product-form" data-reveal="#cp-opts" checked', $o->body, 'wall art: switch on = photo builder on');
+});
+$t->test('optimisation page: score, checks and every action', function (TestRunner $t) use ($o): void {
+    $o->get('/admin/optimize');
+    $t->equals(200, $o->status);
+    $t->contains('opt-score', $o->body);
+    $t->contains('Qualité du catalogue', $o->body);
+    foreach (['clear_cache', 'optimize_db', 'fill_alt', 'fill_seo', 'cleanup', 'optimize_images'] as $a) {
+        $o->post('/admin/optimize', ['action' => $a], '/admin/optimize');
+        $t->equals('/admin/optimize', $o->location(), $a);
+        $o->follow();
+        $t->contains('alert-success', $o->body, $a . ' done');
+    }
+    $o->post('/admin/optimize', ['action' => 'rm -rf'], '/admin/optimize');
+    $o->follow();
+    $t->contains('Action inconnue', $o->body);
+});
+
 exit($t->finish());

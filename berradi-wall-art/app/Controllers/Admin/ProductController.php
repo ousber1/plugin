@@ -111,6 +111,7 @@ final class ProductController extends Controller
             'recipientTags' => \App\Services\Catalog\Tags::all('recipient', false),
             'occasionTags' => \App\Services\Catalog\Tags::all('occasion', false),
             'selTags' => $id ? \App\Services\Catalog\Tags::forProduct($id) : [],
+            'clientInputs' => $id ? \App\Services\Admin\ProductExtras::clientInputs($id) : ['photo' => null, 'text' => null],
         ];
     }
 
@@ -135,9 +136,12 @@ final class ProductController extends Controller
     }
 
     /** @return array{0:array<string,mixed>,1:array<string,string>,2:list<int>,3:list<int>,4:list<int>} */
+    /** @var array<string,array<string,mixed>> customer photo / text switches of the last validated form */
+    private array $clientInputs = [];
+
     private function validated(?int $id): array
     {
-        $this->request->normalizeDecimals(['base_price', 'selling_price', 'promo_price', 'cost_price']);
+        $this->request->normalizeDecimals(['base_price', 'selling_price', 'promo_price', 'cost_price', 'cp_price', 'ct_price', 'cp_width', 'cp_height']);
         $d = $this->validate([
             'title' => 'required|max:191',
             'slug' => 'nullable|slug|max:180',
@@ -172,6 +176,14 @@ final class ProductController extends Controller
             'min_qty' => 'nullable|integer|between:1,10000',
             'max_qty' => 'nullable|integer|between:1,10000',
             'production_days' => 'nullable|integer|between:0,60',
+            // v1.7: product page style, customer photo / text switches
+            'page_layout' => 'nullable|in:' . implode(',', \App\Services\Theme::LAYOUT['product']),
+            'cp_price' => 'nullable|decimal:2|min:0',
+            'cp_width' => 'nullable|decimal:1|between:0,500',
+            'cp_height' => 'nullable|decimal:1|between:0,500',
+            'ct_label' => 'nullable|max:120',
+            'ct_max' => 'nullable|integer|between:1,500',
+            'ct_price' => 'nullable|decimal:2|min:0',
         ], [
             'title' => __('admin.p_title'), 'selling_price' => __('admin.p_selling_price'), 'promo_price' => __('admin.p_promo_price'),
             'product_type' => __('shop.product_type'), 'sku' => __('product.sku'),
@@ -200,7 +212,8 @@ final class ProductController extends Controller
             'promo_starts_at' => $dt($d['promo_starts_at']), 'promo_ends_at' => $dt($d['promo_ends_at']),
             'cost_price' => Money::normalize((string) ($d['cost_price'] ?: '0')),
             'track_stock' => $this->request->bool('track_stock') ? 1 : 0, 'stock_quantity' => (int) ($d['stock_quantity'] ?? 0),
-            'is_customizable' => $this->request->bool('is_customizable') ? 1 : 0, 'allow_custom_size' => $this->request->bool('allow_custom_size') ? 1 : 0,
+            // wall art: "the customer sends a photo" = the photo builder; gifts & laser use a photo field instead
+            'is_customizable' => \App\Services\Catalog\ProductFamily::of((string) $d['product_type']) === 'wall' && $this->request->bool('client_photo') ? 1 : 0, 'allow_custom_size' => $this->request->bool('allow_custom_size') ? 1 : 0,
             'min_panels' => (int) $d['min_panels'], 'max_panels' => (int) $d['max_panels'],
             'is_featured' => $this->request->bool('is_featured') ? 1 : 0, 'is_best_seller' => $this->request->bool('is_best_seller') ? 1 : 0,
             'is_new' => $this->request->bool('is_new') ? 1 : 0, 'is_active' => $this->request->bool('is_active') ? 1 : 0,
@@ -209,6 +222,13 @@ final class ProductController extends Controller
             'requires_proof' => $this->request->bool('requires_proof') ? 1 : 0,
             'min_qty' => max(1, (int) ($d['min_qty'] ?: 1)), 'max_qty' => max(1, (int) ($d['max_qty'] ?: 50)),
             'production_days' => ($d['production_days'] ?? '') !== '' && $d['production_days'] !== null ? (int) $d['production_days'] : null,
+            'page_layout' => ($d['page_layout'] ?? '') !== '' ? (string) $d['page_layout'] : null,
+        ];
+        $dim = fn ($v) => $v !== null && $v !== '' && (float) $v > 0 ? number_format((float) $v, 1, '.', '') : null;
+        $wall = \App\Services\Catalog\ProductFamily::of((string) $d['product_type']) === 'wall';
+        $this->clientInputs = [
+            'photo' => ['on' => !$wall && $this->request->bool('client_photo'), 'required' => $this->request->bool('cp_required'), 'price' => (string) ($d['cp_price'] ?? ''), 'width' => $dim($d['cp_width'] ?? null), 'height' => $dim($d['cp_height'] ?? null)],
+            'text' => ['on' => $this->request->bool('client_text'), 'required' => $this->request->bool('ct_required'), 'label' => trim((string) ($d['ct_label'] ?? '')), 'max' => (int) ($d['ct_max'] ?? 30), 'price' => (string) ($d['ct_price'] ?? '')],
         ];
         $ar = [];
         foreach (CatalogAdmin::PRODUCT_AR_FIELDS as $f) {
@@ -226,8 +246,28 @@ final class ProductController extends Controller
         [$row, $ar, $m, $f, $r] = $this->validated(null);
         $id = CatalogAdmin::saveProduct(null, $row, $ar, $m, $f, $r);
         \App\Services\Catalog\Tags::saveForProduct($id, $this->tagIds());
+        \App\Services\Admin\ProductExtras::syncClientInputs($id, $this->clientInputs);
         $this->storeUploadedImages($id);
-        $this->flash('success', __('admin.product_created'));
+        // everything in one go: option variants (Colour × Size…) and quantity price breaks
+        $split = fn ($v) => array_values(array_unique(array_filter(array_map(fn ($x) => mb_substr(trim($x), 0, 80), explode(',', (string) $v)))));
+        $v1 = $split($this->request->str('ov_values1'));
+        $v2 = $split($this->request->str('ov_values2'));
+        $notes = [];
+        if ($v1 !== [] || $v2 !== []) {
+            $product = Database::instance()->fetch('SELECT id, sku, product_type FROM products WHERE id = ?', [$id]);
+            $n = \App\Services\Admin\ProductExtras::addOptionVariants($product, $v1, $v2, (string) $row['selling_price'], (string) $row['cost_price'], 0.0, 0.0);
+            $notes[] = __('admin.variants_generated', ['n' => $n]);
+        }
+        $tiers = $this->request->input('tiers', []);
+        if (is_array($tiers) && array_filter(array_column($tiers, 'min_qty')) !== []) {
+            try {
+                \App\Services\Admin\ProductExtras::saveTiers($id, $tiers);
+            } catch (ValidationException $e) {
+                $this->flash('warning', __('admin.product_created') . ' ' . (string) (array_values($e->errors)[0] ?? ''));
+                return $this->redirect(route('admin.products.edit', ['id' => $id]) . '#gift');
+            }
+        }
+        $this->flash('success', trim(__('admin.product_created') . ' ' . implode(' ', $notes)));
         return $this->redirectRoute('admin.products.edit', ['id' => $id]);
     }
 
@@ -237,6 +277,9 @@ final class ProductController extends Controller
         [$row, $ar, $m, $f, $r] = $this->validated((int) $p['id']);
         CatalogAdmin::saveProduct((int) $p['id'], $row, $ar, $m, $f, $r);
         \App\Services\Catalog\Tags::saveForProduct((int) $p['id'], $this->tagIds());
+        if ($this->request->bool('client_managed')) {
+            \App\Services\Admin\ProductExtras::syncClientInputs((int) $p['id'], $this->clientInputs);
+        }
         $this->storeUploadedImages((int) $p['id']);
         $this->flash('success', __('common.saved'));
         return $this->redirect(route('admin.products.edit', ['id' => $p['id']]) . '#' . $this->request->str('tab', 'general'));

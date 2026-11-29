@@ -73,11 +73,57 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
                     <?= $this->insert('partials/field', ['name' => 'category_id', 'label' => __('admin.category'), 'type' => 'select', 'options' => $catOptions, 'value' => $v('category_id'), 'form' => 'product-form']) ?>
                     <?= $this->insert('partials/field', ['name' => 'collection_id', 'label' => __('admin.collection'), 'type' => 'select', 'options' => $colOptions, 'value' => $v('collection_id'), 'form' => 'product-form']) ?>
                     <div class="form-section mt-2 pt-3">
-                        <?php foreach (['is_featured', 'is_best_seller', 'is_new', 'is_customizable'] as $flag): ?>
+                        <?php foreach (['is_featured', 'is_best_seller', 'is_new'] as $flag): ?>
                             <?= $this->insert('partials/field', ['name' => $flag, 'label' => __('admin.p_' . $flag), 'type' => 'checkbox', 'value' => $v($flag, 0), 'form' => 'product-form']) ?>
                         <?php endforeach; ?>
                     </div>
                     <?= $this->insert('partials/field', ['name' => 'sort_order', 'label' => __('admin.sort_order'), 'type' => 'number', 'value' => $v('sort_order', 0), 'form' => 'product-form']) ?>
+                </div></div>
+                <?php
+                $cpRow = $clientInputs['photo'];
+                $ctRow = $clientInputs['text'];
+                $cpOn = old('client_photo', null) !== null ? (bool) old('client_photo') : ($family === 'wall' ? (int) ($p['is_customizable'] ?? 0) === 1 : $cpRow !== null);
+                $ctOn = old('client_text', null) !== null ? (bool) old('client_text') : $ctRow !== null;
+                $num = fn ($x) => $x === null || $x === '' ? '' : rtrim(rtrim((string) $x, '0'), '.');
+                ?>
+                <div class="admin-card mt-3 client-inputs" data-wall-types="<?= e(implode(',', \App\Services\Catalog\ProductFamily::FAMILIES['wall'])) ?>"><div class="card-body">
+                    <h2 class="h6 mb-1"><i class="bi bi-person-bounding-box me-1 text-gold"></i><?= e(__('admin2.client_title')) ?></h2>
+                    <p class="small text-muted-bwa"><?= e(__('admin2.client_help')) ?></p>
+                    <input type="hidden" name="client_managed" value="1" form="product-form">
+                    <label class="form-check form-switch client-switch">
+                        <input class="form-check-input" type="checkbox" role="switch" name="client_photo" value="1" form="product-form" data-reveal="#cp-opts" <?= $cpOn ? 'checked' : '' ?>>
+                        <span class="form-check-label fw-semibold"><i class="bi bi-camera me-1"></i><?= e(__('admin2.client_photo')) ?></span>
+                    </label>
+                    <div class="small text-muted-bwa mb-2" data-family-note="wall"><?= e(__('admin2.client_photo_wall')) ?></div>
+                    <div class="small text-muted-bwa mb-2" data-family-note="other"><?= e(__('admin2.client_photo_other')) ?></div>
+                    <div class="client-opts" id="cp-opts" data-family-only="other">
+                        <div class="row g-2">
+                            <div class="col-6"><label class="form-label small"><?= e(__('admin2.print_area')) ?></label><div class="input-group input-group-sm"><input class="form-control" name="cp_width" form="product-form" inputmode="decimal" value="<?= e((string) old('cp_width', $num($cpRow['print_width_cm'] ?? ''))) ?>" placeholder="20" aria-label="W"><span class="input-group-text">×</span><input class="form-control" name="cp_height" form="product-form" inputmode="decimal" value="<?= e((string) old('cp_height', $num($cpRow['print_height_cm'] ?? ''))) ?>" placeholder="9" aria-label="H"><span class="input-group-text">cm</span></div></div>
+                            <div class="col-6"><label class="form-label small"><?= e(__('admin2.extra_price')) ?></label><div class="input-group input-group-sm"><span class="input-group-text">+</span><input class="form-control" name="cp_price" form="product-form" inputmode="decimal" value="<?= e((string) old('cp_price', $num($cpRow['price_add'] ?? ''))) ?>" placeholder="0"></div></div>
+                            <div class="col-12"><label class="form-check small mb-0"><input class="form-check-input" type="checkbox" name="cp_required" value="1" form="product-form" <?= (old('cp_required', null) !== null ? (bool) old('cp_required') : (int) ($cpRow['is_required'] ?? 1) === 1) ? 'checked' : '' ?>><span class="form-check-label"><?= e(__('admin2.required')) ?></span></label></div>
+                        </div>
+                    </div>
+                    <label class="form-check form-switch client-switch mt-3">
+                        <input class="form-check-input" type="checkbox" role="switch" name="client_text" value="1" form="product-form" data-reveal="#ct-opts" <?= $ctOn ? 'checked' : '' ?>>
+                        <span class="form-check-label fw-semibold"><i class="bi bi-fonts me-1"></i><?= e(__('admin2.client_text')) ?></span>
+                    </label>
+                    <div class="client-opts" id="ct-opts">
+                        <div class="row g-2">
+                            <div class="col-12"><label class="form-label small"><?= e(__('admin2.text_label')) ?></label><input class="form-control form-control-sm" name="ct_label" form="product-form" maxlength="120" value="<?= e((string) old('ct_label', (string) ($ctRow['label'] ?? ''))) ?>" placeholder="<?= e(__('admin2.text_label_ph')) ?>"></div>
+                            <div class="col-6"><label class="form-label small"><?= e(__('admin2.max_chars')) ?></label><input class="form-control form-control-sm" type="number" min="1" max="500" name="ct_max" form="product-form" value="<?= e((string) old('ct_max', (string) ($ctRow['max_length'] ?? 30))) ?>"></div>
+                            <div class="col-6"><label class="form-label small"><?= e(__('admin2.extra_price')) ?></label><div class="input-group input-group-sm"><span class="input-group-text">+</span><input class="form-control" name="ct_price" form="product-form" inputmode="decimal" value="<?= e((string) old('ct_price', $num($ctRow['price_add'] ?? ''))) ?>" placeholder="0"></div></div>
+                            <div class="col-12"><label class="form-check small mb-0"><input class="form-check-input" type="checkbox" name="ct_required" value="1" form="product-form" <?= (old('ct_required', null) !== null ? (bool) old('ct_required') : (int) ($ctRow['is_required'] ?? 1) === 1) ? 'checked' : '' ?>><span class="form-check-label"><?= e(__('admin2.required')) ?></span></label></div>
+                        </div>
+                    </div>
+                    <?php if ($isEdit): ?><a class="small d-inline-block mt-3" href="#gift" data-open-tab="#gift"><?= e(__('admin2.more_fields')) ?> <i class="bi bi-arrow-<?= is_rtl() ? 'left' : 'right' ?>"></i></a><?php endif; ?>
+                </div></div>
+                <div class="admin-card mt-3"><div class="card-body">
+                    <label class="form-label small fw-semibold" for="page_layout"><i class="bi bi-layout-split me-1 text-gold"></i><?= e(__('admin2.page_style')) ?></label>
+                    <select class="form-select form-select-sm" id="page_layout" name="page_layout" form="product-form">
+                        <option value=""><?= e(__('admin2.page_style_theme')) ?></option>
+                        <?php foreach (\App\Services\Theme::LAYOUT['product'] as $pl): ?><option value="<?= e($pl) ?>" <?= (string) $v('page_layout') === $pl ? 'selected' : '' ?>><?= e(__('appearance.lo_product_' . $pl)) ?></option><?php endforeach; ?>
+                    </select>
+                    <div class="form-text"><?= e(__('admin2.page_style_help')) ?></div>
                 </div></div>
                 <?php $oldTags = old('tags', null); $selected = is_array($oldTags) ? array_map('intval', $oldTags) : $selTags; ?>
                 <div class="admin-card mt-3"><div class="card-body">
@@ -270,6 +316,25 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
             </div>
             <p class="small text-muted-bwa mb-0"><?= e(__('personalize.save_with_product')) ?></p>
         </div></div>
+
+        <?php if (!$isEdit): ?>
+            <div class="admin-card mb-4"><div class="card-body">
+                <h2 class="h6 mb-1"><i class="bi bi-grid-3x3-gap me-1 text-gold"></i><?= e(__('admin2.create_variants')) ?></h2>
+                <p class="small text-muted-bwa"><?= e(__('admin2.create_variants_help')) ?></p>
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small"><?= e(__('admin2.values_option', ['n' => 1])) ?></label><input class="form-control form-control-sm" name="ov_values1" form="product-form" maxlength="500" value="<?= e((string) old('ov_values1')) ?>" placeholder="<?= e(__('admin2.values1_ph')) ?>"></div>
+                    <div class="col-md-6"><label class="form-label small"><?= e(__('admin2.values_option', ['n' => 2])) ?></label><input class="form-control form-control-sm" name="ov_values2" form="product-form" maxlength="500" value="<?= e((string) old('ov_values2')) ?>" placeholder="<?= e(__('admin2.values2_ph')) ?>"></div>
+                </div>
+                <h3 class="h6 mt-4 mb-1"><i class="bi bi-percent me-1 text-gold"></i><?= e(__('personalize.tiers_title')) ?></h3>
+                <p class="small text-muted-bwa"><?= e(__('personalize.tiers_help')) ?></p>
+                <?php foreach ([0, 1, 2] as $i): ?>
+                    <div class="row g-2 mb-2">
+                        <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text"><?= e(__('personalize.from_qty')) ?></span><input class="form-control" type="number" min="2" name="tiers[<?= $i ?>][min_qty]" form="product-form" value="<?= e((string) (old('tiers', [])[$i]['min_qty'] ?? '')) ?>"></div></div>
+                        <div class="col-6 col-md-3"><div class="input-group input-group-sm"><span class="input-group-text">−</span><input class="form-control" name="tiers[<?= $i ?>][discount_percent]" form="product-form" inputmode="decimal" value="<?= e((string) (old('tiers', [])[$i]['discount_percent'] ?? '')) ?>"><span class="input-group-text">%</span></div></div>
+                    </div>
+                <?php endforeach; ?>
+            </div></div>
+        <?php endif; ?>
 
         <?php if ($isEdit): ?>
         <form method="post" action="<?= e(route('admin.products.personalization', ['id' => $p['id']])) ?>" class="admin-card mb-4" novalidate>

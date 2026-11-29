@@ -278,7 +278,7 @@ final class CatalogService
         }
         $extra = $db->fetch(
             'SELECT description, seo_title, seo_description, promo_price, promo_ends_at, promo_starts_at, base_price,
-                    min_panels, max_panels, allow_custom_size, collection_id, option1_name, option2_name, requires_proof, min_qty, max_qty, production_days
+                    min_panels, max_panels, allow_custom_size, collection_id, option1_name, option2_name, requires_proof, min_qty, max_qty, production_days, page_layout
              FROM products WHERE id = ?',
             [(int) $row['id']]
         ) ?? [];

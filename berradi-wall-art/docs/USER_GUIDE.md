@@ -350,6 +350,29 @@ produits en onglets, carrousel d'avis, collections, mosaïque photos, tableau co
 
 ---
 
+## 12 sexies. Ajouter un produit complet, photo du client, optimisation
+
+**Produits → Ajouter un produit** : tout se règle en une fois.
+* *Personnalisation par le client* : « Le client envoie sa photo » — pour un tableau, ouvre le créateur de tableau
+  photo ; pour un cadeau ou un objet laser, ajoute un bouton « Ajouter ma photo » sur la fiche (zone imprimée,
+  supplément, obligatoire ou non). « Le client écrit un texte » ajoute un champ prénom / message (nombre de
+  caractères, supplément). Décochez pour retirer.
+* Onglet *Cadeau & personnalisation* : noms des options (Couleur, Taille), puis les valeurs séparées par des
+  virgules (« Blanc, Noir » et « S, M, L ») : toutes les variantes sont créées avec le produit, ainsi que les prix
+  dégressifs.
+* *Style de la fiche produit* : grande photo + vignettes, vignettes à gauche, grille, photos empilées, galerie
+  pleine largeur ou fiche centrée — sinon celui du thème.
+
+« Sur mon mur » et l'aperçu sur un mur ne s'affichent que pour les tableaux ; les cadeaux et objets laser montrent
+leur vraie photo.
+
+**Système → Optimisation** : score de santé, vérifications du serveur (avec la solution à appliquer dans cPanel) et
+de la qualité du catalogue, et actions en un clic : compresser les images, vider les caches, optimiser la base,
+nettoyer les anciennes données, compléter les descriptions d'images et les descriptions Google. Lancez « Compresser
+les images » plusieurs fois s'il reste des images lourdes (traitement par lots).
+
+---
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).
