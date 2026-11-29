@@ -137,7 +137,7 @@
             let variants = [];
             try { variants = JSON.parse(form.getAttribute('data-variants') || '[]'); } catch (e) { variants = []; }
             const waBase = form.getAttribute('data-whatsapp') || '';
-            const priceEl = document.querySelector('[data-price]');
+            const priceEl = document.querySelector('[data-price-box] [data-price]');
             const regularEl = document.querySelector('[data-regular]');
             const skuEl = document.querySelector('[data-sku]');
             const variantInput = form.querySelector('[data-variant-input]');
@@ -169,7 +169,7 @@
                 if (!priceEl) return;
                 let cents = baseCents;
                 form.querySelectorAll('[data-perso-field]').forEach(function (box) {
-                    const extra = Math.round(parseFloat(box.getAttribute('data-price') || '0') * 100);
+                    const extra = Math.round(parseFloat(box.getAttribute('data-perso-price') || '0') * 100);
                     if (!extra) return;
                     const input = box.querySelector('[name^="perso["]');
                     if (input && String(input.value || '').trim() !== '') cents += extra;
@@ -425,7 +425,7 @@
             buy.scrollIntoView({ behavior: 'smooth', block: 'center' });
             if (!buy.disabled) buy.click();
         });
-        var price = document.querySelector('[data-price]');
+        var price = document.querySelector('[data-price-box] [data-price]');
         var out = sticky.querySelector('[data-sticky-price]');
         if (price && out && 'MutationObserver' in window) {
             new MutationObserver(function () { out.textContent = price.textContent; }).observe(price, { childList: true, characterData: true, subtree: true });

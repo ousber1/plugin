@@ -2603,4 +2603,19 @@ $t->test('v1.7.2: photo settings typed naturally ("20 cm", "20,5", "5 DH") never
     $t->contains('<ul class="mb-0 mt-1 ps-3 small"><li>', $o->body, 'each problem listed in the error message');
 });
 
+$t->test('v1.7.3: product without variants keeps its photo upload (the price script only targets the price)', function (TestRunner $t) use ($o, $base): void {
+    $o->post('/admin/products', ['title' => 'Mug sans variante v173', 'product_type' => 'gift_print', 'selling_price' => '99.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1', 'cp_price' => '10'], '/admin/products/create');
+    $g = new Browser($base);
+    $g->get('/shop?q=' . rawurlencode('Mug sans variante v173'));
+    preg_match('#href="/product/([a-z0-9-]+)"#', $g->body, $m);
+    $g->get('/product/' . $m[1]);
+    $t->contains('data-photo-input', $g->body);
+    $t->assert((bool) preg_match('#data-price-box>\s*<span class="now" data-price>#', $g->body), 'the real price is marked even without variants');
+    $t->assert(!preg_match('#data-perso-field data-price=#', $g->body), 'personalisation fields never carry the price marker');
+    $t->contains('data-perso-price="10.00"', $g->body);
+    $js = (string) file_get_contents(__DIR__ . '/../public/assets/js/storefront.js');
+    $t->contains("querySelector('[data-price-box] [data-price]')", $js, 'price updates only touch the price');
+});
+
 exit($t->finish());

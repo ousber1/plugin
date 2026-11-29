@@ -94,7 +94,7 @@
                             <span class="now" data-price><?= e(money($default['effective_price'])) ?></span>
                             <del class="was<?= $default['effective_price'] === $default['regular_price'] ? ' d-none' : '' ?>" data-regular><?= e(money($default['regular_price'])) ?></del>
                         <?php else: ?>
-                            <span class="now"><?= e(money($p['display_price'])) ?></span>
+                            <span class="now" data-price><?= e(money($p['display_price'])) ?></span>
                             <?php if ($p['on_sale']): ?><del class="was"><?= e(money($p['compare_price'])) ?></del><?php endif; ?>
                         <?php endif; ?>
                         <?php if ($p['on_sale'] && !empty($p['promo_ends_at'])): ?>

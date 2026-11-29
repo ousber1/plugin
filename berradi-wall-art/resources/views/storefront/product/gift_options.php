@@ -40,7 +40,7 @@ $groups = [['opt1', $p['option1_name'] ?: __('personalize.choose'), $o1, $defaul
             $old = is_array($oldAll) ? (string) ($oldAll[$key] ?? '') : '';
             $extra = (float) $f['price_add'] > 0 ? ' <span class="perso-extra">' . e(__('personalize.extra', ['price' => money((string) $f['price_add'])])) . '</span>' : '';
             $req = $f['is_required'] ? ' <span class="text-danger" aria-hidden="true">*</span>' : ''; ?>
-            <div class="mb-3" data-perso-field data-price="<?= e((string) $f['price_add']) ?>">
+            <div class="mb-3" data-perso-field data-perso-price="<?= e((string) $f['price_add']) ?>">
                 <label class="form-label" for="<?= $id ?>"><?= e((string) $f['label']) ?><?= $req . $extra ?></label>
                 <?php switch ($f['field_type']):
                     case 'textarea': ?>

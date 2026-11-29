@@ -4,6 +4,15 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.7.3] — 2026-11-29
+
+### Fixed
+- **Photo upload disappearing on personalised products without variants** (e.g. "Mug magique personnalisé"):
+  the live-price script looked for the first element marked as a price; on products without variants the real price
+  was not marked, so it picked the personalisation field and replaced the upload button with the price text
+  ("99,00 DH"). The price is now always marked, personalisation fields use their own marker, and the script only
+  updates the price inside the price block.
+
 ## [1.7.2] — 2026-11-29
 
 ### Fixed
