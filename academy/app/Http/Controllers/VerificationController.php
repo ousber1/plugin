@@ -46,6 +46,9 @@ class VerificationController extends Controller
         if ($certificate && ! $certificate->isRevoked() && \App\Support\CertStudio::get()['publicPdf']
             && $public['holder_name'] !== null && $public['course_title'] !== null) {
             $pdf = \App\Support\CertStudio::state($certificate);
+            // Identity data stays off the public page (and its downloadable copy).
+            $pdf['data']['idNumber'] = '';
+            $pdf['data']['birth'] = '';
         }
 
         return response()->view('verify.show', ['code' => $code, 'result' => $public, 'pdf' => $pdf], $certificate ? 200 : 404)

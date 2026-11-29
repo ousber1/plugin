@@ -22,6 +22,7 @@
         { v: 'institution', o: 'land', name: { ar: 'مؤسسة', fr: 'Institution', en: 'Institution' }, c: '#7a1f3d', c2: '#c9a227' },
         { v: 'event', o: 'land', name: { ar: 'مشاركة وحدث', fr: 'Événement', en: 'Event' }, c: '#ea580c', c2: '#2563eb' },
         { v: 'geometric', o: 'land', name: { ar: 'هندسي', fr: 'Géométrique', en: 'Geometric' }, c: '#111827', c2: '#10b981' },
+        { v: 'diploma', o: 'land', layout: 'bi', name: { ar: 'دبلوم ثنائي اللغة', fr: 'Diplôme bilingue', en: 'Bilingual diploma' }, c: '#1f3f8f', c2: '#c2185b' },
         { v: 'custom_land', o: 'land', custom: true, name: { ar: 'تصميمي الخاص (أفقي)', fr: 'Mon design (paysage)', en: 'My design (landscape)' }, c: '#1e1550', c2: '#d4af37' },
         { v: 'custom_port', o: 'port', custom: true, name: { ar: 'تصميمي الخاص (عمودي)', fr: 'Mon design (portrait)', en: 'My design (portrait)' }, c: '#1e1550', c2: '#d4af37' },
         { v: 'photo', o: 'land', name: { ar: 'مع صورة', fr: 'Avec photo', en: 'With photo' }, c: '#4b37c4', c2: '#f5b82e' }
@@ -99,8 +100,61 @@
         }
         return '';
     }
+    /* Bilingual diploma (French left, Arabic right, information table, guilloche frame). */
+    var glSeq = 0;
+    /* Guilloche frame as an inline SVG pattern (works in previews, print and PDF export). */
+    function guilloche(c1, c2) {
+        var id = 'gl' + (++glSeq) + Math.random().toString(36).slice(2, 7);
+        return '<svg class="bi-frame" aria-hidden="true" width="100%" height="100%"><defs><pattern id="' + id + '" width="22" height="22" patternUnits="userSpaceOnUse">'
+            + '<g fill="none" stroke-width=".7"><path d="M0 11 Q5.5 0 11 11 T22 11" stroke="' + c2 + '" stroke-opacity=".75"/><path d="M0 11 Q5.5 22 11 11 T22 11" stroke="' + c2 + '" stroke-opacity=".75"/>'
+            + '<path d="M11 0 Q0 5.5 11 11 T11 22" stroke="' + c1 + '" stroke-opacity=".35"/><path d="M11 0 Q22 5.5 11 11 T11 22" stroke="' + c1 + '" stroke-opacity=".35"/></g>'
+            + '<circle cx="11" cy="11" r=".9" fill="' + c2 + '"/></pattern></defs><rect width="100%" height="100%" fill="#fff"/><rect width="100%" height="100%" fill="url(#' + id + ')"/></svg>';
+    }
+    function renderBi(s, d, ds) {
+        var bi = d.bi || {}, g = d.gender === 'f' ? 'f' : d.gender === 'n' ? 'n' : 'm';
+        var who = { m: ['CERTIFIE QUE MONSIEUR', 'أشهد بأن السيد'], f: ['CERTIFIE QUE MADAME', 'أشهد بأن السيدة'], n: ['CERTIFIE QUE MONSIEUR/MADAME', 'أشهد بأن السيد(ة)'] }[g];
+        var rows = [
+            ['NUMÉRO D’IDENTIFICATION', d.idNumber, 'رقم البطاقة الوطنية', 1],
+            ['DATE DE NAISSANCE', d.birth, 'تاريخ الازدياد', 1],
+            ['SPÉCIALITÉ EN', d.course, 'التخصص', 0],
+            ['DATE D’OBTENTION DU DIPLÔME', d.period || fmtDate(d.date, 'fr'), 'تاريخ الحصول على الدبلوم', 1]
+        ].filter(function (r) { return r[1]; }).map(function (r) {
+            return '<div class="bi-row"><span class="bi-lfr">' + esc(r[0]) + ' :</span><span class="bi-val"' + (r[3] ? ' dir="ltr"' : ' dir="auto"') + '>' + esc(r[1]) + '</span><span class="bi-lar" dir="rtl">' + esc(r[2]) + ' :</span></div>';
+        }).join('');
+        var sig = function (img, name, ar, fr, side) {
+            return '<div class="bi-sig bi-sig--' + side + '"><span dir="rtl">' + esc(ar) + '</span><span>' + esc(fr) + '</span>'
+                + (img ? '<img src="' + img + '" alt="">' : '<i></i>') + (name ? '<strong dir="auto">' + esc(name) + '</strong>' : '') + '</div>';
+        };
+        var qr = d.qr && ds.qrPos !== 'none' ? '<div class="bi-qr" style="--qr:' + Math.round((+ds.qrSize || 96) * .85) + 'px">' + d.qr + (ds.showCode !== false && d.code ? '<b>' + esc(d.code) + '</b>' : '') + '</div>' : '';
+        var seal = d.stamp ? '<img class="bi-stamp" src="' + d.stamp + '" alt="">' : '<div class="bi-seal"><span>★</span></div>';
+        var wm = (d.logo || ds.bg) && +ds.wm > 0 ? '<img class="bi-wm" src="' + esc(ds.bg || d.logo) + '" alt="" style="opacity:' + (+ds.wm / 100) + '">' : '';
+        return '<div class="a4 cert t-diploma o-land" lang="fr" dir="ltr" style="--ac:' + esc(ds.color) + ';--ac2:' + esc(ds.color2) + ';--ink:' + esc(ds.ink || '#111827') + '">'
+            + guilloche(esc(ds.color), esc(ds.color2)) + '<div class="bi-paper"></div>' + wm
+            + '<div class="bi-in">'
+            + '<header class="bi-head">'
+            + '<div class="bi-logo">' + (ds.showLogo !== false && d.logo ? '<img src="' + d.logo + '" alt="">' : '') + '</div>'
+            + '<div class="bi-titles">' + (bi.kicker ? '<div class="bi-kicker">' + esc(bi.kicker) + '</div>' : '')
+            + '<svg class="bi-orn" viewBox="0 0 160 16" aria-hidden="true"><path d="M2 8 C40 -2 60 18 80 8 C100 -2 120 18 158 8" fill="none" stroke="var(--ac2)" stroke-width="1.6"/><path d="M2 11 C40 1 60 21 80 11 C100 1 120 21 158 11" fill="none" stroke="var(--ac2)" stroke-opacity=".5" stroke-width="1"/></svg>'
+            + '<h1 class="bi-title">' + esc(bi.title || '') + '</h1>' + (bi.titleAr ? '<div class="bi-title-ar" dir="rtl">' + esc(bi.titleAr) + '</div>' : '') + '</div>'
+            + '<div class="bi-corner">' + (ds.hdrimg ? '<img src="' + esc(ds.hdrimg) + '" alt="">' : '') + (d.number ? '<b>N°' + esc(d.number) + '</b>' : '') + '</div>'
+            + '</header>'
+            + (bi.intro ? '<p class="bi-intro">' + esc(bi.intro) + '</p>' : '')
+            + '<div class="bi-stmts"><p>' + esc(bi.stmtFr || '') + '</p><p dir="rtl">' + esc(bi.stmtAr || '') + '</p></div>'
+            + '<div class="bi-table">'
+            + '<div class="bi-row bi-row--name"><span class="bi-lfr">' + esc(who[0]) + ' :</span><span class="bi-name" dir="auto">' + esc(d.name || '—') + '</span>'
+            + '<span class="bi-name bi-name--ar" dir="rtl">' + esc(d.nameAr || '') + '</span><span class="bi-lar" dir="rtl">' + esc(who[1]) + ' :</span></div>'
+            + rows + '</div>'
+            + (bi.closing ? '<p class="bi-closing">' + esc(bi.closing) + '</p>' : '')
+            + '<footer class="bi-foot">' + sig(d.s1img, d.s1name, bi.sig1Ar || '', bi.sig1Fr || '', 'start')
+            + '<div class="bi-center">' + seal + qr + '</div>'
+            + sig(d.s2img, d.s2name, bi.sig2Ar || '', bi.sig2Fr || '', 'end') + '</footer>'
+            + '<div class="bi-notes">' + (bi.noteAr ? '<p class="bi-note-ar" dir="rtl">' + esc(bi.noteAr) + '</p>' : '') + (bi.remark ? '<p class="bi-remark">' + esc(bi.remark) + '</p>' : '') + '</div>'
+            + '</div></div>';
+    }
+
     function renderCert(s, over) {
         var d = Object.assign({}, s.data, over || {}), lang = s.lang, t = TXT[lang], ds = s.design, tpl = tplOf(s.template), type = s.type;
+        if (tpl.layout === 'bi') return renderBi(s, d, ds);
         var t1 = d.title1 || (t.t1Over && t.t1Over[type]) || t.t1;
         var t2 = d.title2 || t.t2[type];
         var intro = d.intro || t.intro[type] || t.intro.def;

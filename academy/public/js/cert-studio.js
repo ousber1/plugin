@@ -25,16 +25,24 @@
                 color: val('color'), color2: val('color2'), ink: val('ink'), font: val('font'), nameStyle: val('nameStyle'),
                 prefix: val('prefix'), showLogo: val('showLogo'), showNumber: val('showNumber'),
                 qrPos: val('qrPos'), qrSize: +val('qrSize'), showCode: val('showCode'), scale: +val('scale'),
-                padX: +val('padX'), padY: +val('padY'), bg: img('bg')
+                padX: +val('padX'), padY: +val('padY'), bg: img('bg'), wm: +val('wm'), hdrimg: img('hdrimg')
             },
             data: Object.assign({}, base.data, {
                 logo: img('logo') || cfg.siteLogo, org: tr('org', lang) || base.data.org, orgDesc: tr('orgDesc', lang), city: tr('issueCity', lang),
                 s1name: val('s1name'), s1role: tr('s1role', lang), s1img: img('s1img'),
                 s2name: val('s2name'), s2role: tr('s2role', lang), s2img: img('s2img'), stamp: img('stamp'),
                 title1: val('texts[' + lang + '][title1]'), title2: val('texts[' + lang + '][title2]'),
-                intro: val('texts[' + lang + '][intro]'), body: val('texts[' + lang + '][body]')
+                intro: val('texts[' + lang + '][intro]'), body: val('texts[' + lang + '][body]'),
+                bi: biTexts(base.data.bi || {})
             })
         };
+    }
+
+    function biTexts(def) {
+        var out = {};
+        ['kicker', 'title', 'titleAr', 'intro', 'stmtFr', 'stmtAr', 'closing', 'sig1Ar', 'sig1Fr', 'sig2Ar', 'sig2Fr', 'noteAr', 'remark'].forEach(function (k) { out[k] = val('bi[' + k + ']'); });
+        if (!out.kicker) out.kicker = def.kicker || '';
+        return out;
     }
 
     var raf;

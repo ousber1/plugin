@@ -8,6 +8,16 @@
     <div class="field"><label for="issued_on">تاريخ الإصدار <span class="req">*</span></label><input class="input" type="date" id="issued_on" name="issued_on" value="{{ old('issued_on', isset($cert->issued_on) ? $cert->issued_on->format('Y-m-d') : now()->toDateString()) }}" max="{{ now()->toDateString() }}" required></div>
     <div class="field"><label for="public_note">ملاحظة عامة (تظهر في التحقق)</label><input class="input" id="public_note" name="public_note" value="{{ old('public_note', $cert->public_note ?? '') }}" maxlength="255" dir="auto"></div>
 </div>
+<fieldset class="box">
+    <legend class="label"><x-icon name="user" size="14"/> بيانات الهوية — تُطبع على الشهادة، ولا تظهر في صفحة التحقق العامة</legend>
+    <div class="form-grid">
+        <div class="field"><label for="holder_name_ar">الاسم بالعربية</label><input class="input" id="holder_name_ar" name="holder_name_ar" value="{{ old('holder_name_ar', $cert->holder_name_ar ?? '') }}" maxlength="190" dir="rtl" placeholder="إدريس الكراد"></div>
+        <div class="field"><label for="id_number">رقم البطاقة الوطنية / Numéro d’identification</label><input class="input ltr" id="id_number" name="id_number" value="{{ old('id_number', $cert->id_number ?? '') }}" maxlength="40" placeholder="AB123456"></div>
+        <div class="field"><label for="birth_date">تاريخ الازدياد</label><input class="input" type="date" id="birth_date" name="birth_date" value="{{ old('birth_date', isset($cert->birth_date) ? $cert->birth_date->format('Y-m-d') : '') }}"></div>
+        <div class="field"><label for="period">فترة الحصول على الدبلوم (اختياري)</label><input class="input ltr" id="period" name="period" value="{{ old('period', $cert->period ?? '') }}" maxlength="40" placeholder="2024/2026"></div>
+        <div class="field"><label for="serial">الرقم المطبوع N° (اختياري)</label><input class="input ltr" id="serial" name="serial" value="{{ old('serial', $cert->serial ?? '') }}" maxlength="40" placeholder="يُستعمل رمز التحقق إن تُرك فارغًا"></div>
+    </div>
+</fieldset>
 <fieldset class="box private-box">
     <legend class="label"><x-icon name="lock" size="14"/> بيانات خاصة — تظهر في لوحة التحكم فقط، ولا تظهر أبدًا في صفحة التحقق العامة أو على الشهادة</legend>
     <div class="form-grid">

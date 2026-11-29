@@ -112,4 +112,25 @@ class CertificateStudioTest extends TestCase
         $this->put(route('admin.certificates.studio.update'), ['template' => 'nope'] + $s)->assertSessionHasErrors('template');
         $this->actingAs($this->student())->get(route('admin.certificates.studio'))->assertForbidden();
     }
+
+    public function test_id_number_is_printed_on_the_certificate_but_never_shown_on_verification(): void
+    {
+        $cert = $this->issue(['holder_name_ar' => 'سلمى العلوي', 'id_number' => 'GA229003', 'birth_date' => '1999-09-22', 'period' => '2024/2026', 'serial' => '20235709', 'template' => 'diploma']);
+        $this->assertSame('GA229003', $cert->id_number);
+        $this->get(route('admin.certificates.show', $cert))->assertSee('GA229003')->assertSee('رقم البطاقة الوطنية');
+        $state = CertStudio::state($cert);
+        $this->assertSame('GA229003', $state['data']['idNumber']);
+        $this->assertSame('22/09/1999', $state['data']['birth']);
+        $this->assertSame('20235709', $state['data']['number']);
+        $this->assertSame('diploma', $state['template']);
+        $this->assertNotEmpty($state['data']['bi']['title']);
+
+        Settings::set(['cert_studio' => array_merge(CertStudio::get(), ['publicPdf' => true])]);
+        auth()->logout();
+        $html = $this->get(route('verify.show', $cert->code))->assertOk()->assertSee('تحميل الشهادة PDF')->getContent();
+        $this->assertStringNotContainsString('GA229003', $html);
+        $this->assertStringNotContainsString('1999', $html);
+
+        $this->actingAs($this->admin())->get(route('admin.certificates.index', ['q' => 'GA229003']))->assertSee($cert->code);
+    }
 }

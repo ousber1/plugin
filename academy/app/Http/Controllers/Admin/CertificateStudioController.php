@@ -37,6 +37,8 @@ class CertificateStudioController extends AdminController
             ...$this->trRules('s1role', false, 80), ...$this->trRules('s2role', false, 80),
             'texts' => ['nullable', 'array'], 'texts.*.title1' => ['nullable', 'string', 'max:60'], 'texts.*.title2' => ['nullable', 'string', 'max:60'],
             'texts.*.intro' => ['nullable', 'string', 'max:160'], 'texts.*.body' => ['nullable', 'string', 'max:600'],
+            'wm' => ['nullable', 'integer', 'between:0,20'],
+            'bi' => ['nullable', 'array'], 'bi.*' => ['nullable', 'string', 'max:900'],
             ...collect(CertStudio::IMAGES)->mapWithKeys(fn ($k) => ["upload_$k" => $k === 'bg' ? ['nullable', 'image', 'mimes:png,jpg,jpeg,webp', 'max:8192'] : $img])->all(),
         ], ['regex' => 'اختر لونًا صحيحًا.']);
 
@@ -53,6 +55,8 @@ class CertificateStudioController extends AdminController
             'org' => $this->trInput($request, 'org'), 'orgDesc' => $this->trInput($request, 'orgDesc'), 'issueCity' => $this->trInput($request, 'issueCity'),
             's1role' => $this->trInput($request, 's1role'), 's2role' => $this->trInput($request, 's2role'),
             'texts' => $texts,
+            'wm' => (int) ($data['wm'] ?? 8),
+            'bi' => collect(CertStudio::diplomaDefaults())->mapWithKeys(fn ($v, $k) => [$k => trim((string) $request->input("bi.$k", ''))])->all(),
         ]);
         foreach (CertStudio::IMAGES as $k) {
             if (($request->boolean("remove_$k") || $request->hasFile("upload_$k")) && ! empty($s[$k])) {

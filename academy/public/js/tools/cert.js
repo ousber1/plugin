@@ -34,7 +34,7 @@
         { v: 'fr', name: 'Français', sub: { ar: 'بالفرنسية', fr: 'Français', en: 'French' }, b: 'FR' },
         { v: 'en', name: 'English', sub: { ar: 'بالإنجليزية', fr: 'Anglais', en: 'English' }, b: 'EN' }
     ];
-    var C = window.CertCore, TYPES = C.TYPES, TEMPLATES = C.TEMPLATES.filter(function (t) { return !t.custom; }), TXT = C.TXT, tplOf = C.tplOf, typeOf = C.typeOf, renderCert = C.render, pageWidth = C.pageWidth, nextNumber = C.nextNumber;
+    var C = window.CertCore, TYPES = C.TYPES, TEMPLATES = C.TEMPLATES.filter(function (t) { return !t.custom && !t.layout; }), TXT = C.TXT, tplOf = C.tplOf, typeOf = C.typeOf, renderCert = C.render, pageWidth = C.pageWidth, nextNumber = C.nextNumber;
 
     function blankData() {
         return {

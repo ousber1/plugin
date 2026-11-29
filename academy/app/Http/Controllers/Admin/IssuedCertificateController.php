@@ -24,7 +24,7 @@ class IssuedCertificateController extends AdminController
         ]);
 
         return IssuedCertificate::query()
-            ->when($request->input('q'), fn ($q, $t) => $q->where(fn ($w) => $w->where('code', 'like', "%$t%")->orWhere('holder_name', 'like', "%$t%")->orWhere('course_title', 'like', "%$t%")->orWhere('phone', 'like', "%$t%")))
+            ->when($request->input('q'), fn ($q, $t) => $q->where(fn ($w) => $w->where('code', 'like', "%$t%")->orWhere('holder_name', 'like', "%$t%")->orWhere('holder_name_ar', 'like', "%$t%")->orWhere('course_title', 'like', "%$t%")->orWhere('phone', 'like', "%$t%")->orWhere('id_number', 'like', "%$t%")->orWhere('serial', 'like', "%$t%")))
             ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
             ->when($request->input('from'), fn ($q, $d) => $q->whereDate('issued_on', '>=', $d))
             ->when($request->input('to'), fn ($q, $d) => $q->whereDate('issued_on', '<=', $d))
@@ -49,11 +49,12 @@ class IssuedCertificateController extends AdminController
     {
         $rows = $this->filtered($request)->with(['course:id,title', 'request:id,reference', 'creator:id,name'])->orderBy('issued_on')->get()
             ->map(fn (IssuedCertificate $c) => [
-                $c->code, $c->holder_name, $c->course_title, $c->duration ?? '', $c->issued_on->format('Y-m-d'),
+                $c->code, $c->serial ?? '', $c->holder_name, $c->holder_name_ar ?? '', $c->id_number ?? '', $c->birth_date?->format('Y-m-d') ?? '',
+                $c->course_title, $c->duration ?? '', $c->period ?? '', $c->issued_on->format('Y-m-d'),
                 $c->city ?? '', $c->phone ?? '', $c->isRevoked() ? 'ملغاة' : 'صالحة', $c->revocation_reason ?? '',
                 $c->request?->reference ?? '', $c->public_note ?? '', $c->verifyUrl(), $c->creator?->name ?? '', $c->created_at->format('Y-m-d H:i'),
             ]);
-        $headers = ['رمز التحقق', 'الاسم', 'الدورة', 'المدة', 'تاريخ الإصدار', 'المدينة', 'الهاتف', 'الحالة', 'سبب الإلغاء', 'رقم الطلب', 'ملاحظة عامة', 'رابط التحقق', 'أُنشئت بواسطة', 'تاريخ التسجيل'];
+        $headers = ['رمز التحقق', 'الرقم المطبوع', 'الاسم', 'الاسم بالعربية', 'رقم البطاقة الوطنية', 'تاريخ الازدياد', 'الدورة / التخصص', 'المدة', 'فترة الدبلوم', 'تاريخ الإصدار', 'المدينة', 'الهاتف', 'الحالة', 'سبب الإلغاء', 'رقم الطلب', 'ملاحظة عامة', 'رابط التحقق', 'أُنشئت بواسطة', 'تاريخ التسجيل'];
         Audit::log('certificate.exported', null, ['count' => $rows->count()]);
 
         return response(\App\Support\Xlsx::build($headers, $rows->all(), 'الشهادات', true), 200, [
@@ -144,6 +145,9 @@ class IssuedCertificateController extends AdminController
     {
         return [
             'city' => ['nullable', 'string', 'max:80'], 'phone' => ['nullable', 'string', 'max:40'],
+            'holder_name_ar' => ['nullable', 'string', 'max:190'], 'id_number' => ['nullable', 'string', 'max:40'],
+            'birth_date' => ['nullable', 'date', 'before:today'], 'period' => ['nullable', 'string', 'max:40'],
+            'serial' => ['nullable', 'string', 'max:40'],
             'gender' => ['nullable', 'in:m,f,n'], 'duration' => ['nullable', 'string', 'max:60'],
             'lang' => ['nullable', 'in:ar,fr,en'], 'cert_type' => ['nullable', 'in:'.implode(',', CertStudio::TYPES)],
             'template' => ['nullable', 'in:'.implode(',', CertStudio::TEMPLATES)],

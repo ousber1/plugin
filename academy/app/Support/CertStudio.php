@@ -14,11 +14,29 @@ use BaconQrCode\Writer;
  */
 class CertStudio
 {
-    public const TEMPLATES = ['ornate', 'academic', 'modern', 'elegant', 'zellige', 'playful', 'premium', 'pro', 'institution', 'event', 'geometric', 'photo', 'custom_land', 'custom_port'];
+    public const TEMPLATES = ['diploma', 'ornate', 'academic', 'modern', 'elegant', 'zellige', 'playful', 'premium', 'pro', 'institution', 'event', 'geometric', 'photo', 'custom_land', 'custom_port'];
 
     public const TYPES = ['success', 'participation', 'appreciation', 'training', 'internship', 'work'];
 
-    public const IMAGES = ['logo', 's1img', 's2img', 'stamp', 'bg'];
+    public const IMAGES = ['logo', 's1img', 's2img', 'stamp', 'bg', 'hdrimg'];
+
+    /** Editable wording of the bilingual diploma template (French + Arabic). */
+    public static function diplomaDefaults(): array
+    {
+        return [
+            'kicker' => '', // empty = organisation name
+            'title' => 'Diplôme de formation professionnelle',
+            'titleAr' => 'دبلوم التكوين المهني',
+            'intro' => 'Le bénéficiaire a suivi et achevé avec succès une formation professionnelle dispensée par notre établissement. Le présent document atteste du suivi et de l’achèvement de la formation, ainsi que des connaissances, compétences et aptitudes acquises dans son domaine de spécialisation, conformément au programme pédagogique de notre établissement.',
+            'stmtFr' => 'Je soussigné, Directeur de l’établissement, certifie que la personne mentionnée ci-dessous a suivi avec succès la formation et qu’elle est qualifiée pour l’obtention du présent diplôme.',
+            'stmtAr' => 'يشهد مدير المؤسسة بأن المستفيد(ة) المذكور(ة) أسفله قد تابع(ت) التكوين بنجاح وحصل(ت) على هذا الدبلوم.',
+            'closing' => 'Après avoir satisfait aux différentes exigences pédagogiques et formatives prévues, le présent diplôme lui est délivré pour servir et valoir ce que de droit.',
+            'noteAr' => '',
+            'remark' => '',
+            'sig1Ar' => 'توقيع المدير', 'sig1Fr' => 'SIGNATURE DU DIRECTEUR',
+            'sig2Ar' => 'توقيع رئيس لجنة الامتحان', 'sig2Fr' => 'PRÉSIDENT DE LA COMMISSION D’EXAMEN',
+        ];
+    }
 
     public static function defaults(): array
     {
@@ -31,17 +49,21 @@ class CertStudio
             'qrPos' => 'foot', 'qrSize' => 96, 'showCode' => true, 'scale' => 100, 'padX' => 80, 'padY' => 70,
             'logo' => null, 'org' => [], 'orgDesc' => [], 'issueCity' => [],
             's1name' => '', 's1role' => [], 's1img' => null, 's2name' => '', 's2role' => [], 's2img' => null,
-            'stamp' => null, 'bg' => null,
+            'stamp' => null, 'bg' => null, 'hdrimg' => null,
             'texts' => ['ar' => $blankTexts, 'fr' => $blankTexts, 'en' => $blankTexts],
             'publicPdf' => false,
+            'wm' => 8, // watermark opacity (%) for the diploma template
+            'bi' => self::diplomaDefaults(),
         ];
     }
 
     public static function get(): array
     {
         $stored = Settings::get('cert_studio');
+        $s = array_replace(self::defaults(), is_array($stored) ? $stored : []);
+        $s['bi'] = array_replace(self::diplomaDefaults(), is_array($s['bi'] ?? null) ? $s['bi'] : []);
 
-        return array_replace(self::defaults(), is_array($stored) ? $stored : []);
+        return $s;
     }
 
     private static function pick($value, string $lang): string
@@ -76,6 +98,7 @@ class CertStudio
             'prefix' => (bool) $s['prefix'], 'showLogo' => (bool) $s['showLogo'], 'showNumber' => (bool) $s['showNumber'],
             'qrPos' => $s['qrPos'], 'qrSize' => (int) $s['qrSize'], 'showCode' => (bool) $s['showCode'], 'scale' => (int) $s['scale'],
             'padX' => (int) $s['padX'], 'padY' => (int) $s['padY'], 'bg' => self::url($s['bg']),
+            'wm' => (int) ($s['wm'] ?? 8), 'hdrimg' => self::url($s['hdrimg'] ?? null),
         ];
     }
 
@@ -93,6 +116,7 @@ class CertStudio
             's1name' => (string) $s['s1name'], 's1role' => self::pick($s['s1role'], $lang), 's1img' => self::url($s['s1img']),
             's2name' => (string) $s['s2name'], 's2role' => self::pick($s['s2role'], $lang), 's2img' => self::url($s['s2img']),
             'stamp' => self::url($s['stamp']),
+            'bi' => array_merge($s['bi'], ['kicker' => trim((string) $s['bi']['kicker']) ?: (self::pick($s['org'], 'fr') ?: Settings::tr('site_name', 'fr'))]),
             'title1' => (string) ($t['title1'] ?? ''), 'title2' => (string) ($t['title2'] ?? ''),
             'intro' => (string) ($t['intro'] ?? ''), 'body' => (string) ($t['body'] ?? ''),
         ];
@@ -120,7 +144,9 @@ class CertStudio
             'data' => self::common($lang, $s) + [
                 'name' => $c->holder_name, 'gender' => $c->gender ?: 'm', 'course' => $c->course_title,
                 'duration' => (string) $c->duration, 'date' => $c->issued_on->format('Y-m-d'),
-                'number' => $c->code, 'code' => $c->code,
+                'number' => $c->serial ?: $c->code, 'code' => $c->code,
+                'nameAr' => (string) $c->holder_name_ar, 'idNumber' => (string) $c->id_number,
+                'birth' => $c->birth_date?->format('d/m/Y') ?? '', 'period' => (string) $c->period,
                 'qr' => self::qrSvg($c->verifyUrl()), 'verifyHost' => parse_url(url('/'), PHP_URL_HOST),
             ],
             'revoked' => $c->isRevoked(),
@@ -139,7 +165,8 @@ class CertStudio
             'lang' => $lang, 'type' => $s['type'], 'template' => $s['template'], 'design' => self::design($s),
             'data' => self::common($lang, $s) + [
                 'name' => $name, 'gender' => 'm', 'course' => $course, 'duration' => $dur, 'date' => now()->format('Y-m-d'),
-                'number' => 'NB-7KQ4-M2XP', 'code' => 'NB-7KQ4-M2XP',
+                'number' => '20235709', 'code' => 'NB-7KQ4-M2XP',
+                'nameAr' => 'ياسين بنعلي', 'idNumber' => 'AB123456', 'birth' => '22/09/1999', 'period' => '2024/2026',
                 'qr' => self::qrSvg(route('verify.show', 'NB-7KQ4-M2XP')), 'verifyHost' => parse_url(url('/'), PHP_URL_HOST),
             ],
         ];

@@ -26,7 +26,7 @@
     <div class="studio__grid">
         <div class="studio__panel">
             <div class="studio__tabs" role="tablist">
-                @foreach (['tpl' => ['layers', 'القالب'], 'style' => ['sparkles', 'الألوان والخط'], 'texts' => ['file-text', 'النصوص'], 'org' => ['award', 'الجهة والتوقيعات'], 'qr' => ['qr', 'QR والتحقق'], 'bg' => ['eye', 'تصميم خاص']] as $k => [$icon, $label])
+                @foreach (['tpl' => ['layers', 'القالب'], 'style' => ['sparkles', 'الألوان والخط'], 'texts' => ['file-text', 'النصوص'], 'org' => ['award', 'الجهة والتوقيعات'], 'qr' => ['qr', 'QR والتحقق'], 'bi' => ['list', 'الدبلوم ثنائي اللغة'], 'bg' => ['eye', 'تصميم خاص']] as $k => [$icon, $label])
                     <button type="button" role="tab" data-tab="{{ $k }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"><x-icon :name="$icon" size="16"/> {{ $label }}</button>
                 @endforeach
             </div>
@@ -103,6 +103,33 @@
                 <label class="check field"><input type="checkbox" name="showCode" value="1" @checked($s['showCode']) data-bind> كتابة رمز التحقق تحت QR</label>
                 <div class="alert alert--info small"><x-icon name="info"/> <span>كل شهادة تحمل رمز تحقق فريدًا (مثل NB-7KQ4-M2XP) ورمز QR يفتح صفحة التحقق مباشرة. المدينة والهاتف لا يُطبعان أبدًا.</span></div>
                 <label class="check field"><input type="checkbox" name="publicPdf" value="1" @checked($s['publicPdf'])> السماح للحاصل على الشهادة بتحميلها PDF من صفحة التحقق (فقط إن كان الاسم ظاهرًا في التحقق)</label>
+            </section>
+
+            <section class="studio__pane" data-pane="bi" hidden>
+                <p class="hint" style="margin-top:0">نصوص قالب «دبلوم ثنائي اللغة» (الفرنسية يسارًا والعربية يمينًا). الاسم بالعربية ورقم البطاقة وتاريخ الازدياد وفترة الدبلوم تُدخل عند تسجيل كل شهادة.</p>
+                <button type="button" class="btn btn--outline btn--sm" data-set-template="diploma" style="margin-bottom:12px">استعمال قالب الدبلوم ثنائي اللغة</button>
+                @php $bi = $s['bi']; @endphp
+                @foreach ([
+                    ['kicker', 'السطر العلوي (فارغ = اسم المؤسسة)', 'ltr', 'input', 120],
+                    ['title', 'العنوان بالفرنسية', 'ltr', 'input', 120],
+                    ['titleAr', 'العنوان بالعربية (اختياري)', 'rtl', 'input', 120],
+                    ['intro', 'الفقرة التمهيدية (فرنسية)', 'ltr', 'textarea', 900],
+                    ['stmtFr', 'شهادة المدير (فرنسية — يسار)', 'ltr', 'textarea', 400],
+                    ['stmtAr', 'شهادة المدير (عربية — يمين)', 'rtl', 'textarea', 400],
+                    ['closing', 'الفقرة الختامية (فرنسية)', 'ltr', 'textarea', 500],
+                    ['sig1Ar', 'الموقّع الأول — الصفة بالعربية', 'rtl', 'input', 80],
+                    ['sig1Fr', 'الموقّع الأول — الصفة بالفرنسية', 'ltr', 'input', 80],
+                    ['sig2Ar', 'الموقّع الثاني — الصفة بالعربية', 'rtl', 'input', 80],
+                    ['sig2Fr', 'الموقّع الثاني — الصفة بالفرنسية', 'ltr', 'input', 80],
+                    ['noteAr', 'ملاحظة بالعربية أسفل الشهادة (بالأحمر، اختياري)', 'rtl', 'input', 200],
+                    ['remark', 'ملاحظة بالفرنسية أسفل الشهادة (اختياري)', 'ltr', 'textarea', 400],
+                ] as [$k, $label, $d, $type, $max])
+                    <div class="field"><label for="bi-{{ $k }}">{{ $label }}</label>
+                        @if ($type === 'textarea')<textarea class="textarea" id="bi-{{ $k }}" name="bi[{{ $k }}]" rows="3" maxlength="{{ $max }}" dir="{{ $d }}">{{ $bi[$k] }}</textarea>
+                        @else<input class="input" id="bi-{{ $k }}" name="bi[{{ $k }}]" value="{{ $bi[$k] }}" maxlength="{{ $max }}" dir="{{ $d }}">@endif</div>
+                @endforeach
+                @include('admin.certificates._upload', ['k' => 'hdrimg', 'label' => 'صورة الزاوية العلوية (اختياري — شعار شريك أو شارة تملك حق استعمالها)', 'url' => $img('hdrimg')])
+                <div class="field"><label for="wm">شفافية العلامة المائية (الشعار في الخلفية): <output data-out="wm">{{ $s['wm'] }}</output>%</label><input type="range" id="wm" name="wm" min="0" max="20" value="{{ $s['wm'] }}" data-bind></div>
             </section>
 
             <section class="studio__pane" data-pane="bg" hidden>
