@@ -25,6 +25,7 @@ final class CartController extends Controller
             $totals = CheckoutCalculator::totals(CartService::current(false), $lines, $city !== '' ? $city : null);
         }
         return $this->view('storefront/cart/index', [
+            'cart' => $cart,
             'lines' => $lines,
             'totals' => $totals,
             'city' => $city,
@@ -89,11 +90,34 @@ final class CartController extends Controller
 
     public function coupon(): Response
     {
-        if ($this->request->bool('remove')) {
-            CartService::removeCoupon();
+        $remove = $this->request->str('remove');
+        if ($remove !== '') {
+            CartService::removeCode(in_array($remove, ['gift', 'referral'], true) ? $remove : 'coupon');
             return $this->done(['ok' => true], __('cart.coupon_removed'));
         }
-        return $this->done(CartService::applyCoupon($this->request->str('code')), __('cart.coupon_applied'));
+        $r = CartService::applyCoupon($this->request->str('code'));
+        return $this->done($r, (string) ($r['message'] ?? __('cart.coupon_applied')));
+    }
+
+    /** Spend (or not) the customer's loyalty points on this cart. */
+    public function points(): Response
+    {
+        CartService::usePoints($this->request->bool('use'));
+        return $this->done(['ok' => true], __($this->request->bool('use') ? 'loyalty.points_on' : 'loyalty.points_off'));
+    }
+
+    /** Referral link /r/CODE: remembered for this visit, applied to the cart. */
+    public function referral(string $code): Response
+    {
+        $code = strtoupper($code);
+        if (\App\Services\Marketing\Loyalty::referralEnabled() && \App\Services\Marketing\Loyalty::referrerOf($code) !== null) {
+            \App\Core\Session::put('referral_code', $code);
+            if (CartService::current(false) !== null) {
+                CartService::applyReferral($code);
+            }
+            $this->flash('success', __('loyalty.referral_welcome', ['pct' => (int) setting('referral_discount_percent', 10)]));
+        }
+        return $this->redirect(route('home'));
     }
 
     /** Shipping estimate for a city (cart page selector, checkout live update). */
@@ -112,6 +136,7 @@ final class CartController extends Controller
             'estimate' => $t['shipping'] ? __('cart.delivery_between', ['min' => format_date($t['shipping']['date_min']), 'max' => format_date($t['shipping']['date_max'])]) : '',
             'tax' => money($t['tax_total']),
             'total' => money($t['grand_total']),
+            'to_pay' => money($t['to_pay']),
             'free_hint' => $t['shipping'] && !$t['shipping']['free'] && $t['shipping']['threshold'] !== null
                 ? __('cart.free_from', ['amount' => money($t['shipping']['threshold'])]) : '',
         ]);

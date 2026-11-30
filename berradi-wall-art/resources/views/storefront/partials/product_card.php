@@ -20,6 +20,7 @@ $effect = !$isWall ? 'is-photo' : match ($p['product_type']) {
         </span>
         <span class="product-badges">
             <?php if ($p['on_sale']): ?><span class="pbadge is-sale">-<?= (int) $p['discount_percent'] ?>%</span><?php endif; ?>
+            <?php if (($promoBadge = \App\Services\Marketing\Promotions::badgeFor($p)) !== null): ?><span class="pbadge is-promo"><i class="bi bi-lightning-charge-fill"></i> <?= e($promoBadge) ?></span><?php endif; ?>
             <?php if ((int) $p['is_new'] === 1): ?><span class="pbadge"><?= e(__('shop.badge_new')) ?></span><?php endif; ?>
             <?php if ((int) $p['is_best_seller'] === 1): ?><span class="pbadge is-dark"><?= e(__('shop.badge_best')) ?></span><?php endif; ?>
             <?php if ((int) $p['is_customizable'] === 1 || (int) ($p['perso_photo'] ?? 0) > 0): ?><span class="pbadge is-gold" title="<?= e(__('gifts.badge_photo')) ?>"><i class="bi bi-camera"></i> <?= e(__('gifts.badge_photo')) ?></span>

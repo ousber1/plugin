@@ -138,6 +138,8 @@ final class OrderService
                 'coupon_code' => $totals['coupon']['code'] ?? null,
                 'subtotal' => $totals['subtotal'],
                 'discount_total' => $totals['discount'],
+                'discount_details' => $totals['discounts'] !== [] ? json_encode($totals['discounts'], JSON_UNESCAPED_UNICODE) : null,
+                'points_used' => (int) $totals['points_used'],
                 'shipping_total' => $totals['shipping_total'],
                 'tax_total' => $totals['tax_total'],
                 'grand_total' => $totals['grand_total'],
@@ -198,8 +200,28 @@ final class OrderService
                 }
             }
 
-            if ($totals['coupon'] !== null && !CouponService::redeem($db, (int) $totals['coupon']['id'], $orderId, $customerId, $totals['discount'])) {
+            $couponPart = '0.00';
+            foreach ($totals['discounts'] as $dl) {
+                if ($dl['kind'] === 'coupon') {
+                    $couponPart = $dl['amount'];
+                }
+            }
+            if ($totals['coupon'] !== null && !CouponService::redeem($db, (int) $totals['coupon']['id'], $orderId, $customerId, $couponPart)) {
                 throw new ValidationException(['coupon' => __('cart.coupon_exhausted')]);
+            }
+            // v2.0: points spent, referral, gift card (recorded as a payment)
+            if ((int) $totals['points_used'] > 0 && $customerId !== null) {
+                $balance = (int) $db->value('SELECT COALESCE(SUM(points), 0) FROM loyalty_ledger WHERE customer_id = ? FOR UPDATE', [$customerId]);
+                if ($balance < (int) $totals['points_used']) {
+                    throw new ValidationException(['points' => __('loyalty.changed')]);
+                }
+                \App\Services\Marketing\Loyalty::add($db, $customerId, -(int) $totals['points_used'], 'redeem', $orderId);
+            }
+            if ($totals['referral'] !== null) {
+                $db->insert('referrals', ['referrer_id' => (int) $totals['referral']['referrer_id'], 'referred_customer_id' => $customerId, 'order_id' => $orderId]);
+            }
+            if ($totals['gift_card'] !== null && \App\Helpers\Money::toCents((string) $totals['gift_card_amount']) > 0) {
+                \App\Services\Marketing\GiftCards::redeem($db, (int) $totals['gift_card']['id'], $orderId, (string) $totals['gift_card_amount']);
             }
             $db->insert('order_status_history', [
                 'order_id' => $orderId, 'from_status' => null, 'to_status' => OrderStatus::NEW,
@@ -317,6 +339,9 @@ final class OrderService
             }
         }
         CouponService::release($db, $orderId);
+        // v2.0: points back / earned points removed, referral cancelled, gift card amount back on the card
+        \App\Services\Marketing\Loyalty::onCancelled($db, $orderId);
+        \App\Services\Marketing\GiftCards::refundForOrder($db, $orderId);
     }
 
     /**

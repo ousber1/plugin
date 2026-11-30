@@ -113,6 +113,12 @@ final class OrderWorkflow
             if ($to === OrderStatus::SHIPPED) {
                 ProductionService::completeStage($orderId, 'ship');
             }
+            if ($to === OrderStatus::DELIVERED) {
+                \App\Services\Marketing\Loyalty::onDelivered($db, $orderId);
+            }
+            if ($to === OrderStatus::RETURNED) {
+                \App\Services\Marketing\Loyalty::onCancelled($db, $orderId);
+            }
             return array_merge($o, $values);
         });
         ActivityLogger::log('order.status', 'order', $orderId, $order['order_number'] . ' → ' . $to);

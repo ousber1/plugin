@@ -1675,3 +1675,8 @@ a.pb-mosaic-item:hover img { transform: scale(1.05); }
 .review-photo-strip img { width: 84px; height: 84px; object-fit: cover; border-radius: 10px; border: 1px solid var(--bwa-line); }
 .review-photo { display: inline-block; margin-bottom: .5rem; }
 .review-photo img { width: 120px; height: 120px; object-fit: cover; border-radius: 10px; border: 1px solid var(--bwa-line); }
+
+/* v2.0 promotions, codes, loyalty */
+.pbadge.is-promo { background: #c0392b; color: #fff; }
+.promo-auto { margin-top: .45rem; font-size: .86rem; color: #8a2a1f; background: #fdf1ee; border-radius: 8px; padding: .35rem .6rem; display: inline-block; }
+.points-box { border: 1px dashed var(--bwa-gold); border-radius: var(--bwa-radius); padding: .6rem .75rem; background: var(--bwa-gold-tint); }

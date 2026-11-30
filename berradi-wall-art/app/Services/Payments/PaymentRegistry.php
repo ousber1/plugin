@@ -102,7 +102,7 @@ final class PaymentRegistry
     {
         $rows = Database::instance()->fetchAll(
             'SELECT id, code, name, description, instructions, is_online, provider, min_order_amount, max_order_amount
-             FROM payment_methods WHERE is_active = 1 ORDER BY sort_order, id'
+             FROM payment_methods WHERE is_active = 1 AND code <> \'gift_card\' ORDER BY sort_order, id'
         );
         $rows = \App\Services\TranslationService::apply('payment_method', $rows, ['name', 'description', 'instructions']);
         return array_values(array_filter($rows, fn ($m) => self::withinLimits($m, $total)

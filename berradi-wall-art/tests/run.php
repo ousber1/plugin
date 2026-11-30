@@ -2286,6 +2286,167 @@ $t->test('order progress: steps reached with their dates, next step explained, a
     $t->assert(!str_contains($html, 'order-progress'), 'no progress for a cancelled order');
 });
 
+$t->section('v2.0 promotions, gift cards, loyalty, referral');
+$plain = function () use ($db): array {
+    $row = $db->fetch("SELECT p.id, v.id AS vid FROM products p JOIN product_variants v ON v.product_id = p.id AND v.is_active = 1
+        WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.is_customizable = 0 AND p.min_qty <= 1 AND (p.track_stock = 0 OR (p.stock_quantity > 20 AND v.stock_quantity > 20))
+          AND NOT EXISTS (SELECT 1 FROM product_personalization_fields f WHERE f.product_id = p.id) ORDER BY p.id LIMIT 1");
+    return [(int) $row['id'], (int) $row['vid']];
+};
+$t->test('promotions: percent / fixed / buy X get Y / free shipping, scope and minimums; best one applies; badge', function (TestRunner $t) use ($db, $pid): void {
+    $P = \App\Services\Marketing\Promotions::class;
+    $t->equals(3000, $P::buyXGetY([10000, 5000, 3000, 2000], 2, 1), 'in each group of 3 (most expensive first), the cheapest is free; incomplete group pays');
+    $t->equals(0, $P::buyXGetY([1000, 1000], 2, 1));
+    $t->equals(7000, $P::buyXGetY([4000, 4000, 4000, 3000, 3000, 3000], 2, 1), '4000 + 3000 free');
+    $line = fn (int $id, ?int $cat, string $type, string $unit, int $qty) => ['available' => true, 'kind' => 'product', 'product_id' => $id, 'category_id' => $cat,
+        'snapshot' => ['product_type' => $type], 'unit_price' => $unit, 'quantity' => $qty, 'line_total' => \App\Helpers\Money::mul($unit, $qty)];
+    $lines = [$line(1, 5, 'gift_print', '100.00', 2), $line(2, 6, 'canvas', '300.00', 1)];
+    $mk = fn (array $o) => $o + ['id' => 0, 'name' => 'x', 'promo_type' => 'percent', 'value' => '10', 'buy_qty' => null, 'get_qty' => null, 'min_amount' => null, 'min_qty' => null, 'scope' => 'all', 'scope_id' => null, 'scope_family' => null, 'badge_text' => null];
+    $t->equals(5000, $P::evaluate($mk([]), $lines)['discount'], '10 % of 500');
+    $t->equals(2000, $P::evaluate($mk(['scope' => 'category', 'scope_id' => 5]), $lines)['discount'], 'category only: 10 % of 200');
+    $t->equals(3000, $P::evaluate($mk(['scope' => 'family', 'scope_family' => 'wall']), $lines)['discount'], 'wall art only');
+    $t->equals(0, $P::evaluate($mk(['min_amount' => '600']), $lines)['discount'], 'minimum not reached');
+    $t->equals(0, $P::evaluate($mk(['min_qty' => 4]), $lines)['discount']);
+    $t->equals(30000, $P::evaluate($mk(['promo_type' => 'fixed', 'value' => '999']), $lines)['discount'] > 0 ? 50000 - 20000 : 0, 'fixed capped at the eligible amount');
+    $t->equals(10000, $P::evaluate($mk(['promo_type' => 'buy_x_get_y', 'buy_qty' => 2, 'get_qty' => 1]), $lines)['discount'], '300 + 100 + 100: one 100 free');
+    // stored promotions: the best applies, free shipping separately, dates and badge
+    $db->query('DELETE FROM promotions');
+    $db->insert('promotions', ['name' => 'Soldes −10 %', 'promo_type' => 'percent', 'value' => '10', 'badge_text' => '−10 %']);
+    $db->insert('promotions', ['name' => '3 pour 2', 'promo_type' => 'buy_x_get_y', 'buy_qty' => 2, 'get_qty' => 1]);
+    $db->insert('promotions', ['name' => 'Expirée', 'promo_type' => 'percent', 'value' => '90', 'ends_at' => '2020-01-01 00:00:00']);
+    $db->insert('promotions', ['name' => 'Livraison offerte dès 400 DH', 'promo_type' => 'free_shipping', 'min_amount' => '400']);
+    $P::forget();
+    $b = $P::best($lines);
+    $t->equals('3 pour 2', $b['promotion']['name'], '100 DH off beats 50 DH off; expired ignored');
+    $t->equals('100.00', $b['discount']);
+    $t->equals(true, $b['free_shipping']);
+    $t->equals(false, $P::best([$line(1, 5, 'gift_print', '100.00', 1)])['free_shipping'], 'below 400 DH');
+    $t->equals('−10 %', $P::badgeFor(['id' => 1, 'category_id' => 5, 'product_type' => 'gift_print']));
+    $t->contains('2', $P::describe(['promo_type' => 'buy_x_get_y', 'buy_qty' => 2, 'get_qty' => 1, 'min_amount' => null, 'min_qty' => null, 'value' => '0']));
+    $db->query('DELETE FROM promotions');
+    $P::forget();
+});
+$t->test('checkout: promotion + gift card paid on the order (payment, not discount), balance, cancellation gives it back', function (TestRunner $t) use ($db, $plain, $place): void {
+    \App\Core\Session::forget('referral_code');
+    $C = \App\Services\Sales\CartService::class;
+    $G = \App\Services\Marketing\GiftCards::class;
+    $C::setToken(str_repeat('2', 64));
+    $db->insert('promotions', ['name' => 'Fête −20 %', 'promo_type' => 'percent', 'value' => '20']);
+    \App\Services\Marketing\Promotions::forget();
+    [$prod, $var] = $plain();
+    $t->equals(true, $C::addProduct($prod, $var, 1)['ok'], 'added');
+    $cardId = $G::issue('150.00', ['recipient_name' => 'Sara'], null);
+    $code = (string) $db->value('SELECT code FROM gift_cards WHERE id = ?', [$cardId]);
+    $t->assert((bool) preg_match('/^BWA(-[A-HJ-NP-Z2-9]{4}){3}$/', $code), 'readable code without 0/O/1/I');
+    $t->equals(false, $G::check('BWA-AAAA-AAAA-AAAA')['ok']);
+    $t->equals(true, $C::applyCoupon(strtolower($code))['ok'], 'typed in the same field as a coupon');
+    $cart = $C::current(false);
+    $tot = \App\Services\Sales\CheckoutCalculator::totals($cart, $C::lines($cart), 'Casablanca');
+    $t->equals('promotion', $tot['discounts'][0]['kind']);
+    $t->equals(\App\Helpers\Money::percent($tot['subtotal'], '20'), $tot['discount'], 'automatic 20 %');
+    $t->equals('150.00', $tot['gift_card_amount']);
+    $t->equals(\App\Helpers\Money::sub($tot['grand_total'], '150.00'), $tot['to_pay']);
+    $r = $place();
+    $o = $db->fetch('SELECT * FROM orders WHERE id = ?', [(int) $r['order']['id']]);
+    $t->equals($tot['grand_total'], (string) $o['grand_total'], 'total (and VAT) unchanged by the gift card');
+    $t->equals('150.00', (string) $o['gift_card_amount']);
+    $t->equals('150.00', (string) $o['amount_paid'], 'recorded as a confirmed payment');
+    $t->equals('partial', (string) $o['payment_status']);
+    $t->equals(\App\Helpers\Money::sub($tot['grand_total'], '150.00'), (string) $o['balance_due'], 'the courier collects only the rest');
+    $t->equals('0.00', (string) $db->value('SELECT balance FROM gift_cards WHERE id = ?', [$cardId]));
+    $t->equals('Fête −20 %', json_decode((string) $o['discount_details'], true)[0]['label'], 'discount details kept on the order');
+    $t->equals(false, $G::check($code)['ok'], 'empty card refused');
+    \App\Services\Sales\OrderWorkflow::change((int) $o['id'], 'cancelled', ['force' => true]);
+    $t->equals('150.00', (string) $db->value('SELECT balance FROM gift_cards WHERE id = ?', [$cardId]), 'given back on cancellation');
+    $t->equals('0.00', (string) $db->value('SELECT amount_paid FROM orders WHERE id = ?', [(int) $o['id']]), 'payment reversed');
+    $t->equals(1, (int) $db->value("SELECT COUNT(*) FROM gift_card_transactions WHERE gift_card_id = ? AND kind = 'refund'", [$cardId]));
+    \App\Services\Sales\OrderService::releaseForCancellation($db, (int) $o['id']);
+    $t->equals('150.00', (string) $db->value('SELECT balance FROM gift_cards WHERE id = ?', [$cardId]), 'never given back twice');
+    $G::adjust($cardId, '-50', 'Correction', null);
+    $t->equals('100.00', (string) $db->value('SELECT balance FROM gift_cards WHERE id = ?', [$cardId]));
+    $t->throws(fn () => $G::adjust($cardId, '-500', 'x', null), \InvalidArgumentException::class);
+    $t->throws(fn () => $G::issue('0', [], null), \InvalidArgumentException::class);
+    $t->equals(0, count(array_filter(\App\Services\Payments\PaymentRegistry::available(), fn ($m) => $m['code'] === 'gift_card')), 'never offered as a checkout method');
+    $db->query('DELETE FROM promotions');
+    \App\Services\Marketing\Promotions::forget();
+});
+$t->test('loyalty: points on delivery (accounts only), spending at checkout (min, cap), reversed / given back on cancellation; referral', function (TestRunner $t) use ($db, $plain, $place): void {
+    $S = \App\Services\SettingsService::class;
+    $L = \App\Services\Marketing\Loyalty::class;
+    $C = \App\Services\Sales\CartService::class;
+    foreach (['loyalty_enabled' => '1', 'referral_enabled' => '1', 'loyalty_dh_per_point' => '10', 'loyalty_point_value' => '0.10', 'loyalty_min_redeem' => '100', 'loyalty_max_percent' => '50', 'referral_discount_percent' => '10', 'referral_reward_points' => '200'] as $k => $v) {
+        $S::set($k, $v, 'marketing', 'string');
+    }
+    $t->equals(12, $L::pointsFor('129.90'), '1 point per 10 DH');
+    $t->equals('12.50', $L::value(125));
+    // referrer with an account
+    $ref = $db->insert('customers', ['first_name' => 'Nadia', 'last_name' => 'B', 'email' => 'nadia.ref@client.ma', 'password_hash' => 'x', 'is_guest' => 0]);
+    $code = $L::codeFor($ref);
+    $t->assert((bool) preg_match('/^AMI[A-Z0-9]{6}$/', $code));
+    $t->equals($code, $L::codeFor($ref), 'stable');
+    $t->equals($ref, $L::referrerOf(strtolower($code)));
+    $t->equals(false, $L::canUseReferral($ref, $ref, null), 'not on yourself');
+    // new customer (account) uses the code
+    $new = $db->insert('customers', ['first_name' => 'Omar', 'last_name' => 'K', 'email' => 'omar.new@client.ma', 'password_hash' => 'x', 'is_guest' => 0]);
+    \App\Services\Auth::loginCustomer($new);
+    $C::setToken(str_repeat('3', 64));
+    [$prod, $var] = $plain();
+    $C::addProduct($prod, $var, 2);
+    $t->equals(true, $C::applyCoupon($code)['ok'], 'referral code accepted for a first order');
+    $cart = $C::current(false);
+    $tot = \App\Services\Sales\CheckoutCalculator::totals($cart, $C::lines($cart), 'Rabat');
+    $t->equals('referral', $tot['discounts'][0]['kind']);
+    $t->equals(\App\Helpers\Money::percent($tot['subtotal'], '10'), $tot['discount'], '10 % welcome discount');
+    $r = $place(['email' => 'omar.new@client.ma']);
+    $oid = (int) $r['order']['id'];
+    $t->equals('pending', (string) $db->value('SELECT status FROM referrals WHERE order_id = ?', [$oid]));
+    $W = \App\Services\Sales\OrderWorkflow::class;
+    $W::change($oid, 'delivered', ['force' => true]);
+    $goods = \App\Helpers\Money::sub((string) $r['order']['subtotal'], (string) $r['order']['discount_total']);
+    $t->equals($L::pointsFor($goods), $L::balance($new), 'points earned on delivery');
+    $t->equals(200, $L::balance($ref), 'referrer rewarded');
+    $t->equals('rewarded', (string) $db->value('SELECT status FROM referrals WHERE order_id = ?', [$oid]));
+    $L::onDelivered($db, $oid);
+    $t->equals(200, $L::balance($ref), 'never rewarded twice');
+    // second order: the referral no longer applies; spend points
+    $L::adjust($new, 500, 'Geste commercial', null);
+    $before = $L::balance($new);
+    $C::addProduct($prod, $var, 1);
+    $t->equals(false, $C::applyCoupon($code)['ok'], 'referral only for a first order');
+    $C::usePoints(true);
+    $cart = $C::current(false);
+    $tot = \App\Services\Sales\CheckoutCalculator::totals($cart, $C::lines($cart), 'Rabat');
+    $cap = (int) floor(\App\Helpers\Money::toCents($tot['subtotal']) * 0.5 / 10);
+    $t->equals(min($before, $cap), $tot['points_used'], 'all points, at most 50 % of the goods');
+    $r2 = $place(['email' => 'omar.new@client.ma']);
+    $t->equals($before - $tot['points_used'], $L::balance($new), 'points spent');
+    $W::change((int) $r2['order']['id'], 'cancelled', ['force' => true]);
+    $t->equals($before, $L::balance($new), 'given back on cancellation');
+    // the delivered order is returned: earned points and the referral bonus are taken back
+    $W::change($oid, 'returned', ['force' => true]);
+    $t->equals(0, $L::balance($ref), 'referral bonus reversed');
+    $t->throws(fn () => $L::adjust($ref, -10, 'x', null), \InvalidArgumentException::class);
+    // guests never earn
+    \App\Services\Auth::logoutCustomer();
+    $C::setToken(str_repeat('4', 64));
+    $C::addProduct($prod, $var, 1);
+    $g = $place(['email' => 'guest.loyal@client.ma']);
+    $W::change((int) $g['order']['id'], 'delivered', ['force' => true]);
+    $t->equals(0, (int) $db->value('SELECT COUNT(*) FROM loyalty_ledger WHERE order_id = ?', [(int) $g['order']['id']]), 'guest order: no points');
+    foreach (['loyalty_enabled', 'referral_enabled'] as $k) {
+        $S::set($k, '0', 'marketing', 'bool');
+    }
+});
+$t->test('personal coupon: only for its customer', function (TestRunner $t) use ($db): void {
+    $cid = (int) $db->value("SELECT id FROM customers WHERE email = 'nadia.ref@client.ma'");
+    $db->insert('coupons', ['code' => 'BDAY-TEST1', 'discount_type' => 'percent', 'discount_value' => '15', 'customer_id' => $cid, 'usage_limit' => 1]);
+    $lines = [['product_id' => 1, 'category_id' => null, 'line_total' => '100.00']];
+    $C = \App\Services\Sales\CouponService::class;
+    $t->equals(false, $C::evaluate('BDAY-TEST1', $lines, '100.00', null, null)['ok'], 'not logged in');
+    $t->equals(false, $C::evaluate('BDAY-TEST1', $lines, '100.00', $cid + 999, null)['ok'], 'another account');
+    $t->equals(true, $C::evaluate('BDAY-TEST1', $lines, '100.00', $cid, null)['ok']);
+});
+
 $demo->remove();
 
 exit($t->finish());

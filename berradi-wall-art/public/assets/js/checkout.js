@@ -20,6 +20,7 @@
                 set('[data-total-shipping]', d.shipping);
                 set('[data-total-tax]', d.tax);
                 set('[data-total-grand]', d.total);
+                if (d.to_pay) set('[data-total-to-pay]', d.to_pay);
                 let est = box.querySelector('[data-total-estimate]');
                 if (!est && d.estimate) {
                     est = document.createElement('p');

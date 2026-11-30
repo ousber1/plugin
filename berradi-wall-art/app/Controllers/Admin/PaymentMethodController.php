@@ -29,7 +29,7 @@ final class PaymentMethodController extends Controller
         $rows = $db->fetchAll(
             'SELECT m.*, (SELECT COUNT(*) FROM orders o WHERE o.payment_method_id = m.id) AS orders_count,
                     (SELECT COUNT(*) FROM payments p WHERE p.payment_method_id = m.id) AS payments_count
-             FROM payment_methods m ORDER BY m.sort_order, m.id'
+             FROM payment_methods m WHERE m.code <> \'gift_card\' ORDER BY m.sort_order, m.id'
         );
         $ar = [];
         foreach ($db->fetchAll("SELECT entity_id, field, value FROM translations WHERE entity_type = 'payment_method' AND locale = 'ar'") as $t) {

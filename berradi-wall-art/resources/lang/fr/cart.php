@@ -44,4 +44,7 @@ return [
     'checkout' => 'Commander',
     'secure' => 'Vos données sont protégées et jamais revendues.',
     'min_quantity' => 'Quantité minimum : :min.',
+    'coupon_personal' => 'Ce code est personnel : connectez-vous avec le compte qui l’a reçu.',
+    'code_any' => 'Code promo, carte cadeau ou parrain',
+    'code_any_ph' => 'Ex. : BIENVENUE10, BWA-…',
 ];

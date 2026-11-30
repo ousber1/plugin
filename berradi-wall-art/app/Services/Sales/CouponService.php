@@ -31,6 +31,9 @@ final class CouponService
         if (($c['starts_at'] !== null && strtotime((string) $c['starts_at']) > $now) || ($c['ends_at'] !== null && strtotime((string) $c['ends_at']) < $now)) {
             return ['ok' => false, 'error' => __('cart.coupon_expired')];
         }
+        if (($c['customer_id'] ?? null) !== null && (int) $c['customer_id'] !== (int) $customerId) {
+            return ['ok' => false, 'error' => __('cart.coupon_personal')]; // personal coupon (birthday…): log in with that account
+        }
         if ($c['usage_limit'] !== null && (int) $c['used_count'] >= (int) $c['usage_limit']) {
             return ['ok' => false, 'error' => __('cart.coupon_exhausted')];
         }

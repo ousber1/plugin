@@ -100,6 +100,9 @@
                         <?php if ($p['on_sale'] && !empty($p['promo_ends_at'])): ?>
                             <div class="promo-ends"><i class="bi bi-clock me-1"></i><?= e(__('product.promo_until', ['date' => format_date($p['promo_ends_at'])])) ?></div>
                         <?php endif; ?>
+                        <?php foreach (\App\Services\Marketing\Promotions::active() as $pr): if (!\App\Services\Marketing\Promotions::covers($pr, (int) $p['id'], $p['category_id'] !== null ? (int) $p['category_id'] : null, (string) $p['product_type'])) continue; ?>
+                            <div class="promo-auto"><i class="bi bi-lightning-charge-fill me-1"></i><strong><?= e((string) $pr['name']) ?></strong> · <?= e(\App\Services\Marketing\Promotions::describe($pr)) ?><?= $pr['ends_at'] ? ' · ' . e(__('product.promo_until', ['date' => format_date((string) $pr['ends_at'])])) : '' ?></div>
+                        <?php break; endforeach; ?>
                         <div class="tax-note"><?= e(setting('tax_enabled', true) && setting('tax_prices_include_tax', true) ? __('product.price_ttc', ['tax' => (string) setting('tax_label', 'TVA')]) : __('product.price_ht')) ?></div>
                     </div>
                     <?php

@@ -68,6 +68,8 @@ $router->post('/cart/add', [CartController::class, 'add'])->middleware('throttle
 $router->post('/cart/item/{id}', [CartController::class, 'update'])->name('cart.update');
 $router->post('/cart/item/{id}/remove', [CartController::class, 'remove'])->name('cart.remove');
 $router->post('/cart/coupon', [CartController::class, 'coupon'])->middleware('throttle:15,10')->name('cart.coupon');
+$router->post('/cart/points', [CartController::class, 'points'])->name('cart.points');
+$router->get('/r/{code}', [CartController::class, 'referral'])->name('referral.link');
 $router->post('/cart/shipping', [CartController::class, 'shipping'])->middleware('throttle:120,1,session')->name('cart.shipping');
 $router->get('/checkout', [CheckoutController::class, 'show'])->name('checkout.index');
 $router->post('/checkout', [CheckoutController::class, 'place'])->middleware('throttle:10,10')->name('checkout.place');

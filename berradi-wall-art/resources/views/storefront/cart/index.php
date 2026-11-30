@@ -51,21 +51,7 @@
                     <div class="card-bwa summary-card">
                         <div class="card-body">
                             <h2 class="h5 mb-3"><?= e(__('cart.summary')) ?></h2>
-                            <form method="post" action="<?= e(route('cart.coupon')) ?>" class="mb-3">
-                                <?= csrf_field() ?>
-                                <?php if ($totals['coupon']): ?>
-                                    <div class="d-flex justify-content-between align-items-center coupon-applied">
-                                        <span><i class="bi bi-ticket-perforated me-1"></i><?= e($totals['coupon']['code']) ?></span>
-                                        <button class="btn btn-link btn-sm p-0" type="submit" name="remove" value="1"><?= e(__('cart.remove')) ?></button>
-                                    </div>
-                                <?php else: ?>
-                                    <label class="form-label" for="coupon"><?= e(__('cart.coupon')) ?></label>
-                                    <div class="input-group">
-                                        <input class="form-control" id="coupon" name="code" maxlength="50" autocomplete="off" style="text-transform:uppercase">
-                                        <button class="btn btn-outline-bwa" type="submit"><?= e(__('shop.apply')) ?></button>
-                                    </div>
-                                <?php endif; ?>
-                            </form>
+                            <?= $this->insert('storefront/cart/codes', ['totals' => $totals, 'cart' => $cart ?? null]) ?>
                             <form method="get" action="<?= e(route('cart.index')) ?>" class="mb-3" data-shipping-estimator data-url="<?= e(route('cart.shipping')) ?>">
                                 <label class="form-label" for="ship-city"><?= e(__('cart.shipping_city')) ?></label>
                                 <div class="input-group">

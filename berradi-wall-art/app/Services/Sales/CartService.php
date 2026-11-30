@@ -85,7 +85,9 @@ final class CartService
         }
         if ($cart === null && $create) {
             $db->query("UPDATE carts SET token = CONCAT('x', SUBSTRING(SHA2(RAND(), 256), 2)) WHERE token = ? AND status <> 'active'", [$hash]);
-            $id = $db->insert('carts', ['token' => $hash, 'customer_id' => $customer['id'] ?? null, 'status' => 'active']);
+            $ref = \App\Core\Session::get('referral_code');
+            $id = $db->insert('carts', ['token' => $hash, 'customer_id' => $customer['id'] ?? null, 'status' => 'active']
+                + (is_string($ref) && preg_match('/^AMI[A-Z0-9]{6}$/', $ref) ? ['referral_code' => $ref] : []));
             $cart = $db->fetch('SELECT * FROM carts WHERE id = ?', [$id]);
         }
         return $cart;
@@ -382,6 +384,19 @@ final class CartService
         if ($cart === null) {
             return ['ok' => false, 'error' => __('cart.empty')];
         }
+        // one field for the three kinds of code: gift card (BWA-XXXX-XXXX-XXXX), referral (AMIXXXXXX), coupon
+        $norm = strtoupper(trim($code));
+        if (str_starts_with($norm, 'BWA-')) {
+            $r = \App\Services\Marketing\GiftCards::check($norm);
+            if (!$r['ok']) {
+                return $r;
+            }
+            Database::instance()->update('carts', ['gift_card_id' => (int) $r['card']['id']], ['id' => (int) $cart['id']]);
+            return ['ok' => true, 'message' => __('giftcard.applied', ['balance' => money((string) $r['card']['balance'])])];
+        }
+        if (preg_match('/^AMI[A-Z0-9]{6}$/', $norm)) {
+            return self::applyReferral($norm);
+        }
         $lines = array_values(array_filter(self::lines($cart), fn ($l) => $l['available']));
         $subtotal = Money::add('0', ...array_map(fn ($l) => $l['line_total'], $lines));
         $customer = Auth::customer();
@@ -398,6 +413,40 @@ final class CartService
         $cart = self::current(false);
         if ($cart !== null) {
             Database::instance()->query('UPDATE carts SET coupon_id = NULL WHERE id = ?', [(int) $cart['id']]);
+        }
+    }
+
+    /** Referral code (typed, or remembered from a /r/CODE link). */
+    public static function applyReferral(string $code, bool $create = false): array
+    {
+        $cart = self::current($create);
+        $referrer = \App\Services\Marketing\Loyalty::referrerOf($code);
+        if ($cart === null || $referrer === null) {
+            return ['ok' => false, 'error' => __('loyalty.referral_invalid')];
+        }
+        $customer = Auth::customer();
+        if (!\App\Services\Marketing\Loyalty::canUseReferral($referrer, isset($customer['id']) ? (int) $customer['id'] : null, $customer['email'] ?? $cart['email'] ?? null)) {
+            return ['ok' => false, 'error' => __('loyalty.referral_not_new')];
+        }
+        Database::instance()->update('carts', ['referral_code' => strtoupper(trim($code))], ['id' => (int) $cart['id']]);
+        return ['ok' => true, 'message' => __('loyalty.referral_applied', ['pct' => (int) setting('referral_discount_percent', 10)])];
+    }
+
+    /** Remove a code from the cart: coupon, gift card or referral. */
+    public static function removeCode(string $kind): void
+    {
+        $cart = self::current(false);
+        $col = ['coupon' => 'coupon_id', 'gift' => 'gift_card_id', 'referral' => 'referral_code'][$kind] ?? null;
+        if ($cart !== null && $col !== null) {
+            Database::instance()->query("UPDATE carts SET {$col} = NULL WHERE id = ?", [(int) $cart['id']]);
+        }
+    }
+
+    public static function usePoints(bool $on): void
+    {
+        $cart = self::current(false);
+        if ($cart !== null) {
+            Database::instance()->update('carts', ['use_points' => $on ? 1 : 0], ['id' => (int) $cart['id']]);
         }
     }
 }
