@@ -27,6 +27,12 @@ $effect = !$isWall ? 'is-photo' : match ($p['product_type']) {
         </span>
         <?php if ($p['out_of_stock']): ?><span class="product-soldout"><?= e(__('shop.out_of_stock')) ?></span><?php endif; ?>
     </a>
+    <?php if (app()->router()->has('wishlist.toggle')): $inWish = \App\Services\Sales\Wishlist::has((int) $p['id']); ?>
+        <form method="post" action="<?= e(route('wishlist.toggle')) ?>" class="wish-form" data-wish-form>
+            <?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+            <button type="submit" class="wish-btn<?= $inWish ? ' is-on' : '' ?>" aria-pressed="<?= $inWish ? 'true' : 'false' ?>" aria-label="<?= e(__('wish.add') . ' : ' . $p['title']) ?>" title="<?= e(__('wish.add')) ?>" data-wish-btn><i class="bi <?= $inWish ? 'bi-heart-fill' : 'bi-heart' ?>"></i></button>
+        </form>
+    <?php endif; ?>
     <div class="product-info">
         <?php if (!empty($p['category_name'])): ?><span class="product-cat"><?= e($p['category_name']) ?></span><?php endif; ?>
         <h3 class="product-title"><a href="<?= e($url) ?>"><?= e($p['title']) ?></a></h3>

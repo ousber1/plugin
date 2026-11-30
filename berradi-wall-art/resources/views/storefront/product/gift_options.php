@@ -32,6 +32,13 @@ $groups = [['opt1', $p['option1_name'] ?: __('personalize.choose'), $o1, $defaul
 <?php if ($p['personalization'] !== []): ?>
     <div class="perso-box" data-perso data-upload-url="<?= e(app()->router()->has('builder.upload') ? route('builder.upload') : '') ?>" data-uploading="<?= e(__('personalize.uploading')) ?>" data-change="<?= e(__('personalize.change_photo')) ?>">
         <div class="perso-title"><i class="bi bi-pencil-square me-1"></i><?= e(__('personalize.title')) ?></div>
+        <?php $mockup = \App\Services\Catalog\Mockup::of($p); $mockLines = $mockup !== null ? \App\Services\Catalog\Mockup::lines($p['personalization']) : []; ?>
+        <?php if ($mockup !== null): ?>
+            <figure class="mockup-box" data-mockup="<?= e($mockup) ?>" data-photo-here="<?= e(__('personalize.photo_here')) ?>" data-your-text="<?= e(__('personalize.your_text')) ?>">
+                <div class="mockup-stage" data-mockup-stage role="img" aria-label="<?= e(__('personalize.preview_title')) ?>"></div>
+                <figcaption class="small text-muted-bwa"><i class="bi bi-eye me-1"></i><strong><?= e(__('personalize.preview_title')) ?></strong> · <?= e(__((int) $p['requires_proof'] === 1 ? 'personalize.preview_note_proof' : 'personalize.preview_note')) ?></figcaption>
+            </figure>
+        <?php endif; ?>
         <?php foreach ($p['personalization'] as $f):
             $key = (string) $f['field_key'];
             $nameAttr = 'perso[' . e($key) . ']';
@@ -40,7 +47,8 @@ $groups = [['opt1', $p['option1_name'] ?: __('personalize.choose'), $o1, $defaul
             $old = is_array($oldAll) ? (string) ($oldAll[$key] ?? '') : '';
             $extra = (float) $f['price_add'] > 0 ? ' <span class="perso-extra">' . e(__('personalize.extra', ['price' => money((string) $f['price_add'])])) . '</span>' : '';
             $req = $f['is_required'] ? ' <span class="text-danger" aria-hidden="true">*</span>' : ''; ?>
-            <div class="mb-3" data-perso-field data-perso-price="<?= e((string) $f['price_add']) ?>">
+            <?php $line = array_search($key, $mockLines ?? [], true); ?>
+            <div class="mb-3" data-perso-field data-perso-price="<?= e((string) $f['price_add']) ?>"<?= $line !== false ? ' data-mockup-line="' . ($line + 1) . '"' : '' ?><?= $key === 'color' ? ' data-mockup-color' : '' ?>>
                 <label class="form-label" for="<?= $id ?>"><?= e((string) $f['label']) ?><?= $req . $extra ?></label>
                 <?php switch ($f['field_type']):
                     case 'textarea': ?>

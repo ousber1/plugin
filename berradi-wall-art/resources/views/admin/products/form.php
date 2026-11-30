@@ -132,6 +132,14 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
                         <?php foreach (\App\Services\Theme::LAYOUT['product'] as $pl): ?><option value="<?= e($pl) ?>" <?= (string) $v('page_layout') === $pl ? 'selected' : '' ?>><?= e(__('appearance.lo_product_' . $pl)) ?></option><?php endforeach; ?>
                     </select>
                     <div class="form-text"><?= e(__('admin2.page_style_help')) ?></div>
+                    <label class="form-label small fw-semibold mt-3" for="mockup"><i class="bi bi-eye me-1 text-gold"></i><?= e(__('admin2.mockup')) ?></label>
+                    <?php $auto = \App\Services\Catalog\Mockup::guess((string) $v('sku'), (string) $v('product_type'), (string) $v('title')); ?>
+                    <select class="form-select form-select-sm" id="mockup" name="mockup" form="product-form">
+                        <option value=""><?= e(__('admin2.mockup_auto', ['shape' => $auto !== null ? __('admin2.mk_' . $auto) : __('admin2.mockup_off')])) ?></option>
+                        <option value="none" <?= (string) $v('mockup') === 'none' ? 'selected' : '' ?>><?= e(__('admin2.mockup_off')) ?></option>
+                        <?php foreach (\App\Services\Catalog\Mockup::SHAPES as $mk): ?><option value="<?= e($mk) ?>" <?= (string) $v('mockup') === $mk ? 'selected' : '' ?>><?= e(__('admin2.mk_' . $mk)) ?></option><?php endforeach; ?>
+                    </select>
+                    <div class="form-text"><?= e(__('admin2.mockup_help')) ?></div>
                 </div></div>
                 <?php $oldTags = old('tags', null); $selected = is_array($oldTags) ? array_map('intval', $oldTags) : $selTags; ?>
                 <div class="admin-card mt-3"><div class="card-body">

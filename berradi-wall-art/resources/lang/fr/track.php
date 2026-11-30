@@ -20,4 +20,13 @@ return [
     'step_production' => 'En production',
     'step_shipped' => 'Expédiée',
     'step_delivered' => 'Livrée',
+    'progress' => 'Avancement de la commande',
+    'next_received' => 'Nous vérifions votre commande et vous contactons pour la confirmer (adresse, personnalisation).',
+    'next_confirmed' => 'Commande confirmée : nous préparons vos fichiers et le matériel avant la fabrication.',
+    'next_artwork' => 'Une maquette attend votre validation : vérifiez vos e-mails (ou votre compte) et validez-la pour lancer la fabrication.',
+    'next_production' => 'Votre création est en cours de fabrication dans notre atelier, puis contrôlée et emballée avec soin.',
+    'next_shipped' => 'Votre colis est en route : le livreur vous appellera avant de passer.',
+    'next_delivered' => 'Livrée ! Merci pour votre confiance. Vous pouvez laisser un avis (avec une photo) depuis votre compte.',
+    'whatsapp_help' => 'Une question ? WhatsApp',
+    'whatsapp_message' => 'Bonjour, j’ai une question sur ma commande :number',
 ];

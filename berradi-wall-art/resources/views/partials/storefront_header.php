@@ -70,6 +70,9 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
                 <?php if ($router->has('order.track')): ?>
                     <a class="header-action d-none d-md-flex" href="<?= e(route('order.track')) ?>"><i class="bi bi-truck"></i><span><?= e(__('gifts.track_short')) ?></span></a>
                 <?php endif; ?>
+                <?php if ($router->has('wishlist.index')): $wishCount = $installed ? \App\Services\Sales\Wishlist::count() : 0; ?>
+                    <a class="header-action" href="<?= e(route('wishlist.index')) ?>"><i class="bi bi-heart"></i><span><?= e(__('wish.short')) ?></span><span class="cart-badge<?= $wishCount > 0 ? '' : ' d-none' ?>" data-wish-count><?= $wishCount ?></span></a>
+                <?php endif; ?>
                 <?php if ($router->has('cart.index')): ?>
                     <a class="header-action" href="<?= e(route('cart.index')) ?>"><i class="bi bi-basket"></i><span><?= e(__('nav.cart')) ?></span><span class="cart-badge<?= $cartCount > 0 ? '' : ' d-none' ?>" data-cart-count><?= $cartCount ?></span></a>
                 <?php endif; ?>
@@ -143,6 +146,7 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
                     <li><a class="cat-link<?= $r === 'shop.offers' ? ' is-accent' : '' ?>" href="<?= e(route($r)) ?>"><i class="bi <?= $icon ?> d-xl-none me-2"></i><?= e(__($label)) ?></a></li>
                 <?php endforeach; ?>
                 <?php if ($router->has('order.track')): ?><li class="d-md-none"><a class="cat-link" href="<?= e(route('order.track')) ?>"><i class="bi bi-truck me-2"></i><?= e(__('nav.track')) ?></a></li><?php endif; ?>
+                <?php if ($router->has('wishlist.index')): ?><li class="d-md-none"><a class="cat-link" href="<?= e(route('wishlist.index')) ?>"><i class="bi bi-heart me-2"></i><?= e(__('wish.title')) ?></a></li><?php endif; ?>
             </ul>
         </div>
     </nav>

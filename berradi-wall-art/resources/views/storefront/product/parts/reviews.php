@@ -21,6 +21,17 @@ $total = array_sum($p['rating_breakdown'] ?? []);
             </div>
         </div>
         <div class="col-lg-8">
+            <?php $withPhoto = array_values(array_filter($p['reviews'], fn ($r) => !empty($r['image_path']))); ?>
+            <?php if ($withPhoto !== []): ?>
+                <div class="review-photos mb-3">
+                    <span class="filter-title d-block mb-2"><i class="bi bi-camera me-1"></i><?= e(__('reviews.customer_photos', ['n' => count($withPhoto)])) ?></span>
+                    <div class="review-photo-strip">
+                        <?php foreach (array_slice($withPhoto, 0, 8) as $r): ?>
+                            <a href="<?= e(route('review.photo', ['id' => (int) $r['id'], 'variant' => 'full'])) ?>" target="_blank" rel="noopener"><img src="<?= e(route('review.photo', ['id' => (int) $r['id'], 'variant' => 'thumb'])) ?>" alt="<?= e(__('reviews.photo_by', ['name' => $r['author_name']])) ?>" loading="lazy"></a>
+                        <?php endforeach; ?>
+                    </div>
+                </div>
+            <?php endif; ?>
             <div class="row g-3">
                 <?php foreach ($p['reviews'] as $r): ?>
                     <div class="col-md-6">
@@ -28,6 +39,7 @@ $total = array_sum($p['rating_breakdown'] ?? []);
                             <?= $this->insert('storefront/partials/stars', ['rating' => (float) $r['rating']]) ?>
                             <?php if (!empty($r['title'])): ?><h3 class="h6 mt-2 mb-1" dir="auto"><?= e($r['title']) ?></h3><?php endif; ?>
                             <p class="mb-2" dir="auto"><?= e($r['body']) ?></p>
+                            <?php if (!empty($r['image_path'])): ?><a class="review-photo" href="<?= e(route('review.photo', ['id' => (int) $r['id'], 'variant' => 'full'])) ?>" target="_blank" rel="noopener"><img src="<?= e(route('review.photo', ['id' => (int) $r['id'], 'variant' => 'thumb'])) ?>" alt="<?= e(__('reviews.photo_by', ['name' => $r['author_name']])) ?>" loading="lazy"></a><?php endif; ?>
                             <div class="small text-muted-bwa">
                                 <?= e($r['author_name']) ?><?= $r['author_city'] ? ' · ' . e($r['author_city']) : '' ?> · <?= e(format_date($r['created_at'])) ?>
                                 <?php if ((int) $r['is_verified_purchase'] === 1): ?><span class="ms-2 text-success"><i class="bi bi-patch-check"></i> <?= e(__('product.verified')) ?></span><?php endif; ?>

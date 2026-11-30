@@ -18,4 +18,10 @@ return [
     'a_unapprove' => 'سحب',
     'a_feature' => 'تمييز',
     'a_unfeature' => 'إلغاء التمييز',
+    'photo_label' => 'أضف صورة لمنتجك (اختياري)',
+    'photo_help' => 'JPG أو PNG أو WebP، 8 ميغا كحد أقصى. تُنشر مع رأيك بعد المراجعة؛ تُحذف بيانات الموقع من الصورة.',
+    'customer_photos' => 'صور زبنائنا (:n)',
+    'photo_by' => 'صورة :name',
+    'a_remove_photo' => 'إزالة الصورة',
+    'remove_photo_confirm' => 'إزالة صورة هذا الرأي؟ يبقى الرأي محفوظاً.',
 ];

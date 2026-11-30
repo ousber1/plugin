@@ -248,6 +248,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         $router->group(['middleware' => ['can:reviews.manage']], function ($router): void {
             $router->get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');
             $router->post('/reviews/{id}', [ReviewController::class, 'action'])->name('reviews.action');
+            $router->get('/reviews/{id}/photo/{variant}', [ReviewController::class, 'photo'])->name('reviews.photo');
         });
         $router->group(['middleware' => ['can:marketing.manage']], function ($router): void {
             $router->get('/content', [ContentController::class, 'index'])->name('content.index');

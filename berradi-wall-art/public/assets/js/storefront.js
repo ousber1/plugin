@@ -746,3 +746,81 @@
         if (!e.target.closest('.pb-spot')) document.querySelectorAll('.pb-spot-card').forEach(function (c) { c.hidden = true; });
     });
 })();
+
+// ---------------------------------------------------------------- v1.9 favourites (account / visitor cookie) and product comparison (this browser)
+(function () {
+    'use strict';
+    const csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    document.addEventListener('submit', function (e) {
+        const form = e.target.closest('[data-wish-form]');
+        if (!form || !window.fetch) return;
+        e.preventDefault();
+        const btn = form.querySelector('[data-wish-btn]');
+        btn.disabled = true;
+        fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-CSRF-Token': csrf, 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin' })
+            .then(function (r) { return r.json(); })
+            .then(function (res) {
+                if (!res || !res.ok) return;
+                const id = form.querySelector('[name=product_id]').value;
+                document.querySelectorAll('[data-wish-form]').forEach(function (f) {
+                    if (f.querySelector('[name=product_id]').value !== id) return;
+                    const b = f.querySelector('[data-wish-btn]');
+                    b.classList.toggle('is-on', res.in);
+                    b.setAttribute('aria-pressed', res.in ? 'true' : 'false');
+                    const icon = b.querySelector('i');
+                    icon.className = 'bi ' + (res.in ? 'bi-heart-fill' : 'bi-heart');
+                    const label = b.querySelector('span[data-on]');
+                    if (label) label.textContent = label.getAttribute(res.in ? 'data-on' : 'data-off');
+                });
+                document.querySelectorAll('[data-wish-count]').forEach(function (c) { c.textContent = String(res.count); c.classList.toggle('d-none', res.count === 0); });
+            })
+            .catch(function () { form.submit(); })
+            .finally(function () { btn.disabled = false; });
+    });
+
+    // comparison: up to 4 product ids kept in this browser only
+    const bar = document.querySelector('[data-compare-bar]');
+    if (!bar) return;
+    const KEY = 'bwa_compare';
+    const max = parseInt(bar.getAttribute('data-max') || '4', 10);
+    const read = function () { try { return (JSON.parse(localStorage.getItem(KEY) || '[]') || []).filter(function (x) { return /^\d+$/.test(String(x)); }).map(String).slice(0, max); } catch (e) { return []; } };
+    const write = function (ids) { try { localStorage.setItem(KEY, JSON.stringify(ids)); } catch (e) { /* private mode */ } };
+    const url = function (ids) { return bar.getAttribute('data-url') + '?ids=' + ids.join(','); };
+    const onCompare = /\/compare$/.test(location.pathname);
+    const render = function () {
+        const ids = read();
+        const text = bar.querySelector('[data-compare-text]');
+        text.textContent = (ids.length === 1 ? text.getAttribute('data-one') : text.getAttribute('data-many')).replace(':n', String(ids.length));
+        bar.querySelector('[data-compare-go]').href = url(ids);
+        bar.hidden = ids.length === 0 || onCompare;
+        document.querySelectorAll('[data-compare-add]').forEach(function (b) {
+            const on = ids.indexOf(b.getAttribute('data-compare-add')) !== -1;
+            b.classList.toggle('is-on', on);
+            b.querySelector('span').textContent = b.getAttribute(on ? 'data-on' : 'data-off');
+        });
+    };
+    document.addEventListener('click', function (e) {
+        const add = e.target.closest('[data-compare-add]');
+        if (add) {
+            let ids = read();
+            const id = add.getAttribute('data-compare-add');
+            if (ids.indexOf(id) !== -1) ids = ids.filter(function (x) { return x !== id; });
+            else if (ids.length >= max) { alert(bar.getAttribute('data-full')); return; }
+            else ids.push(id);
+            write(ids);
+            render();
+            return;
+        }
+        const all = e.target.closest('[data-compare-all]');
+        if (all) { const ids = all.getAttribute('data-compare-all').split(',').filter(Boolean).slice(0, max); write(ids); location.href = url(ids); return; }
+        const rm = e.target.closest('[data-compare-remove]');
+        if (rm) { const ids = read().filter(function (x) { return x !== rm.getAttribute('data-compare-remove'); }); write(ids); location.href = url(ids); return; }
+        if (e.target.closest('[data-compare-clear]')) { write([]); render(); }
+    });
+    // the comparison page is the source of truth for its own list (shared links work too)
+    if (onCompare) {
+        const q = new URLSearchParams(location.search).get('ids');
+        if (q !== null) write(q.split(',').filter(function (x) { return /^\d+$/.test(x); }).slice(0, max));
+    }
+    render();
+})();

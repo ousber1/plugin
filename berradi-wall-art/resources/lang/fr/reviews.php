@@ -18,4 +18,10 @@ return [
     'a_unapprove' => 'Retirer',
     'a_feature' => 'Mettre en avant',
     'a_unfeature' => 'Ne plus mettre en avant',
+    'photo_label' => 'Ajouter une photo de votre produit (facultatif)',
+    'photo_help' => 'JPG, PNG ou WebP, 8 Mo max. Elle sera publiée avec votre avis après validation ; les données de localisation de la photo sont supprimées.',
+    'customer_photos' => 'Photos de nos clients (:n)',
+    'photo_by' => 'Photo de :name',
+    'a_remove_photo' => 'Retirer la photo',
+    'remove_photo_confirm' => 'Retirer la photo de cet avis ? L’avis est conservé.',
 ];

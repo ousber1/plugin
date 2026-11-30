@@ -26,3 +26,6 @@
 /vendor/*
 !/vendor/.htaccess
 /dist/
+/storage/reviews/*
+!/storage/reviews/.gitkeep
+!/storage/reviews/.htaccess

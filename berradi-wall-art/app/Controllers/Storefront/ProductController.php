@@ -61,4 +61,15 @@ final class ProductController extends Controller
             ),
         ]);
     }
+
+    /** Photo of an APPROVED review (pending or removed ones are never served). */
+    public function reviewPhoto(string $id, string $variant): Response
+    {
+        $rel = \App\Core\Database::instance()->value('SELECT image_path FROM reviews WHERE id = ? AND is_approved = 1', [(int) $id]);
+        $f = \App\Services\Catalog\ReviewPhotos::file(is_string($rel) ? $rel : null, $variant !== 'full');
+        if ($f === null || !in_array($variant, ['thumb', 'full'], true)) {
+            throw new HttpException(404);
+        }
+        return Response::file($f, (string) (new \finfo(FILEINFO_MIME_TYPE))->file($f))->header('Cache-Control', 'public, max-age=86400');
+    }
 }

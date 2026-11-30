@@ -2191,6 +2191,101 @@ $t->test('photo-gift catalogue: 28 consistent templates, categories FR/AR, prior
     $t->equals('priority', in_array('bad', $S::SCOPES, true) ? 'bad' : 'priority');
 });
 
+$t->section('v1.9 live preview, favourites, review photos, tracking');
+$t->test('mock-ups: found from SKU, title or type; owner choice; text lines; never without personalisation', function (TestRunner $t): void {
+    $M = \App\Services\Catalog\Mockup::class;
+    $t->equals('mug', $M::guess('MUG-PHOTO-2', 'gift_print', ''), 'copy of a template');
+    $t->equals('phone', $M::guess('CASE-PHOTO', 'gift_print', ''));
+    $t->equals('keychain', $M::guess('X1', 'gift_print', 'Porte-clés prénom'), 'from the title');
+    $t->equals('poster', $M::guess('X2', 'poster', 'Affiche'), 'from the type');
+    $t->equals(null, $M::guess('X3', 'gift_other', 'Objet'));
+    foreach (\App\Services\Catalog\ProductTemplates::all() as $key => $tpl) {
+        $shape = $M::guess($tpl['sku'], $tpl['type'], $tpl['title'][0]);
+        $t->assert($shape === null || in_array($shape, $M::SHAPES, true), $key . ' valid mock-up');
+    }
+    $photo = ['field_type' => 'photo', 'field_key' => 'photo'];
+    $name = ['field_type' => 'text', 'field_key' => 'name'];
+    $model = ['field_type' => 'text', 'field_key' => 'model'];
+    $date = ['field_type' => 'date', 'field_key' => 'date'];
+    $p = ['sku' => 'MUG-PHOTO', 'product_type' => 'gift_print', 'title' => 'Mug', 'personalization' => [$photo, $name]];
+    $t->equals('mug', $M::of($p));
+    $t->equals(null, $M::of(['personalization' => []] + $p), 'no personalisation, no preview');
+    $t->equals(null, $M::of(['mockup' => 'none'] + $p), 'turned off');
+    $t->equals('globe', $M::of(['mockup' => 'globe'] + $p), 'owner choice');
+    $t->equals('mug', $M::of(['mockup' => 'evil'] + $p), 'unknown value ignored');
+    $t->equals(['name', 'date'], $M::lines([$photo, $model, $name, $date, ['field_type' => 'text', 'field_key' => 'extra']]), 'technical fields skipped, 2 lines max');
+    $js = (string) file_get_contents(__DIR__ . '/../public/assets/js/mockup.js');
+    foreach ($M::SHAPES as $shape) {
+        $t->assert((bool) preg_match('/\b' . $shape . ': function/', $js), $shape . ' drawn by mockup.js');
+    }
+});
+$t->test('favourites: visitor cookie (hash only), toggle, inactive products refused, merged at login without duplicates', function (TestRunner $t) use ($db): void {
+    $W = \App\Services\Sales\Wishlist::class;
+    $raw = str_repeat('a', 64);
+    $W::setToken($raw);
+    $ids = array_map('intval', array_column($db->fetchAll('SELECT id FROM products WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 3'), 'id'));
+    $t->equals(true, $W::toggle($ids[0]));
+    $t->equals(true, $W::toggle($ids[1]));
+    $t->equals(2, $W::count());
+    $t->equals([$ids[1], $ids[0]], $W::ids(), 'newest first');
+    $t->equals(false, $W::toggle($ids[1]), 'second click removes');
+    $t->equals(hash('sha256', $raw), (string) $db->value('SELECT token FROM wishlist_items WHERE product_id = ?', [$ids[0]]), 'only the hash is stored');
+    $hidden = (int) $db->value('SELECT id FROM products WHERE is_active = 0 LIMIT 1');
+    if ($hidden > 0) {
+        $t->throws(fn () => $W::toggle($hidden), \App\Core\HttpException::class);
+    }
+    $cid = (int) $db->value('SELECT id FROM customers ORDER BY id LIMIT 1');
+    $db->query('DELETE FROM wishlist_items WHERE customer_id = ?', [$cid]);
+    $db->insert('wishlist_items', ['customer_id' => $cid, 'product_id' => $ids[0]]);
+    $W::toggle($ids[2]);
+    $W::mergeOnLogin($cid);
+    $t->equals(2, (int) $db->value('SELECT COUNT(*) FROM wishlist_items WHERE customer_id = ?', [$cid]), 'merged, no duplicate');
+    $t->equals(0, (int) $db->value('SELECT COUNT(*) FROM wishlist_items WHERE token = ?', [hash('sha256', $raw)]), 'visitor rows moved');
+    $x = \App\Services\System\RetentionService::exportCustomer($cid);
+    $t->equals(2, count($x['wishlist']), 'in the data export');
+    $db->query('DELETE FROM wishlist_items WHERE customer_id = ?', [$cid]);
+    $W::setToken(null);
+});
+$t->test('review photos: re-encoded without metadata, private, thumbnail, path checks, removal', function (TestRunner $t): void {
+    $R = \App\Services\Catalog\ReviewPhotos::class;
+    $tmp = tempnam(sys_get_temp_dir(), 'rv');
+    $im = imagecreatetruecolor(2000, 1500);
+    imagefill($im, 0, 0, imagecolorallocate($im, 200, 120, 60));
+    imagejpeg($im, $tmp, 90);
+    // a JPEG with an EXIF block (camera / GPS data) inserted after SOI
+    $jpg = (string) file_get_contents($tmp);
+    $exif = "Exif\0\0" . str_repeat('GPS-DATA', 20);
+    file_put_contents($tmp, substr($jpg, 0, 2) . "\xFF\xE1" . pack('n', strlen($exif) + 2) . $exif . substr($jpg, 2));
+    $rel = $R::store(['tmp_name' => $tmp, 'name' => 'IMG_0001.jpg', 'error' => UPLOAD_ERR_OK, 'size' => filesize($tmp)]);
+    $t->assert((bool) preg_match('#^\d{4}/\d{2}/[a-f0-9]{32}\.jpg$#', $rel), 'random name');
+    $full = (string) $R::file($rel, false);
+    $thumb = (string) $R::file($rel, true);
+    $t->assert(str_starts_with($full, storage_path('reviews/')), 'outside the web root');
+    $t->assert(!str_contains((string) file_get_contents($full), 'GPS-DATA'), 'metadata removed');
+    $t->equals(1400, getimagesize($full)[0], 'resized');
+    $t->equals(480, getimagesize($thumb)[0], 'thumbnail');
+    $t->equals(null, $R::file('../../.env', false), 'path traversal refused');
+    $t->equals(null, $R::file('2026/01/x.jpg', false));
+    $R::delete($rel);
+    $t->equals(null, $R::file($rel, false), 'deleted');
+    $t->equals(null, $R::file($rel, true));
+    file_put_contents($tmp, '<?php echo 1;');
+    $t->throws(fn () => $R::store(['tmp_name' => $tmp, 'name' => 'x.jpg', 'error' => UPLOAD_ERR_OK, 'size' => 13]), \App\Services\UploadException::class);
+    @unlink($tmp);
+});
+$t->test('order progress: steps reached with their dates, next step explained, artwork approval, cancelled', function (TestRunner $t): void {
+    $order = ['id' => 0, 'status' => 'printing', 'placed_at' => '2026-05-01 10:00:00'];
+    $history = [['to_status' => 'confirmed', 'created_at' => '2026-05-02 09:00:00'], ['to_status' => 'printing', 'created_at' => '2026-05-03 09:00:00']];
+    $html = \App\Core\View::make('storefront/partials/order_timeline', ['order' => $order, 'history' => $history]);
+    $t->contains('aria-valuenow="50"', $html, 'half way');
+    $t->equals(3, substr_count($html, 'class="when"'), 'received, confirmed and production dated');
+    $t->contains(__('track.next_production'), $html);
+    $html = \App\Core\View::make('storefront/partials/order_timeline', ['order' => ['status' => 'awaiting_artwork_approval'] + $order, 'history' => $history]);
+    $t->contains(__('track.next_artwork'), $html, 'tells the customer to approve the mock-up');
+    $html = \App\Core\View::make('storefront/partials/order_timeline', ['order' => ['status' => 'cancelled'] + $order, 'history' => []]);
+    $t->assert(!str_contains($html, 'order-progress'), 'no progress for a cancelled order');
+});
+
 $demo->remove();
 
 exit($t->finish());

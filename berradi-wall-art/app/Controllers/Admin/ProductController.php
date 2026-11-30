@@ -209,6 +209,7 @@ final class ProductController extends Controller
             'production_days' => 'nullable|integer|between:0,60',
             // v1.7: product page style, customer photo / text switches
             'page_layout' => 'nullable|in:' . implode(',', \App\Services\Theme::LAYOUT['product']),
+            'mockup' => 'nullable|in:none,' . implode(',', \App\Services\Catalog\Mockup::SHAPES),
             'cp_mode' => 'nullable|in:upload,builder',
             'cp_price' => 'nullable|decimal:2|min:0',
             'cp_width' => 'nullable|decimal:1|between:0,500',
@@ -255,6 +256,7 @@ final class ProductController extends Controller
             'min_qty' => max(1, (int) ($d['min_qty'] ?: 1)), 'max_qty' => max(1, (int) ($d['max_qty'] ?: 50)),
             'production_days' => ($d['production_days'] ?? '') !== '' && $d['production_days'] !== null ? (int) $d['production_days'] : null,
             'page_layout' => ($d['page_layout'] ?? '') !== '' ? (string) $d['page_layout'] : null,
+            'mockup' => ($d['mockup'] ?? '') !== '' ? (string) $d['mockup'] : null,
         ];
         $dim = fn ($v) => $v !== null && $v !== '' && (float) $v > 0 ? number_format((float) $v, 1, '.', '') : null;
         $wall = \App\Services\Catalog\ProductFamily::of((string) $d['product_type']) === 'wall';

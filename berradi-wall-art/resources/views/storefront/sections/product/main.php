@@ -184,6 +184,15 @@
 
                         <?php if ($p['out_of_stock']): ?><p class="small text-danger mt-2"><?= e(__('shop.out_of_stock')) ?></p><?php endif; ?>
                     </form>
+                    <?php if ($router->has('wishlist.toggle')): $inWish = \App\Services\Sales\Wishlist::has((int) $p['id']); ?>
+                        <div class="pdp-extra-actions">
+                            <form method="post" action="<?= e(route('wishlist.toggle')) ?>" data-wish-form>
+                                <?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                                <button type="submit" class="btn btn-link btn-sm wish-inline<?= $inWish ? ' is-on' : '' ?>" aria-pressed="<?= $inWish ? 'true' : 'false' ?>" data-wish-btn><i class="bi <?= $inWish ? 'bi-heart-fill' : 'bi-heart' ?>"></i><span data-on="<?= e(__('wish.in_list')) ?>" data-off="<?= e(__('wish.add')) ?>"><?= e(__($inWish ? 'wish.in_list' : 'wish.add')) ?></span></button>
+                            </form>
+                            <button type="button" class="btn btn-link btn-sm" data-compare-add="<?= (int) $p['id'] ?>" data-on="<?= e(__('wish.compare_in')) ?>" data-off="<?= e(__('wish.compare_add')) ?>"><i class="bi bi-layout-three-columns"></i><span><?= e(__('wish.compare_add')) ?></span></button>
+                        </div>
+                    <?php endif; ?>
 
                     <?php
                     // stock (real figures) and delivery estimate (production time + shipping delay)

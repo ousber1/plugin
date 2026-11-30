@@ -41,11 +41,26 @@ final class ReviewController extends Controller
             'unapprove' => $db->update('reviews', ['is_approved' => 0, 'is_featured' => 0], ['id' => (int) $id]),
             'feature' => $db->update('reviews', ['is_featured' => 1, 'is_approved' => 1], ['id' => (int) $id]),
             'unfeature' => $db->update('reviews', ['is_featured' => 0], ['id' => (int) $id]),
-            'delete' => $db->delete('reviews', ['id' => (int) $id]),
+            'remove_photo' => \App\Services\Catalog\ReviewPhotos::removeFor((int) $id),
+            'delete' => (function () use ($db, $id): void {
+                \App\Services\Catalog\ReviewPhotos::removeFor((int) $id);
+                $db->delete('reviews', ['id' => (int) $id]);
+            })(),
             default => throw new HttpException(400),
         };
         ActivityLogger::log('review.' . $a, 'review', (int) $id);
         $this->flash('success', __('common.saved'));
         return $this->back();
+    }
+
+    /** Staff: the photo of any review (pending ones included). */
+    public function photo(string $id, string $variant): Response
+    {
+        $rel = Database::instance()->value('SELECT image_path FROM reviews WHERE id = ?', [(int) $id]);
+        $f = \App\Services\Catalog\ReviewPhotos::file(is_string($rel) ? $rel : null, $variant !== 'full');
+        if ($f === null) {
+            throw new HttpException(404);
+        }
+        return Response::file($f, (string) (new \finfo(FILEINFO_MIME_TYPE))->file($f))->header('Cache-Control', 'private, no-store');
     }
 }

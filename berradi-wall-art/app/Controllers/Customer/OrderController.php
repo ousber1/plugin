@@ -89,11 +89,20 @@ final class OrderController extends Controller
             throw new HttpException(404);
         }
         $c = Auth::customer();
+        $photo = null;
+        $file = $this->request->file('photo');
+        if (is_array($file) && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $photo = \App\Services\Catalog\ReviewPhotos::store($file);
+            } catch (\App\Services\UploadException $e) {
+                throw new \App\Core\ValidationException(['photo' => $e->getMessage()], $this->request->all());
+            }
+        }
         $id = $db->insert('reviews', [
             'product_id' => (int) $d['product_id'], 'customer_id' => (int) $c['id'], 'order_id' => (int) $order['id'],
             'author_name' => mb_substr(trim($c['first_name'] . ' ' . mb_substr((string) $c['last_name'], 0, 1) . '.'), 0, 120), 'author_city' => $order['shipping_city'],
             'rating' => (int) $d['rating'], 'title' => $d['title'] ?: null, 'body' => trim((string) $d['body']), 'is_verified_purchase' => 1, 'is_approved' => 0,
-            'locale' => \App\Core\Translator::locale(),
+            'locale' => \App\Core\Translator::locale(), 'image_path' => $photo,
         ]);
         \App\Services\ActivityLogger::log('review.submitted', 'review', $id);
         \App\Services\Notifications\StaffNotifier::notify('review_new', 'reviews.manage', __('notifications.review_new', ['rating' => (int) $d['rating'], 'number' => $number]), 'reviews', 'review', $id);

@@ -10,6 +10,12 @@
             <div class="small text-muted-bwa"><?= e($r['author_name']) ?><?= $r['author_city'] ? ' · ' . e($r['author_city']) : '' ?> · <?= e(format_date($r['created_at'])) ?><?= (int) $r['is_verified_purchase'] ? ' · <span class="text-success"><i class="bi bi-patch-check"></i> ' . e(__('reviews.verified')) . '</span>' : '' ?></div>
         </div>
         <p class="mt-2 mb-2" dir="auto" style="white-space:pre-line"><?= e((string) $r['body']) ?></p>
+        <?php if (!empty($r['image_path'])): ?>
+            <div class="d-flex align-items-end gap-2 mb-2">
+                <a href="<?= e(route('admin.reviews.photo', ['id' => $r['id'], 'variant' => 'full'])) ?>" target="_blank" rel="noopener"><img src="<?= e(route('admin.reviews.photo', ['id' => $r['id'], 'variant' => 'thumb'])) ?>" alt="" class="rounded border" style="height:96px;width:auto"></a>
+                <form method="post" action="<?= e(route('admin.reviews.action', ['id' => $r['id']])) ?>" data-confirm="<?= e(__('reviews.remove_photo_confirm')) ?>"><?= csrf_field() ?><input type="hidden" name="action" value="remove_photo"><button class="btn btn-sm btn-link text-danger p-0" type="submit"><i class="bi bi-image me-1"></i><?= e(__('reviews.a_remove_photo')) ?></button></form>
+            </div>
+        <?php endif; ?>
         <div class="small text-muted-bwa mb-2"><?php if ($r['product_title']): ?><a href="<?= e(route('product.show', ['slug' => $r['slug']])) ?>" target="_blank" rel="noopener"><?= e($r['product_title']) ?></a><?php endif; ?><?= $r['order_number'] ? ' · ' . e($r['order_number']) : '' ?></div>
         <div class="d-flex flex-wrap gap-2">
             <?php foreach ((int) $r['is_approved'] ? ((int) $r['is_featured'] ? ['unfeature', 'unapprove'] : ['feature', 'unapprove']) : ['approve', 'feature'] as $a): ?>

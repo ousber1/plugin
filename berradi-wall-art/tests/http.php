@@ -1563,7 +1563,7 @@ $t->test('coupons: create, validation, customer applies it in the cart; used cod
         $t->equals(0, (int) $q6("SELECT is_active FROM coupons WHERE id = {$used}"), 'deactivated');
     }
 });
-$t->test('reviews: a delivered customer reviews a product, moderation publishes it on the product page', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+$t->test('reviews: a delivered customer reviews a product, moderation publishes it on the product page', function (TestRunner $t) use ($o, $base, $q6, $pdo5, $mkJpeg): void {
     $salma = (string) $q6("SELECT id FROM customers WHERE email = 'salma@client.test'");
     $prod = $pdo5->query("SELECT p.id, p.slug, p.title FROM products p WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.is_customizable = 0 AND EXISTS (SELECT 1 FROM product_variants v WHERE v.product_id = p.id AND v.is_active = 1) ORDER BY p.id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
     $o->post('/admin/orders', ['source' => 'phone', 'full_name' => 'Salma Alaoui', 'phone' => '0612345678', 'email' => 'salma@client.test', 'city' => 'Rabat', 'address' => '1 rue Test', 'locale' => 'fr', 'shipping' => '0',
@@ -1577,8 +1577,16 @@ $t->test('reviews: a delivered customer reviews a product, moderation publishes 
     $pdo5->exec("UPDATE orders SET status = 'delivered', delivered_at = NOW() WHERE id = {$oid}");
     $c->get('/account/orders/' . $number);
     $t->contains('Donnez votre avis', $c->body);
-    $c->post('/account/orders/' . $number . '/review', ['product_id' => (string) $prod['id'], 'rating' => '4', 'title' => 'Très belle toile', 'body' => 'Couleurs fidèles, emballage soigné, livrée en 3 jours.'], '/account/orders/' . $number);
+    $c->post('/account/orders/' . $number . '/review', ['product_id' => (string) $prod['id'], 'rating' => '4', 'body' => 'Photo refusée'], '/account/orders/' . $number, ['photo' => [__FILE__, 'image/jpeg', 'faux.jpg']]);
+    $t->equals('0', (string) $q6("SELECT COUNT(*) FROM reviews WHERE order_id = {$oid}"), 'a fake photo is refused (review not stored)');
+    $c->post('/account/orders/' . $number . '/review', ['product_id' => (string) $prod['id'], 'rating' => '4', 'title' => 'Très belle toile', 'body' => 'Couleurs fidèles, emballage soigné, livrée en 3 jours.'], '/account/orders/' . $number, ['photo' => [$mkJpeg(1600, 1200), 'image/jpeg', 'chez-moi.jpg']]);
     $rid = (string) $q6("SELECT id FROM reviews WHERE order_id = {$oid}");
+    $t->assert((bool) preg_match('#^\d{4}/\d{2}/[a-f0-9]{32}\.jpg$#', (string) $q6("SELECT image_path FROM reviews WHERE id = {$rid}")), 'photo stored privately (random name)');
+    $c->get('/review-photo/' . $rid . '/thumb');
+    $t->equals(404, $c->status, 'photo not public before moderation');
+    $o->get('/admin/reviews/' . $rid . '/photo/thumb');
+    $t->equals(200, $o->status, 'staff can see it');
+    $t->equals('image/jpeg', explode(';', (string) ($o->headers['content-type'] ?? ''))[0]);
     $t->assert($rid !== '', 'stored');
     $t->equals('0', (string) $q6("SELECT is_approved FROM reviews WHERE id = {$rid}"), 'pending moderation');
     $t->equals('1', (string) $q6("SELECT is_verified_purchase FROM reviews WHERE id = {$rid}"));
@@ -1592,6 +1600,20 @@ $t->test('reviews: a delivered customer reviews a product, moderation publishes 
     $o->post('/admin/reviews/' . $rid, ['action' => 'approve'], '/admin/reviews');
     $g->get('/product/' . $prod['slug']);
     $t->contains('Couleurs fidèles', $g->body, 'published');
+    $t->contains('/review-photo/' . $rid . '/thumb', $g->body, 'customer photo shown with the review');
+    $t->contains('Photos de nos clients (1)', $g->body);
+    $g->get('/review-photo/' . $rid . '/full');
+    $t->equals(200, $g->status);
+    $t->assert(!str_contains($g->body, 'Exif'), 'metadata removed (re-encoded)');
+    $g->get('/review-photo/' . $rid . '/original');
+    $t->equals(404, $g->status, 'unknown size');
+    $file = (string) $q6("SELECT image_path FROM reviews WHERE id = {$rid}");
+    $g->get('/storage/reviews/' . $file);
+    $t->assert($g->status !== 200, 'storage never served');
+    $o->post('/admin/reviews/' . $rid, ['action' => 'remove_photo'], '/admin/reviews?status=approved');
+    $t->equals('', (string) $q6("SELECT COALESCE(image_path, '') FROM reviews WHERE id = {$rid}"), 'photo removed, review kept');
+    $g->get('/review-photo/' . $rid . '/thumb');
+    $t->equals(404, $g->status);
 });
 $t->test('content: FAQ in French and Arabic, banner with image, gallery hidden without consent', function (TestRunner $t) use ($o, $base, $q6, $jpeg, $mkJpeg): void {
     $o->post('/admin/content/faqs', ['question' => 'Puis-je choisir la taille exacte ?', 'answer' => 'Oui, au centimètre près dans le configurateur.', 'ar_question' => 'هل يمكنني اختيار المقاس بالضبط؟', 'ar_answer' => 'نعم، بالسنتيمتر في أداة التخصيص.', 'sort_order' => '1', 'is_active' => '1'], '/admin/content?tab=faqs');
@@ -2655,6 +2677,95 @@ $t->test('v1.8: install the priority catalogue from the admin (hidden products, 
     $g->get('/shop/category/phone-cases?lang=ar');
     $t->equals(200, $g->status);
     $pdo5->exec("UPDATE products SET is_active = 0 WHERE sku IN ('CASE-PHOTO','POSTER-BIRTH','PORTRAIT-FAMILY','BOX-BIRTHDAY')");
+});
+
+$t->section('v1.9 live photo preview, favourites, comparison, tracking');
+$t->test('v1.9: live photo preview on personalised products, chosen per product in the admin', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->post('/admin/products', ['title' => 'Mug aperçu v19', 'product_type' => 'gift_print', 'selling_price' => '89.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1', 'client_text' => '1', 'ct_label' => 'Prénom', 'ct_max' => '20'], '/admin/products/create');
+    $id = (int) $q6("SELECT id FROM products WHERE title = 'Mug aperçu v19'");
+    $slug = (string) $q6("SELECT slug FROM products WHERE id = {$id}");
+    $g = new Browser($base);
+    $g->get('/product/' . $slug);
+    $t->contains('data-mockup="mug"', $g->body, 'found from the title');
+    $t->contains('js/mockup.js', $g->body);
+    $t->contains('data-mockup-line="1"', $g->body, 'the text field is written on the mock-up');
+    $t->contains('Aperçu en direct', $g->body);
+    $o->get('/admin/products/' . $id . '/edit');
+    $t->contains('Automatique ( Mug )', $o->body);
+    $o->post('/admin/products/' . $id, ['title' => 'Mug aperçu v19', 'product_type' => 'gift_print', 'selling_price' => '89.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1', 'mockup' => 'evil'], '/admin/products/' . $id . '/edit');
+    $t->assert($q6("SELECT COALESCE(mockup, '') FROM products WHERE id = {$id}") === '', 'unknown mock-up refused');
+    $o->post('/admin/products/' . $id, ['title' => 'Mug aperçu v19', 'product_type' => 'gift_print', 'selling_price' => '89.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1', 'mockup' => 'phone'], '/admin/products/' . $id . '/edit');
+    $t->equals('phone', (string) $q6("SELECT mockup FROM products WHERE id = {$id}"));
+    $g->get('/product/' . $slug);
+    $t->contains('data-mockup="phone"', $g->body, 'owner choice wins');
+    $o->post('/admin/products/' . $id, ['title' => 'Mug aperçu v19', 'product_type' => 'gift_print', 'selling_price' => '89.00', 'min_panels' => '1', 'max_panels' => '1', 'is_active' => '1',
+        'client_managed' => '1', 'client_photo' => '1', 'mockup' => 'none'], '/admin/products/' . $id . '/edit');
+    $g->get('/product/' . $slug);
+    $t->assert(!str_contains($g->body, 'data-mockup='), 'turned off');
+    $t->assert(!str_contains($g->body, 'js/mockup.js'), 'script not loaded');
+    $g->get('/product/' . $q6("SELECT slug FROM products WHERE is_active = 1 AND deleted_at IS NULL AND id NOT IN (SELECT product_id FROM product_personalization_fields) ORDER BY id LIMIT 1"));
+    $t->assert(!str_contains($g->body, 'data-mockup='), 'no preview without personalisation');
+});
+$t->test('v1.9: favourites for visitors (cookie) merged into the account at login; comparison page', function (TestRunner $t) use ($base, $q6): void {
+    $g = new Browser($base);
+    $g->get('/wishlist');
+    $t->equals(200, $g->status);
+    $t->contains('Aucun favori', $g->body);
+    $t->contains('noindex', $g->body);
+    $ids = array_map('intval', explode(',', (string) $q6("SELECT GROUP_CONCAT(id ORDER BY id) FROM (SELECT id FROM products WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 3) x")));
+    $g->request('POST', '/wishlist/toggle', ['_token' => $g->token(), 'product_id' => (string) $ids[0]], [], ['Accept: application/json', 'X-Requested-With: XMLHttpRequest']);
+    $res = json_decode($g->body, true);
+    $t->equals(true, $res['in'] ?? null, 'added');
+    $t->equals(1, $res['count'] ?? null);
+    $g->post('/wishlist/toggle', ['product_id' => (string) $ids[1]], '/shop');
+    $g->get('/wishlist');
+    $t->contains('2 produit(s) dans vos favoris', $g->body);
+    $t->contains('data-wish-count>2<', $g->body, 'header counter');
+    $t->contains('wish-btn is-on', $g->body);
+    $g->request('POST', '/wishlist/toggle', ['_token' => $g->token(), 'product_id' => (string) $ids[1]], [], ['Accept: application/json', 'X-Requested-With: XMLHttpRequest']);
+    $t->equals(false, json_decode($g->body, true)['in'] ?? null, 'removed');
+    $g->get('/wishlist');
+    $g->request('POST', '/wishlist/toggle', ['_token' => $g->token(), 'product_id' => '999999'], [], ['Accept: application/json', 'X-Requested-With: XMLHttpRequest']);
+    $t->equals(404, $g->status, 'unknown product');
+    $g->request('POST', '/wishlist/toggle', ['product_id' => (string) $ids[2]], [], ['Accept: application/json', 'X-Requested-With: XMLHttpRequest']);
+    $t->assert($g->status >= 400, 'CSRF required');
+    $t->equals(1, (int) $q6('SELECT COUNT(*) FROM wishlist_items WHERE token IS NOT NULL AND customer_id IS NULL AND product_id = ' . $ids[0]), 'only the hash of the visitor cookie is stored');
+    $t->equals(0, (int) $q6('SELECT COUNT(*) FROM wishlist_items WHERE token NOT REGEXP \'^[a-f0-9]{64}$\''));
+    // login: the visitor's favourites join the account
+    $g->post('/account/login', ['email' => 'salma@client.test', 'password' => 'Client2026'], '/account/login');
+    $salma = (int) $q6("SELECT id FROM customers WHERE email = 'salma@client.test'");
+    $t->equals(1, (int) $q6("SELECT COUNT(*) FROM wishlist_items WHERE customer_id = {$salma} AND product_id = {$ids[0]}"), 'merged into the account');
+    $g->get('/wishlist');
+    $t->contains('1 produit(s) dans vos favoris', $g->body);
+    $other = new Browser($base);
+    $other->get('/wishlist');
+    $t->contains('Aucun favori', $other->body, 'another visitor sees nothing');
+    // comparison
+    $other->get('/compare?ids=' . implode(',', $ids) . ',abc,999999');
+    $t->equals(200, $other->status);
+    $t->equals(3, substr_count($other->body, 'data-compare-remove='), 'only real products, unknown ids ignored');
+    foreach (['Prix', 'Formats / options', 'Personnalisation', 'Fabrication'] as $row) {
+        $t->contains('<th scope="row">' . $row . '</th>', $other->body);
+    }
+    $other->get('/compare?ids=1,2,3,4,5,6');
+    $t->assert(substr_count($other->body, 'data-compare-remove=') <= 4, 'at most 4');
+    $other->get('/compare');
+    $t->contains('Aucun produit à comparer', $other->body);
+    $other->get('/product/' . $q6("SELECT slug FROM products WHERE id = {$ids[0]}"));
+    $t->contains('data-compare-add="' . $ids[0] . '"', $other->body);
+    $t->contains('data-compare-bar', $other->body);
+});
+$t->test('v1.9: tracking page shows the progress, dates and what happens next', function (TestRunner $t) use ($base, $q6, $pdo5): void {
+    $row = $pdo5->query("SELECT id, order_number, customer_email AS email, status FROM orders WHERE customer_email IS NOT NULL AND status NOT IN ('cancelled','returned') ORDER BY id DESC LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $g = new Browser($base);
+    $g->post('/track', ['number' => $row['order_number'], 'contact' => $row['email']], '/track');
+    $t->equals(200, $g->status);
+    $t->contains('class="order-progress"', $g->body);
+    $t->contains('class="order-next"', $g->body);
+    $t->contains('Statut actuel', $g->body);
+    $t->assert((bool) preg_match('#<span class="when">#', $g->body), 'date of the steps reached');
 });
 
 exit($t->finish());

@@ -23,6 +23,7 @@ Money: `DECIMAL(12,2)` (unit costs `DECIMAL(12,4)`, quantities `DECIMAL(14,3)`, 
 | 000013 page_builder (v1.4) | `pages` (home / product template / landing, FR / AR title, slug, target, draft & published JSON layout, SEO, footer link), `page_revisions` (published versions) |
 | 000014 popups (v1.5) | `popups` (type, layout, FR / AR texts, image, button, coupon, trigger, pages, device, frequency, dates, priority, anonymous counters) |
 | 000015 product_page_style (v1.7) | `products.page_layout` (product page style, NULL = theme) |
+| 000016 mockups_wishlist (v1.9) | `products.mockup` (live photo preview, NULL = automatic, `none` = off); `wishlist_items` (favourites: `customer_id` or the SHA-256 of the visitor cookie, one row per product) |
 
 ## Order statuses (`orders.status`)
 `new`, `awaiting_confirmation`, `confirmed`, `awaiting_artwork_approval`, `approved_for_production`,

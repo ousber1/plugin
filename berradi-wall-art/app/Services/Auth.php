@@ -155,6 +155,7 @@ final class Auth
         // photos and designs created as a guest in this browser now belong to the account
         OwnerToken::claimFor($customerId);
         \App\Services\Sales\CartService::mergeOnLogin($customerId);
+        \App\Services\Sales\Wishlist::mergeOnLogin($customerId);
     }
 
     public static function logoutCustomer(): void

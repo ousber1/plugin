@@ -45,6 +45,12 @@ $router->get('/collections', [CollectionController::class, 'index'])->name('coll
 $router->get('/collections/{slug}', [CollectionController::class, 'show'])->name('collections.show');
 $router->get('/product/{slug}', [ProductController::class, 'show'])->name('product.show');
 
+// favourites & comparison (v1.9)
+$router->get('/wishlist', [\App\Controllers\Storefront\WishlistController::class, 'index'])->name('wishlist.index');
+$router->post('/wishlist/toggle', [\App\Controllers\Storefront\WishlistController::class, 'toggle'])->middleware('throttle:120,1,session')->name('wishlist.toggle');
+$router->get('/review-photo/{id}/{variant}', [ProductController::class, 'reviewPhoto'])->name('review.photo');
+$router->get('/compare', [\App\Controllers\Storefront\WishlistController::class, 'compare'])->name('compare.index');
+
 // custom wall art builder (photos are private: served only after an ownership check)
 $router->get('/custom-wall-art', [BuilderController::class, 'index'])->name('builder.index');
 $router->post('/builder/upload', [BuilderController::class, 'upload'])->middleware('throttle:40,10')->name('builder.upload');

@@ -64,8 +64,10 @@ $hasStudio = $default !== null && $p['family'] === 'wall' && (float) $default['w
         <button type="button" class="btn btn-bwa btn-sm" data-sticky-buy><?= e(__('product.add_to_cart')) ?></button>
     </div>
 <?php endif; ?>
-<?php if ($hasStudio): ?>
+<?php $hasMockup = \App\Services\Catalog\Mockup::of($p) !== null; ?>
+<?php if ($hasStudio || $hasMockup): ?>
     <?php $this->start('scripts'); ?>
-    <script src="<?= e(asset('js/wall-studio.js')) ?>"></script>
+    <?php if ($hasStudio): ?><script src="<?= e(asset('js/wall-studio.js')) ?>"></script><?php endif; ?>
+    <?php if ($hasMockup): ?><script src="<?= e(asset('js/mockup.js')) ?>"></script><?php endif; ?>
     <?php $this->stop(); ?>
 <?php endif; ?>

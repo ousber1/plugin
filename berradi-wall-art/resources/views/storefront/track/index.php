@@ -43,7 +43,7 @@
                             <a class="btn btn-bwa btn-sm" href="<?= e($payUrl) ?>"><i class="bi bi-credit-card me-1"></i><?= e(__('payment.pay_now')) ?></a>
                         </div>
                     <?php endif; ?>
-                    <?= $this->insert('storefront/partials/order_timeline', ['order' => $order]) ?>
+                    <?= $this->insert('storefront/partials/order_timeline', ['order' => $order, 'history' => $history]) ?>
                     <?php if (!in_array($order['status'], ['cancelled', 'returned', 'delivered'], true) && $order['estimated_delivery_max']): ?>
                         <p class="small mt-2 mb-0"><i class="bi bi-truck me-1 text-gold"></i><?= e(__('cart.delivery_between', ['min' => format_date($order['estimated_delivery_min']), 'max' => format_date($order['estimated_delivery_max'])])) ?></p>
                     <?php endif; ?>
@@ -62,7 +62,11 @@
                     </ul>
                 </div>
             </div>
-            <p class="text-center mt-4"><a href="<?= e(route('page.contact')) ?>" class="btn-link-bwa"><?= e(__('track.question')) ?></a></p>
+            <?php $wa = whatsapp_link(null, __('track.whatsapp_message', ['number' => (string) $order['order_number']])); ?>
+            <p class="text-center mt-4 d-flex flex-wrap justify-content-center gap-3 align-items-center">
+                <?php if ($wa !== ''): ?><a href="<?= e($wa) ?>" class="btn btn-outline-bwa btn-sm" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i><?= e(__('track.whatsapp_help')) ?></a><?php endif; ?>
+                <a href="<?= e(route('page.contact')) ?>" class="btn-link-bwa"><?= e(__('track.question')) ?></a>
+            </p>
         <?php endif; ?>
     </div>
 </section>

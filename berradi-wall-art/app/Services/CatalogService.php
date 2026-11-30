@@ -278,7 +278,7 @@ final class CatalogService
         }
         $extra = $db->fetch(
             'SELECT description, seo_title, seo_description, promo_price, promo_ends_at, promo_starts_at, base_price,
-                    min_panels, max_panels, allow_custom_size, collection_id, option1_name, option2_name, requires_proof, min_qty, max_qty, production_days, page_layout
+                    min_panels, max_panels, allow_custom_size, collection_id, option1_name, option2_name, requires_proof, min_qty, max_qty, production_days, page_layout, mockup
              FROM products WHERE id = ?',
             [(int) $row['id']]
         ) ?? [];
@@ -325,7 +325,7 @@ final class CatalogService
         $product['category'] = $product['category_id'] !== null ? self::category((int) $product['category_id']) : null;
         $product['collection'] = $product['collection_id'] !== null ? self::collectionById((int) $product['collection_id']) : null;
         $product['reviews'] = $db->fetchAll(
-            'SELECT author_name, author_city, rating, title, body, is_verified_purchase, created_at
+            'SELECT id, author_name, author_city, rating, title, body, is_verified_purchase, image_path, created_at
              FROM reviews WHERE product_id = ? AND is_approved = 1 ORDER BY created_at DESC LIMIT 20',
             [(int) $product['id']]
         );

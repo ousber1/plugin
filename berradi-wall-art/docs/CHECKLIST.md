@@ -281,6 +281,17 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v1.9: live photo preview, favourites, comparison, tracking, photo reviews ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 20 mock-ups drawn with the customer's photo and text (FR / AR, mobile); automatic choice, owner choice, off; unknown value refused | ✅ | integration + HTTP + Playwright |
+| Favourites: visitor cookie (hash only), AJAX toggle with CSRF, header counter, unknown product 404, merged at login, export, erasure | ✅ | integration + HTTP + Playwright |
+| Comparison: up to 4 real products, unknown ids ignored, empty state, no horizontal scroll on mobile | ✅ | HTTP + Playwright |
+| Tracking: progress, dated steps, next step (artwork approval), cancelled order | ✅ | integration + HTTP + Playwright |
+| Review photos: fake file refused, re-encoded without metadata, private until approved, staff view, remove photo, never served from storage | ✅ | integration + HTTP |
+| Migration 000016 up / down / up; update from 1.8.0 | ✅ | upgrade test |
+
 ## v1.8: photo-gift catalogue & one-click shop ✅
 
 | Item | Status | Verified by |

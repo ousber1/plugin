@@ -20,7 +20,7 @@
                             <div class="card-body">
                                 <?= $this->insert('storefront/partials/order_items', ['items' => $items]) ?>
                                 <?php foreach ($reviewable as $rv): ?>
-                                    <form method="post" action="<?= e(route('customer.orders.review', ['number' => $order['order_number']])) ?>" class="border-top pt-3 mt-3" novalidate>
+                                    <form method="post" action="<?= e(route('customer.orders.review', ['number' => $order['order_number']])) ?>" class="border-top pt-3 mt-3" enctype="multipart/form-data" novalidate>
                                         <?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $rv['product_id'] ?>">
                                         <p class="fw-semibold mb-2"><?= e(__('reviews.review_title', ['title' => $rv['title']])) ?></p>
                                         <div class="d-flex flex-wrap gap-3 mb-2" role="radiogroup" aria-label="<?= e(__('reviews.rating')) ?>">
@@ -28,6 +28,10 @@
                                         </div>
                                         <input class="form-control mb-2" name="title" maxlength="191" placeholder="<?= e(__('reviews.title_ph')) ?>" aria-label="<?= e(__('reviews.title_ph')) ?>">
                                         <textarea class="form-control mb-2" name="body" rows="3" maxlength="3000" placeholder="<?= e(__('reviews.body_ph')) ?>" aria-label="<?= e(__('reviews.your_review')) ?>" required></textarea>
+                                        <label class="form-label small mb-1" for="rv_photo_<?= (int) $rv['product_id'] ?>"><i class="bi bi-camera me-1"></i><?= e(__('reviews.photo_label')) ?></label>
+                                        <input class="form-control form-control-sm mb-1<?= invalid('photo') ?>" type="file" id="rv_photo_<?= (int) $rv['product_id'] ?>" name="photo" accept="image/jpeg,image/png,image/webp">
+                                        <?php if (error('photo')): ?><div class="invalid-feedback d-block"><?= e(error('photo')) ?></div><?php endif; ?>
+                                        <div class="form-text mb-2"><?= e(__('reviews.photo_help')) ?></div>
                                         <button class="btn btn-outline-bwa btn-sm" type="submit"><?= e(__('reviews.send')) ?></button>
                                         <span class="small text-muted-bwa ms-2"><?= e(__('reviews.moderated')) ?></span>
                                     </form>

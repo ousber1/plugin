@@ -76,6 +76,8 @@ final class RetentionService
             'payments' => $db->fetchAll("SELECT payment_number, payment_type, amount, paid_at FROM payments WHERE customer_id = ? AND status = 'confirmed'", [$customerId]),
             'designs' => $db->fetchAll('SELECT uuid, width_cm, height_cm, panels, status, created_at FROM custom_designs WHERE customer_id = ?', [$customerId]),
             'photos' => $db->fetchAll('SELECT uuid, original_name, width_px, height_px, status, retention_until, created_at FROM uploaded_images WHERE customer_id = ?', [$customerId]),
+            'reviews' => $db->fetchAll('SELECT rating, title, body, is_approved, image_path IS NOT NULL AS has_photo, created_at FROM reviews WHERE customer_id = ?', [$customerId]),
+            'wishlist' => $db->fetchAll('SELECT p.title, w.created_at FROM wishlist_items w JOIN products p ON p.id = w.product_id WHERE w.customer_id = ?', [$customerId]),
             'newsletter' => $c['email'] ? $db->fetch('SELECT status, subscribed_at, unsubscribed_at FROM newsletter_subscribers WHERE email = ?', [$c['email']]) : null,
             'reviews' => $db->fetchAll('SELECT rating, title, body, is_approved, created_at FROM reviews WHERE customer_id = ?', [$customerId]),
         ];

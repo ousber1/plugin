@@ -80,4 +80,9 @@ return [
     'proof_note' => 'Vous recevrez une maquette à valider avant la fabrication.',
     'lead_time' => 'Fabrication en :days jours ouvrés.',
     'choose' => 'Choisir',
+    'preview_title' => 'Aperçu en direct',
+    'preview_note' => 'aperçu indicatif, mis à jour quand vous ajoutez votre photo et votre texte.',
+    'preview_note_proof' => 'aperçu indicatif ; vous recevrez la maquette finale à valider avant fabrication.',
+    'photo_here' => 'Votre photo ici',
+    'your_text' => 'Votre texte',
 ];

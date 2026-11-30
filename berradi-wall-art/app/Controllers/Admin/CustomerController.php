@@ -155,6 +155,11 @@ final class CustomerController extends Controller
                 $db->query("UPDATE newsletter_subscribers SET status = 'unsubscribed', unsubscribed_at = NOW() WHERE email = ?", [$c['email']]);
             }
             $db->query("UPDATE carts SET email = NULL, phone = NULL WHERE customer_id = ?", [$cid]);
+            // v1.9: favourites and the photos added to reviews (the review text stays, signed with the anonymised name)
+            $db->delete('wishlist_items', ['customer_id' => $cid]);
+            foreach ($db->fetchAll('SELECT id FROM reviews WHERE customer_id = ? AND image_path IS NOT NULL', [$cid]) as $rv) {
+                \App\Services\Catalog\ReviewPhotos::removeFor((int) $rv['id']);
+            }
         });
         ActivityLogger::log('customer.anonymized', 'customer', $cid, 'by ' . (Auth::user()['email'] ?? ''));
         $this->flash('success', __('admin.customer_anonymized'));

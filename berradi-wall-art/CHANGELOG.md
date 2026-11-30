@@ -4,6 +4,29 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [1.9.0] — 2026-11-30
+
+### Added
+- **Live photo preview** on personalised product pages: as soon as the customer picks a photo and types a name,
+  they see it on a mock-up of the object — mug, bottle, T-shirt, cushion, puzzle, notebook, keychain (rectangle,
+  heart or round, following the chosen option), phone case, mouse pad, magnets, snow globe, LED lamp, acrylic block,
+  music plaque, engraved wood, cut-out name, neon (in the chosen colour), gift box, framed poster and canvas.
+  Drawn in the browser (the photo is not sent anywhere for this). Found automatically from the product; the owner
+  can choose another mock-up or turn it off (Produits → modifier → *Aperçu photo en direct*).
+- **Favourites** ("Mes favoris"): heart on every product card and product page, counter in the header, page
+  `/wishlist`. Visitors keep them on their device (random cookie, only its hash is stored); they join the
+  customer's account at login. Included in the customer data export, deleted when a customer is anonymised.
+- **Product comparison**: "Comparer" on product pages (up to 4), floating bar, page `/compare` with price, type,
+  rating, sizes / options, personalisation, price breaks, mock-up before production and lead time (mobile friendly).
+- **Order tracking**: progress bar, an icon and the date of every step reached, and a plain explanation of what
+  happens next (including "a mock-up is waiting for your approval"); WhatsApp help button with the order number.
+- **Photo reviews**: customers can add a photo to their review. Stored outside the web root, re-encoded (camera
+  and location data removed) with a thumbnail, shown only after the review is approved ("Photos de nos clients"
+  on the product page); staff can view it while moderating and remove only the photo.
+
+### Database
+- Migration `000016_mockups_wishlist`: `products.mockup`, table `wishlist_items`.
+
 ## [1.8.0] — 2026-11-29
 
 ### Added

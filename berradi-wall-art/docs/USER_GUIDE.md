@@ -388,6 +388,22 @@ les images » plusieurs fois s'il reste des images lourdes (traitement par lots)
 Les prix sont indicatifs : adaptez-les à vos coûts. Les champs demandés au client (photo, prénoms, date, modèle de
 téléphone…) se modifient dans l'onglet *Cadeau & personnalisation* de chaque produit.
 
+## 12 octies. Aperçu photo en direct, favoris, comparaison, suivi et avis avec photo
+
+* **Aperçu en direct** : sur la fiche d'un produit personnalisable, le client voit sa photo et son prénom sur une
+  maquette de l'objet (mug, coque, porte-clé, puzzle, lampe, néon, coffret, affiche…) dès qu'il les ajoute. Le
+  modèle est choisi automatiquement ; pour en changer ou le désactiver : **Produits → modifier → Aperçu photo en
+  direct** (colonne de droite). L'aperçu est indicatif : gardez « maquette avant fabrication » pour les produits
+  où le rendu final compte.
+* **Favoris** : le client touche le cœur d'un produit ; il retrouve ses favoris via l'icône ♡ de l'en-tête (et sur
+  tous ses appareils s'il se connecte).
+* **Comparer** : bouton « Comparer » sous le bouton d'achat (4 produits maximum), puis la barre noire en bas de
+  l'écran ouvre le tableau comparatif.
+* **Suivi de commande** : la page *Suivi* montre l'avancement, la date de chaque étape et ce qui va se passer
+  ensuite. Le texte suit automatiquement le statut que vous mettez dans **Commandes**.
+* **Avis avec photo** : depuis son compte, le client peut joindre une photo à son avis. Dans **Avis clients**, la
+  photo apparaît avec l'avis ; elle n'est publiée qu'après « Approuver ». « Retirer la photo » garde l'avis.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

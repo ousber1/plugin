@@ -95,6 +95,7 @@ final class RequirementsChecker
             'storage/private_uploads' => $this->basePath . '/storage/private_uploads',
             'storage/previews' => $this->basePath . '/storage/previews',
             'storage/print_files' => $this->basePath . '/storage/print_files',
+            'storage/reviews' => $this->basePath . '/storage/reviews',
             'storage/invoices' => $this->basePath . '/storage/invoices',
             'storage/backups' => $this->basePath . '/storage/backups',
             'public/uploads' => $this->publicPath . '/uploads',

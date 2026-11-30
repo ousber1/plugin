@@ -17,6 +17,13 @@
         <script type="application/json" id="bwa-tracking"><?= json_encode($tracking, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?></script>
         <?php if ($tracking['consentRequired']): ?><?= $this->insert('partials/consent_banner') ?><?php endif; ?>
     <?php endif; ?>
+    <?php if (app()->router()->has('compare.index')): ?>
+        <div class="compare-bar" data-compare-bar data-url="<?= e(route('compare.index')) ?>" data-max="4" data-full="<?= e(__('wish.compare_full')) ?>" hidden>
+            <i class="bi bi-layout-three-columns"></i><span data-compare-text data-one="<?= e(__('wish.compare_bar_one')) ?>" data-many="<?= e(__('wish.compare_bar')) ?>"></span>
+            <a class="btn btn-gold btn-sm" href="#" data-compare-go><?= e(__('wish.compare_go')) ?></a>
+            <button type="button" class="btn btn-link btn-sm text-white" data-compare-clear><?= e(__('wish.compare_clear')) ?></button>
+        </div>
+    <?php endif; ?>
     <script src="<?= e(asset('vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
     <script src="<?= e(asset('js/app.js')) ?>"></script>
     <script src="<?= e(asset('js/storefront.js')) ?>"></script>
