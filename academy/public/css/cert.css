@@ -206,3 +206,38 @@
 .tr-sig--end { justify-self: end; text-align: start; }
 .tr-stamp { max-width: 110px; max-height: 110px; object-fit: contain; opacity: .9; }
 .tr-code { text-align: center; font-size: 10px; color: #6b7280; margin-top: 8px; font-family: ui-monospace, Consolas, monospace; }
+
+/* ---------- Certificat de formation ---------- */
+.t-formation { background: #fff; color: #1f2937; font-family: Georgia, "Times New Roman", "Tajawal", serif; }
+.t-formation.is-ar { font-family: "Tajawal", "Inter", Arial, sans-serif; }
+.t-formation .fm-frame { position: absolute; inset: 0; width: 100%; height: 100%; }
+.t-formation .fm-paper { position: absolute; inset: 20px; background: linear-gradient(180deg, #fff 0%, #f8fafd 100%); box-shadow: 0 0 0 1.5px var(--ac), 0 0 0 5px #fff, 0 0 0 6px var(--ac); }
+.t-formation .fm-wm { position: absolute; left: 50%; top: 58%; width: 560px; height: 560px; object-fit: contain; transform: translate(-50%, -50%); z-index: 0; }
+.t-formation .fm-in { position: absolute; inset: 40px 56px 34px; z-index: 1; display: flex; flex-direction: column; }
+.fm-head { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; min-height: 96px; }
+.fm-logo { max-width: 230px; max-height: 90px; object-fit: contain; justify-self: start; }
+.fm-center { max-width: 110px; max-height: 100px; object-fit: contain; }
+.fm-right { max-width: 110px; max-height: 70px; object-fit: contain; justify-self: end; }
+.fm-title { margin: 8px 0 0; text-align: center; color: var(--ac); font-size: 60px; font-weight: 800; letter-spacing: .04em; line-height: 1.05; }
+.is-ar .fm-title { font-size: 56px; letter-spacing: 0; }
+.fm-rule { width: 830px; max-width: 100%; height: 3px; margin: 14px auto 10px; background: linear-gradient(90deg, transparent, var(--ac2) 8%, var(--ac2) 92%, transparent); position: relative; }
+.fm-rule i { position: absolute; left: 50%; top: 50%; width: 18px; height: 18px; background: var(--ac2); transform: translate(-50%, -50%) rotate(45deg); box-shadow: 0 0 0 4px #fff; }
+.fm-intro { text-align: center; max-width: 840px; margin: 0 auto; font-family: Arial, "Tajawal", sans-serif; font-size: 14px; line-height: 1.55; color: #111827; }
+.fm-attest { text-align: center; color: var(--ac); font-size: 25px; margin: 14px 0 6px; }
+.fm-rows { display: grid; gap: 14px; margin-top: 8px; }
+.fm-row { display: flex; align-items: flex-end; gap: 14px; }
+.fm-label { color: var(--ac); font-size: 28px; white-space: nowrap; }
+.is-ar .fm-label { font-size: 25px; font-weight: 700; }
+.fm-line { flex: 1; border-bottom: 1.5px dotted #6b7280; min-height: 34px; display: flex; align-items: flex-end; justify-content: center; padding-bottom: 2px; }
+.fm-line b { font-size: 23px; color: var(--ink, #111827); font-family: "Inter", "Tajawal", Arial, sans-serif; }
+.fm-closing { text-align: end; font-family: Arial, "Tajawal", sans-serif; font-size: 15px; margin: 14px 0 0; color: #111827; }
+.fm-foot { margin-top: auto; display: flex; justify-content: space-between; align-items: flex-end; }
+.fm-qr { display: grid; justify-items: center; gap: 2px; }
+.fm-qr svg { width: var(--qr, 76px); height: var(--qr, 76px); background: #fff; padding: 3px; border-radius: 4px; }
+.fm-qr b { font-family: ui-monospace, Consolas, monospace; font-size: 10.5px; color: #111827; }
+.fm-sign { display: grid; justify-items: center; text-align: center; }
+.fm-sign span { color: var(--ac); font-size: 25px; }
+.fm-sign__imgs { display: flex; align-items: center; justify-content: center; gap: 4px; min-height: 10px; }
+.fm-sign__imgs img { max-height: 70px; max-width: 170px; object-fit: contain; }
+.fm-sign__imgs .fm-stamp { max-height: 95px; opacity: .9; }
+.fm-sign strong { font-size: 13px; }

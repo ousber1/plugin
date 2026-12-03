@@ -1,5 +1,24 @@
 {{-- Shared fields for create/edit. $cert (may be new), $fromRequest optional --}}
-@php $studio = \App\Support\CertStudio::get(); @endphp
+@php
+    $studio = \App\Support\CertStudio::get();
+    $designs = \App\Support\CertStudio::designs();
+    $curKind = old('kind', $cert->kind ?? ($kind ?? 'certificate'));
+@endphp
+<div class="form-grid">
+    <div class="field"><label for="kind">نوع الوثيقة</label><select class="select" id="kind" name="kind" data-kind-select>@foreach (\App\Support\CertStudio::KINDS as $k => $l)<option value="{{ $k }}" @selected($curKind === $k)>{{ $l }}</option>@endforeach</select></div>
+    <div class="field"><label for="design_id">التصميم</label><select class="select" id="design_id" name="design_id" data-design-select>
+        <option value="">التصميم الافتراضي للنوع</option>
+        @foreach ($designs as $id => $d)<option value="{{ $id }}" data-kind="{{ $d['kind'] }}" @selected(old('design_id', $cert->design_id ?? '') === $id)>{{ $d['name'] }} ({{ \App\Support\CertStudio::KINDS[$d['kind']] }})</option>@endforeach
+    </select><p class="hint">التصاميم تُدار من <a href="{{ route('admin.certificates.studio') }}">استوديو الشهادات</a>.</p></div>
+</div>
+<script>
+(function () {
+    var k = document.querySelector('[data-kind-select]'), d = document.querySelector('[data-design-select]');
+    if (!k || !d) return;
+    function sync() { Array.prototype.forEach.call(d.options, function (o) { if (o.dataset.kind) { o.hidden = o.dataset.kind !== k.value; if (o.hidden && o.selected) d.value = ''; } }); }
+    k.addEventListener('change', sync); sync();
+})();
+</script>
 <div class="form-grid">
     <div class="field"><label for="holder_name">الاسم كما يُطبع على الشهادة <span class="req">*</span></label><input class="input" id="holder_name" name="holder_name" value="{{ old('holder_name', $cert->holder_name ?? ($fromRequest?->printed_name ?: $fromRequest?->user?->name)) }}" required maxlength="190" dir="auto"></div>
     <div class="field"><label for="gender">اللقب</label><select class="select" id="gender" name="gender">@foreach (['m' => 'السيد / Monsieur', 'f' => 'السيدة / Madame', 'n' => 'بدون لقب'] as $k => $l)<option value="{{ $k }}" @selected(old('gender', $cert->gender ?? 'm') === $k)>{{ $l }}</option>@endforeach</select></div>

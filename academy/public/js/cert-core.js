@@ -22,6 +22,7 @@
         { v: 'institution', o: 'land', name: { ar: 'مؤسسة', fr: 'Institution', en: 'Institution' }, c: '#7a1f3d', c2: '#c9a227' },
         { v: 'event', o: 'land', name: { ar: 'مشاركة وحدث', fr: 'Événement', en: 'Event' }, c: '#ea580c', c2: '#2563eb' },
         { v: 'geometric', o: 'land', name: { ar: 'هندسي', fr: 'Géométrique', en: 'Geometric' }, c: '#111827', c2: '#10b981' },
+        { v: 'formation', o: 'land', layout: 'fm', name: { ar: 'شهادة تكوين (رسمية)', fr: 'Certificat de formation', en: 'Training certificate' }, c: '#1e3a8a', c2: '#d4a017' },
         { v: 'diploma', o: 'land', layout: 'bi', name: { ar: 'دبلوم ثنائي اللغة', fr: 'Diplôme bilingue', en: 'Bilingual diploma' }, c: '#1f3f8f', c2: '#c2185b' },
         { v: 'custom_land', o: 'land', custom: true, name: { ar: 'تصميمي الخاص (أفقي)', fr: 'Mon design (paysage)', en: 'My design (landscape)' }, c: '#1e1550', c2: '#d4af37' },
         { v: 'custom_port', o: 'port', custom: true, name: { ar: 'تصميمي الخاص (عمودي)', fr: 'Mon design (portrait)', en: 'My design (portrait)' }, c: '#1e1550', c2: '#d4af37' },
@@ -103,9 +104,9 @@
     /* Bilingual diploma (French left, Arabic right, information table, guilloche frame). */
     var glSeq = 0;
     /* Guilloche frame as an inline SVG pattern (works in previews, print and PDF export). */
-    function guilloche(c1, c2) {
+    function guilloche(c1, c2, cls) {
         var id = 'gl' + (++glSeq) + Math.random().toString(36).slice(2, 7);
-        return '<svg class="bi-frame" aria-hidden="true" width="100%" height="100%"><defs><pattern id="' + id + '" width="22" height="22" patternUnits="userSpaceOnUse">'
+        return '<svg class="' + (cls || 'bi') + '-frame" aria-hidden="true" width="100%" height="100%"><defs><pattern id="' + id + '" width="22" height="22" patternUnits="userSpaceOnUse">'
             + '<g fill="none" stroke-width=".7"><path d="M0 11 Q5.5 0 11 11 T22 11" stroke="' + c2 + '" stroke-opacity=".75"/><path d="M0 11 Q5.5 22 11 11 T22 11" stroke="' + c2 + '" stroke-opacity=".75"/>'
             + '<path d="M11 0 Q0 5.5 11 11 T11 22" stroke="' + c1 + '" stroke-opacity=".35"/><path d="M11 0 Q22 5.5 11 11 T11 22" stroke="' + c1 + '" stroke-opacity=".35"/></g>'
             + '<circle cx="11" cy="11" r=".9" fill="' + c2 + '"/></pattern></defs><rect width="100%" height="100%" fill="#fff"/><rect width="100%" height="100%" fill="url(#' + id + ')"/></svg>';
@@ -152,9 +153,40 @@
             + '</div></div>';
     }
 
+    /* «Certificat de formation»: header images, big title, attest line, dotted fields. FR or AR. */
+    function renderForm(s, d, ds) {
+        var lang = s.lang === 'ar' ? 'ar' : (s.lang === 'en' ? 'en' : 'fr'), rtl = lang === 'ar';
+        var t = d.fm || {}, on = d.fmFields || {};
+        var name = rtl ? (d.nameAr || d.name) : d.name;
+        var values = { name: name, birth: d.birth, idNumber: d.idNumber, course: d.course, duration: d.duration, date: d.period || fmtDate(d.date, lang) };
+        var rows = ['name', 'birth', 'idNumber', 'course', 'duration', 'date'].filter(function (k) { return k === 'name' || on[k]; }).map(function (k) {
+            var ltr = k === 'idNumber' || k === 'birth' || (k === 'date' && !d.period);
+            return '<div class="fm-row"><span class="fm-label">' + esc(t[k] || '') + ' :</span><span class="fm-line"><b' + (ltr ? ' dir="ltr"' : ' dir="auto"') + '>' + esc(values[k] || '') + '</b></span></div>';
+        }).join('');
+        var img = function (src, cls) { return src ? '<img class="' + cls + '" src="' + esc(src) + '" alt="">' : '<span class="' + cls + '"></span>'; };
+        var qr = d.qr && ds.qrPos !== 'none' ? '<div class="fm-qr" style="--qr:' + Math.round((+ds.qrSize || 96) * .8) + 'px">' + d.qr + (ds.showCode !== false && d.code ? '<b dir="ltr">' + esc(d.code) + '</b>' : '') + '</div>' : '<div></div>';
+        var wmSrc = ds.wmimg || ds.hdrcenter || d.logo;
+        return '<div class="a4 cert t-formation o-land' + (rtl ? ' is-ar' : '') + '" lang="' + lang + '" dir="' + (rtl ? 'rtl' : 'ltr') + '" style="--ac:' + esc(ds.color) + ';--ac2:' + esc(ds.color2) + ';--ink:' + esc(ds.ink || '#111827') + '">'
+            + guilloche(esc(ds.color), esc(ds.color), 'fm') + '<div class="fm-paper"></div>'
+            + (wmSrc && +ds.wm > 0 ? '<img class="fm-wm" src="' + esc(wmSrc) + '" alt="" style="opacity:' + (+ds.wm / 100) + '">' : '')
+            + '<div class="fm-in">'
+            + '<header class="fm-head">' + img(ds.showLogo !== false ? d.logo : null, 'fm-logo') + img(ds.hdrcenter, 'fm-center') + img(ds.hdrimg, 'fm-right') + '</header>'
+            + '<h1 class="fm-title">' + esc(t.title || '') + '</h1>'
+            + '<div class="fm-rule"><i></i></div>'
+            + (t.intro ? '<p class="fm-intro">' + esc(t.intro) + '</p>' : '')
+            + (t.attest ? '<p class="fm-attest">' + esc(t.attest) + '</p>' : '')
+            + '<div class="fm-rows">' + rows + '</div>'
+            + (t.closing ? '<p class="fm-closing">' + esc(t.closing) + '</p>' : '')
+            + '<footer class="fm-foot">' + qr
+            + '<div class="fm-sign"><span>' + esc(t.sign || '') + '</span><div class="fm-sign__imgs">' + (d.s1img ? '<img src="' + d.s1img + '" alt="">' : '') + (d.stamp ? '<img class="fm-stamp" src="' + d.stamp + '" alt="">' : '') + '</div>'
+            + (d.s1name ? '<strong dir="auto">' + esc(d.s1name) + '</strong>' : '') + '</div></footer>'
+            + '</div></div>';
+    }
+
     function renderCert(s, over) {
         var d = Object.assign({}, s.data, over || {}), lang = s.lang, t = TXT[lang], ds = s.design, tpl = tplOf(s.template), type = s.type;
         if (tpl.layout === 'bi') return renderBi(s, d, ds);
+        if (tpl.layout === 'fm') return renderForm(s, d, ds);
         var t1 = d.title1 || (t.t1Over && t.t1Over[type]) || t.t1;
         var t2 = d.title2 || t.t2[type];
         var intro = d.intro || t.intro[type] || t.intro.def;

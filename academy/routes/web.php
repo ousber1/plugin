@@ -242,6 +242,9 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(fun
         Route::get('certificates/create', [A\IssuedCertificateController::class, 'create'])->name('certificates.create');
         Route::get('certificates/studio', [A\CertificateStudioController::class, 'edit'])->name('certificates.studio');
         Route::put('certificates/studio', [A\CertificateStudioController::class, 'update'])->name('certificates.studio.update');
+        Route::post('certificates/studio/designs', [A\CertificateStudioController::class, 'create'])->name('certificates.studio.create');
+        Route::delete('certificates/studio/designs/{design}', [A\CertificateStudioController::class, 'destroy'])->name('certificates.studio.destroy');
+        Route::post('certificates/studio/designs/{design}/default', [A\CertificateStudioController::class, 'makeDefault'])->name('certificates.studio.default');
         Route::get('certificates/export', [A\IssuedCertificateController::class, 'export'])->name('certificates.export');
         Route::get('certificates/transcript-template', [A\TranscriptController::class, 'template'])->name('transcripts.template');
         Route::put('certificates/transcript-template', [A\TranscriptController::class, 'updateTemplate'])->name('transcripts.template.update');

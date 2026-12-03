@@ -224,3 +224,12 @@ body.admin { background: #f6f4ee; }
 .tr-grid textarea { min-height: 54px; resize: vertical; min-width: 170px; }
 .tr-summary { background: var(--indigo-50); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
 .tr-summary:empty { display: none; }
+.designs-bar { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-bottom: 12px; padding: 12px 16px; }
+.designs-bar__list { display: grid; gap: 8px; }
+.designs-bar__group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+.designs-bar__kind { font-weight: 800; font-size: .82rem; color: var(--muted); min-width: 70px; }
+.design-chip { display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border: 1.5px solid var(--border); border-radius: 99px; font-weight: 700; font-size: .85rem; color: var(--ink-2); text-decoration: none !important; background: var(--surface); }
+.design-chip.is-active { border-color: var(--indigo-600); background: var(--indigo-50); color: var(--indigo-700); }
+.designs-bar__new summary { list-style: none; cursor: pointer; }
+.designs-bar__new summary::-webkit-details-marker { display: none; }
+.designs-bar__form { display: grid; gap: 8px; margin-top: 8px; min-width: 280px; }

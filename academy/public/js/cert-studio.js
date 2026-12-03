@@ -25,7 +25,7 @@
                 color: val('color'), color2: val('color2'), ink: val('ink'), font: val('font'), nameStyle: val('nameStyle'),
                 prefix: val('prefix'), showLogo: val('showLogo'), showNumber: val('showNumber'),
                 qrPos: val('qrPos'), qrSize: +val('qrSize'), showCode: val('showCode'), scale: +val('scale'),
-                padX: +val('padX'), padY: +val('padY'), bg: img('bg'), wm: +val('wm'), hdrimg: img('hdrimg')
+                padX: +val('padX'), padY: +val('padY'), bg: img('bg'), wm: +val('wm'), hdrimg: img('hdrimg'), hdrcenter: img('hdrcenter'), wmimg: img('wmimg')
             },
             data: Object.assign({}, base.data, {
                 logo: img('logo') || cfg.siteLogo, org: tr('org', lang) || base.data.org, orgDesc: tr('orgDesc', lang), city: tr('issueCity', lang),
@@ -33,7 +33,8 @@
                 s2name: val('s2name'), s2role: tr('s2role', lang), s2img: img('s2img'), stamp: img('stamp'),
                 title1: val('texts[' + lang + '][title1]'), title2: val('texts[' + lang + '][title2]'),
                 intro: val('texts[' + lang + '][intro]'), body: val('texts[' + lang + '][body]'),
-                bi: biTexts(base.data.bi || {})
+                bi: biTexts(base.data.bi || {}),
+                fm: fmTexts(lang, base.data.org), fmFields: fmFields()
             })
         };
     }
@@ -43,6 +44,19 @@
         ['kicker', 'title', 'titleAr', 'intro', 'stmtFr', 'stmtAr', 'closing', 'sig1Ar', 'sig1Fr', 'sig2Ar', 'sig2Fr', 'noteAr', 'remark'].forEach(function (k) { out[k] = val('bi[' + k + ']'); });
         if (!out.kicker) out.kicker = def.kicker || '';
         return out;
+    }
+
+    function fmTexts(lang, defaultOrg) {
+        var out = {}, org = tr('org', lang) || defaultOrg || '';
+        ['title', 'intro', 'attest', 'name', 'birth', 'idNumber', 'course', 'duration', 'date', 'closing', 'sign'].forEach(function (k) {
+            out[k] = String(val('fm[' + lang + '][' + k + ']') || '').replace(/\{org\}/g, org);
+        });
+        return out;
+    }
+    function fmFields() {
+        var f = { name: true };
+        ['birth', 'idNumber', 'course', 'duration', 'date'].forEach(function (k) { f[k] = !!val('fmFields[' + k + ']'); });
+        return f;
     }
 
     var raf;
@@ -107,6 +121,13 @@
             form.querySelectorAll('[data-text-lang]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
             form.querySelectorAll('[data-text-pane]').forEach(function (p) { p.hidden = p.dataset.textPane !== b.dataset.textLang; });
             previewLang = b.dataset.textLang; syncLangButtons(); paint();
+        });
+    });
+    form.querySelectorAll('[data-fm-lang]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            form.querySelectorAll('[data-fm-lang]').forEach(function (x) { x.setAttribute('aria-pressed', x === b ? 'true' : 'false'); });
+            form.querySelectorAll('[data-fm-pane]').forEach(function (p) { p.hidden = p.dataset.fmPane !== b.dataset.fmLang; });
+            previewLang = b.dataset.fmLang; syncLangButtons(); paint();
         });
     });
     function syncLangButtons() { document.querySelectorAll('[data-preview-lang]').forEach(function (x) { x.setAttribute('aria-pressed', x.dataset.previewLang === previewLang ? 'true' : 'false'); }); }

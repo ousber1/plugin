@@ -7,12 +7,46 @@
     $langs = ['ar' => 'العربية', 'fr' => 'Français', 'en' => 'English'];
     $types = ['success' => 'نجاح', 'participation' => 'مشاركة', 'appreciation' => 'شكر وتقدير', 'training' => 'تكوين', 'internship' => 'تدريب', 'work' => 'عمل'];
 @endphp
+@php $kinds = \App\Support\CertStudio::KINDS; @endphp
+<div class="designs-bar card card--pad">
+    <div class="designs-bar__list">
+        @foreach ($kinds as $kk => $kl)
+            <div class="designs-bar__group"><span class="designs-bar__kind">{{ $kl === 'شهادة' ? 'الشهادات' : 'الدبلومات' }}</span>
+                @foreach ($designs as $id => $d)
+                    @continue($d['kind'] !== $kk)
+                    <a href="{{ route('admin.certificates.studio', ['design' => $id]) }}" class="design-chip {{ $designId === $id ? 'is-active' : '' }}" @if ($designId === $id) aria-current="true" @endif>
+                        {{ $d['name'] }} @if ($defaults[$kk] === $id)<span class="badge badge--green">افتراضي</span>@endif</a>
+                @endforeach
+            </div>
+        @endforeach
+    </div>
+    <details class="designs-bar__new">
+        <summary class="btn btn--outline btn--sm"><x-icon name="plus" size="16"/> تصميم جديد</summary>
+        <form method="POST" action="{{ route('admin.certificates.studio.create') }}" class="designs-bar__form">@csrf
+            <input class="input input--sm" name="name" required maxlength="60" placeholder="اسم التصميم (مثال: شهادة تكوين — فرنسية)">
+            <select class="select input--sm" name="kind">@foreach ($kinds as $kk => $kl)<option value="{{ $kk }}">{{ $kl }}</option>@endforeach</select>
+            <select class="select input--sm" name="template">
+                <option value="">نفس القالب</option>
+                <option value="formation">شهادة تكوين (رسمية)</option><option value="diploma">دبلوم ثنائي اللغة</option><option value="academic">أكاديمي</option><option value="premium">فخم</option><option value="ornate">كلاسيكي مزخرف</option><option value="custom_land">تصميمي الخاص</option>
+            </select>
+            <label class="check small"><input type="checkbox" name="from" value="{{ $designId }}" checked> نسخ إعدادات «{{ $design['name'] }}»</label>
+            <button class="btn btn--primary btn--sm" type="submit">إنشاء</button>
+        </form>
+    </details>
+</div>
+
 <form method="POST" action="{{ route('admin.certificates.studio.update') }}" enctype="multipart/form-data" id="studio" class="studio">
     @csrf @method('PUT')
+    <input type="hidden" name="design" value="{{ $designId }}">
     <div class="studio__bar">
         <div>
-            <h1 style="margin:0">استوديو الشهادات</h1>
-            <p class="muted small" style="margin:0">صمّم الشهادة الرسمية القابلة للتحقق: تُطبَّق على كل الشهادات المسجلة عند تحميلها PDF.</p>
+            <h1 style="margin:0">استوديو الشهادات <small class="muted" style="font-size:1rem">— {{ $design['name'] }}</small></h1>
+            <div class="row" style="gap:8px;margin-top:6px">
+                <input class="input input--sm" name="design_name" value="{{ $design['name'] }}" maxlength="60" aria-label="اسم التصميم" style="max-width:220px">
+                @if ($designId !== 'main')<select class="select input--sm" name="design_kind" aria-label="نوع الوثيقة" style="max-width:130px">@foreach ($kinds as $kk => $kl)<option value="{{ $kk }}" @selected($design['kind'] === $kk)>{{ $kl }}</option>@endforeach</select>@else<span class="badge badge--blue">{{ $kinds[$design['kind']] }}</span>@endif
+                @if ($defaults[$design['kind']] !== $designId)<button class="btn btn--ghost btn--sm" type="submit" form="make-default">جعله الافتراضي</button>@endif
+                @if ($designId !== 'main' && empty($design['virtual']))<button class="btn btn--ghost btn--sm" type="submit" form="delete-design" style="color:var(--red)">حذف التصميم</button>@endif
+            </div>
         </div>
         <div class="row">
             <div class="seg" role="group" aria-label="لغة المعاينة">
@@ -26,7 +60,7 @@
     <div class="studio__grid">
         <div class="studio__panel">
             <div class="studio__tabs" role="tablist">
-                @foreach (['tpl' => ['layers', 'القالب'], 'style' => ['sparkles', 'الألوان والخط'], 'texts' => ['file-text', 'النصوص'], 'org' => ['award', 'الجهة والتوقيعات'], 'qr' => ['qr', 'QR والتحقق'], 'bi' => ['list', 'الدبلوم ثنائي اللغة'], 'bg' => ['eye', 'تصميم خاص']] as $k => [$icon, $label])
+                @foreach (['tpl' => ['layers', 'القالب'], 'style' => ['sparkles', 'الألوان والخط'], 'texts' => ['file-text', 'النصوص'], 'org' => ['award', 'الجهة والتوقيعات'], 'qr' => ['qr', 'QR والتحقق'], 'fm' => ['file-text', 'شهادة تكوين'], 'bi' => ['list', 'الدبلوم ثنائي اللغة'], 'bg' => ['eye', 'تصميم خاص']] as $k => [$icon, $label])
                     <button type="button" role="tab" data-tab="{{ $k }}" aria-selected="{{ $loop->first ? 'true' : 'false' }}"><x-icon :name="$icon" size="16"/> {{ $label }}</button>
                 @endforeach
             </div>
@@ -105,6 +139,33 @@
                 <label class="check field"><input type="checkbox" name="publicPdf" value="1" @checked($s['publicPdf'])> السماح للحاصل على الشهادة بتحميلها PDF من صفحة التحقق (فقط إن كان الاسم ظاهرًا في التحقق)</label>
             </section>
 
+            <section class="studio__pane" data-pane="fm" hidden>
+                <p class="hint" style="margin-top:0">نصوص قالب «شهادة تكوين» بالفرنسية أو العربية (تُطبع حسب لغة الشهادة). المتغير <code>{org}</code> يُستبدل باسم المؤسسة.</p>
+                <button type="button" class="btn btn--outline btn--sm" data-set-template="formation" style="margin-bottom:12px">استعمال قالب «شهادة تكوين»</button>
+                <fieldset class="box"><legend class="label">الخانات المطبوعة</legend>
+                    @foreach (['birth' => 'تاريخ الازدياد', 'idNumber' => 'رقم البطاقة الوطنية', 'course' => 'التخصص / الدورة', 'duration' => 'المدة', 'date' => 'تاريخ الحصول'] as $k => $l)
+                        <label class="check small"><input type="checkbox" name="fmFields[{{ $k }}]" value="1" @checked($s['fmFields'][$k] ?? false)> {{ $l }}</label>
+                    @endforeach
+                    <p class="hint">«الاسم الكامل» يظهر دائمًا (بالعربية يُستعمل الاسم بالعربية إن وُجد).</p>
+                </fieldset>
+                <div class="seg seg--block" role="tablist">
+                    @foreach ($langs as $k => $l)<button type="button" data-fm-lang="{{ $k }}" aria-pressed="{{ $k === 'fr' ? 'true' : 'false' }}">{{ $l }}</button>@endforeach
+                </div>
+                @foreach ($langs as $lk => $ll)
+                    <div data-fm-pane="{{ $lk }}" @if ($lk !== 'fr') hidden @endif>
+                        @foreach (['title' => ['العنوان', 'input'], 'intro' => ['الفقرة الأولى', 'textarea'], 'attest' => ['سطر الإشهاد', 'input'], 'name' => ['تسمية: الاسم', 'input'], 'birth' => ['تسمية: تاريخ الازدياد', 'input'], 'idNumber' => ['تسمية: رقم البطاقة', 'input'], 'course' => ['تسمية: التخصص', 'input'], 'duration' => ['تسمية: المدة', 'input'], 'date' => ['تسمية: تاريخ الحصول', 'input'], 'closing' => ['الجملة الختامية', 'input'], 'sign' => ['نص التوقيع', 'input']] as $fk => [$fl, $ft])
+                            <div class="field"><label for="fm-{{ $lk }}-{{ $fk }}">{{ $fl }}</label>
+                                @if ($ft === 'textarea')<textarea class="textarea" id="fm-{{ $lk }}-{{ $fk }}" name="fm[{{ $lk }}][{{ $fk }}]" rows="3" maxlength="600" dir="{{ $lk === 'ar' ? 'rtl' : 'ltr' }}">{{ $s['fm'][$lk][$fk] ?? '' }}</textarea>
+                                @else<input class="input" id="fm-{{ $lk }}-{{ $fk }}" name="fm[{{ $lk }}][{{ $fk }}]" value="{{ $s['fm'][$lk][$fk] ?? '' }}" maxlength="200" dir="{{ $lk === 'ar' ? 'rtl' : 'ltr' }}">@endif</div>
+                        @endforeach
+                    </div>
+                @endforeach
+                @include('admin.certificates._upload', ['k' => 'hdrcenter', 'label' => 'صورة الوسط في الأعلى (شعار أو ختم تملك حق استعماله)', 'url' => $img('hdrcenter')])
+                @include('admin.certificates._upload', ['k' => 'hdrimg', 'label' => 'صورة الزاوية اليمنى (اختياري)', 'url' => $img('hdrimg')])
+                @include('admin.certificates._upload', ['k' => 'wmimg', 'label' => 'صورة العلامة المائية الكبيرة (فارغ = صورة الوسط أو الشعار)', 'url' => $img('wmimg')])
+                <p class="hint">الشعار الأيسر والتوقيع والختم من تبويب «الجهة والتوقيعات». شفافية العلامة المائية من تبويب «الدبلوم ثنائي اللغة».</p>
+            </section>
+
             <section class="studio__pane" data-pane="bi" hidden>
                 <p class="hint" style="margin-top:0">نصوص قالب «دبلوم ثنائي اللغة» (الفرنسية يسارًا والعربية يمينًا). الاسم بالعربية ورقم البطاقة وتاريخ الازدياد وفترة الدبلوم تُدخل عند تسجيل كل شهادة.</p>
                 <button type="button" class="btn btn--outline btn--sm" data-set-template="diploma" style="margin-bottom:12px">استعمال قالب الدبلوم ثنائي اللغة</button>
@@ -128,7 +189,7 @@
                         @if ($type === 'textarea')<textarea class="textarea" id="bi-{{ $k }}" name="bi[{{ $k }}]" rows="3" maxlength="{{ $max }}" dir="{{ $d }}">{{ $bi[$k] }}</textarea>
                         @else<input class="input" id="bi-{{ $k }}" name="bi[{{ $k }}]" value="{{ $bi[$k] }}" maxlength="{{ $max }}" dir="{{ $d }}">@endif</div>
                 @endforeach
-                @include('admin.certificates._upload', ['k' => 'hdrimg', 'label' => 'صورة الزاوية العلوية (اختياري — شعار شريك أو شارة تملك حق استعمالها)', 'url' => $img('hdrimg')])
+                <p class="hint">صورة الزاوية العلوية تُرفع من تبويب «شهادة تكوين».</p>
                 <div class="field"><label for="wm">شفافية العلامة المائية (الشعار في الخلفية): <output data-out="wm">{{ $s['wm'] }}</output>%</label><input type="range" id="wm" name="wm" min="0" max="20" value="{{ $s['wm'] }}" data-bind></div>
             </section>
 
@@ -153,6 +214,8 @@
         </div>
     </div>
 </form>
+@if ($designId !== 'main' && empty($design['virtual']))<form id="delete-design" method="POST" action="{{ route('admin.certificates.studio.destroy', $designId) }}" data-confirm="حذف هذا التصميم؟ الوثائق التي تستعمله ستستعمل التصميم الافتراضي." hidden>@csrf @method('DELETE')</form>@endif
+<form id="make-default" method="POST" action="{{ route('admin.certificates.studio.default', $designId) }}" hidden>@csrf</form>
 @endsection
 @push('scripts')
 <script>window.STUDIO = @json(['samples' => $samples, 'images' => collect(\App\Support\CertStudio::IMAGES)->mapWithKeys(fn ($k) => [$k => $img($k)])->all(), 'siteLogo' => \App\Support\Settings::get('logo_path') ? \App\Support\Media::url(\App\Support\Settings::get('logo_path')) : asset('favicon.svg')]);</script>

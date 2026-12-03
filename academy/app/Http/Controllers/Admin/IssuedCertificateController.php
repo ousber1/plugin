@@ -21,11 +21,13 @@ class IssuedCertificateController extends AdminController
         $request->validate([
             'q' => ['nullable', 'string', 'max:120'], 'status' => ['nullable', 'in:valid,revoked'],
             'from' => ['nullable', 'date'], 'to' => ['nullable', 'date'], 'course' => ['nullable', 'integer'], 'city' => ['nullable', 'string', 'max:80'],
+            'kind' => ['nullable', 'in:'.implode(',', array_keys(CertStudio::KINDS))],
         ]);
 
         return IssuedCertificate::query()
             ->when($request->input('q'), fn ($q, $t) => $q->where(fn ($w) => $w->where('code', 'like', "%$t%")->orWhere('holder_name', 'like', "%$t%")->orWhere('holder_name_ar', 'like', "%$t%")->orWhere('course_title', 'like', "%$t%")->orWhere('phone', 'like', "%$t%")->orWhere('id_number', 'like', "%$t%")->orWhere('serial', 'like', "%$t%")))
             ->when($request->input('status'), fn ($q, $s) => $q->where('status', $s))
+            ->when($request->input('kind'), fn ($q, $k) => $q->where('kind', $k))
             ->when($request->input('from'), fn ($q, $d) => $q->whereDate('issued_on', '>=', $d))
             ->when($request->input('to'), fn ($q, $d) => $q->whereDate('issued_on', '<=', $d))
             ->when($request->input('course'), fn ($q, $c) => $q->where('course_id', $c))
@@ -49,12 +51,12 @@ class IssuedCertificateController extends AdminController
     {
         $rows = $this->filtered($request)->with(['course:id,title', 'request:id,reference', 'creator:id,name'])->orderBy('issued_on')->get()
             ->map(fn (IssuedCertificate $c) => [
-                $c->code, $c->serial ?? '', $c->holder_name, $c->holder_name_ar ?? '', $c->id_number ?? '', $c->birth_date?->format('Y-m-d') ?? '',
+                $c->code, $c->kindLabel(), $c->serial ?? '', $c->holder_name, $c->holder_name_ar ?? '', $c->id_number ?? '', $c->birth_date?->format('Y-m-d') ?? '',
                 $c->course_title, $c->duration ?? '', $c->period ?? '', $c->issued_on->format('Y-m-d'),
                 $c->city ?? '', $c->phone ?? '', $c->isRevoked() ? 'ملغاة' : 'صالحة', $c->revocation_reason ?? '',
                 $c->request?->reference ?? '', \App\Support\Transcript::average($c) ?? '', $c->public_note ?? '', $c->verifyUrl(), $c->creator?->name ?? '', $c->created_at->format('Y-m-d H:i'),
             ]);
-        $headers = ['رمز التحقق', 'الرقم المطبوع', 'الاسم', 'الاسم بالعربية', 'رقم البطاقة الوطنية', 'تاريخ الازدياد', 'الدورة / التخصص', 'المدة', 'فترة الدبلوم', 'تاريخ الإصدار', 'المدينة', 'الهاتف', 'الحالة', 'سبب الإلغاء', 'رقم الطلب', 'معدل كشف النقط', 'ملاحظة عامة', 'رابط التحقق', 'أُنشئت بواسطة', 'تاريخ التسجيل'];
+        $headers = ['رمز التحقق', 'النوع', 'الرقم المطبوع', 'الاسم', 'الاسم بالعربية', 'رقم البطاقة الوطنية', 'تاريخ الازدياد', 'الدورة / التخصص', 'المدة', 'فترة الدبلوم', 'تاريخ الإصدار', 'المدينة', 'الهاتف', 'الحالة', 'سبب الإلغاء', 'رقم الطلب', 'معدل كشف النقط', 'ملاحظة عامة', 'رابط التحقق', 'أُنشئت بواسطة', 'تاريخ التسجيل'];
         Audit::log('certificate.exported', null, ['count' => $rows->count()]);
 
         return response(\App\Support\Xlsx::build($headers, $rows->all(), 'الشهادات', true), 200, [
@@ -70,10 +72,8 @@ class IssuedCertificateController extends AdminController
         $ids = collect(explode(',', (string) $request->query('ids')))->map(fn ($v) => (int) $v)->filter()->values();
         $items = ($ids->isNotEmpty() ? IssuedCertificate::whereIn('id', $ids) : $this->filtered($request))->orderBy('issued_on')->limit(200)->get();
         abort_if($items->isEmpty(), 404);
-        $studio = CertStudio::get();
-
         return view('admin.certificates.pdf', [
-            'states' => $items->map(fn ($c) => CertStudio::state($c, $studio))->values(),
+            'states' => $items->map(fn ($c) => CertStudio::state($c))->values(),
             'file' => $items->count() === 1 ? 'certificate-'.$items[0]->code : 'certificates-'.now()->format('Y-m-d').'-'.$items->count(),
         ]);
     }
@@ -87,6 +87,7 @@ class IssuedCertificateController extends AdminController
 
         return view('admin.certificates.create', [
             'fromRequest' => $fromRequest,
+            'kind' => in_array($request->query('kind'), array_keys(CertStudio::KINDS), true) ? $request->query('kind') : 'certificate',
             'courses' => Course::orderBy('slug')->get(['id', 'title', 'slug']),
         ]);
     }
@@ -112,6 +113,7 @@ class IssuedCertificateController extends AdminController
         $cert->course_id = $data['course_id'] ?? $req?->course_id;
         $cert->phone = ($data['phone'] ?? null) ?: $req?->user?->phone;
         $cert->gender = $data['gender'] ?? 'm';
+        $cert->kind = $data['kind'] ?? 'certificate';
         $cert->save();
         Audit::log('certificate.issued', $cert, ['code' => $cert->code]);
 
@@ -148,6 +150,8 @@ class IssuedCertificateController extends AdminController
             'holder_name_ar' => ['nullable', 'string', 'max:190'], 'id_number' => ['nullable', 'string', 'max:40'],
             'birth_date' => ['nullable', 'date', 'before:today'], 'period' => ['nullable', 'string', 'max:40'],
             'serial' => ['nullable', 'string', 'max:40'],
+            'kind' => ['nullable', 'in:'.implode(',', array_keys(CertStudio::KINDS))],
+            'design_id' => ['nullable', 'string', 'max:40', \Illuminate\Validation\Rule::in(array_keys(CertStudio::designs()))],
             'gender' => ['nullable', 'in:m,f,n'], 'duration' => ['nullable', 'string', 'max:60'],
             'lang' => ['nullable', 'in:ar,fr,en'], 'cert_type' => ['nullable', 'in:'.implode(',', CertStudio::TYPES)],
             'template' => ['nullable', 'in:'.implode(',', CertStudio::TEMPLATES)],
