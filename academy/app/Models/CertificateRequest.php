@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 
 class CertificateRequest extends Model
 {
-    protected $fillable = ['reference', 'user_id', 'course_id', 'status', 'delivery_method', 'center_id'];
+    protected $fillable = ['reference', 'user_id', 'course_id', 'kind', 'status', 'delivery_method', 'center_id'];
 
     protected $casts = [
         'status' => CertificateStatus::class,
@@ -50,5 +50,15 @@ class CertificateRequest extends Model
         }
 
         return ['carrier' => $this->carrier, 'number' => $this->tracking_number, 'shipped_on' => $this->shipped_on];
+    }
+
+    public function kindLabel(): string
+    {
+        return \App\Support\CertStudio::KINDS[$this->kind] ?? 'شهادة';
+    }
+
+    public function isDiploma(): bool
+    {
+        return $this->kind === 'diploma';
     }
 }

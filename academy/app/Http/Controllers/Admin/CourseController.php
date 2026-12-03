@@ -145,6 +145,7 @@ class CourseController extends AdminController
             'is_featured' => [$isAdmin ? 'nullable' : 'prohibited', 'boolean'],
             'featured_order' => [$isAdmin ? 'nullable' : 'prohibited', 'integer', 'min:0', 'max:9999'],
             'requires_quiz_pass' => ['nullable', 'boolean'],
+            'award_kind' => [$isAdmin ? 'nullable' : 'prohibited', 'in:certificate,diploma'],
             'pricing' => [$isAdmin ? 'nullable' : 'prohibited', 'in:free,paid'],
             'price' => [$isAdmin ? 'nullable' : 'prohibited', 'required_if:pricing,paid', 'numeric', 'min:1', 'max:1000000'],
             'compare_price' => [$isAdmin ? 'nullable' : 'prohibited', 'numeric', 'min:0', 'max:1000000'],
@@ -175,6 +176,9 @@ class CourseController extends AdminController
             $course->price_cents = $paid ? (int) $cents($data['price'] ?? 0) : 0;
             $course->compare_price_cents = $paid ? $cents($data['compare_price'] ?? null) : null;
             $course->price_usd_cents = $paid ? $cents($data['price_usd'] ?? null) : null;
+        }
+        if ($request->user()->isAdmin() && $request->has('award_kind')) {
+            $course->award_kind = $data['award_kind'] ?? 'certificate';
         }
         if ($request->user()->isAdmin()) {
             $course->instructor_id = $data['instructor_id'] ?? null;

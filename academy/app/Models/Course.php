@@ -15,6 +15,7 @@ class Course extends Model
     protected array $translatable = ['title', 'subtitle', 'description', 'outcomes', 'prerequisites', 'audience', 'seo_title', 'seo_description'];
 
     protected $fillable = [
+        'award_kind',
         'category_id', 'instructor_id', 'slug', 'title', 'subtitle', 'description', 'outcomes', 'prerequisites',
         'audience', 'level', 'language', 'thumbnail_path', 'is_featured', 'featured_order', 'requires_quiz_pass',
         'seo_title', 'seo_description', 'price_cents', 'compare_price_cents', 'price_usd_cents',

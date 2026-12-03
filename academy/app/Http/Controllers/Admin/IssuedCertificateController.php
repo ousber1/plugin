@@ -90,7 +90,7 @@ class IssuedCertificateController extends AdminController
 
         return view('admin.certificates.create', [
             'fromRequest' => $fromRequest,
-            'kind' => in_array($request->query('kind'), array_keys(CertStudio::KINDS), true) ? $request->query('kind') : 'certificate',
+            'kind' => in_array($request->query('kind'), array_keys(CertStudio::KINDS), true) ? $request->query('kind') : ($fromRequest?->kind ?: 'certificate'),
             'courses' => Course::orderBy('slug')->get(['id', 'title', 'slug']),
         ]);
     }

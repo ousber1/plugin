@@ -32,7 +32,7 @@
                 <a class="{{ $is('admin.reviews.*') }}" href="{{ route('admin.reviews.index') }}"><x-icon name="star" size="18"/> المراجعات @if ($pendingReviews)<span class="count">{{ $pendingReviews }}</span>@endif</a>
                 <a class="{{ $is('admin.centers.*') }}" href="{{ route('admin.centers.index') }}"><x-icon name="map-pin" size="18"/> مراكز التكوين</a>
                 <h2>الشهادات</h2>
-                <a class="{{ $is('admin.certificate-requests.*') }}" href="{{ route('admin.certificate-requests.index') }}"><x-icon name="truck" size="18"/> طلبات الشهادات @if ($pendingCerts)<span class="count">{{ $pendingCerts }}</span>@endif</a>
+                <a class="{{ $is('admin.certificate-requests.*') }}" href="{{ route('admin.certificate-requests.index') }}"><x-icon name="truck" size="18"/> طلبات الوثائق @if ($pendingCerts)<span class="count">{{ $pendingCerts }}</span>@endif</a>
                 <a class="{{ request()->routeIs('admin.certificates.*') && ! request()->routeIs('admin.certificates.studio*') && request('kind') !== 'diploma' ? 'is-active' : '' }}" href="{{ route('admin.certificates.index', ['kind' => 'certificate']) }}"><x-icon name="shield" size="18"/> الشهادات</a>
                 <a class="{{ request()->routeIs('admin.certificates.*') && request('kind') === 'diploma' ? 'is-active' : '' }}" href="{{ route('admin.certificates.index', ['kind' => 'diploma']) }}"><x-icon name="award" size="18"/> الدبلومات</a>
                 <a class="{{ $is('admin.certificates.studio*') }}" href="{{ route('admin.certificates.studio') }}"><x-icon name="sparkles" size="18"/> استوديو الشهادات</a>

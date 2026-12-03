@@ -58,6 +58,15 @@
                         <p class="hint">يدفع الطالب بطرق الدفع المفعّلة في <a href="{{ route('admin.settings.edit', 'store') }}">الدفع والعملات</a>. عند تأكيد الطلب («مدفوع») يُسجَّل الطالب في الدورة تلقائيًا. الدروس المعلَّمة «معاينة مجانية» تبقى مفتوحة للجميع.</p>
                     </div>
                 </div>
+                <div class="card card--pad">
+                    <h2 class="card__title">الوثيقة التي تمنحها الدورة</h2>
+                    @php $award = old('award_kind', $course->award_kind ?: 'certificate'); @endphp
+                    <div class="pricing-switch" role="radiogroup" aria-label="الوثيقة التي تمنحها الدورة">
+                        <label><input type="radio" name="award_kind" value="certificate" @checked($award === 'certificate')> <span><strong>شهادة</strong><small>طلبات هذه الدورة تُسجَّل كطلبات شهادة</small></span></label>
+                        <label><input type="radio" name="award_kind" value="diploma" @checked($award === 'diploma')> <span><strong>دبلوم</strong><small>طلبات هذه الدورة تُسجَّل كطلبات دبلوم</small></span></label>
+                    </div>
+                    <p class="hint">يمكنك دائمًا تغيير نوع أي طلب من صفحة الطلب.</p>
+                </div>
             @endif
             <div class="card card--pad">
                 <div class="label">صورة الدورة</div>

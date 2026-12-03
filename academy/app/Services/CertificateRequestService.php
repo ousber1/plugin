@@ -52,6 +52,7 @@ class CertificateRequestService
                     'reference' => $this->newReference(),
                     'user_id' => $user->id,
                     'course_id' => $course->id,
+                    'kind' => $course->award_kind ?: 'certificate',
                     'status' => CertificateStatus::PendingContact,
                     'delivery_method' => $pickup ? 'pickup' : 'shipping',
                     'center_id' => $pickup?->id,
@@ -72,6 +73,7 @@ class CertificateRequestService
         $request = new CertificateRequest([
             'reference' => $this->newReference(),
             'course_id' => $course->id,
+            'kind' => $course->award_kind ?: 'certificate',
             'status' => CertificateStatus::PendingContact,
             'delivery_method' => $pickup ? 'pickup' : 'shipping',
             'center_id' => $pickup?->id,
@@ -89,6 +91,9 @@ class CertificateRequestService
             '{course}' => $request->course->tr('title', 'ar'),
             '{reference}' => $request->reference,
         ]);
+        if ($request->isDiploma()) {
+            $message .= "\nنوع الوثيقة: دبلوم.";
+        }
         if ($request->isPickup() && $request->center) {
             $message .= "\nطريقة الاستلام: من مركز ".$request->center->tr('name', 'ar').' ('.$request->center->tr('city', 'ar').').';
         }

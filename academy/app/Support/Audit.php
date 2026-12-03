@@ -43,6 +43,7 @@ class Audit
             'system.optimized' => 'تحسين الموقع',
             'theme.applied' => 'تطبيق ثيم',
             'order.created' => 'طلب جديد في المتجر',
+            'certificate_request.kind_changed' => 'تغيير نوع الطلب (شهادة/دبلوم)',
             'certificate.code_regenerated' => 'توليد رمز تحقق جديد',
             'certificate.updated' => 'تعديل بيانات شهادة',
             'certificate.transcript_saved' => 'حفظ كشف نقط',

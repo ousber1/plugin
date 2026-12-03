@@ -1,14 +1,21 @@
 @extends('layouts.admin')
 @section('title', 'طلب '.$req->reference)
 @section('content')
-<div class="page-head"><h1>طلب <span class="ltr">{{ $req->reference }}</span></h1><span class="badge badge--{{ $req->status->color() }}" style="font-size:1rem">{{ $req->status->label() }}</span></div>
+<div class="page-head"><h1>طلب {{ $req->kindLabel() }} <span class="ltr">{{ $req->reference }}</span></h1><div class="row"><span class="badge {{ $req->isDiploma() ? 'badge--amber' : 'badge--blue' }}" style="font-size:1rem">{{ $req->kindLabel() }}</span><span class="badge badge--{{ $req->status->color() }}" style="font-size:1rem">{{ $req->status->label() }}</span></div></div>
 <div class="dash-grid">
     <form class="card card--pad" method="POST" action="{{ route('admin.certificate-requests.update', $req) }}">
         @csrf @method('PUT')
         <div class="alert alert--info small"><x-icon name="info"/> <span>فتح الطالب لواتساب لا يعني أن الرسالة وصلت. غيّر الحالة إلى «تم الاستلام» فقط بعد وصول رسالته وتأكيد الاسم والعنوان معه.</span></div>
+        <fieldset class="field" style="border:0;padding:0;margin:0 0 12px"><legend class="label">نوع الوثيقة المطلوبة</legend>
+            <div class="pricing-switch" role="radiogroup" aria-label="نوع الوثيقة المطلوبة">
+                <label><input type="radio" name="kind" value="certificate" @checked(old('kind', $req->kind) !== 'diploma')> <span><strong><x-icon name="shield" size="16"/> شهادة</strong><small>تُسجَّل في سجل الشهادات</small></span></label>
+                <label><input type="radio" name="kind" value="diploma" @checked(old('kind', $req->kind) === 'diploma')> <span><strong><x-icon name="award" size="16"/> دبلوم</strong><small>تُسجَّل في سجل الدبلومات</small></span></label>
+            </div>
+            @if ($req->issuedCertificate && $req->issuedCertificate->kind !== $req->kind)<p class="hint" style="color:var(--danger,#b91c1c)">الوثيقة المسجّلة لهذا الطلب من نوع «{{ $req->issuedCertificate->kindLabel() }}».</p>@endif
+        </fieldset>
         <div class="field"><label for="status">الحالة</label><select class="select" id="status" name="status">@foreach (\App\Enums\CertificateStatus::cases() as $st)<option value="{{ $st->value }}" @selected($req->status === $st)>{{ $st->label() }}</option>@endforeach</select></div>
         <fieldset class="field" style="border:1px dashed var(--border-strong);border-radius:12px;padding:12px"><legend class="label">بيانات خاصة (لا تظهر للعموم)</legend>
-            <div class="field"><label for="printed_name">الاسم المطبوع على الشهادة (كما أكّده الطالب)</label><input class="input" id="printed_name" name="printed_name" value="{{ old('printed_name', $req->printed_name) }}" dir="auto"></div>
+            <div class="field"><label for="printed_name">الاسم المطبوع على الوثيقة (كما أكّده الطالب)</label><input class="input" id="printed_name" name="printed_name" value="{{ old('printed_name', $req->printed_name) }}" dir="auto"></div>
             @php $allCenters = \App\Models\Center::orderBy('sort_order')->get(); @endphp
             @if ($allCenters->isNotEmpty() || $req->isPickup())
                 <div class="form-grid">
@@ -45,10 +52,10 @@
         <div class="card card--pad">
             <h2 class="card__title"><x-icon name="shield"/> التحقق العام</h2>
             @if ($req->issuedCertificate)
-                <p class="small">الرمز: <a class="ltr" href="{{ route('admin.certificates.show', $req->issuedCertificate) }}">{{ $req->issuedCertificate->code }}</a></p>
+                <p class="small">{{ $req->issuedCertificate->kindLabel() }} — الرمز: <a class="ltr" href="{{ route('admin.certificates.show', $req->issuedCertificate) }}">{{ $req->issuedCertificate->code }}</a></p>
             @else
-                <p class="small muted">بعد تجهيز الشهادة، سجّلها لتحصل على رمز تحقق ورمز QR للطباعة.</p>
-                <a class="btn btn--amber btn--sm" href="{{ route('admin.certificates.create', ['request' => $req->id]) }}">تسجيل شهادة للتحقق</a>
+                <p class="small muted">بعد تجهيز {{ $req->isDiploma() ? 'الدبلوم' : 'الشهادة' }}، سجّله لتحصل على رمز تحقق ورمز QR للطباعة.</p>
+                <a class="btn btn--amber btn--sm" href="{{ route('admin.certificates.create', ['request' => $req->id, 'kind' => $req->kind]) }}"><x-icon :name="$req->isDiploma() ? 'award' : 'shield'" size="16"/> تسجيل {{ $req->kindLabel() }} للتحقق</a>
             @endif
         </div>
     </div>

@@ -65,10 +65,10 @@
 
         <div class="stack">
             <section class="card card--pad" aria-labelledby="req-h">
-                <h2 id="req-h" class="card__title row" style="gap:8px"><x-icon name="award"/> {{ __('طلبات الشهادات') }}</h2>
+                <h2 id="req-h" class="card__title row" style="gap:8px"><x-icon name="award"/> {{ __('طلبات الشهادات والدبلومات') }}</h2>
                 @forelse ($requests as $r)
                     <div style="padding:12px 0;border-bottom:1px solid var(--border)">
-                        <strong class="small" dir="auto">{{ $r->course?->tr('title') }}</strong>
+                        <strong class="small" dir="auto">{{ $r->course?->tr('title') }}</strong> @if ($r->isDiploma())<span class="badge badge--amber">{{ __('دبلوم') }}</span>@endif
                         <div class="row row--between small" style="margin-top:4px">
                             <span class="ltr muted">{{ $r->reference }}</span>
                             <span class="badge badge--{{ $r->status->color() }}">{{ $r->status->label() }}</span>
