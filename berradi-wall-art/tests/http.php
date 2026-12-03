@@ -2886,4 +2886,28 @@ $t->test('v2.0: blog article written in the admin, published, shown with product
     $t->contains('href="/blog"', $g->body, 'footer link');
 });
 
+$t->test('2.0.1: after uploading new files, the database update runs by itself on the first visit (no server error)', function (TestRunner $t) use ($base, $pdo5): void {
+    $root = dirname(__DIR__);
+    $pdo5->exec("DELETE FROM migrations WHERE migration = '2026_01_01_000017_marketing_loyalty_blog'");
+    foreach (['post_products', 'posts', 'referrals', 'loyalty_ledger', 'gift_card_transactions'] as $tb) {
+        $pdo5->exec("DROP TABLE IF EXISTS {$tb}");
+    }
+    $pdo5->exec('ALTER TABLE carts DROP FOREIGN KEY fk_carts_gift_card');
+    $pdo5->exec('ALTER TABLE carts DROP COLUMN recovery_token, DROP COLUMN referral_code, DROP COLUMN use_points, DROP COLUMN gift_card_id');
+    $pdo5->exec('DROP TABLE IF EXISTS gift_cards');
+    $pdo5->exec('DROP TABLE IF EXISTS promotions');
+    $pdo5->exec('ALTER TABLE orders DROP COLUMN gift_card_amount, DROP COLUMN points_used, DROP COLUMN discount_details');
+    $pdo5->exec('ALTER TABLE coupons DROP FOREIGN KEY fk_coupons_customer');
+    $pdo5->exec('ALTER TABLE coupons DROP COLUMN customer_id');
+    $pdo5->exec('ALTER TABLE customers DROP INDEX uq_customers_referral, DROP COLUMN birthday_coupon_year, DROP COLUMN birth_date, DROP COLUMN referral_code');
+    @unlink($root . '/storage/cache/schema_version');
+    $g = new Browser($base);
+    $g->get('/blog');
+    $t->equals(200, $g->status, 'first visit: updated, no 500');
+    $t->equals('1', (string) $pdo5->query("SELECT COUNT(*) FROM migrations WHERE migration = '2026_01_01_000017_marketing_loyalty_blog'")->fetchColumn());
+    $t->assert(is_file($root . '/storage/cache/schema_version'), 'remembered: no work on the next requests');
+    $g->get('/inspiration');
+    $t->equals(200, $g->status);
+});
+
 exit($t->finish());

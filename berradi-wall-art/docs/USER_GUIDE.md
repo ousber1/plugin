@@ -404,6 +404,10 @@ téléphone…) se modifient dans l'onglet *Cadeau & personnalisation* de chaque
 * **Avis avec photo** : depuis son compte, le client peut joindre une photo à son avis. Dans **Avis clients**, la
   photo apparaît avec l'avis ; elle n'est publiée qu'après « Approuver ». « Retirer la photo » garde l'avis.
 
+> **Mise à jour du site** : après avoir envoyé les nouveaux fichiers, ouvrez simplement le site : la base de données
+> est mise à jour toute seule à la première visite (une sauvegarde est faite juste avant). Vous pouvez aussi lancer
+> Maintenance → Mise à jour.
+
 ## 12 nonies. Promotions, cartes cadeaux, paniers abandonnés, fidélité, import CSV, blog
 
 **Marketing → Promotions** : créez une promotion automatique (−15 %, −50 DH, « 2 achetés = 1 offert »,

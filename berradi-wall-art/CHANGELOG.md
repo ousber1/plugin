@@ -4,6 +4,15 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.0.1] — 2026-12-03
+
+### Fixed
+- **"500 Erreur du serveur" after uploading a new version** when the database update (Maintenance → Mise à jour)
+  had not been run yet: pages using the new tables (blog, inspiration, product pages…) failed. The update now runs
+  by itself on the first visit after new files are uploaded, with a database backup taken just before (in
+  Système → Sauvegardes). Normal visits only read one small file to check this. If the automatic update cannot run,
+  the reason is written in the log and it is tried again 10 minutes later; Maintenance → Mise à jour still works.
+
 ## [2.0.0] — 2026-12-03
 
 ### Added — sales & marketing

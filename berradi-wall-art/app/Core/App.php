@@ -144,6 +144,10 @@ final class App
         Request::setCurrent($request);
         try {
             Session::start($request);
+            // new files uploaded: apply the database update before anything reads a new table or column
+            if ($this->installedOverride === null && $this->isInstalled()) {
+                \App\Services\System\AutoUpdate::ensure();
+            }
             $pipeline = $this->globalMiddleware;
             $core = function (Request $request): Response {
                 $match = $this->router->dispatch($request->method() === 'HEAD' ? 'GET' : $request->method(), $request->path());
