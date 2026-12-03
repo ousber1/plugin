@@ -408,6 +408,11 @@ téléphone…) se modifient dans l'onglet *Cadeau & personnalisation* de chaque
 > est mise à jour toute seule à la première visite (une sauvegarde est faite juste avant). Vous pouvez aussi lancer
 > Maintenance → Mise à jour.
 
+**Apparence → Thème → Mise en page** (v2.1) : *Photos des produits* (carrées par défaut, portrait, paysage ou tableau
+sur un mur), *Effet au survol* (deuxième photo, zoom, carte qui se soulève, aucun) et *Animations* (activées /
+désactivées). Pour l'effet « deuxième photo », ajoutez au moins deux photos au produit. Conseil : utilisez des photos
+carrées d'au moins 1200 × 1200 px.
+
 ## 12 nonies. Promotions, cartes cadeaux, paniers abandonnés, fidélité, import CSV, blog
 
 **Marketing → Promotions** : créez une promotion automatique (−15 %, −50 DH, « 2 achetés = 1 offert »,

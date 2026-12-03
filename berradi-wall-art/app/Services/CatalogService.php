@@ -59,7 +59,8 @@ final class CatalogService
                        c.name AS category_name, c.slug AS category_slug,
                        COALESCE(r.avg_rating, 0) AS avg_rating, COALESCE(r.review_count, 0) AS review_count,
                        (SELECT COUNT(*) FROM product_personalization_fields pf WHERE pf.product_id = p.id) AS perso_count,
-                       (SELECT COUNT(*) FROM product_personalization_fields pf WHERE pf.product_id = p.id AND pf.field_type = 'photo') AS perso_photo
+                       (SELECT COUNT(*) FROM product_personalization_fields pf WHERE pf.product_id = p.id AND pf.field_type = 'photo') AS perso_photo,
+                       (SELECT pi.path FROM product_images pi WHERE pi.product_id = p.id AND pi.path <> COALESCE(p.main_image, '') ORDER BY pi.sort_order, pi.id LIMIT 1) AS hover_image
                 FROM products p
                 LEFT JOIN categories c ON c.id = p.category_id
                 LEFT JOIN (

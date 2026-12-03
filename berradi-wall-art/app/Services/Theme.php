@@ -61,37 +61,37 @@ final class Theme
     public const PRESETS = [
         'classic' => ['accent' => '#c6a66b', 'primary' => '#171717', 'bg' => '#f8f7f4', 'text' => '#292929', 'muted' => '#6f6a62', 'line' => '#e6e1d7',
             'fonts' => 'cormorant_inter', 'font_ar' => 'tajawal', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '1',
-            'header' => 'classic', 'card' => 'classic', 'product' => 'classic', 'details' => 'tabs', 'footer_layout' => 'columns', 'spacing' => 'normal', 'buybox' => 'plain'],
+            'header' => 'classic', 'card' => 'classic', 'product' => 'classic', 'details' => 'tabs', 'footer_layout' => 'columns', 'spacing' => 'normal', 'buybox' => 'plain', 'photo' => 'square', 'hover' => 'swap', 'motion' => 'on'],
         'artisan' => ['accent' => '#f1641e', 'primary' => '#222222', 'bg' => '#ffffff', 'text' => '#222222', 'muted' => '#595959', 'line' => '#e1e3df',
             'fonts' => 'poppins_nunito', 'font_ar' => 'cairo', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'light', 'caps' => '0',
-            'header' => 'classic', 'card' => 'marketplace', 'product' => 'thumbs_left', 'details' => 'accordion', 'footer_layout' => 'columns', 'spacing' => 'compact', 'buybox' => 'card'],
+            'header' => 'classic', 'card' => 'marketplace', 'product' => 'thumbs_left', 'details' => 'accordion', 'footer_layout' => 'columns', 'spacing' => 'compact', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on'],
         'minimal' => ['accent' => '#111111', 'primary' => '#111111', 'bg' => '#ffffff', 'text' => '#1a1a1a', 'muted' => '#707070', 'line' => '#eaeaea',
             'fonts' => 'jost', 'font_ar' => 'tajawal', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'light', 'footer' => 'light', 'caps' => '1',
-            'header' => 'centered', 'card' => 'minimal', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'airy', 'buybox' => 'plain'],
+            'header' => 'centered', 'card' => 'minimal', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'portrait', 'hover' => 'zoom', 'motion' => 'on'],
         'boheme' => ['accent' => '#c4693d', 'primary' => '#3b2a22', 'bg' => '#fbf7f2', 'text' => '#3b2a22', 'muted' => '#7a6a5f', 'line' => '#eadfd3',
             'fonts' => 'playfair_karla', 'font_ar' => 'elmessiri', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'centered', 'card' => 'bordered', 'product' => 'thumbs_left', 'details' => 'tabs', 'footer_layout' => 'centered', 'spacing' => 'normal', 'buybox' => 'card'],
+            'header' => 'centered', 'card' => 'bordered', 'product' => 'thumbs_left', 'details' => 'tabs', 'footer_layout' => 'centered', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'swap', 'motion' => 'on'],
         'luxe' => ['accent' => '#b8975a', 'primary' => '#0f1a2b', 'bg' => '#f6f3ee', 'text' => '#1e2430', 'muted' => '#69707d', 'line' => '#e3ded4',
             'fonts' => 'dmserif_dmsans', 'font_ar' => 'elmessiri', 'buttons' => 'square', 'cards' => 'soft', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '1',
-            'header' => 'centered', 'card' => 'overlay', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'airy', 'buybox' => 'plain'],
+            'header' => 'centered', 'card' => 'overlay', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'portrait', 'hover' => 'zoom', 'motion' => 'on'],
         'pastel' => ['accent' => '#e58fa0', 'primary' => '#4a3b4f', 'bg' => '#fff8f7', 'text' => '#3f3443', 'muted' => '#74667a', 'line' => '#f1e1e4',
             'fonts' => 'quicksand_nunito', 'font_ar' => 'almarai', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'classic', 'card' => 'bordered', 'product' => 'classic', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'normal', 'buybox' => 'shadow'],
+            'header' => 'classic', 'card' => 'bordered', 'product' => 'classic', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'normal', 'buybox' => 'shadow', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on'],
         'modern' => ['accent' => '#2f5bea', 'primary' => '#0e1525', 'bg' => '#f6f7fb', 'text' => '#1b2233', 'muted' => '#667085', 'line' => '#e4e7ec',
             'fonts' => 'manrope', 'font_ar' => 'cairo', 'buttons' => 'rounded', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'compact', 'card' => 'overlay', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'compact', 'buybox' => 'shadow'],
+            'header' => 'compact', 'card' => 'overlay', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'compact', 'buybox' => 'shadow', 'photo' => 'square', 'hover' => 'swap', 'motion' => 'on'],
         'nature' => ['accent' => '#5e8c4a', 'primary' => '#1f3a2e', 'bg' => '#f5f7f2', 'text' => '#22302a', 'muted' => '#66736b', 'line' => '#dfe6da',
             'fonts' => 'lora_sourcesans', 'font_ar' => 'tajawal', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'classic', 'card' => 'minimal', 'product' => 'thumbs_left', 'details' => 'tabs', 'footer_layout' => 'columns', 'spacing' => 'airy', 'buybox' => 'card'],
+            'header' => 'classic', 'card' => 'minimal', 'product' => 'thumbs_left', 'details' => 'tabs', 'footer_layout' => 'columns', 'spacing' => 'airy', 'buybox' => 'card', 'photo' => 'landscape', 'hover' => 'zoom', 'motion' => 'on'],
         'galerie' => ['accent' => '#8a6a3f', 'primary' => '#1c1c1c', 'bg' => '#ffffff', 'text' => '#1c1c1c', 'muted' => '#666666', 'line' => '#ececec',
             'fonts' => 'dmserif_dmsans', 'font_ar' => 'elmessiri', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'light', 'footer' => 'dark', 'caps' => '1',
-            'header' => 'centered', 'card' => 'minimal', 'product' => 'stacked', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'airy', 'buybox' => 'plain'],
+            'header' => 'centered', 'card' => 'minimal', 'product' => 'stacked', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'wall', 'hover' => 'none', 'motion' => 'off'],
         'editorial' => ['accent' => '#a63d26', 'primary' => '#201a17', 'bg' => '#faf6f0', 'text' => '#201a17', 'muted' => '#665a51', 'line' => '#e8dfd3',
             'fonts' => 'playfair_karla', 'font_ar' => 'elmessiri', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'classic', 'card' => 'bordered', 'product' => 'wide', 'details' => 'tabs', 'footer_layout' => 'columns', 'spacing' => 'normal', 'buybox' => 'card'],
+            'header' => 'classic', 'card' => 'bordered', 'product' => 'wide', 'details' => 'tabs', 'footer_layout' => 'columns', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'portrait', 'hover' => 'swap', 'motion' => 'on'],
         'boutique' => ['accent' => '#6d4fc2', 'primary' => '#2b2140', 'bg' => '#fbf9fd', 'text' => '#2b2140', 'muted' => '#625a75', 'line' => '#e9e4f0',
             'fonts' => 'manrope', 'font_ar' => 'cairo', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'compact', 'card' => 'overlay', 'product' => 'centered', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'normal', 'buybox' => 'shadow'],
+            'header' => 'compact', 'card' => 'overlay', 'product' => 'centered', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'normal', 'buybox' => 'shadow', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on'],
     ];
 
     /** Page structure options (not colours): header, product cards, product page, details, footer, spacing. */
@@ -103,10 +103,14 @@ final class Theme
         'details' => ['tabs', 'accordion'],
         'footer_layout' => ['columns', 'centered', 'minimal'],
         'spacing' => ['compact', 'normal', 'airy'],
+        // v2.1: product photos (square / portrait / landscape / artwork on a wall), hover effect, animations
+        'photo' => ['square', 'portrait', 'landscape', 'wall'],
+        'hover' => ['swap', 'zoom', 'lift', 'none'],
+        'motion' => ['on', 'off'],
     ];
 
     /** Settings that can be customised on top of a preset. */
-    public const CUSTOM = ['accent', 'primary', 'bg', 'fonts', 'font_ar', 'buttons', 'cards', 'nav', 'footer', 'header', 'card', 'product', 'details', 'footer_layout', 'spacing', 'buybox'];
+    public const CUSTOM = ['accent', 'primary', 'bg', 'fonts', 'font_ar', 'buttons', 'cards', 'nav', 'footer', 'header', 'card', 'product', 'details', 'footer_layout', 'spacing', 'buybox', 'photo', 'hover', 'motion'];
 
     /** @var array<string,string>|null */
     private static ?array $current = null;
@@ -159,7 +163,7 @@ final class Theme
             'buttons' => isset(self::BUTTONS[$v]),
             'cards' => isset(self::CARDS[$v]),
             'nav', 'footer' => in_array($v, ['dark', 'light'], true),
-            'header', 'card', 'product', 'details', 'footer_layout', 'spacing', 'buybox' => in_array($v, self::LAYOUT[$field], true),
+            'header', 'card', 'product', 'details', 'footer_layout', 'spacing', 'buybox', 'photo', 'hover', 'motion' => in_array($v, self::LAYOUT[$field], true),
             default => false,
         };
     }
@@ -169,7 +173,8 @@ final class Theme
     {
         $t = self::current();
         return 'theme-' . $t['key'] . ' nav-' . $t['nav'] . ' footer-' . $t['footer'] . ' btn-' . $t['buttons'] . ' cards-' . $t['cards']
-            . ' hdr-' . $t['header'] . ' card-' . $t['card'] . ' pdp-' . $t['product'] . ' ftr-' . $t['footer_layout'] . ' space-' . $t['spacing'] . ' buybox-' . $t['buybox'];
+            . ' hdr-' . $t['header'] . ' card-' . $t['card'] . ' pdp-' . $t['product'] . ' ftr-' . $t['footer_layout'] . ' space-' . $t['spacing'] . ' buybox-' . $t['buybox']
+            . ' photo-' . ($t['photo'] ?? 'square') . ' hover-' . ($t['hover'] ?? 'swap') . ' motion-' . ($t['motion'] ?? 'on');
     }
 
     public static function fontsUrl(?array $t = null): string

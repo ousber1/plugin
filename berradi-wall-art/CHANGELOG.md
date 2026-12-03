@@ -4,6 +4,20 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.1.0] — 2026-12-03
+
+### Changed — product view
+- **Square, full-image product photos** in the shop, the home page and every product list (instead of the small
+  artwork on a grey wall). Three more choices in Apparence → Thème → *Photos des produits*: portrait 4:5,
+  landscape 4:3, or the artwork presented on a wall.
+- **Hover effects** (*Effet au survol*): the second photo of the product appears (default), soft zoom, card that
+  lifts, or none. Title underline animation; the favourites heart appears on hover.
+- **Animations** (*Animations*, on by default): cards, categories, blog posts and section titles appear smoothly while
+  scrolling (one after the other), photos fade in with a light shimmer while loading, buttons react, and pages
+  change with a soft fade (browsers that support it). Turned off automatically for visitors who ask their device to
+  reduce motion; can be turned off for everyone.
+- Each theme has its own defaults (Galerie keeps the artwork-on-a-wall look).
+
 ## [2.0.2] — 2026-12-03
 
 ### Changed

@@ -70,6 +70,7 @@ $robotsNo = !empty($seo['noindex']) || !empty($noindex);
 <link rel="stylesheet" href="<?= e(asset(is_rtl() ? 'vendor/bootstrap/bootstrap.rtl.min.css' : 'vendor/bootstrap/bootstrap.min.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('vendor/bootstrap-icons/bootstrap-icons.min.css')) ?>">
 <link rel="stylesheet" href="<?= e(asset('css/app.css')) ?>">
+<?php if ($themed && (\App\Services\Theme::current()['motion'] ?? 'on') === 'on'): ?><style>@media (prefers-reduced-motion: no-preference) { @view-transition { navigation: auto; } }</style><?php endif; ?>
 <?php if ($themed): ?><style id="bwa-theme"><?= \App\Services\Theme::css() ?></style>
 <?php endif; ?>
 <?php foreach (($extraCss ?? []) as $css): ?>

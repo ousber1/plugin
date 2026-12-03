@@ -14,6 +14,7 @@ $effect = !$isWall ? 'is-photo' : match ($p['product_type']) {
         <span class="art-wall<?= $isWall ? '' : ' is-photo' ?>">
             <?php if (!empty($p['main_image'])): ?>
                 <img class="art-piece <?= $effect ?>" src="<?= e(upload_url($p['main_image'])) ?>" alt="<?= e($p['title']) ?>" loading="lazy" decoding="async">
+                <?php if (!empty($p['hover_image'])): ?><img class="art-piece art-hover <?= $effect ?>" src="<?= e(upload_url((string) $p['hover_image'])) ?>" alt="" aria-hidden="true" loading="lazy" decoding="async"><?php endif; ?>
             <?php else: ?>
                 <span class="art-piece art-placeholder <?= $effect ?>"><?= e(mb_substr((string) $p['title'], 0, 1)) ?></span>
             <?php endif; ?>

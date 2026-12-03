@@ -2929,4 +2929,19 @@ $t->test('2.0.2: changing Nom commercial in the settings changes the whole site 
     $t->contains('Atelier Nour Déco · v', $o->body, 'admin footer');
 });
 
+$t->test('2.1: square product photos with second photo on hover, animations; options in Apparence → Thème', function (TestRunner $t) use ($o, $base, $q6): void {
+    $g = new Browser($base);
+    $g->get('/shop');
+    $t->assert((bool) preg_match('#<body[^>]*class="[^"]*photo-square[^"]*hover-swap[^"]*motion-on#', $g->body), 'defaults of the classic theme');
+    $o->get('/admin/appearance/theme');
+    $t->contains('name="photo"', $o->body);
+    $t->contains('name="hover"', $o->body);
+    $t->contains('name="motion"', $o->body);
+    $pid = (int) $q6('SELECT p.id FROM products p WHERE p.is_active = 1 AND p.deleted_at IS NULL AND (SELECT COUNT(*) FROM product_images i WHERE i.product_id = p.id) >= 2 LIMIT 1');
+    if ($pid > 0) {
+        $g->get('/shop?q=' . rawurlencode((string) $q6("SELECT title FROM products WHERE id = {$pid}")));
+        $t->contains('art-piece art-hover', $g->body, 'second photo for the hover');
+    }
+});
+
 exit($t->finish());

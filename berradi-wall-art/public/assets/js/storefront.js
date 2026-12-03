@@ -824,3 +824,38 @@
     }
     render();
 })();
+
+// ---------------------------------------------------------------- v2.1 animations: scroll reveal, photos fading in
+(function () {
+    'use strict';
+    const body = document.body;
+    if (!body || !body.classList.contains('motion-on') || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+    // photos: soft fade-in once loaded (shimmer while waiting)
+    document.querySelectorAll('.art-wall img').forEach(function (img) {
+        if (img.complete && img.naturalWidth > 0) return;
+        img.classList.add('img-wait');
+        const done = function () { img.classList.remove('img-wait'); };
+        img.addEventListener('load', done, { once: true });
+        img.addEventListener('error', done, { once: true });
+        setTimeout(done, 6000); // never stay hidden
+    });
+    if (!('IntersectionObserver' in window)) return;
+    // elements appear when they enter the screen (cards in a grid one after the other)
+    const targets = document.querySelectorAll('.product-card, .post-card, .category-tile, .section-head, .pb-tile, .insp-tile, .collection-tile, .review-card, .feature-item, .pb-section > .container > h2');
+    const io = new IntersectionObserver(function (entries) {
+        entries.forEach(function (en) {
+            if (en.isIntersecting) { en.target.classList.add('is-in'); io.unobserve(en.target); }
+        });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    const vh = window.innerHeight;
+    targets.forEach(function (el) {
+        if (el.getBoundingClientRect().top < vh * 0.92) return; // already visible on arrival: no flash
+        // never inside horizontal scrollers, sliders, carousels or tabs (they could stay hidden)
+        if (el.closest('[class*="scroller"], [class*="carousel"], [class*="slider"], [class*="track"], .tab-pane, .pb-tabs, [data-tabs], [hidden]')) return;
+        const item = el.parentElement && /\bcol/.test(el.parentElement.className) ? el.parentElement : el;
+        const index = item.parentElement ? Array.prototype.indexOf.call(item.parentElement.children, item) : 0;
+        el.style.setProperty('--rv-delay', (Math.min(index % 4, 3) * 0.08) + 's');
+        el.classList.add('rv');
+        io.observe(el);
+    });
+})();
