@@ -225,6 +225,16 @@
                         <?php if ($whatsapp !== ''): ?><li><i class="bi bi-whatsapp"></i><a href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= e(__('pdp.ask_question')) ?></a></li><?php endif; ?>
                     </ul>
 
+                    <?php if ($p['family'] === 'wall'): ?>
+                        <details class="mat-compare mb-3">
+                            <summary><i class="bi bi-layers me-1"></i><?= e(__('compare_mat.title')) ?></summary>
+                            <div class="table-responsive mt-2"><table class="table table-sm small mb-1">
+                                <thead><tr><th></th><?php foreach (['canvas', 'poster', 'framed', 'photo'] as $mc): ?><th><?= e(__('compare_mat.m_' . $mc)) ?></th><?php endforeach; ?></tr></thead>
+                                <tbody><?php foreach (['look', 'hang', 'best', 'care'] as $row): ?><tr><th><?= e(__('compare_mat.r_' . $row)) ?></th><?php foreach (['canvas', 'poster', 'framed', 'photo'] as $mc): ?><td><?= e(__('compare_mat.' . $mc . '_' . $row)) ?></td><?php endforeach; ?></tr><?php endforeach; ?></tbody>
+                            </table></div>
+                            <?php if ((bool) setting('gallery_wall_enabled', false) && $router->has('gallery_wall')): ?><a class="small" href="<?= e(route('gallery_wall')) ?>"><i class="bi bi-grid-1x2 me-1"></i><?= e(__('compare_mat.compose')) ?></a><?php endif; ?>
+                        </details>
+                    <?php endif; ?>
                     <ul class="trust-list">
                         <li><i class="bi bi-cash-coin"></i><?= e(__('product.trust_cod')) ?></li>
                         <li><i class="bi bi-brush"></i><?= e(__('product.trust_handmade')) ?></li>

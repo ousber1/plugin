@@ -350,6 +350,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->get('/orders', [OrderController::class, 'index'])->name('orders.index');
             $router->get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');
             $router->get('/orders/{id}/print', [OrderController::class, 'printable'])->name('orders.print');
+            $router->get('/orders/{id}/gift-slip', [OrderController::class, 'giftSlip'])->name('orders.gift_slip');
             $router->get('/orders/{id}/items/{itemId}/preview', [OrderController::class, 'itemPreview'])->name('orders.item_preview');
         });
         $router->post('/orders/{id}/status', [OrderController::class, 'status'])->middleware('can:orders.status,orders.manage')->name('orders.status');

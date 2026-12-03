@@ -298,6 +298,7 @@ final class CartService
             'panel_height_cm' => $c['panel_height_cm'] ?? null,
             'border' => $c['border']['code'] ?? null,
             'finish' => $c['finish']['code'] ?? null,
+            'mat' => $c['mat']['code'] ?? null,
             'quantity' => 1,
             'product_id' => $c['product']['id'] ?? null,
         ]);

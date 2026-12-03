@@ -43,6 +43,16 @@ $num = fn (string $k, string $d, string $attrs = '') => '<input class="form-cont
             <div class="row g-2"><div class="col-6"><label class="form-label small"><?= e(__('loyalty.s_reminder_hours')) ?></label><?= $num('cart_reminder_hours', '3', 'type="number" min="1" max="168"') ?></div></div>
             <p class="small text-muted-bwa mt-2 mb-0"><?= e(__('carts.cron_note')) ?></p>
         </div></div></div>
+        <div class="col-12" id="gifts"><div class="admin-card"><div class="card-body">
+            <h2 class="h6"><i class="bi bi-gift text-gold me-1"></i><?= e(__('gift.s_title')) ?></h2>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-4"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="gift_wrap_enabled" value="1" <?= $on('gift_wrap_enabled') ? 'checked' : '' ?>><span class="form-check-label"><?= e(__('gift.s_wrap')) ?></span></label></div>
+                <div class="col-md-3"><label class="form-label small"><?= e(__('gift.s_wrap_price')) ?></label><?= $num('gift_wrap_price', '25.00', 'inputmode="decimal"') ?></div>
+                <div class="col-md-5"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="gift_message_enabled" value="1" <?= $on('gift_message_enabled') ? 'checked' : '' ?>><span class="form-check-label"><?= e(__('gift.s_message')) ?></span></label></div>
+                <div class="col-md-6"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="gift_delivery_date_enabled" value="1" <?= $on('gift_delivery_date_enabled') ? 'checked' : '' ?>><span class="form-check-label"><?= e(__('gift.s_date')) ?></span></label></div>
+                <div class="col-md-6"><label class="form-check form-switch"><input class="form-check-input" type="checkbox" role="switch" name="gallery_wall_enabled" value="1" <?= $on('gallery_wall_enabled') ? 'checked' : '' ?>><span class="form-check-label"><?= e(__('gift.s_gallery')) ?></span></label></div>
+            </div>
+        </div></div></div>
     </div>
     <button class="btn btn-bwa mt-3" type="submit"><?= e(__('common.save')) ?></button>
 </form>

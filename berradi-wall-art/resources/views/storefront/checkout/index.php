@@ -92,6 +92,36 @@ $selectedMethod = (string) old('payment_method', $methods[0]['code'] ?? '');
                             </div>
                         </div>
                     <?php endif; ?>
+                    <?php $cartRow = \App\Services\Sales\CartService::current(false); $giftOn = (bool) old('is_gift', false); ?>
+                    <div class="card-bwa mb-4 gift-box">
+                        <div class="card-body">
+                            <label class="form-check form-switch mb-0 gift-switch">
+                                <input class="form-check-input" type="checkbox" role="switch" name="is_gift" value="1" id="is_gift" data-toggle-target="#gift-fields" <?= $giftOn ? 'checked' : '' ?>>
+                                <span class="form-check-label"><i class="bi bi-gift me-1 text-gold"></i><strong><?= e(__('gift.is_gift')) ?></strong> <span class="small text-muted-bwa d-block d-sm-inline"><?= e(__('gift.is_gift_help')) ?></span></span>
+                            </label>
+                            <div id="gift-fields" class="mt-3 <?= $giftOn ? '' : 'd-none' ?>">
+                                <?php if ((bool) setting('gift_wrap_enabled', false)): ?>
+                                    <label class="gift-option">
+                                        <input class="form-check-input" type="checkbox" name="gift_wrap" value="1" data-gift-wrap data-url="<?= e(route('cart.gift_wrap')) ?>" <?= !empty($cartRow['gift_wrap']) ? 'checked' : '' ?>>
+                                        <span><strong><?= e(__('gift.wrap')) ?></strong> <span class="text-gold">+<?= e(money((string) setting('gift_wrap_price', '0'))) ?></span><small class="d-block text-muted-bwa"><?= e(__('gift.wrap_help')) ?></small></span>
+                                    </label>
+                                <?php endif; ?>
+                                <?php if ((bool) setting('gift_message_enabled', false)): ?>
+                                    <label class="form-label mt-3" for="gift_message"><?= e(__('gift.message')) ?></label>
+                                    <textarea class="form-control<?= invalid('gift_message') ?>" id="gift_message" name="gift_message" rows="3" maxlength="400" dir="auto" data-count placeholder="<?= e(__('gift.message_ph')) ?>"><?= e((string) old('gift_message', '')) ?></textarea>
+                                    <div class="form-text"><?= e(__('gift.message_help')) ?></div>
+                                <?php endif; ?>
+                                <label class="gift-option mt-3"><input class="form-check-input" type="checkbox" name="gift_hide_prices" value="1" <?= old('gift_hide_prices', '1') ? 'checked' : '' ?>><span><strong><?= e(__('gift.hide_prices')) ?></strong><small class="d-block text-muted-bwa"><?= e(__('gift.hide_prices_help')) ?></small></span></label>
+                                <div class="row g-2 mt-2">
+                                    <div class="col-md-6"><?= $this->insert('partials/field', ['name' => 'recipient_name', 'label' => __('gift.recipient_name'), 'help' => __('gift.recipient_help')]) ?></div>
+                                    <div class="col-md-6"><?= $this->insert('partials/field', ['name' => 'recipient_phone', 'label' => __('gift.recipient_phone'), 'type' => 'tel']) ?></div>
+                                    <?php if ((bool) setting('gift_delivery_date_enabled', false)): $earliest = date('Y-m-d', strtotime('+' . ((int) setting('production_days', 3) + (int) setting('shipping_min_days', 2)) . ' days')); ?>
+                                        <div class="col-md-6"><?= $this->insert('partials/field', ['name' => 'requested_delivery_date', 'label' => __('gift.date'), 'type' => 'date', 'attrs' => 'min="' . $earliest . '" max="' . date('Y-m-d', strtotime('+120 days')) . '"', 'help' => __('gift.date_help', ['date' => format_date($earliest)])]) ?></div>
+                                    <?php endif; ?>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
                     <?= $this->insert('partials/field', ['name' => 'customer_notes', 'label' => __('checkout.notes'), 'type' => 'textarea', 'rows' => 2]) ?>
                 </div>
 

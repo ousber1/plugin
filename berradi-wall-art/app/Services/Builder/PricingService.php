@@ -85,6 +85,15 @@ final class PricingService
                 $errors['finish'] = __('builder.err_finish');
             }
         }
+        // v2.2 passe-partout: only inside a frame, on paper (posters, photo prints)
+        $mat = null;
+        if (!empty($c['mat'])) {
+            $mat = BuilderOptions::find('mat', (string) $c['mat']);
+            if ($mat === null || $frame === null || $material['material_type'] === 'canvas') {
+                $errors['mat'] = __('builder.err_mat');
+                $mat = null;
+            }
+        }
         $qty = (int) ($c['quantity'] ?? 1);
         if ($qty < 1 || $qty > self::MAX_QTY) {
             $errors['quantity'] = __('builder.err_quantity', ['max' => self::MAX_QTY]);
@@ -121,6 +130,12 @@ final class PricingService
             $cents = self::optionCents($finish, $print, $areaCm2 * $panels, $panels);
             if ($cents > 0) {
                 $lines[] = ['key' => 'finish', 'label' => $finish['name'], 'cents' => $cents];
+            }
+        }
+        if ($mat !== null) {
+            $cents = self::optionCents($mat, $print, $areaCm2 * $panels, $panels);
+            if ($cents > 0) {
+                $lines[] = ['key' => 'mat', 'label' => $mat['name'], 'cents' => $cents];
             }
         }
         if (!empty($c['product_id'])) {
@@ -160,6 +175,7 @@ final class PricingService
             'layout' => $layout,
             'border' => $border,
             'finish' => $finish,
+            'mat' => $mat,
         ];
     }
 

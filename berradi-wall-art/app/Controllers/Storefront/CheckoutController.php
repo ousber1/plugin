@@ -85,6 +85,11 @@ final class CheckoutController extends Controller
             'customer_notes' => 'nullable|max:1000',
             'payment_method' => 'required|alpha_dash|max:40',
             'accept_terms' => 'required|in:1,on',
+            // v2.2 gift options
+            'gift_message' => 'nullable|max:400',
+            'recipient_name' => 'nullable|max:150',
+            'recipient_phone' => 'nullable|phone',
+            'requested_delivery_date' => 'nullable|date',
         ];
         if ($guest && $this->request->bool('create_account')) {
             $rules['password'] = 'required|password|confirmed|max:128';
@@ -105,6 +110,26 @@ final class CheckoutController extends Controller
         if (!$guest) {
             $data['email'] = Auth::customer()['email']; // never taken from the form for logged-in customers
         }
+        $isGift = $this->request->bool('is_gift');
+        if (!$isGift || !$this->request->bool('gift_wrap')) {
+            $cartNow = \App\Services\Sales\CartService::current(false);
+            if ($cartNow !== null && !empty($cartNow['gift_wrap'])) {
+                \App\Core\Database::instance()->update('carts', ['gift_wrap' => 0], ['id' => (int) $cartNow['id']]);
+            }
+        } elseif ((bool) setting('gift_wrap_enabled', false)) {
+            $cartNow = \App\Services\Sales\CartService::current(false);
+            if ($cartNow !== null && empty($cartNow['gift_wrap'])) {
+                \App\Core\Database::instance()->update('carts', ['gift_wrap' => 1], ['id' => (int) $cartNow['id']]); // works without JavaScript too
+            }
+        }
+        $wanted = null;
+        if (!empty($data['requested_delivery_date']) && (bool) setting('gift_delivery_date_enabled', false)) {
+            $wanted = date('Y-m-d', (int) strtotime((string) $data['requested_delivery_date']));
+            $earliest = date('Y-m-d', strtotime('+' . ((int) setting('production_days', 3) + (int) setting('shipping_min_days', 2)) . ' days'));
+            if ($wanted < $earliest || $wanted > date('Y-m-d', strtotime('+120 days'))) {
+                throw new ValidationException(['requested_delivery_date' => __('gift.err_date', ['date' => format_date($earliest)])], $this->request->all());
+            }
+        }
         try {
             $result = OrderService::place([
                 'full_name' => (string) $data['full_name'],
@@ -120,6 +145,12 @@ final class CheckoutController extends Controller
                 'create_account' => $guest && $this->request->bool('create_account'),
                 'password' => $data['password'] ?? null,
                 'save_address' => $this->request->bool('save_address') || ($guest && $this->request->bool('create_account')),
+                'is_gift' => $isGift,
+                'gift_message' => $isGift && (bool) setting('gift_message_enabled', false) ? ($data['gift_message'] ?? null) : null,
+                'gift_hide_prices' => $isGift && $this->request->bool('gift_hide_prices'),
+                'recipient_name' => $isGift ? ($data['recipient_name'] ?? null) : null,
+                'recipient_phone' => $isGift ? ($data['recipient_phone'] ?? null) : null,
+                'requested_delivery_date' => $wanted,
             ], $this->request->ip());
         } catch (ValidationException $e) {
             throw new ValidationException($e->errors, $this->request->all());

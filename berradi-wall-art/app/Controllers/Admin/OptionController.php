@@ -104,7 +104,7 @@ final class OptionController extends Controller
     {
         $this->request->normalizeDecimals(['width_cm', 'height_cm', 'gap_cm']);
         $d = $this->validate([
-            'option_group' => 'required|in:size,border,panel_layout,finish', 'code' => 'required|alpha_dash|max:60', 'name' => 'required|max:120',
+            'option_group' => 'required|in:size,border,panel_layout,finish,mat', 'code' => 'required|alpha_dash|max:60', 'name' => 'required|max:120',
             'width_cm' => 'nullable|decimal:1|between:1,1000', 'height_cm' => 'nullable|decimal:1|between:1,1000', 'panels' => 'nullable|integer|between:1,5',
             'price_type' => 'required|in:fixed,percent,per_m2', 'gap_cm' => 'nullable|decimal:1|between:0,30', 'sort_order' => 'nullable|integer', 'ar_name' => 'nullable|max:120',
         ]);
@@ -118,7 +118,13 @@ final class OptionController extends Controller
             'option_group' => $d['option_group'], 'code' => (string) $d['code'], 'name' => $d['name'],
             'width_cm' => $d['width_cm'] ?: null, 'height_cm' => $d['height_cm'] ?: null, 'panels' => $d['panels'] ?: null,
             'price_type' => $d['price_type'], 'price_value' => $this->money('price_value'),
-            'meta' => $d['option_group'] === 'panel_layout' ? json_encode(['gap_cm' => (float) ($d['gap_cm'] ?? 3)]) : null,
+            'meta' => match ($d['option_group']) {
+                'panel_layout' => json_encode(['gap_cm' => (float) ($d['gap_cm'] ?? 3)]),
+                // passe-partout: width (the "gap" field) and colour kept
+                'mat' => json_encode(['mat_cm' => (float) (($d['gap_cm'] ?? '') !== '' ? $d['gap_cm'] : 5),
+                    'color' => (string) ((json_decode((string) Database::instance()->value('SELECT meta FROM customization_options WHERE id = ?', [(int) ($id ?? 0)]), true) ?: [])['color'] ?? '#ffffff')]),
+                default => null,
+            },
             'is_active' => $this->request->bool('is_active') ? 1 : 0, 'sort_order' => (int) ($d['sort_order'] ?? 0),
         ];
         $db = Database::instance();

@@ -71,6 +71,7 @@ $router->post('/cart/coupon', [CartController::class, 'coupon'])->middleware('th
 $router->get('/cart/recover/{id}/{token}', [\App\Controllers\Storefront\LoyaltyController::class, 'recoverCart'])->middleware('throttle:30,10')->name('cart.recover');
 $router->get('/gift-card', [\App\Controllers\Storefront\LoyaltyController::class, 'giftCard'])->name('gift_card');
 $router->post('/gift-card', [\App\Controllers\Storefront\LoyaltyController::class, 'giftCardCheck'])->middleware('throttle:20,10')->name('gift_card.check');
+$router->post('/cart/gift-wrap', [CartController::class, 'giftWrap'])->middleware('throttle:60,1,session')->name('cart.gift_wrap');
 $router->post('/cart/points', [CartController::class, 'points'])->name('cart.points');
 $router->get('/r/{code}', [CartController::class, 'referral'])->name('referral.link');
 $router->post('/cart/shipping', [CartController::class, 'shipping'])->middleware('throttle:120,1,session')->name('cart.shipping');
@@ -99,6 +100,8 @@ $router->get('/contact', [PageController::class, 'contact'])->name('page.contact
 $router->post('/contact', [PageController::class, 'sendContact'])->middleware('throttle:5,10')->name('page.contact.send');
 $router->get('/faq', [PageController::class, 'faq'])->name('page.faq');
 $router->get('/terms', [PageController::class, 'terms'])->name('page.terms');
+$router->get('/gallery-wall', [\App\Controllers\Storefront\GalleryWallController::class, 'index'])->name('gallery_wall');
+$router->post('/gallery-wall', [\App\Controllers\Storefront\GalleryWallController::class, 'add'])->middleware('throttle:20,10')->name('gallery_wall.add');
 $router->get('/blog', [\App\Controllers\Storefront\BlogController::class, 'index'])->name('blog.index');
 $router->get('/blog/{slug}', [\App\Controllers\Storefront\BlogController::class, 'show'])->name('blog.show');
 $router->get('/inspiration', [\App\Controllers\Storefront\BlogController::class, 'inspiration'])->name('inspiration');

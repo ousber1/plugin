@@ -229,16 +229,21 @@ final class MarketingController extends Controller
 
     public function loyaltySave(): Response
     {
-        $this->request->normalizeDecimals(['loyalty_point_value']);
+        $this->request->normalizeDecimals(['loyalty_point_value', 'gift_wrap_price']);
         $d = $this->validate([
             'loyalty_dh_per_point' => 'required|integer|between:1,1000', 'loyalty_point_value' => 'required|decimal:2|min:0',
             'loyalty_min_redeem' => 'required|integer|between:1,100000', 'loyalty_max_percent' => 'required|integer|between:1,100',
             'referral_discount_percent' => 'required|integer|between:1,50', 'referral_reward_points' => 'required|integer|between:0,100000',
             'birthday_discount_percent' => 'required|integer|between:1,90', 'birthday_valid_days' => 'required|integer|between:1,365',
             'cart_reminder_hours' => 'required|integer|between:1,168',
+            'gift_wrap_price' => 'nullable|decimal:2|min:0',
         ]);
+        $d['gift_wrap_price'] = \App\Helpers\Money::normalize((string) (($d['gift_wrap_price'] ?? '') ?: '0'));
         foreach ($d as $k => $v) {
-            SettingsService::set($k, (string) $v, 'marketing', $k === 'loyalty_point_value' ? 'string' : 'int');
+            SettingsService::set($k, (string) $v, $k === 'gift_wrap_price' ? 'gifts' : 'marketing', in_array($k, ['loyalty_point_value', 'gift_wrap_price'], true) ? 'string' : 'int');
+        }
+        foreach (['gift_wrap_enabled', 'gift_message_enabled', 'gift_delivery_date_enabled', 'gallery_wall_enabled'] as $k) {
+            SettingsService::set($k, $this->request->bool($k) ? '1' : '0', 'gifts', 'bool');
         }
         foreach (['loyalty_enabled', 'referral_enabled', 'birthday_enabled', 'cart_reminder_auto'] as $k) {
             SettingsService::set($k, $this->request->bool($k) ? '1' : '0', 'marketing', 'bool');

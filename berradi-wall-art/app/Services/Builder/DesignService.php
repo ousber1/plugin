@@ -63,6 +63,7 @@ final class DesignService
             'panel_height_cm' => $in['panel_height_cm'] ?? null,
             'border' => $in['border'] ?? null,
             'finish' => $in['finish'] ?? null,
+            'mat' => $in['mat'] ?? null,
             'quantity' => (int) ($in['quantity'] ?? 1),
             'product_id' => $product['id'] ?? null,
         ]);
@@ -129,6 +130,7 @@ final class DesignService
             'frame' => $quote['frame'] ? ['id' => (int) $quote['frame']['id'], 'code' => $quote['frame']['code'], 'name' => $quote['frame']['name'], 'color' => $quote['frame']['color_hex']] : null,
             'border' => $quote['border'] ? ['code' => $quote['border']['code'], 'name' => $quote['border']['name']] : null,
             'finish' => $quote['finish'] ? ['code' => $quote['finish']['code'], 'name' => $quote['finish']['name']] : null,
+            'mat' => !empty($quote['mat']) ? ['code' => $quote['mat']['code'], 'name' => $quote['mat']['name'], 'cm' => (float) ($quote['mat']['meta']['mat_cm'] ?? 0), 'color' => (string) ($quote['mat']['meta']['color'] ?? '#ffffff')] : null,
             'quantity' => $quote['quantity'],
             'breakdown' => $quote['breakdown'],
             'unit_cost' => $quote['unit_cost'],

@@ -140,6 +140,11 @@ $this->start('head');
                             <span class="filter-title"><?= e(__('builder.frame')) ?></span>
                             <div class="frame-swatches" data-frames></div>
                         </div>
+                        <div class="mt-3 d-none" data-mat-block>
+                            <span class="filter-title"><?= e(__('builder.mat')) ?></span>
+                            <div class="frame-swatches" data-mats></div>
+                            <p class="small text-muted-bwa mt-1 mb-0"><?= e(__('builder.mat_help')) ?></p>
+                        </div>
                     </div>
 
                     <div class="opt-section price-section">

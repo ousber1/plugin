@@ -260,3 +260,6 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .dash-mini { display: flex; flex-direction: column; gap: .1rem; padding: .6rem .7rem; border: 1px solid #ece6da; border-radius: 10px; color: inherit; text-decoration: none; height: 100%; }
 .dash-mini:hover { border-color: #c6a66b; background: #fbf8f1; }
 .dash-mini i { color: #c6a66b; } .dash-mini span { font-size: .75rem; color: #6f6a62; } .dash-mini strong { font-size: 1.05rem; }
+.gift-alert { display: flex; gap: .9rem; align-items: flex-start; border: 1px solid #e3cfa3; background: #fdf8ee; border-radius: 12px; padding: .9rem 1.1rem; }
+.gift-alert > i { font-size: 1.6rem; color: #c6a66b; line-height: 1; }
+.gift-quote { font-family: Georgia, serif; font-size: 1rem; color: #4a3f2c; border-inline-start: 3px solid #c6a66b; padding-inline-start: .7rem; }

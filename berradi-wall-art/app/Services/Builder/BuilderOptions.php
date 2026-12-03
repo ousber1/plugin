@@ -36,7 +36,7 @@ final class BuilderOptions
             'SELECT id, option_group, code, name, width_cm, height_cm, panels, price_type, price_value, meta
              FROM customization_options WHERE is_active = 1 ORDER BY option_group, sort_order, id'
         ), ['name']);
-        $by = ['size' => [], 'panel_layout' => [], 'border' => [], 'finish' => []];
+        $by = ['size' => [], 'panel_layout' => [], 'border' => [], 'finish' => [], 'mat' => []];
         foreach ($options as $o) {
             $o['meta'] = $o['meta'] !== null ? (json_decode((string) $o['meta'], true) ?: []) : [];
             if (isset($by[$o['option_group']])) {
@@ -50,6 +50,7 @@ final class BuilderOptions
             'layouts' => $by['panel_layout'],
             'borders' => $by['border'],
             'finishes' => $by['finish'],
+            'mats' => $by['mat'],
         ];
     }
 
@@ -95,6 +96,7 @@ final class BuilderOptions
             'layout' => $all['layouts'],
             'border' => $all['borders'],
             'finish' => $all['finishes'],
+            'mat' => $all['mats'] ?? [],
             default => [],
         };
         foreach ($list as $item) {

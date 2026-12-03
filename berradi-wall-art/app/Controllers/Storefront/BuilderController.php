@@ -52,6 +52,7 @@ final class BuilderController extends Controller
             'layouts' => array_map(fn ($l) => ['code' => $l['code'], 'name' => $l['name'], 'panels' => (int) $l['panels'], 'gap' => (float) ($l['meta']['gap_cm'] ?? 0)], $options['layouts']),
             'borders' => array_map(fn ($b) => ['code' => $b['code'], 'name' => $b['name']], $options['borders']),
             'finishes' => array_map(fn ($f) => ['code' => $f['code'], 'name' => $f['name']], $options['finishes']),
+            'mats' => array_map(fn ($m) => ['code' => $m['code'], 'name' => $m['name'], 'cm' => (float) ($m['meta']['mat_cm'] ?? 5), 'color' => (string) ($m['meta']['color'] ?? '#ffffff')], $options['mats'] ?? []),
             'defaults' => $defaults,
             'limits' => [
                 'maxMb' => CustomerUploadService::maxMb(),
@@ -215,6 +216,7 @@ final class BuilderController extends Controller
             'panel_height_cm' => $in['panel_height_cm'] ?? null,
             'border' => $in['border'] ?? null,
             'finish' => $in['finish'] ?? null,
+            'mat' => $in['mat'] ?? null,
             'quantity' => (int) ($in['quantity'] ?? 1),
             'product_id' => $this->productId((string) ($in['product'] ?? '')),
         ]);

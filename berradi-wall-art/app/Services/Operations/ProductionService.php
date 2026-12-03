@@ -61,6 +61,9 @@ final class ProductionService
         $n = 0;
         $db->transaction(function (Database $db) use ($orderId, $userId, $deadline, &$n): void {
             foreach ($db->fetchAll('SELECT * FROM order_items WHERE order_id = ? ORDER BY id', [$orderId]) as $item) {
+                if ($item['product_type'] === 'service') {
+                    continue; // gift wrap: prepared at packing, no production job
+                }
                 $stages = self::stagesFor($item);
                 $customs = (int) $db->value('SELECT COUNT(*) FROM order_customizations WHERE order_item_id = ?', [(int) $item['id']]);
                 $approved = ($customs > 0 || !empty($item['custom_design_id']))

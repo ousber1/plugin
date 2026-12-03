@@ -23,7 +23,7 @@ $frameTypes = [];
 foreach (['wood', 'aluminium', 'floating', 'box', 'canvas_stretcher'] as $t) {
     $frameTypes[$t] = __('admin.ft_' . $t);
 }
-$groups = ['size' => __('admin.og_size'), 'border' => __('admin.og_border'), 'panel_layout' => __('admin.og_panel_layout'), 'finish' => __('admin.og_finish')];
+$groups = ['size' => __('admin.og_size'), 'border' => __('admin.og_border'), 'panel_layout' => __('admin.og_panel_layout'), 'finish' => __('admin.og_finish'), 'mat' => __('admin.og_mat')];
 $priceTypes = ['fixed' => __('admin.pt_fixed'), 'percent' => __('admin.pt_percent'), 'per_m2' => __('admin.pt_per_m2')];
 $byGroup = [];
 foreach ($options as $o) {

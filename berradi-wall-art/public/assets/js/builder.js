@@ -36,6 +36,7 @@
         orientation: (d.width || 40) > (d.height || 60) ? 'landscape' : ((d.width === d.height) ? 'square' : 'portrait'),
         border: d.border || null,
         finish: d.finish || null,
+        mat: d.mat || null,
         qty: 1,
         activePanel: 0,
         quote: null,
@@ -107,7 +108,8 @@
             b.querySelector('small').textContent = mm.description || '';
             b.addEventListener('click', () => {
                 state.materialId = mm.id;
-                if (!mm.supportsFrame) state.frameId = null;
+                if (!mm.supportsFrame) { state.frameId = null; state.mat = null; }
+                if (mm.type === 'canvas') state.mat = null;
                 if (mm.type === 'canvas' && !state.border && cfg.borders.length) state.border = cfg.borders[0].code;
                 if (mm.type !== 'canvas') state.border = null;
                 clampSize();
@@ -132,7 +134,7 @@
         fb.classList.toggle('d-none', !m.supportsFrame || cfg.frames.length === 0);
         const frames = $('[data-frames]');
         frames.innerHTML = '';
-        const none = chip(t('no_frame'), state.frameId === null, () => { state.frameId = null; changed(); }, 'swatch');
+        const none = chip(t('no_frame'), state.frameId === null, () => { state.frameId = null; state.mat = null; changed(); }, 'swatch');
         none.insertAdjacentHTML('afterbegin', '<span class="dot none"></span>');
         frames.appendChild(none);
         cfg.frames.forEach(f => {
@@ -143,6 +145,28 @@
             b.prepend(dot);
             frames.appendChild(b);
         });
+
+        // v2.2 passe-partout (inside a frame, paper prints only)
+        const mb = $('[data-mat-block]');
+        if (mb) {
+            const matsList = cfg.mats || [];
+            const showMat = state.frameId !== null && m.type !== 'canvas' && matsList.length > 0;
+            mb.classList.toggle('d-none', !showMat);
+            if (!showMat) state.mat = null;
+            const box = $('[data-mats]');
+            box.innerHTML = '';
+            const noMat = chip(t('no_mat'), state.mat === null, () => { state.mat = null; changed(); }, 'swatch');
+            noMat.insertAdjacentHTML('afterbegin', '<span class="dot none"></span>');
+            box.appendChild(noMat);
+            matsList.forEach(x => {
+                const b = chip(x.name, x.code === state.mat, () => { state.mat = x.code; changed(); }, 'swatch');
+                const dot = document.createElement('span');
+                dot.className = 'dot';
+                dot.style.background = x.color;
+                b.prepend(dot);
+                box.appendChild(b);
+            });
+        }
 
         // dimensions summary
         const o = overall();
@@ -612,6 +636,18 @@
                 ctx.textBaseline = 'middle';
                 ctx.fillText('+', px + pw / 2, py + ph / 2);
             }
+            const matSel = f && state.mat ? (cfg.mats || []).find(x => x.code === state.mat) : null;
+            if (matSel) { // passe-partout: white band inside the frame, bevelled window
+                const band = Math.min(pw, ph) * 0.3 < matSel.cm * scale ? Math.min(pw, ph) * 0.3 : matSel.cm * scale;
+                ctx.fillStyle = matSel.color;
+                ctx.fillRect(px, py, pw, band);
+                ctx.fillRect(px, py + ph - band, pw, band);
+                ctx.fillRect(px, py, band, ph);
+                ctx.fillRect(px + pw - band, py, band, ph);
+                ctx.strokeStyle = 'rgba(0,0,0,.18)';
+                ctx.lineWidth = Math.max(1, scale * 0.15);
+                ctx.strokeRect(px + band, py + band, pw - 2 * band, ph - 2 * band);
+            }
             if (f) { // inner bevel line
                 ctx.strokeStyle = 'rgba(255,255,255,.25)';
                 ctx.lineWidth = 1;
@@ -663,6 +699,7 @@
             panel_height_cm: state.h,
             border: material().type === 'canvas' ? state.border : null,
             finish: state.finish,
+            mat: state.frameId !== null && material().type !== 'canvas' ? state.mat : null,
             quantity: state.qty,
         };
     }

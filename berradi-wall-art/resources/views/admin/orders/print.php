@@ -46,6 +46,7 @@ use App\Services\Sales\OrderStatus;
         <?php endforeach; ?>
         </tbody>
     </table>
+    <?php if (!empty($o['is_gift'])): ?><div class="box" style="margin-bottom:12px;border-color:#8c7246"><strong>🎁 <?= e(__('gift.admin_title')) ?></strong><?= (int) $o['gift_wrap'] === 1 ? ' · ' . e(__('gift.wrap')) : '' ?><?= (int) $o['gift_hide_prices'] === 1 ? ' · ' . e(__('gift.no_prices')) : '' ?><?= $o['requested_delivery_date'] ? ' · ' . e(__('gift.deliver_on', ['date' => format_date((string) $o['requested_delivery_date'])])) : '' ?><?= $o['gift_message'] ? '<br><em>« ' . e((string) $o['gift_message']) . ' »</em>' : '' ?></div><?php endif; ?>
     <?php if ($o['customer_notes']): ?><div class="box"><strong><?= e(__('orders.customer_note')) ?></strong><br><?= nl2br(e($o['customer_notes'])) ?></div><?php endif; ?>
     <?php if ($o['internal_notes']): ?><div class="box" style="margin-top:12px"><strong><?= e(__('admin.internal_notes')) ?></strong><br><?= nl2br(e($o['internal_notes'])) ?></div><?php endif; ?>
     <p class="muted" style="margin-top:24px"><span class="check"></span><?= e(__('orders.qc_ok')) ?> &nbsp; <span class="check"></span><?= e(__('orders.packed')) ?></p>

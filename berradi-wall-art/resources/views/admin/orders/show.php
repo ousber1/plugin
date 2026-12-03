@@ -24,9 +24,23 @@ $cod = $method !== null && $method['code'] === 'cod';
     </div>
     <div class="page-actions">
         <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.orders.print', ['id' => $o['id']])) ?>" target="_blank" rel="noopener"><i class="bi bi-printer me-1"></i><?= e(__('orders.work_order')) ?></a>
+        <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.orders.gift_slip', ['id' => $o['id']])) ?>" target="_blank" rel="noopener"><i class="bi bi-<?= !empty($o['is_gift']) ? 'gift' : 'file-earmark-text' ?> me-1"></i><?= e(__(!empty($o['is_gift']) ? 'gift.slip_gift' : 'gift.slip')) ?></a>
         <?php if ($o['customer_phone']): ?><a class="btn btn-sm btn-outline-bwa" href="<?= e(whatsapp_link((string) $o['customer_phone'], __('orders.wa_message', ['number' => $o['order_number']]))) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a><?php endif; ?>
     </div>
 </div>
+<?php if (!empty($o['is_gift'])): ?>
+    <div class="gift-alert mb-4">
+        <i class="bi bi-gift"></i>
+        <div>
+            <strong><?= e(__('gift.admin_title')) ?></strong>
+            <?php if ((int) $o['gift_wrap'] === 1): ?><span class="badge-status is-success ms-1"><?= e(__('gift.wrap')) ?></span><?php endif; ?>
+            <?php if ((int) $o['gift_hide_prices'] === 1): ?><span class="badge-status ms-1"><?= e(__('gift.no_prices')) ?></span><?php endif; ?>
+            <?php if ($o['requested_delivery_date']): ?><span class="badge-status is-danger ms-1"><i class="bi bi-calendar-heart me-1"></i><?= e(__('gift.deliver_on', ['date' => format_date((string) $o['requested_delivery_date'])])) ?></span><?php endif; ?>
+            <?php if ($o['recipient_name']): ?><div class="small mt-1"><?= e(__('gift.recipient_name')) ?> : <strong><?= e((string) $o['recipient_name']) ?></strong><?= $o['recipient_phone'] ? ' · <span dir="ltr">' . e((string) $o['recipient_phone']) . '</span>' : '' ?></div><?php endif; ?>
+            <?php if ($o['gift_message']): ?><blockquote class="gift-quote mb-0 mt-2" dir="auto">« <?= nl2br(e((string) $o['gift_message'])) ?> »</blockquote><?php endif; ?>
+        </div>
+    </div>
+<?php endif; ?>
 
 <?php if ($artPending > 0 && !in_array($o['status'], [OrderStatus::CANCELLED, OrderStatus::RETURNED], true)): ?>
     <div class="alert alert-warning d-flex align-items-center gap-2"><i class="bi bi-palette"></i><span><?= e(__('orders.artwork_banner', ['n' => $artPending])) ?></span></div>

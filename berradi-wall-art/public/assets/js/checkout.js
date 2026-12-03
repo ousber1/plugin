@@ -64,6 +64,20 @@
                 });
             });
 
+            // v2.2 gift wrap: saved on the cart, totals refreshed
+            const wrap = checkout.querySelector('[data-gift-wrap]');
+            if (wrap && typeof window.bwaFetch === 'function') {
+                wrap.addEventListener('change', function () {
+                    const cityField = checkout.querySelector('[data-city]');
+                    window.bwaFetch(wrap.getAttribute('data-url'), { method: 'POST', body: { on: wrap.checked ? 1 : 0, city: cityField ? cityField.value : '' } })
+                        .then(function (d) { const box = document.querySelector('[data-totals]'); if (box && d.html) box.innerHTML = d.html; })
+                        .catch(function () { /* totals are recalculated on the server when the order is placed */ });
+                });
+                // the gift switch turned off: no gift wrap
+                const giftSwitch = checkout.querySelector('#is_gift');
+                if (giftSwitch) giftSwitch.addEventListener('change', function () { if (!giftSwitch.checked && wrap.checked) { wrap.checked = false; wrap.dispatchEvent(new Event('change')); } });
+            }
+
             // optional account creation fields
             checkout.querySelectorAll('[data-toggle-target]').forEach(function (cb) {
                 const target = document.querySelector(cb.getAttribute('data-toggle-target'));

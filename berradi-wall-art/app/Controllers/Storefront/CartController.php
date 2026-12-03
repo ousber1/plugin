@@ -141,4 +141,21 @@ final class CartController extends Controller
                 ? __('cart.free_from', ['amount' => money($t['shipping']['threshold'])]) : '',
         ]);
     }
+
+    /** Gift wrap on / off (checkout); returns the updated totals. */
+    public function giftWrap(): Response
+    {
+        $cart = CartService::current(false);
+        if ($cart === null) {
+            return $this->json(['ok' => false], 404);
+        }
+        \App\Core\Database::instance()->update('carts', ['gift_wrap' => $this->request->bool('on') && (bool) setting('gift_wrap_enabled', false) ? 1 : 0], ['id' => (int) $cart['id']]);
+        $cart = CartService::current(false);
+        $city = mb_substr($this->request->str('city'), 0, 100);
+        $t = CheckoutCalculator::totals($cart, CartService::lines($cart), $city !== '' ? $city : null);
+        if ($this->request->isAjax()) {
+            return $this->json(['ok' => true, 'html' => \App\Core\View::make('storefront/partials/totals', ['totals' => $t])]);
+        }
+        return $this->back();
+    }
 }

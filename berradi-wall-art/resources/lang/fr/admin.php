@@ -412,7 +412,7 @@ return [
     'nav_promotions' => 'Promotions',
     'nav_gift_cards' => 'Cartes cadeaux',
     'nav_carts' => 'Paniers abandonnés',
-    'nav_loyalty' => 'Fidélité & parrainage',
+    'nav_loyalty' => 'Fidélité, parrainage & cadeaux',
     'bulk_collection' => 'Changer la collection',
     'bulk_price' => 'Modifier les prix',
     'bulk_promo' => 'Mettre en promo (−X %)',
@@ -426,4 +426,5 @@ return [
     'no_collection' => 'Sans collection',
     'nav_blog' => 'Blog',
     'brand_rename_help' => 'Utilisé partout : en-tête et pied du site, e-mails (expéditeur et contenu), factures et devis, titres Google, messages WhatsApp. En le changeant, l’ancien nom écrit dans vos textes enregistrés est aussi remplacé.',
+    'og_mat' => 'Passe-partout (cadres, papier)',
 ];

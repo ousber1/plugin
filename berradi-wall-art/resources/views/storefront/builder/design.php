@@ -33,6 +33,7 @@ $qualityClass = ['ok' => 'is-success', 'warning' => '', 'low' => 'is-danger'][$d
                     <tr><th><?= e(__('builder.support')) ?></th><td><?= e($c['material']['name'] ?? '') ?></td></tr>
                     <tr><th><?= e(__('builder.frame')) ?></th><td><?= e($c['frame']['name'] ?? __('builder.no_frame')) ?></td></tr>
                     <?php if (!empty($c['border'])): ?><tr><th><?= e(__('builder.border')) ?></th><td><?= e($c['border']['name']) ?></td></tr><?php endif; ?>
+                    <?php if (!empty($c['mat'])): ?><tr><th><?= e(__('builder.mat')) ?></th><td><?= e((string) $c['mat']['name']) ?></td></tr><?php endif; ?>
                     <?php if (!empty($c['finish'])): ?><tr><th><?= e(__('builder.finish')) ?></th><td><?= e($c['finish']['name']) ?></td></tr><?php endif; ?>
                     <tr><th><?= e(__('builder.quality')) ?></th><td><span class="badge-status <?= $qualityClass ?>"><?= e(__('builder.quality_' . $design['quality_status'])) ?></span> <small class="text-muted-bwa"><?= (int) ($c['min_dpi'] ?? 0) ?> dpi</small></td></tr>
                     <tr><th><?= e(__('builder.photos')) ?></th><td><?= count($design['images']) ?></td></tr>

@@ -243,6 +243,13 @@ final class OrderController extends Controller
         return $this->view('admin/orders/print', ['o' => $o, 'items' => OrderService::items((int) $o['id']), 'shipments' => ShipmentService::forOrder((int) $o['id'])]);
     }
 
+    /** Delivery slip (prices hidden for a gift when asked) and the printed gift message card. */
+    public function giftSlip(string $id): Response
+    {
+        $o = $this->find($id);
+        return $this->view('admin/orders/gift_slip', ['o' => $o, 'items' => array_values(array_filter(OrderService::items((int) $o['id']), fn ($i) => $i['product_type'] !== 'service'))]);
+    }
+
     // ------------------------------------------------------------------ manual orders
 
     public function create(): Response

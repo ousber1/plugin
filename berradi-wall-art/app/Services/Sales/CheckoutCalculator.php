@@ -91,9 +91,12 @@ final class CheckoutCalculator
         }
         $discount = Money::sub($subtotal, Money::fromCents(max(0, $left)));
         $afterDiscount = Money::sub($subtotal, $discount);
+        // v2.2 gift wrap (an extra line of the order, taxed like the goods)
+        $wrap = !empty($cart['gift_wrap']) && (bool) setting('gift_wrap_enabled', false) && $available !== []
+            ? Money::normalize((string) setting('gift_wrap_price', '0')) : '0.00';
         $shipping = $city !== null && trim($city) !== '' ? ShippingService::quote($city, $afterDiscount, $freeShip) : null;
         $shippingTotal = $shipping['price'] ?? '0.00';
-        $base = Money::add($afterDiscount, $shippingTotal);
+        $base = Money::add($afterDiscount, $wrap, $shippingTotal);
 
         $taxEnabled = (bool) setting('tax_enabled', true);
         $rate = $taxEnabled ? (string) setting('tax_default_rate', '20') : '0';
@@ -115,6 +118,7 @@ final class CheckoutCalculator
             'subtotal' => $subtotal,
             'discount' => $discount,
             'discounts' => $discounts,
+            'gift_wrap' => $wrap,
             'promotion' => $promo['promotion'],
             'shipping_promotion' => $promo['shipping_promotion'],
             'points_used' => $pointsUsed,

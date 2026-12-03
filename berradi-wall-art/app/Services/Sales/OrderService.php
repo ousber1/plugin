@@ -136,7 +136,15 @@ final class OrderService
                 'estimated_delivery_max' => $shipping['date_max'] ?? null,
                 'coupon_id' => $totals['coupon']['id'] ?? null,
                 'coupon_code' => $totals['coupon']['code'] ?? null,
-                'subtotal' => $totals['subtotal'],
+                'subtotal' => Money::add($totals['subtotal'], (string) ($totals['gift_wrap'] ?? '0.00')),
+                // v2.2 gift options
+                'is_gift' => !empty($d['is_gift']) ? 1 : 0,
+                'gift_wrap' => Money::toCents((string) ($totals['gift_wrap'] ?? '0')) > 0 ? 1 : 0,
+                'gift_message' => !empty($d['gift_message']) ? mb_substr(trim((string) $d['gift_message']), 0, 400) : null,
+                'gift_hide_prices' => !empty($d['gift_hide_prices']) ? 1 : 0,
+                'recipient_name' => !empty($d['recipient_name']) ? mb_substr(trim((string) $d['recipient_name']), 0, 150) : null,
+                'recipient_phone' => !empty($d['recipient_phone']) ? mb_substr(trim((string) $d['recipient_phone']), 0, 30) : null,
+                'requested_delivery_date' => $d['requested_delivery_date'] ?? null,
                 'discount_total' => $totals['discount'],
                 'discount_details' => $totals['discounts'] !== [] ? json_encode($totals['discounts'], JSON_UNESCAPED_UNICODE) : null,
                 'points_used' => (int) $totals['points_used'],
@@ -168,7 +176,7 @@ final class OrderService
                         'sku' => 'CUSTOM-' . strtoupper(substr((string) $l['design_uuid'], 0, 8)),
                         'title' => mb_substr((string) $l['title'], 0, 191), 'product_type' => $type,
                         'width_cm' => $q['overall_width_cm'], 'height_cm' => $q['overall_height_cm'],
-                        'material_name' => $q['material']['name'], 'frame_name' => $q['frame']['name'] ?? null, 'panels' => (int) $q['panels'],
+                        'material_name' => $q['material']['name'], 'frame_name' => isset($q['frame']['name']) ? mb_substr($q['frame']['name'] . (!empty($q['mat']['name']) ? ' + ' . $q['mat']['name'] : ''), 0, 120) : null, 'panels' => (int) $q['panels'],
                         'quantity' => (int) $l['quantity'], 'unit_price' => $l['unit_price'], 'unit_cost' => $l['unit_cost'],
                         'tax_rate' => $totals['tax_rate'], 'line_total' => $l['line_total'],
                         'options' => json_encode($c + ['quote_breakdown' => $q['breakdown']], JSON_UNESCAPED_UNICODE),
@@ -200,6 +208,12 @@ final class OrderService
                 }
             }
 
+            if (Money::toCents((string) ($totals['gift_wrap'] ?? '0')) > 0) {
+                $db->insert('order_items', [
+                    'order_id' => $orderId, 'sku' => 'GIFT-WRAP', 'title' => mb_substr(__('gift.wrap_line'), 0, 191), 'product_type' => 'service',
+                    'quantity' => 1, 'unit_price' => $totals['gift_wrap'], 'tax_rate' => $totals['tax_rate'], 'line_total' => $totals['gift_wrap'],
+                ]);
+            }
             $couponPart = '0.00';
             foreach ($totals['discounts'] as $dl) {
                 if ($dl['kind'] === 'coupon') {

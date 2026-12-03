@@ -111,4 +111,8 @@ return [
     'err_image_access' => 'Photo introuvable ou expirée : veuillez la téléverser à nouveau.',
     'err_crop' => 'Cadrage invalide : recadrez la photo.',
     'err_dpi' => 'Résolution insuffisante (:dpi dpi, minimum :min) : choisissez un format plus petit ou une autre photo.',
+    'mat' => 'Passe-partout',
+    'no_mat' => 'Sans passe-partout',
+    'mat_help' => 'Une marge élégante autour de l’image, à l’intérieur du cadre (incluse dans le format choisi).',
+    'err_mat' => 'Le passe-partout se choisit avec un cadre, sur papier (pas sur toile).',
 ];

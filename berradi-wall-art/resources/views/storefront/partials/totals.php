@@ -17,6 +17,7 @@ $ship = $totals['shipping'];
     <?php elseif (\App\Helpers\Money::toCents($totals['discount']) > 0): ?>
         <div class="is-discount"><dt><?= e(__('cart.discount')) ?><?= $totals['coupon'] ? ' (' . e($totals['coupon']['code']) . ')' : '' ?></dt><dd>−<?= e(money($totals['discount'])) ?></dd></div>
     <?php endif; ?>
+    <?php if (\App\Helpers\Money::toCents((string) ($totals['gift_wrap'] ?? '0')) > 0): ?><div><dt><i class="bi bi-gift me-1"></i><?= e(__('gift.wrap_line')) ?></dt><dd><?= e(money((string) $totals['gift_wrap'])) ?></dd></div><?php endif; ?>
     <div><dt><?= e(__('cart.shipping')) ?></dt><dd data-total-shipping><?= $ship === null ? '<span class="text-muted-bwa small">' . e(__('cart.shipping_choose_city')) . '</span>' : ($ship['free'] ? e(__('cart.free')) : e(money($totals['shipping_total']))) ?></dd></div>
     <?php if (\App\Helpers\Money::toCents($totals['tax_total']) > 0): ?>
         <div class="is-tax"><dt><?= e($totals['tax_included'] ? __('cart.tax_included', ['label' => (string) setting('tax_label', 'TVA'), 'rate' => rtrim(rtrim($totals['tax_rate'], '0'), '.')]) : __('cart.tax_added', ['label' => (string) setting('tax_label', 'TVA'), 'rate' => rtrim(rtrim($totals['tax_rate'], '0'), '.')])) ?></dt><dd data-total-tax><?= e(money($totals['tax_total'])) ?></dd></div>
