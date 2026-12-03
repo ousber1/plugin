@@ -2592,6 +2592,100 @@ $t->test('trade name: every text follows Nom commercial; renaming replaces the o
     $S::flush();
 });
 
+$t->section('v2.2 gifts, wall art, workshop');
+$t->test('gift options: wrap in the totals and as an order line (invoice), gift fields stored, no production job for the wrap', function (TestRunner $t) use ($db, $plain, $place): void {
+    $S = \App\Services\SettingsService::class;
+    $S::set('gift_wrap_enabled', '1', 'gifts', 'bool');
+    $S::set('gift_wrap_price', '25.00', 'gifts', 'string');
+    \App\Services\Auth::logoutCustomer();
+    $C = \App\Services\Sales\CartService::class;
+    $C::setToken(str_repeat('6', 64));
+    [$prod, $var] = $plain();
+    $C::addProduct($prod, $var, 1);
+    $cart = $C::current(false);
+    $before = \App\Services\Sales\CheckoutCalculator::totals($cart, $C::lines($cart), 'Rabat');
+    $db->update('carts', ['gift_wrap' => 1], ['id' => (int) $cart['id']]);
+    $cart = $C::current(false);
+    $after = \App\Services\Sales\CheckoutCalculator::totals($cart, $C::lines($cart), 'Rabat');
+    $t->equals('25.00', $after['gift_wrap']);
+    $t->equals(\App\Helpers\Money::add($before['grand_total'], '25.00'), $after['grand_total'], 'wrap added to the total');
+    $r = $place(['email' => 'cadeau@client.ma', 'is_gift' => true, 'gift_message' => "Joyeux anniversaire\nMaman", 'gift_hide_prices' => true,
+        'recipient_name' => 'Fatima Z.', 'recipient_phone' => '0612345678', 'requested_delivery_date' => date('Y-m-d', strtotime('+10 days'))]);
+    $o = $db->fetch('SELECT * FROM orders WHERE id = ?', [(int) $r['order']['id']]);
+    $t->equals(1, (int) $o['is_gift']);
+    $t->equals(1, (int) $o['gift_wrap']);
+    $t->equals("Joyeux anniversaire\nMaman", (string) $o['gift_message']);
+    $t->equals('Fatima Z.', (string) $o['recipient_name']);
+    $t->equals(1, (int) $db->value("SELECT COUNT(*) FROM order_items WHERE order_id = ? AND sku = 'GIFT-WRAP' AND line_total = '25.00'", [(int) $o['id']]), 'wrap is an order line');
+    $items = (string) $db->value('SELECT SUM(line_total) FROM order_items WHERE order_id = ?', [(int) $o['id']]);
+    $t->equals(\App\Helpers\Money::normalize($items), (string) $o['subtotal'], 'subtotal = sum of the lines (invoice consistent)');
+    \App\Services\Operations\ProductionService::createJobsForOrder((int) $o['id'], null);
+    $t->equals(0, (int) $db->value("SELECT COUNT(*) FROM production_jobs j JOIN order_items oi ON oi.id = j.order_item_id WHERE oi.sku = 'GIFT-WRAP'"), 'no production job for the wrap');
+    $html = \App\Core\View::make('admin/orders/gift_slip', ['o' => $o, 'items' => array_values(array_filter(\App\Services\Sales\OrderService::items((int) $o['id']), fn ($i) => $i['product_type'] !== 'service'))]);
+    $t->contains('Joyeux anniversaire', $html, 'message card');
+    $t->assert(!str_contains($html, ' DH'), 'no price on the gift slip');
+    $S::set('gift_wrap_enabled', '0', 'gifts', 'bool');
+    $cart2 = ['gift_wrap' => 1] + (array) $C::current(true);
+    $t->equals('0.00', \App\Services\Sales\CheckoutCalculator::totals($cart2, [], null)['gift_wrap'], 'turned off: never charged');
+});
+$t->test('gift designer: settings cleaned (limits, palette), stored on the photo of the order; print file at 300 DPI with bleed', function (TestRunner $t) use ($db, $jpeg, $upload): void {
+    $P = \App\Services\Catalog\Personalization::class;
+    $t->equals(null, $P::design(null));
+    $t->equals(null, $P::design('{"zoom":1,"x":0,"y":0,"rot":0}'), 'nothing changed: nothing stored');
+    $d = $P::design('{"zoom":9,"x":-5,"y":0.25,"rot":45,"color":"#ff00ff","size":"xl","pos":"top"}');
+    $t->equals(4.0, $d['zoom'], 'zoom limited');
+    $t->equals(-1.0, $d['x']);
+    $t->equals(0, $d['rot'], 'only quarter turns');
+    $t->equals(null, $d['color'], 'colours from the palette only');
+    $t->equals('m', $d['size']);
+    $t->equals('top', $d['pos']);
+    // a photo customisation with a designer setting -> print-ready file
+    $img = $upload($jpeg(1600, 1200), 'mug.jpg');
+    $imgId = (int) $db->value('SELECT id FROM uploaded_images WHERE uuid = ?', [$img['uuid']]);
+    $oi = (int) $db->value('SELECT id FROM order_items ORDER BY id DESC LIMIT 1');
+    $db->update('order_items', ['width_cm' => '20.0', 'height_cm' => '8.5'], ['id' => $oi]);
+    $cid = $db->insert('order_customizations', ['order_item_id' => $oi, 'uploaded_image_id' => $imgId, 'panel_index' => 0, 'field_key' => 'nofield', 'approval_status' => 'pending',
+        'design' => json_encode(['zoom' => 1.5, 'x' => 0.2, 'y' => 0, 'rot' => 90, 'color' => null, 'size' => 'm', 'pos' => 'bottom'])]);
+    $f = \App\Services\Operations\PrintFile::forCustomization($cid);
+    $t->assert(is_file($f['path']), 'file written');
+    $t->assert(str_starts_with($f['path'], storage_path('print_files/auto/')), 'private folder');
+    $t->equals(300, $f['dpi']);
+    $t->equals(3, $f['bleed_mm']);
+    $t->equals((int) round((200 + 6) / 25.4 * 300), $f['width_px'], '20 cm + 2 × 3 mm bleed at 300 DPI');
+    $t->equals((int) round((85 + 6) / 25.4 * 300), $f['height_px']);
+    [$w, $h] = getimagesize($f['path']);
+    $t->equals([$f['width_px'], $f['height_px']], [$w, $h]);
+    $t->equals($f['path'], \App\Services\Operations\PrintFile::forCustomization($cid)['path'], 'same settings: same file');
+    @unlink($f['path']);
+    $db->delete('order_customizations', ['id' => $cid]);
+});
+$t->test('wall art: passe-partout priced only with a frame on paper; gallery wall picks the closest size and adds valid artworks only', function (TestRunner $t) use ($db, $mat, $frameId): void {
+    \App\Services\Builder\BuilderOptions::flush();
+    $base = ['material_id' => $mat('poster'), 'frame_id' => $frameId('black'), 'layout' => 'single', 'panel_width_cm' => 40, 'panel_height_cm' => 60, 'quantity' => 1];
+    $q = \App\Services\Builder\PricingService::quote($base + ['mat' => 'white_5']);
+    $t->equals(true, $q['ok']);
+    $t->assert(in_array('mat', array_column($q['breakdown'] ?? $q['lines'] ?? [], 'key'), true) || \App\Helpers\Money::compare($q['unit_price'], \App\Services\Builder\PricingService::quote($base)['unit_price']) > 0, 'passe-partout adds to the price');
+    $t->equals(false, \App\Services\Builder\PricingService::quote(['frame_id' => null] + $base + ['mat' => 'white_5'])['ok'], 'not without a frame');
+    $t->equals(false, \App\Services\Builder\PricingService::quote(['material_id' => $mat('canvas')] + $base + ['mat' => 'white_5'])['ok'], 'not on canvas');
+    $t->assert((int) $db->value("SELECT COUNT(*) FROM frames WHERE code IN ('silver','floating_white','floating_oak')") === 3, 'new frames');
+    $G = \App\Services\Catalog\GalleryWall::class;
+    $vs = [['id' => 1, 'w' => 30.0, 'h' => 40.0], ['id' => 2, 'w' => 60.0, 'h' => 90.0], ['id' => 3, 'w' => 90.0, 'h' => 60.0]];
+    $t->equals(2, $G::bestVariant($vs, 70, 100)['id'], 'closest portrait size');
+    $t->equals(3, $G::bestVariant($vs, 100, 70)['id'], 'landscape spot: landscape size');
+    foreach ($G::LAYOUTS as $k => $spots) {
+        foreach ($spots as [$x, $y, $w, $h]) {
+            $t->assert($x >= 0 && $y >= 0 && $x + $w <= $G::WALL[0] && $y + $h <= $G::WALL[1], $k . ' fits the wall');
+        }
+    }
+    $arts = $G::artworks();
+    $t->assert($arts !== [], 'wall art available');
+    \App\Services\Sales\CartService::setToken(str_repeat('7', 64));
+    $a = $arts[0];
+    $r = $G::addToCart([['product_id' => $a['id'], 'variant_id' => $a['variants'][0]['id']], ['product_id' => $a['id'], 'variant_id' => 999999]]);
+    $t->equals(1, $r['added'], 'valid artwork added');
+    $t->equals(1, count($r['errors']), 'unknown size refused');
+});
+
 $demo->remove();
 
 exit($t->finish());

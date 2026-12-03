@@ -281,6 +281,19 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.2: gifts, wall art, workshop ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Gift wrap in totals and as an order line (invoice), off = never charged; gift fields stored; delivery date too early refused | ✅ | integration + HTTP |
+| Gift slip with message card, prices hidden on request; gift block on the order and work order | ✅ | integration + HTTP + Playwright |
+| Gift designer: limits and palette enforced, saved on the order photo, live preview with drag / zoom / rotate | ✅ | integration + Playwright |
+| Print file: original photo, customer framing, print size + bleed at 300 DPI, private, same settings = same file | ✅ | integration + HTTP |
+| Passe-partout only with a frame on paper, priced; 3 new frames | ✅ | integration + HTTP |
+| Gallery wall: compositions fit the wall, closest size, only valid artworks added | ✅ | integration + HTTP + Playwright |
+| Batch view; no production job for the gift wrap | ✅ | integration + HTTP |
+| Migration 000018 up / down / up; update from 2.1.0 | ✅ | upgrade test |
+
 ## v2.0: marketing, loyalty, admin productivity, blog ✅
 
 | Item | Status | Verified by |

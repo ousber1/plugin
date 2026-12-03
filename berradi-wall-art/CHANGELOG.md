@@ -4,6 +4,35 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.2.0] — 2026-12-03
+
+### Added — personalised gifts
+- **Gift designer** on the live preview: the customer zooms, moves (drag on the preview) and rotates their photo, and
+  chooses the colour, size and position of the text. The settings are saved with the order and shown to the workshop.
+- **Gift options at checkout** ("C'est un cadeau"): gift wrap (price set by you, added as an order line so it is on
+  the invoice), printed message card, prices hidden in the parcel, recipient name and phone, requested delivery
+  date (from the earliest possible day). Shown on the order, the work order and a printable **delivery slip + message
+  card** (Commandes → Bon de livraison & carte). Settings in Marketing → Fidélité, parrainage & cadeaux.
+
+### Added — wall art
+- **Passe-partout** (white, ivory, black, wide) for framed posters and photo prints in the photo builder, drawn in the
+  preview and priced; manageable in Produits → Options.
+- **Three more frames**: silver, white floating frame, oak floating frame.
+- **Compare the finishes** panel on wall art pages (canvas, poster, framed, photo paper).
+- **Gallery wall composer** (`/gallery-wall`, "Composer mon mur"): 5 compositions (2 to 7 frames), an artwork per
+  frame (closest size chosen automatically), wall preview, indicative total, everything added to the cart at once.
+
+### Added — workshop
+- **Print-ready files**: from the customer's original photo, framed as they chose, at the print size of the field,
+  300 DPI with bleed (3 mm by default), downloadable from the customer visual and from the batch view.
+- **Work order** shows the customer photos and the designer settings for each item.
+- **To produce (by batch)** (Production → À produire): open jobs grouped by material / frame, by gift or by laser
+  piece, with the requested delivery dates first; printable checklist.
+
+### Database
+- Migration `000018_gifts_wall_workshop`: gift columns on orders and carts, `mat` option group, `design` on
+  customisations. Seeder `12_gifts_wall`: frames, passe-partout options, gift settings.
+
 ## [2.1.0] — 2026-12-03
 
 ### Changed — product view

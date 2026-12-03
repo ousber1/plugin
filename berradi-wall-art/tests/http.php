@@ -427,7 +427,7 @@ $t->test('builder page renders with JSON config (FR & AR)', function (TestRunner
     $t->contains('bwa_owner=', $guest->headers['set-cookie'] ?? '', 'ownership cookie');
     preg_match('#<script type="application/json" id="builder-config">(.*?)</script>#s', $guest->body, $m);
     $cfg = json_decode($m[1] ?? '', true);
-    $t->assert(is_array($cfg) && count($cfg['materials']) === 5 && count($cfg['frames']) === 6, 'materials & frames');
+    $t->assert(is_array($cfg) && count($cfg['materials']) === 5 && count($cfg['frames']) === 9 && count($cfg['mats']) === 4, 'materials, frames (6 + 3 in v2.2) and passe-partout');
     $t->assert(count($cfg['layouts']) === 5 && isset($cfg['i18n']['save']), 'layouts + i18n');
     $a = new Browser($base);
     $a->get('/lang/ar');
@@ -2942,6 +2942,67 @@ $t->test('2.1: square product photos with second photo on hover, animations; opt
         $g->get('/shop?q=' . rawurlencode((string) $q6("SELECT title FROM products WHERE id = {$pid}")));
         $t->contains('art-piece art-hover', $g->body, 'second photo for the hover');
     }
+});
+
+$t->section('v2.2 gifts, wall art, workshop');
+$t->test('v2.2: gift checkout (wrap, card, no prices, recipient, date), gift slip; gallery wall; batch view; print file', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $o->post('/admin/marketing/loyalty', ['loyalty_dh_per_point' => '10', 'loyalty_point_value' => '0,10', 'loyalty_min_redeem' => '100', 'loyalty_max_percent' => '50',
+        'referral_discount_percent' => '10', 'referral_reward_points' => '200', 'birthday_discount_percent' => '15', 'birthday_valid_days' => '30', 'cart_reminder_hours' => '3',
+        'gift_wrap_enabled' => '1', 'gift_wrap_price' => '25', 'gift_message_enabled' => '1', 'gift_delivery_date_enabled' => '1', 'gallery_wall_enabled' => '1'], '/admin/marketing/loyalty');
+    $t->equals('25.00', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'gift_wrap_price'"), 'gift options saved');
+    $pdo5->exec("DELETE FROM login_attempts WHERE throttle_key LIKE 'throttle:%checkout%'"); // many orders were placed by the suite from this IP
+    $g = new Browser($base);
+    $prod = $pdo5->query("SELECT p.id, v.id AS vid FROM products p JOIN product_variants v ON v.product_id = p.id AND v.is_active = 1 WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.is_customizable = 0 AND p.min_qty <= 1 AND p.track_stock = 0 AND NOT EXISTS (SELECT 1 FROM product_personalization_fields f WHERE f.product_id = p.id) ORDER BY p.id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $g->post('/cart/add', ['product_id' => (string) $prod['id'], 'variant_id' => (string) $prod['vid'], 'quantity' => '1'], '/shop');
+    $g->get('/checkout');
+    $t->contains('name="is_gift"', $g->body);
+    $t->contains('data-gift-wrap', $g->body);
+    $g->request('POST', '/cart/gift-wrap', ['_token' => $g->token(), 'on' => '1', 'city' => 'Rabat'], [], ['Accept: application/json', 'X-Requested-With: XMLHttpRequest']);
+    $t->contains('Emballage cadeau', (string) (json_decode($g->body, true)['html'] ?? ''), 'totals refreshed with the wrap');
+    $common = ['full_name' => 'Karim Test', 'phone' => '0612121212', 'email' => 'gift.http@client.test', 'country' => 'MA', 'city' => 'Rabat', 'address' => '5 Rue des Fleurs', 'payment_method' => 'cod', 'accept_terms' => '1',
+        'is_gift' => '1', 'gift_wrap' => '1', 'gift_message' => 'Bonne fête Papa !', 'gift_hide_prices' => '1', 'recipient_name' => 'Papa', 'recipient_phone' => '0611111111'];
+    $g->post('/checkout', $common + ['requested_delivery_date' => date('Y-m-d')], '/checkout');
+    $g->follow();
+    $t->contains('Choisissez une date à partir du', $g->body, 'delivery date too early refused');
+    $g->post('/checkout', $common + ['requested_delivery_date' => date('Y-m-d', strtotime('+15 days'))], '/checkout');
+    $oid = (int) $q6("SELECT id FROM orders WHERE customer_email = 'gift.http@client.test' ORDER BY id DESC LIMIT 1");
+    $t->assert($oid > 0, 'order placed');
+    $t->equals('1', (string) $q6("SELECT CONCAT(is_gift, gift_wrap, gift_hide_prices) = '111' FROM orders WHERE id = {$oid}"));
+    $t->equals('Papa', (string) $q6("SELECT recipient_name FROM orders WHERE id = {$oid}"));
+    $o->get('/admin/orders/' . $oid);
+    $t->contains('Commande cadeau', $o->body);
+    $t->contains('Bonne fête Papa', $o->body);
+    $o->get('/admin/orders/' . $oid . '/gift-slip');
+    $t->equals(200, $o->status);
+    $t->contains('Pour Papa', $o->body, 'message card');
+    $t->contains('les prix ne sont pas indiqués', $o->body);
+    // gallery wall
+    $g->get('/gallery-wall');
+    $t->equals(200, $g->status);
+    $t->contains('data-gallery-data', $g->body);
+    preg_match('#<script type="application/json" data-gallery-data>(.*?)</script>#s', $g->body, $m);
+    $data = json_decode(html_entity_decode($m[1] ?? '{}'), true);
+    $a = $data['artworks'][0] ?? null;
+    $t->assert($a !== null, 'artworks listed');
+    $g->post('/gallery-wall', ['items' => [['product_id' => (string) $a['id'], 'variant_id' => (string) $a['variants'][0]['id']]]], '/gallery-wall');
+    $t->equals('/cart', $g->location());
+    // workshop
+    $o->get('/admin/production/batch');
+    $t->equals(200, $o->status);
+    $t->contains('À produire', $o->body);
+    $o->get('/admin/marketing/loyalty');
+    $t->contains('name="gift_wrap_price"', $o->body);
+    $cid = (int) $q6('SELECT oc.id FROM order_customizations oc JOIN uploaded_images u ON u.id = oc.uploaded_image_id WHERE u.status <> \'purged\' ORDER BY oc.id DESC LIMIT 1');
+    if ($cid > 0) {
+        $item = (int) $q6("SELECT order_item_id FROM order_customizations WHERE id = {$cid}");
+        $o->get('/admin/artwork/' . $item . '/auto-print/' . $cid);
+        $t->equals(200, $o->status, 'print file generated');
+        $t->contains('image/jpeg', (string) ($o->headers['content-type'] ?? ''));
+        $t->contains('dpi.jpg', (string) ($o->headers['content-disposition'] ?? ''));
+    }
+    // passe-partout offered in the builder settings
+    $g->get('/custom-wall-art');
+    $t->contains('data-mat-block', $g->body);
 });
 
 exit($t->finish());

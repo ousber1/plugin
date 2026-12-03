@@ -25,6 +25,7 @@ Money: `DECIMAL(12,2)` (unit costs `DECIMAL(12,4)`, quantities `DECIMAL(14,3)`, 
 | 000015 product_page_style (v1.7) | `products.page_layout` (product page style, NULL = theme) |
 | 000016 mockups_wishlist (v1.9) | `products.mockup` (live photo preview, NULL = automatic, `none` = off); `wishlist_items` (favourites: `customer_id` or the SHA-256 of the visitor cookie, one row per product) |
 | 000017 marketing_loyalty_blog (v2.0) | `promotions`, `gift_cards` + `gift_card_transactions` (a card used on an order is a payment), `loyalty_ledger` (signed points, balance = sum), `referrals`, `posts` + `post_products`; `customers.referral_code / birth_date / birthday_coupon_year`, `coupons.customer_id`, `carts.gift_card_id / use_points / referral_code / recovery_token` (hash), `orders.discount_details / points_used / gift_card_amount` |
+| 000018 gifts_wall_workshop (v2.2) | `orders.is_gift / gift_wrap / gift_message / gift_hide_prices / recipient_name / recipient_phone / requested_delivery_date`, `carts.gift_wrap`, option group `mat` (passe-partout), `order_customizations.design` (gift designer) |
 
 ## Order statuses (`orders.status`)
 `new`, `awaiting_confirmation`, `confirmed`, `awaiting_artwork_approval`, `approved_for_production`,

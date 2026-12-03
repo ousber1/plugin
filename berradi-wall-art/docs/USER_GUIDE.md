@@ -439,6 +439,20 @@ permettent aussi d'augmenter / baisser les prix d'un coup, de mettre en promo ou
 **Contenu → Blog** : écrivez des articles d'idées et de conseils (guides cadeaux, déco, atelier), liez des produits,
 publiez ou programmez. La page **Inspiration** montre automatiquement les photos des avis clients approuvés.
 
+## 12 decies. Cadeaux, murs de cadres et atelier (v2.2)
+
+* **Concepteur de cadeau** : sur l'aperçu en direct, le client zoome, déplace (glisser) et tourne sa photo, choisit la
+  couleur, la taille et la position du texte. Vous retrouvez ces réglages sur la commande et dans *Visuels clients*.
+* **Options cadeau** (*Marketing → Fidélité, parrainage & cadeaux*) : emballage (prix), carte message, date de
+  livraison souhaitée, créateur de mur de cadres. Sur une commande cadeau : bandeau « Commande cadeau » et bouton
+  **Bon de livraison & carte** (sans prix si le client l'a demandé, carte à découper).
+* **Passe-partout** : proposé dans le créateur de tableau photo avec un cadre sur papier ; prix et couleurs dans
+  *Produits → Options*.
+* **Composer mon mur** : page `/gallery-wall` (lien dans le pied de page) ; le client choisit une composition et une
+  œuvre par cadre, puis ajoute tout au panier.
+* **Atelier** : *Visuels clients → Fichier d'impression (300 DPI)* prépare un fichier prêt à imprimer (format du produit
+  + fond perdu). *Production → À produire (par lot)* regroupe les pièces par matière / cadre / produit, imprimable.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).
