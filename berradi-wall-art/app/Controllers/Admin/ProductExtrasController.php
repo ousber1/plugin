@@ -137,4 +137,65 @@ final class ProductExtrasController extends Controller
         $this->flash($warn !== null ? 'warning' : 'success', ($warn !== null ? $warn . ' ' : '') . __('admin.variants_generated', ['n' => $n]));
         return $this->toTab($p, 'variants');
     }
+
+    // ------------------------------------------------------------------ v2.0 CSV export / import
+
+    public function exportCsv(): Response
+    {
+        $kind = $this->request->str('kind') === 'variants' ? 'variants' : 'products';
+        $csv = \App\Services\Admin\ProductCsv::export($kind);
+        \App\Services\ActivityLogger::log('product.csv_export', null, null, $kind);
+        return new Response($csv, 200, ['Content-Type' => 'text/csv; charset=UTF-8',
+            'Content-Disposition' => 'attachment; filename="' . ($kind === 'variants' ? 'variantes' : 'produits') . '-' . date('Y-m-d') . '.csv"', 'Cache-Control' => 'private, no-store']);
+    }
+
+    public function importForm(): Response
+    {
+        return $this->view('admin/products/import', ['analysis' => null, 'token' => null]);
+    }
+
+    public function importAnalyse(): Response
+    {
+        $file = $this->request->file('csv');
+        if (!is_array($file) || (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK || (int) ($file['size'] ?? 0) > 3 * 1024 * 1024
+            || !is_uploaded_file((string) $file['tmp_name']) && PHP_SAPI !== 'cli-server' && PHP_SAPI !== 'cli') {
+            throw new \App\Core\ValidationException(['csv' => __('csv.err_file')], []);
+        }
+        $ext = strtolower(pathinfo((string) $file['name'], PATHINFO_EXTENSION));
+        if (!in_array($ext, ['csv', 'txt'], true)) {
+            throw new \App\Core\ValidationException(['csv' => __('csv.err_file')], []);
+        }
+        try {
+            $a = \App\Services\Admin\ProductCsv::analyse((string) file_get_contents((string) $file['tmp_name']));
+        } catch (\InvalidArgumentException $e) {
+            throw new \App\Core\ValidationException(['csv' => $e->getMessage()], []);
+        }
+        // the analysed rows wait (1 hour, this session only) for the owner's confirmation
+        $token = bin2hex(random_bytes(16));
+        $dir = storage_path('cache');
+        foreach (glob($dir . '/import_*.json') ?: [] as $old) {
+            if (filemtime($old) < time() - 3600) {
+                @unlink($old);
+            }
+        }
+        file_put_contents($dir . '/import_' . $token . '.json', (string) json_encode($a, JSON_UNESCAPED_UNICODE));
+        \App\Core\Session::put('csv_import', $token);
+        return $this->view('admin/products/import', ['analysis' => $a, 'token' => $token]);
+    }
+
+    public function importApply(): Response
+    {
+        $token = $this->request->str('token');
+        $path = storage_path('cache/import_' . $token . '.json');
+        if (!preg_match('/^[a-f0-9]{32}$/', $token) || \App\Core\Session::get('csv_import') !== $token || !is_file($path) || filemtime($path) < time() - 3600) {
+            $this->flash('danger', __('csv.err_expired'));
+            return $this->redirectRoute('admin.products.import');
+        }
+        $a = json_decode((string) file_get_contents($path), true);
+        @unlink($path);
+        \App\Core\Session::forget('csv_import');
+        $r = \App\Services\Admin\ProductCsv::apply((array) $a, isset(\App\Services\Auth::user()['id']) ? (int) \App\Services\Auth::user()['id'] : null);
+        $this->flash('success', __('csv.done', ['created' => $r['created'], 'updated' => $r['updated']]));
+        return $this->redirect(route('admin.products.index') . ($r['created'] > 0 ? '?status=inactive' : ''));
+    }
 }

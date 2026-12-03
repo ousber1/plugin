@@ -99,6 +99,9 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/products/templates', [\App\Controllers\Admin\ProductExtrasController::class, 'createFromTemplate'])->name('products.templates.create');
             $router->post('/products/templates/install', [\App\Controllers\Admin\ProductExtrasController::class, 'installCatalog'])->name('products.templates.install');
             $router->post('/products', [ProductController::class, 'store'])->name('products.store');
+            $router->get('/products/import', [ProductExtrasController::class, 'importForm'])->name('products.import');
+            $router->post('/products/import', [ProductExtrasController::class, 'importAnalyse'])->name('products.import.analyse');
+            $router->post('/products/import/apply', [ProductExtrasController::class, 'importApply'])->name('products.import.apply');
             $router->post('/products/bulk', [ProductController::class, 'bulk'])->name('products.bulk');
             $router->get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
             $router->post('/products/{id}', [ProductController::class, 'update'])->name('products.update');
@@ -244,6 +247,23 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/coupons', [CouponController::class, 'save'])->name('coupons.store');
             $router->post('/coupons/{id}', [CouponController::class, 'save'])->name('coupons.update');
             $router->post('/coupons/{id}/delete', [CouponController::class, 'destroy'])->name('coupons.destroy');
+        });
+        // v2.0 marketing: promotions, gift cards, abandoned carts, loyalty & referral
+        $router->group(['middleware' => ['can:marketing.manage']], function ($router): void {
+            $mk = \App\Controllers\Admin\MarketingController::class;
+            $router->get('/marketing/promotions', [$mk, 'promotions'])->name('marketing.promotions');
+            $router->post('/marketing/promotions', [$mk, 'promotionSave'])->name('marketing.promotions.store');
+            $router->post('/marketing/promotions/{id}', [$mk, 'promotionSave'])->name('marketing.promotions.update');
+            $router->post('/marketing/promotions/{id}/delete', [$mk, 'promotionDelete'])->name('marketing.promotions.destroy');
+            $router->get('/marketing/gift-cards', [$mk, 'giftCards'])->name('marketing.gift_cards');
+            $router->post('/marketing/gift-cards', [$mk, 'giftCardStore'])->name('marketing.gift_cards.store');
+            $router->get('/marketing/gift-cards/{id}', [$mk, 'giftCard'])->name('marketing.gift_cards.show');
+            $router->post('/marketing/gift-cards/{id}', [$mk, 'giftCardAction'])->name('marketing.gift_cards.action');
+            $router->get('/marketing/carts', [$mk, 'carts'])->name('marketing.carts');
+            $router->post('/marketing/carts/{id}/remind', [$mk, 'cartRemind'])->middleware('throttle:60,10')->name('marketing.carts.remind');
+            $router->get('/marketing/loyalty', [$mk, 'loyalty'])->name('marketing.loyalty');
+            $router->post('/marketing/loyalty', [$mk, 'loyaltySave'])->name('marketing.loyalty.save');
+            $router->post('/customers/{id}/points', [$mk, 'customerPoints'])->name('customers.points');
         });
         $router->group(['middleware' => ['can:reviews.manage']], function ($router): void {
             $router->get('/reviews', [ReviewController::class, 'index'])->name('reviews.index');

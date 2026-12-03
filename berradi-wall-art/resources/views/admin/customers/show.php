@@ -41,6 +41,23 @@ $canManage = can('customers.manage');
             <?php endforeach; ?>
             <?php if ($addresses === []): ?><p class="small text-muted-bwa mb-0"><?= e(__('admin.no_addresses')) ?></p><?php endif; ?>
         </div></div>
+        <?php if (!(int) $c['is_guest']): $ledger = \App\Core\Database::instance()->fetchAll('SELECT l.*, o.order_number FROM loyalty_ledger l LEFT JOIN orders o ON o.id = l.order_id WHERE l.customer_id = ? ORDER BY l.id DESC LIMIT 15', [(int) $c['id']]); ?>
+            <div class="admin-card mt-4" id="loyalty"><div class="card-header"><h2><?= e(__('loyalty.customer_points')) ?></h2><strong><?= \App\Services\Marketing\Loyalty::balance((int) $c['id']) ?> pts</strong></div><div class="card-body">
+                <?php if ($c['referral_code']): ?><p class="small mb-2"><?= e(__('loyalty.your_code')) ?> : <code><?= e((string) $c['referral_code']) ?></code></p><?php endif; ?>
+                <?php if ($c['birth_date']): ?><p class="small mb-2"><i class="bi bi-cake2 me-1"></i><?= e(format_date((string) $c['birth_date'])) ?></p><?php endif; ?>
+                <?php foreach ($ledger as $l): ?>
+                    <div class="d-flex justify-content-between small border-bottom py-1"><span><?= e(__('loyalty.k_' . $l['kind'])) ?><?= $l['order_number'] ? ' · ' . e($l['order_number']) : '' ?><?= $l['note'] ? ' · ' . e((string) $l['note']) : '' ?></span><span class="<?= (int) $l['points'] < 0 ? 'text-danger' : 'text-success' ?>"><?= (int) $l['points'] > 0 ? '+' : '' ?><?= (int) $l['points'] ?></span></div>
+                <?php endforeach; ?>
+                <?php if (\App\Services\Auth::can('marketing.manage')): ?>
+                    <form method="post" action="<?= e(route('admin.customers.points', ['id' => $c['id']])) ?>" class="row g-2 mt-2" novalidate>
+                        <?= csrf_field() ?>
+                        <div class="col-4"><input class="form-control form-control-sm<?= invalid('points') ?>" name="points" placeholder="+100" aria-label="<?= e(__('loyalty.adjust_points')) ?>"></div>
+                        <div class="col-8"><input class="form-control form-control-sm<?= invalid('note') ?>" name="note" maxlength="255" placeholder="<?= e(__('loyalty.adjust_note')) ?>" aria-label="<?= e(__('loyalty.adjust_note')) ?>"></div>
+                        <div class="col-12"><button class="btn btn-sm btn-outline-bwa w-100" type="submit"><?= e(__('loyalty.adjust')) ?></button></div>
+                    </form>
+                <?php endif; ?>
+            </div></div>
+        <?php endif; ?>
     </div>
     <div class="col-lg-8">
         <div class="admin-card mb-4"><div class="card-header"><h2><?= e(__('admin.orders')) ?></h2></div>

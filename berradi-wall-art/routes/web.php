@@ -68,6 +68,9 @@ $router->post('/cart/add', [CartController::class, 'add'])->middleware('throttle
 $router->post('/cart/item/{id}', [CartController::class, 'update'])->name('cart.update');
 $router->post('/cart/item/{id}/remove', [CartController::class, 'remove'])->name('cart.remove');
 $router->post('/cart/coupon', [CartController::class, 'coupon'])->middleware('throttle:15,10')->name('cart.coupon');
+$router->get('/cart/recover/{id}/{token}', [\App\Controllers\Storefront\LoyaltyController::class, 'recoverCart'])->middleware('throttle:30,10')->name('cart.recover');
+$router->get('/gift-card', [\App\Controllers\Storefront\LoyaltyController::class, 'giftCard'])->name('gift_card');
+$router->post('/gift-card', [\App\Controllers\Storefront\LoyaltyController::class, 'giftCardCheck'])->middleware('throttle:20,10')->name('gift_card.check');
 $router->post('/cart/points', [CartController::class, 'points'])->name('cart.points');
 $router->get('/r/{code}', [CartController::class, 'referral'])->name('referral.link');
 $router->post('/cart/shipping', [CartController::class, 'shipping'])->middleware('throttle:120,1,session')->name('cart.shipping');
@@ -126,6 +129,8 @@ $router->group(['prefix' => '/account'], function ($router): void {
         $router->post('/orders/{number}/cancel', [CustomerOrderController::class, 'cancel'])->name('customer.orders.cancel');
         $router->post('/orders/{number}/review', [CustomerOrderController::class, 'review'])->middleware('throttle:10,60')->name('customer.orders.review');
         $router->get('/invoices/{id}', [\App\Controllers\Storefront\DocumentController::class, 'customerInvoice'])->name('customer.invoices.download');
+        $router->get('/loyalty', [\App\Controllers\Storefront\LoyaltyController::class, 'account'])->name('customer.loyalty');
+        $router->post('/birthday', [\App\Controllers\Storefront\LoyaltyController::class, 'birthday'])->name('customer.birthday');
         $router->get('/addresses', [AddressController::class, 'index'])->name('customer.addresses');
         $router->post('/addresses', [AddressController::class, 'store'])->name('customer.addresses.store');
         $router->post('/addresses/{id}', [AddressController::class, 'update'])->name('customer.addresses.update');

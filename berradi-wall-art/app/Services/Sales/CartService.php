@@ -449,4 +449,20 @@ final class CartService
             Database::instance()->update('carts', ['use_points' => $on ? 1 : 0], ['id' => (int) $cart['id']]);
         }
     }
+
+    /** Recovery link (abandoned-cart e-mail): this browser takes the cart over with a fresh token. */
+    public static function adopt(int $cartId): void
+    {
+        self::$raw = null;
+        $req = Request::current();
+        $raw = bin2hex(random_bytes(32));
+        if (PHP_SAPI !== 'cli' && !headers_sent()) {
+            setcookie(self::COOKIE, $raw, [
+                'expires' => time() + 60 * 86400, 'path' => (($req?->basePath() ?: '') . '/'),
+                'secure' => (bool) $req?->isSecure(), 'httponly' => true, 'samesite' => 'Lax',
+            ]);
+        }
+        self::$raw = $raw;
+        Database::instance()->query("UPDATE carts SET token = ?, recovery_token = NULL, status = 'active', last_activity_at = NOW() WHERE id = ?", [hash('sha256', $raw), $cartId]);
+    }
 }

@@ -250,3 +250,10 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .opt-action small { display: block; color: #8a847a; font-size: .75rem; }
 .catalogue-setup { border: 2px solid #e9dcc0; background: linear-gradient(135deg, #fffdf8, #fbf6ec); }
 .setup-icon { width: 52px; height: 52px; border-radius: 14px; background: #c6a66b; color: #171717; display: flex; align-items: center; justify-content: center; font-size: 1.5rem; flex: 0 0 52px; }
+.gift-card-visual { background: linear-gradient(135deg, #171717, #2f2a22); color: #fff; border-radius: 18px; padding: 1.6rem 1.6rem 1.3rem; position: relative; overflow: hidden; box-shadow: 0 12px 30px rgba(0,0,0,.2); }
+.gift-card-visual::after { content: ""; position: absolute; inset-inline-end: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; border: 2px solid rgba(198,166,107,.35); }
+.gcv-brand { font-family: Georgia, serif; letter-spacing: .3em; font-size: .9rem; } .gcv-brand span { color: #c6a66b; font-size: .6rem; letter-spacing: .4em; display: block; }
+.gcv-amount { font-size: 2.2rem; font-family: Georgia, serif; color: #c6a66b; margin: 1rem 0 .4rem; }
+.gcv-code { font-family: monospace; font-size: 1.1rem; letter-spacing: .12em; background: rgba(255,255,255,.08); display: inline-block; padding: .3rem .6rem; border-radius: 6px; }
+.gcv-to, .gcv-msg, .gcv-exp { font-size: .82rem; margin-top: .5rem; opacity: .9; }
+@media print { body * { visibility: hidden; } .gift-card-visual, .gift-card-visual * { visibility: visible; } .gift-card-visual { position: fixed; top: 20px; left: 20px; width: 420px; } }

@@ -409,4 +409,8 @@ return [
     'nav_payment_methods' => 'وسائل الدفع',
     'nav_seo' => 'أدوات SEO',
     'nav_tracking' => 'التتبع والبكسلات',
+    'nav_promotions' => 'العروض',
+    'nav_gift_cards' => 'بطاقات الهدايا',
+    'nav_carts' => 'السلال المتروكة',
+    'nav_loyalty' => 'الوفاء والإحالة',
 ];

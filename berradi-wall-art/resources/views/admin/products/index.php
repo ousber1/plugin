@@ -11,7 +11,9 @@ $sortLink = function (string $col, string $label) use ($filters): string {
 <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-3">
     <span class="text-muted-bwa small"><?= e(__('admin.n_products', ['n' => $products->total])) ?></span>
     <div class="page-actions">
+        <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.products.export') . ($_SERVER['QUERY_STRING'] ?? '' ? '?' . $_SERVER['QUERY_STRING'] : '')) ?>"><i class="bi bi-download me-1"></i><?= e(__('csv.export')) ?></a>
         <?php if ($manage): ?>
+            <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.products.import')) ?>"><i class="bi bi-upload me-1"></i><?= e(__('csv.import')) ?></a>
             <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.options.index')) ?>"><i class="bi bi-sliders me-1"></i><?= e(__('admin.nav_options')) ?></a>
             <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.products.templates')) ?>"><i class="bi bi-gift me-1"></i><?= e(__('templates.button')) ?></a>
             <a class="btn btn-sm btn-bwa" href="<?= e(route('admin.products.create')) ?>"><i class="bi bi-plus-lg me-1"></i><?= e(__('admin.qa_add_product')) ?></a>
@@ -38,9 +40,12 @@ $sortLink = function (string $col, string $label) use ($filters): string {
                 <span class="small"><span data-bulk-count>0</span> <?= e(__('admin.selected')) ?></span>
                 <select class="form-select form-select-sm w-auto" name="bulk_action" required>
                     <option value=""><?= e(__('admin.bulk_choose')) ?></option>
-                    <?php foreach (['activate', 'deactivate', 'feature', 'unfeature', 'category', 'delete'] as $a): ?><option value="<?= $a ?>"><?= e(__('admin.bulk_' . $a)) ?></option><?php endforeach; ?>
+                    <?php foreach (['activate', 'deactivate', 'feature', 'unfeature', 'category', 'collection', 'price', 'promo', 'promo_clear', 'stock', 'delete'] as $a): ?><option value="<?= $a ?>"><?= e(__('admin.bulk_' . $a)) ?></option><?php endforeach; ?>
                 </select>
                 <select class="form-select form-select-sm w-auto" name="bulk_category"><option value="0"><?= e(__('admin.no_category')) ?></option><?php foreach ($categories as $c): ?><option value="<?= (int) $c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?></select>
+                <select class="form-select form-select-sm w-auto" name="bulk_collection" data-bulk-for="collection"><option value="0"><?= e(__('admin.no_collection')) ?></option><?php foreach ($collections as $c): ?><option value="<?= (int) $c['id'] ?>"><?= e($c['name']) ?></option><?php endforeach; ?></select>
+                <select class="form-select form-select-sm w-auto" name="bulk_price_mode" data-bulk-for="price"><option value="up"><?= e(__('admin.bulk_price_up')) ?></option><option value="down"><?= e(__('admin.bulk_price_down')) ?></option><option value="set"><?= e(__('admin.bulk_price_set')) ?></option></select>
+                <input class="form-control form-control-sm" style="width:110px" name="bulk_value" inputmode="decimal" data-bulk-for="price promo stock" placeholder="<?= e(__('admin.bulk_value')) ?>" aria-label="<?= e(__('admin.bulk_value')) ?>">
                 <button class="btn btn-sm btn-bwa" type="submit"><?= e(__('admin.apply')) ?></button>
             </div>
         <?php endif; ?>

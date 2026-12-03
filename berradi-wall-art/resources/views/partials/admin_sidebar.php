@@ -38,6 +38,10 @@ $sections = [
     ],
     'admin.nav_marketing' => [
         ['admin.coupons.index', 'bi-ticket-perforated', 'admin.nav_coupons', 'coupons.manage'],
+        ['admin.marketing.promotions', 'bi-lightning-charge', 'admin.nav_promotions', 'marketing.manage'],
+        ['admin.marketing.gift_cards', 'bi-gift', 'admin.nav_gift_cards', 'marketing.manage'],
+        ['admin.marketing.carts', 'bi-cart-x', 'admin.nav_carts', 'marketing.manage'],
+        ['admin.marketing.loyalty', 'bi-stars', 'admin.nav_loyalty', 'marketing.manage'],
         ['admin.reviews.index', 'bi-star', 'admin.nav_reviews', 'reviews.manage'],
         ['admin.content.index', 'bi-easel', 'admin.nav_content', 'marketing.manage'],
         ['admin.newsletter.index', 'bi-envelope-heart', 'admin.nav_newsletter', 'newsletter.manage'],

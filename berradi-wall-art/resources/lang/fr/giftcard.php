@@ -61,4 +61,5 @@ return [
     'email_subject' => 'Vous avez reçu une carte cadeau BERRADI WALL ART',
     'email_intro' => ':sender vous offre une carte cadeau de :amount.',
     'email_use' => 'Utilisez ce code dans votre panier sur notre boutique :',
+    'not_emailed' => 'E-mail non envoyé : vérifiez l’adresse du bénéficiaire et les réglages d’envoi des e-mails.',
 ];

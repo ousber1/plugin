@@ -67,7 +67,10 @@
         document.querySelectorAll('[name="bulk_action"]').forEach(function (sel) {
             const cat = sel.form && sel.form.querySelector('[name="bulk_category"]');
             if (!cat) return;
-            const sync = function () { cat.classList.toggle('d-none', sel.value !== 'category'); };
+            const sync = function () {
+                cat.classList.toggle('d-none', sel.value !== 'category');
+                sel.form.querySelectorAll('[data-bulk-for]').forEach(function (el) { el.classList.toggle('d-none', el.getAttribute('data-bulk-for').split(' ').indexOf(sel.value) === -1); });
+            };
             sel.addEventListener('change', sync);
             sync();
         });
@@ -276,3 +279,22 @@
         });
     });
 })();
+
+// v2.0 promotions form: show only the fields of the chosen type / scope
+(function () {
+    'use strict';
+    document.querySelectorAll('.promo-form').forEach(function (form) {
+        const type = form.querySelector('[data-promo-type]');
+        const scope = form.querySelector('[data-promo-scope]');
+        const sync = function () {
+            form.querySelectorAll('[data-show-for]').forEach(function (el) { el.hidden = el.getAttribute('data-show-for').split(' ').indexOf(type.value) === -1; });
+            form.querySelectorAll('[data-scope-for]').forEach(function (el) { el.hidden = el.getAttribute('data-scope-for') !== scope.value; });
+        };
+        type.addEventListener('change', sync);
+        scope.addEventListener('change', sync);
+        sync();
+    });
+})();
+document.addEventListener('click', function (e) {
+    if (e.target.closest('.gift-card-visual ~ div [data-print], [data-print-card]')) { e.preventDefault(); window.print(); }
+});

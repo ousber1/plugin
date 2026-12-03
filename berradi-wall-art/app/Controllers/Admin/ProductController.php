@@ -557,6 +557,47 @@ final class ProductController extends Controller
                 $catId = $cat > 0 && $db->value('SELECT id FROM categories WHERE id = ?', [$cat]) !== null ? $cat : null;
                 $n = $db->query("UPDATE products SET category_id = ? WHERE deleted_at IS NULL AND id IN ({$ph})", array_merge([$catId], $ids))->rowCount();
                 break;
+            case 'price':
+                // v2.0: +/- X % (rounded to the dirham) or a new price, on the product and all its variants
+                $mode = $this->request->str('bulk_price_mode');
+                $val = (float) str_replace([',', ' '], ['.', ''], $this->request->str('bulk_value'));
+                if (!in_array($mode, ['up', 'down', 'set'], true) || $val <= 0 || ($mode !== 'set' && $val >= 100 && $mode === 'down') || $val > 100000) {
+                    $this->flash('danger', __('admin.bulk_value_invalid'));
+                    return $this->back();
+                }
+                $expr = $mode === 'set' ? '?' : ($mode === 'up' ? 'ROUND(%s * (1 + ? / 100))' : 'ROUND(%s * (1 - ? / 100))');
+                $n = $db->query('UPDATE products SET selling_price = ' . sprintf($expr, 'selling_price') . " WHERE deleted_at IS NULL AND id IN ({$ph})", array_merge([$val], $ids))->rowCount();
+                $db->query('UPDATE product_variants SET price = ' . ($mode === 'set' ? '?' : sprintf($expr, 'price')) . " WHERE product_id IN ({$ph})", array_merge([$val], $ids));
+                $db->query("UPDATE products SET promo_price = NULL WHERE id IN ({$ph}) AND promo_price >= selling_price", $ids);
+                $db->query("UPDATE product_variants SET promo_price = NULL WHERE product_id IN ({$ph}) AND promo_price >= price", $ids);
+                break;
+            case 'promo':
+                $pct = (float) str_replace(',', '.', $this->request->str('bulk_value'));
+                if ($pct <= 0 || $pct >= 90) {
+                    $this->flash('danger', __('admin.bulk_value_invalid'));
+                    return $this->back();
+                }
+                $n = $db->query("UPDATE products SET promo_price = ROUND(selling_price * (1 - ? / 100), 2) WHERE deleted_at IS NULL AND id IN ({$ph})", array_merge([$pct], $ids))->rowCount();
+                $db->query("UPDATE product_variants SET promo_price = ROUND(price * (1 - ? / 100), 2) WHERE product_id IN ({$ph})", array_merge([$pct], $ids));
+                break;
+            case 'promo_clear':
+                $n = $db->query("UPDATE products SET promo_price = NULL, promo_starts_at = NULL, promo_ends_at = NULL WHERE deleted_at IS NULL AND id IN ({$ph})", $ids)->rowCount();
+                $db->query("UPDATE product_variants SET promo_price = NULL WHERE product_id IN ({$ph})", $ids);
+                break;
+            case 'stock':
+                $qty = (int) $this->request->str('bulk_value');
+                if ($qty < 0 || $qty > 1000000 || !preg_match('/^\d+$/', trim($this->request->str('bulk_value')))) {
+                    $this->flash('danger', __('admin.bulk_value_invalid'));
+                    return $this->back();
+                }
+                $n = $db->query("UPDATE products SET stock_quantity = ?, track_stock = 1 WHERE deleted_at IS NULL AND id IN ({$ph})", array_merge([$qty], $ids))->rowCount();
+                $db->query("UPDATE product_variants SET stock_quantity = ? WHERE product_id IN ({$ph})", array_merge([$qty], $ids));
+                break;
+            case 'collection':
+                $col = $this->request->int('bulk_collection');
+                $colId = $col > 0 && $db->value('SELECT id FROM collections WHERE id = ?', [$col]) !== null ? $col : null;
+                $n = $db->query("UPDATE products SET collection_id = ? WHERE deleted_at IS NULL AND id IN ({$ph})", array_merge([$colId], $ids))->rowCount();
+                break;
             case 'delete':
                 foreach ($ids as $id) {
                     $n += CatalogAdmin::softDelete($id) ? 1 : 0;
@@ -566,6 +607,7 @@ final class ProductController extends Controller
                 $this->flash('danger', __('admin.bulk_invalid'));
                 return $this->back();
         }
+        \App\Services\Seo\SitemapService::forget();
         ActivityLogger::log('product.bulk_' . $action, 'product', null, implode(',', $ids));
         $this->flash('success', __('admin.bulk_done', ['n' => $n]));
         return $this->back();

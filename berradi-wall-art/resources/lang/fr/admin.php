@@ -409,4 +409,8 @@ return [
     'nav_payment_methods' => 'Moyens de paiement',
     'nav_seo' => 'Outils SEO',
     'nav_tracking' => 'Suivi & pixels',
+    'nav_promotions' => 'Promotions',
+    'nav_gift_cards' => 'Cartes cadeaux',
+    'nav_carts' => 'Paniers abandonnés',
+    'nav_loyalty' => 'Fidélité & parrainage',
 ];
