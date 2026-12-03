@@ -249,6 +249,17 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/coupons/{id}', [CouponController::class, 'save'])->name('coupons.update');
             $router->post('/coupons/{id}/delete', [CouponController::class, 'destroy'])->name('coupons.destroy');
         });
+        // v2.0 blog
+        $router->group(['middleware' => ['can:pages.manage']], function ($router): void {
+            $pc = \App\Controllers\Admin\PostController::class;
+            $router->get('/posts', [$pc, 'index'])->name('posts.index');
+            $router->get('/posts/create', [$pc, 'create'])->name('posts.create');
+            $router->post('/posts', [$pc, 'save'])->name('posts.store');
+            $router->get('/posts/{id}/edit', [$pc, 'edit'])->name('posts.edit');
+            $router->get('/posts/{id}/preview', [$pc, 'preview'])->name('posts.preview');
+            $router->post('/posts/{id}', [$pc, 'save'])->name('posts.update');
+            $router->post('/posts/{id}/delete', [$pc, 'destroy'])->name('posts.destroy');
+        });
         // v2.0 marketing: promotions, gift cards, abandoned carts, loyalty & referral
         $router->group(['middleware' => ['can:marketing.manage']], function ($router): void {
             $mk = \App\Controllers\Admin\MarketingController::class;

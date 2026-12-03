@@ -424,4 +424,5 @@ return [
     'bulk_value' => 'القيمة',
     'bulk_value_invalid' => 'قيمة غير صالحة لهذا الإجراء.',
     'no_collection' => 'بدون مجموعة',
+    'nav_blog' => 'المدونة',
 ];

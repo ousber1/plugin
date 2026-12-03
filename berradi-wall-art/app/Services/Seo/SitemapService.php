@@ -40,6 +40,15 @@ final class SitemapService
         foreach ($db->fetchAll('SELECT slug, COALESCE(updated_at, created_at) AS m FROM collections WHERE is_active = 1 AND (ends_at IS NULL OR ends_at >= NOW()) ORDER BY sort_order, id') as $c) {
             $out[] = ['path' => '/collections/' . $c['slug'], 'lastmod' => $c['m'], 'priority' => '0.7', 'changefreq' => 'weekly'];
         }
+        // v2.0 blog articles and the inspiration gallery
+        foreach (['/blog', '/inspiration'] as $path) {
+            if (!in_array($path, $hidden, true)) {
+                $out[] = ['path' => $path, 'lastmod' => null, 'priority' => '0.6', 'changefreq' => 'weekly'];
+            }
+        }
+        foreach (\App\Services\Blog\Posts::sitemapEntries() as $po) {
+            $out[] = ['path' => '/blog/' . $po['slug'], 'lastmod' => $po['updated_at'], 'priority' => '0.6', 'changefreq' => 'monthly'];
+        }
         // landing pages made with the page builder (published, not set to noindex)
         foreach (\App\Services\PageBuilder\Pages::sitemapEntries() as $pg) {
             $out[] = ['path' => '/p/' . $pg['slug'], 'lastmod' => $pg['updated_at'], 'priority' => '0.6', 'changefreq' => 'weekly'];

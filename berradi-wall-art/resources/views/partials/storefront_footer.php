@@ -29,7 +29,7 @@ $socials = \App\Core\App::instance()->isInstalled() ? \App\Services\Marketing\Wi
             <div class="col-6 col-lg-2">
                 <h6><?= e(__('nav.help')) ?></h6>
                 <ul class="list-unstyled d-grid gap-2">
-                    <?php foreach (['page.about' => 'nav.about', 'page.faq' => 'pages.faq', 'page.contact' => 'nav.contact', 'order.track' => 'nav.track'] as $r => $label): ?>
+                    <?php foreach (['page.about' => 'nav.about', 'page.faq' => 'pages.faq', 'page.contact' => 'nav.contact', 'order.track' => 'nav.track', 'blog.index' => 'blog.title', 'inspiration' => 'blog.insp_title', 'gift_card' => 'giftcard.page_title'] as $r => $label): ?>
                         <?php if (app()->router()->has($r)): ?><li><a href="<?= e(route($r)) ?>"><?= e(__($label)) ?></a></li><?php endif; ?>
                     <?php endforeach; ?>
                     <li><a href="<?= e(auth_customer() ? route('customer.account') : route('customer.login')) ?>"><?= e(__('nav.account')) ?></a></li>

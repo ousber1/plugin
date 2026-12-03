@@ -424,4 +424,5 @@ return [
     'bulk_value' => 'Valeur',
     'bulk_value_invalid' => 'Valeur invalide pour cette action.',
     'no_collection' => 'Sans collection',
+    'nav_blog' => 'Blog',
 ];
