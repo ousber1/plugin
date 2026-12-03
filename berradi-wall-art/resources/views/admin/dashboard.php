@@ -133,6 +133,32 @@ if ($finance) {
         </div>
     <?php endif; ?>
     <div class="col-xl-4">
+        <?php if (can('marketing.manage')):
+            $mdb = \App\Core\Database::instance();
+            $mk = [
+                ['admin.marketing.promotions', 'bi-lightning-charge', __('dash.promos_live'), (string) count(\App\Services\Marketing\Promotions::active())],
+                ['admin.marketing.carts', 'bi-cart-x', __('dash.carts'), (string) (int) $mdb->value("SELECT COUNT(*) FROM carts c WHERE c.status IN ('active','abandoned') AND c.last_activity_at < NOW() - INTERVAL 1 HOUR AND c.last_activity_at > NOW() - INTERVAL 30 DAY AND (c.email IS NOT NULL OR c.phone IS NOT NULL) AND EXISTS (SELECT 1 FROM cart_items i WHERE i.cart_id = c.id)")],
+                ['admin.marketing.gift_cards', 'bi-gift', __('dash.giftcards'), money((string) $mdb->value('SELECT COALESCE(SUM(balance), 0) FROM gift_cards WHERE is_active = 1'))],
+                ['admin.marketing.loyalty', 'bi-stars', __('dash.points'), number_format((int) $mdb->value('SELECT COALESCE(SUM(points), 0) FROM loyalty_ledger'), 0, ',', ' ')],
+            ];
+            $top = $mdb->fetchAll("SELECT oi.title, SUM(oi.quantity) AS qty, SUM(oi.line_total) AS total FROM order_items oi JOIN orders o ON o.id = oi.order_id
+                WHERE o.status NOT IN ('cancelled','returned') AND o.placed_at >= DATE_FORMAT(CURDATE(), '%Y-%m-01') GROUP BY oi.title ORDER BY qty DESC LIMIT 5"); ?>
+            <div class="admin-card mb-4">
+                <div class="card-header"><h2><i class="bi bi-megaphone me-2 text-gold"></i><?= e(__('dash.marketing')) ?></h2></div>
+                <div class="card-body">
+                    <div class="row g-2 mb-2">
+                        <?php foreach ($mk as [$r, $icon, $label, $val]): ?>
+                            <div class="col-6"><a class="dash-mini" href="<?= e(route($r)) ?>"><i class="bi <?= $icon ?>"></i><span><?= e($label) ?></span><strong><?= e($val) ?></strong></a></div>
+                        <?php endforeach; ?>
+                    </div>
+                    <h3 class="h6 mt-3 mb-2"><?= e(__('dash.top_month')) ?></h3>
+                    <?php if ($top === []): ?><p class="small text-muted-bwa mb-0"><?= e(__('dash.no_sales')) ?></p><?php endif; ?>
+                    <?php foreach ($top as $i => $tp): ?>
+                        <div class="d-flex justify-content-between small py-1 border-bottom"><span><?= $i + 1 ?>. <?= e((string) $tp['title']) ?></span><span class="text-nowrap"><?= (int) $tp['qty'] ?> × · <?= e(money((string) $tp['total'])) ?></span></div>
+                    <?php endforeach; ?>
+                </div>
+            </div>
+        <?php endif; ?>
         <?php if ($lowStock !== []): ?>
             <div class="admin-card mb-4">
                 <div class="card-header"><h2><i class="bi bi-exclamation-triangle me-2 text-gold"></i><?= e(__('admin.low_stock')) ?></h2></div>

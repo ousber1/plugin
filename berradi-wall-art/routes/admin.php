@@ -92,6 +92,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         // ---------------------------------------------------------------- catalogue
         $router->group(['middleware' => ['can:products.view,products.manage']], function ($router): void {
             $router->get('/products', [ProductController::class, 'index'])->name('products.index');
+            $router->get('/products/export', [\App\Controllers\Admin\ProductExtrasController::class, 'exportCsv'])->name('products.export');
         });
         $router->group(['middleware' => ['can:products.manage']], function ($router): void {
             $router->get('/products/create', [ProductController::class, 'create'])->name('products.create');
@@ -99,9 +100,9 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/products/templates', [\App\Controllers\Admin\ProductExtrasController::class, 'createFromTemplate'])->name('products.templates.create');
             $router->post('/products/templates/install', [\App\Controllers\Admin\ProductExtrasController::class, 'installCatalog'])->name('products.templates.install');
             $router->post('/products', [ProductController::class, 'store'])->name('products.store');
-            $router->get('/products/import', [ProductExtrasController::class, 'importForm'])->name('products.import');
-            $router->post('/products/import', [ProductExtrasController::class, 'importAnalyse'])->name('products.import.analyse');
-            $router->post('/products/import/apply', [ProductExtrasController::class, 'importApply'])->name('products.import.apply');
+            $router->get('/products/import', [\App\Controllers\Admin\ProductExtrasController::class, 'importForm'])->name('products.import');
+            $router->post('/products/import', [\App\Controllers\Admin\ProductExtrasController::class, 'importAnalyse'])->name('products.import.analyse');
+            $router->post('/products/import/apply', [\App\Controllers\Admin\ProductExtrasController::class, 'importApply'])->name('products.import.apply');
             $router->post('/products/bulk', [ProductController::class, 'bulk'])->name('products.bulk');
             $router->get('/products/{id}/edit', [ProductController::class, 'edit'])->name('products.edit');
             $router->post('/products/{id}', [ProductController::class, 'update'])->name('products.update');

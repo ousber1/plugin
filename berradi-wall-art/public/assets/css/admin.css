@@ -257,3 +257,6 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .gcv-code { font-family: monospace; font-size: 1.1rem; letter-spacing: .12em; background: rgba(255,255,255,.08); display: inline-block; padding: .3rem .6rem; border-radius: 6px; }
 .gcv-to, .gcv-msg, .gcv-exp { font-size: .82rem; margin-top: .5rem; opacity: .9; }
 @media print { body * { visibility: hidden; } .gift-card-visual, .gift-card-visual * { visibility: visible; } .gift-card-visual { position: fixed; top: 20px; left: 20px; width: 420px; } }
+.dash-mini { display: flex; flex-direction: column; gap: .1rem; padding: .6rem .7rem; border: 1px solid #ece6da; border-radius: 10px; color: inherit; text-decoration: none; height: 100%; }
+.dash-mini:hover { border-color: #c6a66b; background: #fbf8f1; }
+.dash-mini i { color: #c6a66b; } .dash-mini span { font-size: .75rem; color: #6f6a62; } .dash-mini strong { font-size: 1.05rem; }
