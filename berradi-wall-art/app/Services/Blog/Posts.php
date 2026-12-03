@@ -177,7 +177,7 @@ final class Posts
         $s = e($text);
         $s = (string) preg_replace_callback('/!\[([^\]]*)\]\(([^)\s]+)\)/', function ($m) {
             $u = self::safeUrl($m[2], true);
-            return $u !== null ? '<img src="' . e($u) . '" alt="' . $m[1] . '" loading="lazy">' : $m[0];
+            return $u !== null ? '<img src="' . e($u) . '" alt="' . $m[1] . '" loading="lazy">' : $m[1]; // outside images dropped
         }, $s);
         $s = (string) preg_replace_callback('/\[([^\]]+)\]\(([^)\s]+)\)/', function ($m) {
             $u = self::safeUrl($m[2]);

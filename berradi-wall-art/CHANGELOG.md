@@ -4,6 +4,52 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.0.0] — 2026-12-03
+
+### Added — sales & marketing
+- **Automatic promotions** (Marketing → Promotions): percent or fixed amount off, "buy X get Y free", free shipping;
+  on the whole shop, a category, a product or a universe (wall art / gifts / laser); minimum amount or quantity;
+  start and end dates; optional badge on product cards. The best promotion applies by itself (one at a time);
+  a coupon can be added on top. Shown on the product page and as a separate line in the cart, checkout and orders.
+- **Gift cards** (Marketing → Cartes cadeaux): readable codes (BWA-XXXX-XXXX-XXXX), amount, recipient, message,
+  expiry, printable card, e-mail to the recipient, balance corrections and full history. The customer types the
+  code in the cart; it is recorded as a **payment** on the order ("Carte cadeau"), so the order total and its VAT do
+  not change and the courier only collects the rest. Cancelling the order gives the amount back to the card.
+  Public page `/gift-card` to check a balance.
+- **Abandoned carts** (Marketing → Paniers abandonnés): carts with an e-mail or phone left without ordering; e-mail
+  reminder with a private link that restores the cart, WhatsApp button with a ready message; optional automatic
+  reminder (once per cart, by the scheduled task).
+
+### Added — loyalty & referral (all off until turned on in Marketing → Fidélité & parrainage)
+- **Loyalty points**: earned when an order is delivered (customers with an account), spent in the cart as a discount
+  (minimum, maximum % per order), taken back / given back when an order is cancelled or returned; history in the
+  customer account and in the back office (manual adjustments).
+- **Referral**: each customer has a code and a link `/r/CODE`; the new customer gets a discount on the first order,
+  the referrer gets points when it is delivered.
+- **Birthday coupon**: personal one-time code sent on the customer's birthday (only to customers who accepted e-mails).
+- One cart field for coupon, gift card and referral codes.
+
+### Added — admin productivity
+- **CSV import / export** of products and variants (Excel friendly), with a preview (to create / to update / refused
+  lines with the reason) before anything is written; new SKUs are created hidden.
+- **More bulk actions**: change prices (+/− %, rounded to the dirham, or a new price, variants included), put on
+  promotion (−X %), remove the promotion, set the stock, change the collection.
+- **Dashboard card** "Marketing & ventes": live promotions, carts to follow up, gift card balance, loyalty points,
+  best sellers of the month.
+
+### Added — blog & inspiration
+- **Blog** (Contenu → Blog): articles with categories, cover image, French and Arabic versions, simple formatting
+  (rendered safely: HTML is never executed), linked products shown under the article, SEO fields, drafts and
+  scheduled publication, preview, sitemap and article structured data.
+- **Inspiration** page: photos customers sent with their (approved) reviews, linked to the products.
+- Footer links: blog, inspiration, gift card.
+
+### Database
+- Migration `000017_marketing_loyalty_blog`: tables `promotions`, `gift_cards`, `gift_card_transactions`,
+  `loyalty_ledger`, `referrals`, `posts`, `post_products`; columns for referral code / birthday (customers), personal
+  coupons, cart codes and recovery link, order discount details / points / gift card amount.
+- Seeder `11_marketing`: the internal "gift card" payment method (never offered at checkout) and default settings.
+
 ## [1.9.0] — 2026-11-30
 
 ### Added

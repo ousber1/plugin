@@ -404,6 +404,32 @@ téléphone…) se modifient dans l'onglet *Cadeau & personnalisation* de chaque
 * **Avis avec photo** : depuis son compte, le client peut joindre une photo à son avis. Dans **Avis clients**, la
   photo apparaît avec l'avis ; elle n'est publiée qu'après « Approuver ». « Retirer la photo » garde l'avis.
 
+## 12 nonies. Promotions, cartes cadeaux, paniers abandonnés, fidélité, import CSV, blog
+
+**Marketing → Promotions** : créez une promotion automatique (−15 %, −50 DH, « 2 achetés = 1 offert »,
+livraison offerte dès 400 DH), choisissez sur quoi elle s'applique, les dates et un badge (« −15 % ») affiché sur les
+produits. Le client n'a aucun code à taper ; la meilleure promotion s'applique seule.
+
+**Marketing → Cartes cadeaux** : « Nouvelle carte cadeau » → montant, bénéficiaire, message, date d'expiration →
+Créer. Imprimez la carte ou envoyez-la par e-mail. Le client saisit le code dans son panier (même champ que les codes
+promo) : le montant est déduit comme un paiement ; le livreur encaisse seulement le reste. Si la commande est
+annulée, le montant revient sur la carte. Vous pouvez corriger un solde (avec un motif) ou désactiver une carte.
+
+**Marketing → Paniers abandonnés** : relancez par e-mail (le client reçoit un lien qui recharge son panier) ou par
+WhatsApp. Pour une relance automatique, activez-la dans *Fidélité & parrainage* (une seule fois par panier).
+
+**Marketing → Fidélité & parrainage** : activez les points (ex. 1 point pour 10 DH, 100 points = 10 DH), le
+parrainage (−10 % pour le filleul, 200 points pour le parrain quand la commande est livrée) et le code
+d'anniversaire. Les points se gagnent à la livraison et s'utilisent dans le panier ; ils sont repris si la
+commande est annulée ou retournée. Fiche client → *Points fidélité* pour ajuster à la main.
+
+**Produits → Importer / Exporter (CSV)** : exportez, modifiez dans Excel (gardez la colonne SKU, supprimez celles que
+vous ne changez pas), importez, vérifiez l'aperçu puis confirmez. Les cases à cocher de la liste des produits
+permettent aussi d'augmenter / baisser les prix d'un coup, de mettre en promo ou de fixer le stock.
+
+**Contenu → Blog** : écrivez des articles d'idées et de conseils (guides cadeaux, déco, atelier), liez des produits,
+publiez ou programmez. La page **Inspiration** montre automatiquement les photos des avis clients approuvés.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

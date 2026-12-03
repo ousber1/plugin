@@ -281,6 +281,21 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.0: marketing, loyalty, admin productivity, blog ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Promotions: percent / fixed / buy X get Y / free shipping, scopes, minimums, dates, best one only, badge; admin validation | ✅ | integration + HTTP + Playwright |
+| Gift cards: code, payment (total and VAT unchanged), partial payment status, balance, refund on cancellation (once), adjustments, never a checkout method, balance page | ✅ | integration + HTTP + Playwright |
+| Loyalty: earned on delivery (accounts only), spent with minimum and cap, reversed / given back on cancel and return, adjustments never negative | ✅ | integration + HTTP |
+| Referral: code and link, first order only, not on yourself, reward on delivery, reversed on return | ✅ | integration + HTTP |
+| Personal / birthday coupons: only for their customer, only with consent, once a year | ✅ | integration |
+| Abandoned carts: reminder only with an e-mail, once, hashed recovery link, invalid link harmless; auto reminders off by default | ✅ | integration + HTTP |
+| CSV: export (BOM, no formulas), analyse with line errors, nothing written before confirmation, preview used once, variants update only | ✅ | integration + HTTP |
+| Bulk: price +/− % (rounded) / set, promo, stock, collection; invalid values refused | ✅ | HTTP |
+| Blog: safe markdown (no HTML, no javascript: links, outside images dropped), drafts / scheduled, Arabic, linked products, JSON-LD, sitemap; inspiration page | ✅ | integration + HTTP + Playwright |
+| Migration 000017 up / down / up; update from 1.9.0 | ✅ | upgrade test |
+
 ## v1.9: live photo preview, favourites, comparison, tracking, photo reviews ✅
 
 | Item | Status | Verified by |

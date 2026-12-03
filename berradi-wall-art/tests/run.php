@@ -2447,6 +2447,116 @@ $t->test('personal coupon: only for its customer', function (TestRunner $t) use 
     $t->equals(true, $C::evaluate('BDAY-TEST1', $lines, '100.00', $cid, null)['ok']);
 });
 
+$t->test('blog: markdown rendered safely (no HTML / javascript links), slugs, publication dates, linked products, sitemap', function (TestRunner $t) use ($db): void {
+    $P = \App\Services\Blog\Posts::class;
+    $html = $P::render("## Idées\n\n**Gras** et *italique* <script>alert(1)</script>\n\n- un\n- deux\n\n> citation\n\n[ok](/shop) [mal](javascript:alert(1)) [ext](https://example.com/x)\n\n![img](/uploads/blog/a.jpg) ![x](https://evil.test/x.jpg)\n\n[[produit:mug-photo-personnalise]]");
+    $t->contains('<h2>Idées</h2>', $html);
+    $t->contains('<strong>Gras</strong>', $html);
+    $t->contains('<em>italique</em>', $html);
+    $t->contains('&lt;script&gt;', $html, 'HTML escaped');
+    $t->assert(!str_contains($html, '<script'), 'no script');
+    $t->assert(!str_contains($html, 'javascript:'), 'javascript link dropped');
+    $t->contains('<a href="/shop">ok</a>', $html);
+    $t->contains('rel="noopener nofollow"', $html, 'external link');
+    $t->contains('<img src="/uploads/blog/a.jpg"', $html);
+    $t->assert(!str_contains($html, 'evil.test'), 'images only from this site');
+    $t->contains('<ul><li>un</li><li>deux</li></ul>', $html);
+    $t->contains('<blockquote>citation</blockquote>', $html);
+    $t->contains('/product/mug-photo-personnalise', $html, 'product button');
+    $t->equals('&quot;x&quot; onerror=&quot;y&quot;', $P::inline('"x" onerror="y"'), 'attributes cannot be injected');
+    $pid = (int) $db->value('SELECT id FROM products WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
+    $base = ['title' => 'Idées cadeaux fête des mères', 'slug' => '', 'excerpt' => 'Dix idées', 'body' => 'Texte', 'category' => 'guides', 'status' => 'draft', 'published_at' => null, 'cover_image' => null, 'seo_title' => null, 'seo_description' => null];
+    $id = $P::save(null, $base, ['title' => 'أفكار هدايا'], [$pid, 999999], null);
+    $t->equals('idees-cadeaux-fete-des-meres', (string) $db->value('SELECT slug FROM posts WHERE id = ?', [$id]));
+    $t->equals(null, $P::find('idees-cadeaux-fete-des-meres'), 'draft not public');
+    $t->assert($P::find('idees-cadeaux-fete-des-meres', true) !== null, 'staff preview');
+    $P::save($id, ['status' => 'published'] + $base, ['title' => 'أفكار هدايا'], [$pid], null);
+    $t->assert($db->value('SELECT published_at FROM posts WHERE id = ?', [$id]) !== null, 'publication date set');
+    $t->equals([$pid], $P::productIds($id), 'unknown product ignored');
+    $t->assert(in_array('idees-cadeaux-fete-des-meres', array_column($P::sitemapEntries(), 'slug'), true));
+    $id2 = $P::save(null, $base + [], [], [], null);
+    $t->equals('idees-cadeaux-fete-des-meres-2', (string) $db->value('SELECT slug FROM posts WHERE id = ?', [$id2]), 'slug kept unique');
+    $db->query("UPDATE posts SET status = 'published', published_at = NOW() + INTERVAL 2 DAY WHERE id = ?", [$id2]);
+    $t->equals(null, $P::find('idees-cadeaux-fete-des-meres-2'), 'scheduled: not yet public');
+    \App\Core\Translator::setLocale('ar');
+    $t->equals('أفكار هدايا', $P::find('idees-cadeaux-fete-des-meres')['title'], 'Arabic title');
+    \App\Core\Translator::setLocale('fr');
+});
+$t->test('CSV: export (no formulas, decimal comma), analyse (create / update / errors), apply all or nothing; variants', function (TestRunner $t) use ($db): void {
+    $C = \App\Services\Admin\ProductCsv::class;
+    $p = $db->fetch('SELECT id, sku, selling_price FROM products WHERE deleted_at IS NULL AND sku IS NOT NULL ORDER BY id LIMIT 1');
+    $db->query("UPDATE products SET short_description = '=HYPERLINK(1)' WHERE id = ?", [(int) $p['id']]);
+    $csv = $C::export('products');
+    $t->assert(str_starts_with($csv, "\xEF\xBB\xBF"), 'UTF-8 BOM for Excel');
+    $t->contains("'=HYPERLINK(1)", $csv, 'formula neutralised');
+    $t->contains(str_replace('.', ',', (string) $p['selling_price']), $csv);
+    $cat = (string) $db->value('SELECT slug FROM categories ORDER BY id LIMIT 1');
+    $file = "sku;title;selling_price;stock_quantity;is_active;category;title_ar\n"
+        . $p['sku'] . ";;249,90;7;oui;{$cat};عنوان\n"
+        . "NEW-CSV-1;Produit importé;120;;non;{$cat};\n"
+        . "NEW-CSV-2;;50;;;;\n"
+        . "BAD SKU;x;10;;;;\n"
+        . "NEW-CSV-3;Prix faux;abc;;;;\n"
+        . "NEW-CSV-1;Doublon;10;;;;\n"
+        . "NEW-CSV-4;Cat inconnue;10;;;nope;\n";
+    $a = $C::analyse($file);
+    $t->equals('products', $a['kind']);
+    $t->equals(1, count($a['update']));
+    $t->equals(1, count($a['create']));
+    $t->equals(5, count($a['errors']), 'missing title, bad SKU, bad price, duplicate, unknown category');
+    $t->equals([3 + 1, 5, 6, 7, 8], array_column($a['errors'], 'line'));
+    $t->equals('249.90', $a['update'][0]['data']['selling_price'], 'decimal comma');
+    $t->throws(fn () => $C::analyse("sku;hack\nA;1"), \InvalidArgumentException::class);
+    $before = (int) $db->value('SELECT COUNT(*) FROM products');
+    $r = $C::apply($a, null);
+    $t->equals(['created' => 1, 'updated' => 1], $r);
+    $t->equals('249.90', (string) $db->value('SELECT selling_price FROM products WHERE id = ?', [(int) $p['id']]));
+    $t->equals('7', (string) $db->value('SELECT stock_quantity FROM products WHERE id = ?', [(int) $p['id']]));
+    $t->equals('عنوان', (string) $db->value("SELECT value FROM translations WHERE entity_type = 'product' AND entity_id = ? AND locale = 'ar' AND field = 'title'", [(int) $p['id']]));
+    $t->equals($before + 1, (int) $db->value('SELECT COUNT(*) FROM products'));
+    $t->equals(0, (int) $db->value("SELECT is_active FROM products WHERE sku = 'NEW-CSV-1'"), 'created hidden');
+    // variants
+    $v = $db->fetch('SELECT v.sku FROM product_variants v JOIN products p ON p.id = v.product_id WHERE p.deleted_at IS NULL AND v.sku IS NOT NULL ORDER BY v.id LIMIT 1');
+    $t->contains('variant_sku', $C::export('variants'));
+    $a = $C::analyse("variant_sku,price,stock_quantity\n{$v['sku']},99.5,3\nUNKNOWN-VAR,10,1\n");
+    $t->equals('variants', $a['kind']);
+    $t->equals(1, count($a['update']));
+    $t->equals(1, count($a['errors']), 'variants are only updated');
+    $C::apply($a, null);
+    $t->equals('99.50', (string) $db->value('SELECT price FROM product_variants WHERE sku = ?', [$v['sku']]));
+});
+$t->test('abandoned carts: reminder e-mail only with an e-mail, once; private recovery link; birthday coupons only with consent', function (TestRunner $t) use ($db, $plain): void {
+    $M = \App\Services\Marketing\MarketingMailer::class;
+    $C = \App\Services\Sales\CartService::class;
+    \App\Services\Auth::logoutCustomer();
+    $C::setToken(str_repeat('5', 64));
+    [$prod, $var] = $plain();
+    $C::addProduct($prod, $var, 1);
+    $cart = $C::current(false);
+    $t->equals(false, $M::cartReminder((int) $cart['id']), 'no e-mail: nothing sent');
+    $db->query("UPDATE carts SET email = 'relance@client.ma', last_activity_at = NOW() - INTERVAL 5 HOUR WHERE id = ?", [(int) $cart['id']]);
+    \App\Services\SettingsService::set('cart_reminder_auto', '0', 'marketing', 'bool');
+    $t->equals(0, $M::dueReminders(), 'automatic reminders off by default');
+    \App\Services\SettingsService::set('cart_reminder_auto', '1', 'marketing', 'bool');
+    $M::dueReminders();
+    $row = $db->fetch('SELECT * FROM carts WHERE id = ?', [(int) $cart['id']]);
+    $t->assert($row['abandoned_notified_at'] !== null, 'reminded');
+    $t->equals(64, strlen((string) $row['recovery_token']), 'only the hash of the link is stored');
+    $t->equals(0, $M::dueReminders(), 'never twice');
+    \App\Services\SettingsService::set('cart_reminder_auto', '0', 'marketing', 'bool');
+    // birthdays
+    $S = \App\Services\SettingsService::class;
+    $S::set('birthday_enabled', '1', 'marketing', 'bool');
+    $yes = $db->insert('customers', ['first_name' => 'Rim', 'last_name' => 'A', 'email' => 'rim.bday@client.ma', 'is_guest' => 0, 'marketing_opt_in' => 1, 'birth_date' => date('1990-m-d')]);
+    $no = $db->insert('customers', ['first_name' => 'Ali', 'last_name' => 'A', 'email' => 'ali.bday@client.ma', 'is_guest' => 0, 'marketing_opt_in' => 0, 'birth_date' => date('1991-m-d')]);
+    $M::birthdays();
+    $t->equals(1, (int) $db->value('SELECT COUNT(*) FROM coupons WHERE customer_id = ?', [$yes]), 'personal coupon created');
+    $t->equals(0, (int) $db->value('SELECT COUNT(*) FROM coupons WHERE customer_id = ?', [$no]), 'no consent: nothing');
+    $M::birthdays();
+    $t->equals(1, (int) $db->value('SELECT COUNT(*) FROM coupons WHERE customer_id = ?', [$yes]), 'once a year');
+    $S::set('birthday_enabled', '0', 'marketing', 'bool');
+});
+
 $demo->remove();
 
 exit($t->finish());

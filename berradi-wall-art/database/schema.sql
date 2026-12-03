@@ -1,4 +1,4 @@
--- BERRADI WALL ART — full schema generated from database/migrations on 2026-11-30 00:59
+-- BERRADI WALL ART — full schema generated from database/migrations on 2026-12-03 20:28
 -- Optional: import with phpMyAdmin, then run the web installer anyway: it detects the
 -- migrations already applied and only inserts the default data (roles, settings...).
 
@@ -1634,5 +1634,151 @@ CREATE TABLE IF NOT EXISTS wishlist_items (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 INSERT IGNORE INTO migrations (migration, batch) VALUES ('2026_01_01_000016_mockups_wishlist', 1);
+
+-- 2026_01_01_000017_marketing_loyalty_blog
+CREATE TABLE IF NOT EXISTS promotions (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(150) NOT NULL,
+    promo_type ENUM('percent','fixed','buy_x_get_y','free_shipping') NOT NULL DEFAULT 'percent',
+    value DECIMAL(10,2) NOT NULL DEFAULT 0.00 COMMENT 'percent, or DH for fixed',
+    buy_qty SMALLINT UNSIGNED NULL,
+    get_qty SMALLINT UNSIGNED NULL,
+    min_amount DECIMAL(12,2) NULL,
+    min_qty SMALLINT UNSIGNED NULL,
+    scope ENUM('all','category','product','family') NOT NULL DEFAULT 'all',
+    scope_id INT UNSIGNED NULL,
+    scope_family VARCHAR(20) NULL,
+    badge_text VARCHAR(60) NULL,
+    starts_at DATETIME NULL,
+    ends_at DATETIME NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_promotions_active (is_active, starts_at, ends_at)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_cards (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    code VARCHAR(24) NOT NULL,
+    initial_amount DECIMAL(12,2) NOT NULL,
+    balance DECIMAL(12,2) NOT NULL,
+    recipient_name VARCHAR(150) NULL,
+    recipient_email VARCHAR(191) NULL,
+    sender_name VARCHAR(150) NULL,
+    message VARCHAR(500) NULL,
+    customer_id INT UNSIGNED NULL,
+    expires_at DATE NULL,
+    is_active TINYINT(1) NOT NULL DEFAULT 1,
+    created_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_gift_cards_code (code),
+    CONSTRAINT fk_gift_cards_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL,
+    CONSTRAINT fk_gift_cards_user FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS gift_card_transactions (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    gift_card_id INT UNSIGNED NOT NULL,
+    order_id INT UNSIGNED NULL,
+    kind ENUM('issue','redeem','refund','adjust') NOT NULL,
+    amount DECIMAL(12,2) NOT NULL COMMENT 'signed: negative when spent',
+    note VARCHAR(255) NULL,
+    created_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_gct_card (gift_card_id),
+    KEY idx_gct_order (order_id),
+    CONSTRAINT fk_gct_card FOREIGN KEY (gift_card_id) REFERENCES gift_cards (id) ON DELETE CASCADE,
+    CONSTRAINT fk_gct_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL,
+    CONSTRAINT fk_gct_user FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS loyalty_ledger (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    customer_id INT UNSIGNED NOT NULL,
+    points INT NOT NULL COMMENT 'signed',
+    kind ENUM('earn','redeem','refund','reverse','referral','birthday','adjust') NOT NULL,
+    order_id INT UNSIGNED NULL,
+    note VARCHAR(255) NULL,
+    created_by INT UNSIGNED NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_loyalty_customer (customer_id),
+    KEY idx_loyalty_order (order_id, kind),
+    CONSTRAINT fk_loyalty_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_loyalty_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL,
+    CONSTRAINT fk_loyalty_user FOREIGN KEY (created_by) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS referrals (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    referrer_id INT UNSIGNED NOT NULL,
+    referred_customer_id INT UNSIGNED NULL,
+    order_id INT UNSIGNED NOT NULL,
+    status ENUM('pending','rewarded','cancelled') NOT NULL DEFAULT 'pending',
+    reward_points INT NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    rewarded_at DATETIME NULL,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_referrals_order (order_id),
+    KEY idx_referrals_referrer (referrer_id),
+    CONSTRAINT fk_referrals_referrer FOREIGN KEY (referrer_id) REFERENCES customers (id) ON DELETE CASCADE,
+    CONSTRAINT fk_referrals_referred FOREIGN KEY (referred_customer_id) REFERENCES customers (id) ON DELETE SET NULL,
+    CONSTRAINT fk_referrals_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS posts (
+    id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+    slug VARCHAR(191) NOT NULL,
+    title VARCHAR(191) NOT NULL,
+    excerpt VARCHAR(500) NULL,
+    body MEDIUMTEXT NOT NULL,
+    cover_image VARCHAR(255) NULL,
+    category VARCHAR(30) NOT NULL DEFAULT 'guides',
+    status ENUM('draft','published') NOT NULL DEFAULT 'draft',
+    published_at DATETIME NULL,
+    author_id INT UNSIGNED NULL,
+    seo_title VARCHAR(191) NULL,
+    seo_description VARCHAR(320) NULL,
+    views INT UNSIGNED NOT NULL DEFAULT 0,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL DEFAULT NULL ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_posts_slug (slug),
+    KEY idx_posts_status (status, published_at),
+    CONSTRAINT fk_posts_author FOREIGN KEY (author_id) REFERENCES users (id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS post_products (
+    post_id INT UNSIGNED NOT NULL,
+    product_id INT UNSIGNED NOT NULL,
+    sort_order INT NOT NULL DEFAULT 0,
+    PRIMARY KEY (post_id, product_id),
+    CONSTRAINT fk_pp_post FOREIGN KEY (post_id) REFERENCES posts (id) ON DELETE CASCADE,
+    CONSTRAINT fk_pp_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+ALTER TABLE customers ADD COLUMN referral_code VARCHAR(16) NULL AFTER marketing_opt_in,
+    ADD COLUMN birth_date DATE NULL AFTER referral_code,
+    ADD COLUMN birthday_coupon_year SMALLINT UNSIGNED NULL AFTER birth_date,
+    ADD UNIQUE KEY uq_customers_referral (referral_code);
+
+ALTER TABLE coupons ADD COLUMN customer_id INT UNSIGNED NULL COMMENT 'personal coupon (birthday…)' AFTER category_id,
+    ADD CONSTRAINT fk_coupons_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE;
+
+ALTER TABLE carts ADD COLUMN gift_card_id INT UNSIGNED NULL AFTER coupon_id,
+    ADD COLUMN use_points TINYINT(1) NOT NULL DEFAULT 0 AFTER gift_card_id,
+    ADD COLUMN referral_code VARCHAR(16) NULL AFTER use_points,
+    ADD COLUMN recovery_token CHAR(64) NULL AFTER abandoned_notified_at,
+    ADD CONSTRAINT fk_carts_gift_card FOREIGN KEY (gift_card_id) REFERENCES gift_cards (id) ON DELETE SET NULL;
+
+ALTER TABLE orders ADD COLUMN discount_details JSON NULL AFTER discount_total,
+    ADD COLUMN points_used INT NOT NULL DEFAULT 0 AFTER discount_details,
+    ADD COLUMN gift_card_amount DECIMAL(12,2) NOT NULL DEFAULT 0.00 AFTER points_used;
+
+INSERT IGNORE INTO migrations (migration, batch) VALUES ('2026_01_01_000017_marketing_loyalty_blog', 1);
 
 SET FOREIGN_KEY_CHECKS = 1;
