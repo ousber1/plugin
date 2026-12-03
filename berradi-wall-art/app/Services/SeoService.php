@@ -91,7 +91,7 @@ final class SeoService
         $org = [
             '@context' => 'https://schema.org',
             '@type' => 'Organization',
-            'name' => (string) setting('company_name', 'BERRADI WALL ART'),
+            'name' => brand(),
             'url' => absolute_url('/'),
         ];
         if ($logo !== '') {
@@ -180,7 +180,7 @@ final class SeoService
             'sku' => $p['sku'],
             'description' => Str::limit(trim(strip_tags((string) ($p['description'] ?: $p['short_description']))), 500),
             'image' => $images,
-            'brand' => ['@type' => 'Brand', 'name' => (string) setting('company_name', 'BERRADI WALL ART')],
+            'brand' => ['@type' => 'Brand', 'name' => brand()],
             'offers' => $offers,
         ];
         if (!empty($p['category']['name'])) {

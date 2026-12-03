@@ -36,7 +36,7 @@ final class Mailer
         }
         $driver = (string) setting('mail_driver', 'mail');
         $fromAddress = (string) (setting('mail_from_address') ?: Config::get('mail.from_address') ?: setting('company_email', ''));
-        $fromName = (string) (setting('mail_from_name') ?: setting('company_name', 'BERRADI WALL ART'));
+        $fromName = (string) (setting('mail_from_name') ?: brand());
 
         if ($driver === 'log' || PHP_SAPI === 'cli' && getenv('BWA_TESTING') === '1') {
             self::$sent[] = ['to' => $to, 'subject' => $subject, 'html' => $html];

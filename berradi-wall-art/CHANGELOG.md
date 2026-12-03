@@ -4,6 +4,18 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.0.2] — 2026-12-03
+
+### Changed
+- **The trade name (Paramètres → Société → Nom commercial) is now used everywhere**: text logo of the site, e-mail
+  header, sender name and subjects, every French / Arabic text (WhatsApp messages, newsletter consent, gift card,
+  referral, installer…), invoices and quotes (PDF), work orders, gift card visual, Google titles and structured data,
+  admin footer. Nothing shows a fixed "BERRADI WALL ART" any more.
+- **Changing the name replaces the old one in your saved texts too**: e-mail sender name, Google title / description,
+  announcement bar and other settings, Arabic translations, pages made with the page builder, popups, FAQ, banners,
+  blog, products, categories, collections, payment methods. The legal name (raison sociale) is never changed.
+  A logo uploaded as an image must be replaced by you (Paramètres → Logo).
+
 ## [2.0.1] — 2026-12-03
 
 ### Fixed

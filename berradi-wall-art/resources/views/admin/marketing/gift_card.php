@@ -4,7 +4,7 @@
 <div class="row g-3">
     <div class="col-lg-5">
         <div class="gift-card-visual mb-3">
-            <div class="gcv-brand">BERRADI <span>WALL ART</span></div>
+            <?php [$bn, $bs] = brand_parts(); ?><div class="gcv-brand"><?= e(mb_strtoupper($bn)) ?> <span><?= e(mb_strtoupper($bs)) ?></span></div>
             <div class="gcv-amount"><?= e(money((string) $card['balance'])) ?></div>
             <div class="gcv-code"><?= e($card['code']) ?></div>
             <?php if ($card['recipient_name']): ?><div class="gcv-to"><?= e(__('giftcard.recipient')) ?> : <?= e((string) $card['recipient_name']) ?></div><?php endif; ?>

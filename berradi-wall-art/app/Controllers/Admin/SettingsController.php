@@ -160,7 +160,13 @@ final class SettingsController extends Controller
             }
         }
 
+        $oldName = $tab === 'company' ? trim((string) SettingsService::get('company_name', '')) : '';
         SettingsService::setMany($data);
+        if ($tab === 'company' && $oldName !== '' && $oldName !== trim((string) $data['company_name'])) {
+            // the old trade name written in saved texts (e-mail sender, Google title, pages…) follows the new one
+            $changed = \App\Services\System\BrandRename::run($oldName, (string) $data['company_name']);
+            ActivityLogger::log('settings.brand_renamed', 'settings', null, $oldName . ' → ' . $data['company_name'], ['rows' => $changed]);
+        }
         ActivityLogger::log('settings.updated', 'settings', null, 'Tab: ' . $tab, ['keys' => array_keys($data)]);
         $this->flash('success', __('common.saved'));
         return $this->redirectRoute('admin.settings', ['tab' => $tab]);

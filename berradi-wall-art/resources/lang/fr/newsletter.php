@@ -6,7 +6,7 @@ return [
     'text' => 'Nouvelles collections, conseils déco et offres réservées aux abonnés. Désinscription en un clic.',
     'placeholder' => 'Votre adresse e-mail',
     'subscribe' => 'S’inscrire',
-    'consent' => 'J’accepte de recevoir la newsletter de BERRADI WALL ART.',
+    'consent' => 'J’accepte de recevoir la newsletter de :brand.',
     'thanks' => 'Merci ! Votre inscription est confirmée.',
     'invalid' => 'Indiquez une adresse e-mail valide et acceptez de recevoir la newsletter.',
     'unsubscribed_title' => 'Désinscription confirmée',

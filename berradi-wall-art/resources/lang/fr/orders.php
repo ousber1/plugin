@@ -33,7 +33,7 @@ return [
     'due' => 'Reste : :amount',
     'n_items' => ':n article(s)',
     'work_order' => 'Bon de préparation',
-    'wa_message' => 'Bonjour, au sujet de votre commande :number chez BERRADI WALL ART :',
+    'wa_message' => 'Bonjour, au sujet de votre commande :number chez :brand :',
     'artwork_banner' => ':n visuel(s) client attendent une validation avant la production.',
     'items' => 'Articles',
     'item' => 'Article',

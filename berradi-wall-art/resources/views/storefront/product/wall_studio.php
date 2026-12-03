@@ -7,7 +7,7 @@ $walls = ['#F4F1EA' => 'wall_ivory', '#E7DCCB' => 'wall_beige', '#CFC8BD' => 'wa
     '#E9CFC9' => 'wall_rose', '#2F3A4A' => 'wall_navy', '#3B3B3B' => 'wall_charcoal'];
 ?>
 <dialog class="wall-studio" data-wall-studio data-art="<?= e($artUrl) ?>" data-effect="<?= e($effect) ?>" data-slug="<?= e((string) $p['slug']) ?>"
-        data-brand="<?= e((string) setting('company_name', 'BERRADI WALL ART')) ?>" aria-labelledby="wsTitle">
+        data-brand="<?= e(brand()) ?>" aria-labelledby="wsTitle">
     <div class="ws-shell">
         <header class="ws-head">
             <h2 class="ws-title" id="wsTitle"><i class="bi bi-house-heart me-1"></i><?= e(__('wall.title')) ?></h2>

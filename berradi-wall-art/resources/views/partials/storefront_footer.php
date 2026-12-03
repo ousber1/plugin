@@ -1,5 +1,5 @@
 <?php
-$company = (string) setting('company_name', 'BERRADI WALL ART');
+$company = brand();
 $email = (string) setting('company_email', '');
 $phone = (string) setting('company_phone', '');
 $address = trim((string) setting('company_address', '') . ' ' . (string) setting('company_city', ''));

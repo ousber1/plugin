@@ -60,7 +60,7 @@ final class SeoController extends Controller
             foreach ($db->fetchAll('SELECT * FROM seo_pages') as $r) {
                 $rows[$r['page_key']][$r['locale']] = $r;
             }
-            $data += ['pages' => SeoPages::PAGES, 'rows' => $rows, 'locales' => Translator::SUPPORTED, 'siteName' => (string) setting('company_name', 'BERRADI WALL ART')];
+            $data += ['pages' => SeoPages::PAGES, 'rows' => $rows, 'locales' => Translator::SUPPORTED, 'siteName' => brand()];
         } elseif ($tab === 'redirects') {
             $data += ['redirects' => $db->fetchAll('SELECT * FROM seo_redirects ORDER BY id DESC LIMIT 500'), 'prefill' => (string) $this->request->query('from', '')];
         } elseif ($tab === 'not_found') {

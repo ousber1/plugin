@@ -3,7 +3,7 @@
  * Shared <head>. Accepts either $seo (from SeoService::page) or $title / $metaDescription / $noindex.
  * Extra: $extraCss (list<string>).
  */
-$siteName = (string) setting('company_name', 'BERRADI WALL ART');
+$siteName = brand();
 $seo = is_array($seo ?? null) ? $seo : [];
 $rawTitle = (string) ($seo['title'] ?? $title ?? '');
 $pageTitle = $rawTitle !== '' ? $rawTitle . ' — ' . $siteName : (string) setting('seo_meta_title', $siteName);

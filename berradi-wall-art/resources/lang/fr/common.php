@@ -17,7 +17,7 @@ return [
     'skip_to_content' => 'Aller au contenu',
     'too_many_requests' => 'Trop de tentatives. Veuillez patienter quelques minutes.',
     'topbar_message' => 'Création artisanale au Maroc · Livraison dans tout le Royaume',
-    'whatsapp_greeting' => 'Bonjour BERRADI WALL ART, je souhaite des informations sur vos tableaux personnalisés.',
+    'whatsapp_greeting' => 'Bonjour :brand, je souhaite des informations sur vos tableaux personnalisés.',
     'footer_about' => 'Toiles, cadres et posters d’exception, imprimés et finis à la main au Maroc à partir de vos photos ou de nos créations.',
     'rights' => 'Tous droits réservés.',
     'made_in_morocco' => 'Conçu & imprimé au Maroc',

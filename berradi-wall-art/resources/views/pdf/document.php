@@ -74,7 +74,7 @@ $taxLabel = (string) setting('tax_label', 'TVA');
 <header>
     <table class="meta"><tr>
         <?php foreach ($cols([
-            '<td class="a" style="width:60%">' . ($logo ? '<img src="' . e($logo) . '" style="max-height:14mm;max-width:55mm">' : '<div class="brand">' . e(mb_strtoupper((string) ($company['company_name'] ?: 'BERRADI'))) . '<small>WALL ART</small></div>') . '</td>',
+            '<td class="a" style="width:60%">' . ($logo ? '<img src="' . e($logo) . '" style="max-height:14mm;max-width:55mm">' : (function () use ($company): string { $pp = preg_split('/\s+/u', trim((string) ($company['company_name'] ?: brand())), 2) ?: ['']; return '<div class="brand">' . e(mb_strtoupper((string) $pp[0])) . (isset($pp[1]) ? '<small>' . e(mb_strtoupper((string) $pp[1])) . '</small>' : '') . '</div>'; })()) . '</td>',
             '<td class="o" style="width:40%"><span class="small muted">' . $t((string) ($company['company_website'] ?? '')) . '</span></td>',
         ]) as $cell) { echo $cell; } ?>
     </tr></table>

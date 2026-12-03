@@ -35,7 +35,7 @@ final class MarketingMailer
         return self::inLocale($locale, fn () => Mailer::sendTemplate((string) $card['recipient_email'], __('giftcard.email_subject'), 'marketing', [
             'paragraphs' => array_values(array_filter([
                 __('emails.hello', ['name' => (string) ($card['recipient_name'] ?: '')]),
-                __('giftcard.email_intro', ['sender' => (string) ($card['sender_name'] ?: setting('company_name', 'BERRADI WALL ART')), 'amount' => money((string) $card['initial_amount'])]),
+                __('giftcard.email_intro', ['sender' => (string) ($card['sender_name'] ?: brand()), 'amount' => money((string) $card['initial_amount'])]),
                 (string) ($card['message'] ?? ''),
                 __('giftcard.email_use'),
             ])),

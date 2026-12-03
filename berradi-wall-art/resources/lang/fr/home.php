@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'hero_eyebrow' => 'BERRADI WALL ART · Atelier d’art mural',
+    'hero_eyebrow' => ':brand · Atelier d’art mural',
     'hero_title_html' => 'Transformez vos souvenirs <em>en œuvres d’art</em>',
     'hero_lead' => 'Toiles premium, cadres raffinés et posters d’exception, créés à partir de vos photos ou de nos collections — imprimés et finis à la main au Maroc.',
     'cta_create' => 'Créer mon tableau',
@@ -36,7 +36,7 @@ return [
     'custom_point_4' => 'Toile, poster, papier photo, cadres noir, blanc, doré ou bois',
     'custom_cta' => 'Créer mon tableau',
     'custom_cta_whatsapp' => 'Envoyer ma photo sur WhatsApp',
-    'whatsapp_custom_message' => 'Bonjour BERRADI WALL ART, je souhaite créer un tableau personnalisé avec ma photo.',
+    'whatsapp_custom_message' => 'Bonjour :brand, je souhaite créer un tableau personnalisé avec ma photo.',
     'your_photo' => 'Votre photo',
     'your_art' => 'Votre œuvre',
     'collections_title' => 'Nos collections',

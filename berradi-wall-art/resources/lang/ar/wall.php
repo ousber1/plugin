@@ -60,6 +60,6 @@ return [
     'center' => 'توسيط',
     'download' => 'تحميل الصورة',
     'share' => 'مشاركة',
-    'shared_text' => ':title — على جداري مع BERRADI WALL ART',
+    'shared_text' => ':title — على جداري مع :brand',
     'privacy' => 'صورك والكاميرا تبقى على جهازك: لا يُرسل أي شيء إلى خوادمنا.',
 ];

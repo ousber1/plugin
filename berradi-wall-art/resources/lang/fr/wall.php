@@ -60,6 +60,6 @@ return [
     'center' => 'Recentrer',
     'download' => 'Télécharger l’image',
     'share' => 'Partager',
-    'shared_text' => ':title — vu sur mon mur avec BERRADI WALL ART',
+    'shared_text' => ':title — vu sur mon mur avec :brand',
     'privacy' => 'Vos photos et la caméra restent sur votre appareil : rien n’est envoyé sur nos serveurs.',
 ];

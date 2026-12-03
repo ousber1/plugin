@@ -23,7 +23,7 @@ final class HomeController extends Controller
             'jsonLd' => [SeoService::organization(), [
                 '@context' => 'https://schema.org',
                 '@type' => 'WebSite',
-                'name' => (string) setting('company_name', 'BERRADI WALL ART'),
+                'name' => brand(),
                 'url' => absolute_url('/'),
                 'potentialAction' => [
                     '@type' => 'SearchAction',

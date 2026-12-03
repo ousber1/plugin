@@ -75,6 +75,10 @@ final class Translator
         foreach ($replace as $k => $v) {
             $line = str_replace(':' . $k, (string) $v, $line);
         }
+        // the shop name everywhere follows Paramètres → Nom commercial
+        if (str_contains($line, ':brand') && !array_key_exists('brand', $replace)) {
+            $line = str_replace(':brand', \function_exists('brand') ? brand() : 'BERRADI WALL ART', $line);
+        }
         return $line;
     }
 

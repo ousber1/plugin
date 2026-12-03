@@ -1,7 +1,7 @@
 <?php
 
 return [
-    'hero_eyebrow' => 'BERRADI WALL ART · ورشة الفن الجداري',
+    'hero_eyebrow' => ':brand · ورشة الفن الجداري',
     'hero_title_html' => 'حوّل ذكرياتك <em>إلى أعمال فنية</em>',
     'hero_lead' => 'لوحات كانفاس فاخرة وإطارات أنيقة وملصقات راقية، من صوركم أو من مجموعاتنا — تُطبع وتُشطّب يدوياً في المغرب.',
     'cta_create' => 'أنشئ لوحتي',
@@ -36,7 +36,7 @@ return [
     'custom_point_4' => 'كانفاس، ملصق، ورق فوتوغرافي، إطارات سوداء أو بيضاء أو ذهبية أو خشبية',
     'custom_cta' => 'أنشئ لوحتي',
     'custom_cta_whatsapp' => 'أرسل صورتي عبر واتساب',
-    'whatsapp_custom_message' => 'مرحباً BERRADI WALL ART، أرغب في إنشاء لوحة مخصصة بصورتي.',
+    'whatsapp_custom_message' => 'مرحباً :brand، أرغب في إنشاء لوحة مخصصة بصورتي.',
     'your_photo' => 'صورتك',
     'your_art' => 'عملك الفني',
     'collections_title' => 'مجموعاتنا',

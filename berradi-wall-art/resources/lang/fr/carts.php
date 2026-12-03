@@ -15,7 +15,7 @@ return [
     'remind_again' => 'Relancer à nouveau',
     'sent' => 'E-mail de relance envoyé.',
     'not_sent' => 'Relance impossible (panier vide, déjà commandé ou sans e-mail).',
-    'whatsapp_message' => 'Bonjour :name, vous avez laissé des articles dans votre panier sur BERRADI WALL ART. Pouvons-nous vous aider à finaliser votre commande ?',
+    'whatsapp_message' => 'Bonjour :name, vous avez laissé des articles dans votre panier sur :brand. Pouvons-nous vous aider à finaliser votre commande ?',
     'cron_note' => 'La relance automatique part avec la tâche planifiée (cron) : une seule fois par panier, et seulement si un e-mail a été saisi.',
     'email_subject' => 'Votre panier vous attend',
     'email_text' => 'Vous avez laissé de belles idées dans votre panier. Il est toujours là : reprenez votre commande en un clic.',

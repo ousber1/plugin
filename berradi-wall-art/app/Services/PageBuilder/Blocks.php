@@ -45,7 +45,7 @@ final class Blocks
             // ---------------- layout & text
             'hero' => ['group' => 'layout', 'icon' => 'bi-window-fullscreen', 'ctx' => $any, 'fields' => [
                 $f('layout', 'select', ['options' => ['background', 'split'], 'default' => 'background']),
-                $f('eyebrow', 'text', ['t' => true, 'max' => 80, 'default' => $T('Atelier BERRADI', 'ورشة برادي')]),
+                $f('eyebrow', 'text', ['t' => true, 'max' => 80, 'default' => $T('Atelier ' . brand(), 'ورشة ' . brand())]),
                 $f('title', 'text', ['t' => true, 'max' => 160, 'default' => $T('Votre titre accrocheur', 'عنوانك الجذاب')]),
                 $f('subtitle', 'textarea', ['t' => true, 'max' => 400, 'default' => $T('Une phrase qui donne envie de découvrir la suite.', 'جملة تشجع على اكتشاف المزيد.')]),
                 $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Découvrir', 'اكتشف')]),

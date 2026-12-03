@@ -10,7 +10,7 @@ return [
     'popups_title' => 'Popups marketing',
     'choose_theme' => 'Choisissez un thème',
     'choose_theme_help' => 'Chaque thème change les couleurs, les polices, la forme des boutons et des cartes, le menu et le pied de page. Votre contenu, vos produits et vos pages restent identiques. « Aperçu » ouvre la boutique avec ce thème (visible par vous seul).',
-    'preset_classic' => 'Classique BERRADI',
+    'preset_classic' => 'Classique :brand',
     'preset_classic_text' => 'Noir et or, serif élégant : l’identité d’origine.',
     'preset_artisan' => 'Atelier artisan',
     'preset_artisan_text' => 'Style marketplace d’artisans : blanc, orange chaleureux, boutons arrondis.',

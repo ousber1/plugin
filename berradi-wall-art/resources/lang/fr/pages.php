@@ -3,7 +3,7 @@
 return [
     'about_eyebrow' => 'Notre histoire',
     'about_title' => 'L’art de transformer vos souvenirs',
-    'about_body' => "BERRADI WALL ART est un atelier marocain spécialisé dans l’impression d’art mural haut de gamme : toiles canvas, tableaux encadrés, posters et compositions multi-panneaux.\n\nNous imprimons vos photographies et nos propres créations avec des encres pigmentaires et des supports sélectionnés pour leur rendu et leur durabilité. Chaque pièce est vérifiée, montée et emballée à la main avant de partir vers votre intérieur.\n\nUne photo de famille, un mariage, un paysage, une calligraphie : notre équipe vous accompagne du choix du format à la validation du visuel, pour un résultat à la hauteur de vos souvenirs.",
+    'about_body' => ":brand est un atelier marocain spécialisé dans l’impression d’art mural haut de gamme : toiles canvas, tableaux encadrés, posters et compositions multi-panneaux.\n\nNous imprimons vos photographies et nos propres créations avec des encres pigmentaires et des supports sélectionnés pour leur rendu et leur durabilité. Chaque pièce est vérifiée, montée et emballée à la main avant de partir vers votre intérieur.\n\nUne photo de famille, un mariage, un paysage, une calligraphie : notre équipe vous accompagne du choix du format à la validation du visuel, pour un résultat à la hauteur de vos souvenirs.",
     'values_title' => 'Nos engagements',
     'value_quality' => 'Qualité premium',
     'value_quality_text' => 'Supports et encres sélectionnés, contrôle qualité sur chaque œuvre.',

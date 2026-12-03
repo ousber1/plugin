@@ -38,7 +38,7 @@ return [
     'your_code' => 'Votre code',
     'copy' => 'Copier',
     'share_whatsapp' => 'Partager sur WhatsApp',
-    'share_message' => 'Découvre BERRADI WALL ART (tableaux & cadeaux personnalisés) : −:pct % sur ta première commande avec mon lien',
+    'share_message' => 'Découvre :brand (tableaux & cadeaux personnalisés) : −:pct % sur ta première commande avec mon lien',
     'referred' => 'Filleuls : :n',
     'birthday_title' => 'Votre anniversaire',
     'birthday_text' => 'Indiquez votre date d’anniversaire pour recevoir un code cadeau de −:pct % ce jour-là (si vous acceptez nos e-mails).',

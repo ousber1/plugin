@@ -28,7 +28,7 @@ use App\Services\Sales\OrderStatus;
 <div class="sheet">
     <div class="toolbar"><button type="button" data-print><?= e(__('orders.print')) ?></button></div>
     <header>
-        <div><div class="brand"><?= e((string) setting('company_name', 'BERRADI WALL ART')) ?></div><div class="muted"><?= e(__('orders.work_order')) ?></div></div>
+        <div><div class="brand"><?= e(brand()) ?></div><div class="muted"><?= e(__('orders.work_order')) ?></div></div>
         <div style="text-align:end"><h1><?= e($o['order_number']) ?></h1><div class="muted"><?= e(format_date($o['placed_at'], true)) ?> · <?= e(OrderStatus::label($o['status'])) ?></div></div>
     </header>
     <div class="grid">

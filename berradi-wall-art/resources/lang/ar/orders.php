@@ -33,7 +33,7 @@ return [
     'due' => 'المتبقي: :amount',
     'n_items' => ':n منتج',
     'work_order' => 'ورقة التحضير',
-    'wa_message' => 'مرحبًا، بخصوص طلبك :number لدى BERRADI WALL ART:',
+    'wa_message' => 'مرحبًا، بخصوص طلبك :number لدى :brand:',
     'artwork_banner' => ':n صورة للعميل تنتظر المصادقة قبل الإنتاج.',
     'items' => 'المنتجات',
     'item' => 'المنتج',

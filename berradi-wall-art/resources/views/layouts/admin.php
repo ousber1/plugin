@@ -63,7 +63,7 @@
             <?= $this->section('content') ?>
         </main>
         <footer class="admin-footer d-flex justify-content-between">
-            <span>BERRADI WALL ART · v<?= e(config('app.version')) ?></span>
+            <span><?= e(brand()) ?> · v<?= e(config('app.version')) ?></span>
             <span><?= e(date('d/m/Y H:i')) ?></span>
         </footer>
     </div>

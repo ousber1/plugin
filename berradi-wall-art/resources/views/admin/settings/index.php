@@ -29,7 +29,7 @@ $f = function (string $name, string $type = 'text', array $extra = []) use ($val
         <div class="card-body">
             <?php if ($tab === 'company'): ?>
                 <div class="row">
-                    <div class="col-md-6"><?= $f('company_name', 'text', ['required' => true]) ?></div>
+                    <div class="col-md-6"><?= $f('company_name', 'text', ['required' => true]) ?><div class="form-text"><i class="bi bi-arrow-repeat me-1"></i><?= e(__('admin.brand_rename_help')) ?></div></div>
                     <div class="col-md-6"><?= $f('company_legal_name') ?></div>
                     <div class="col-md-4"><?= $f('company_email', 'email', ['required' => true]) ?></div>
                     <div class="col-md-4"><?= $f('company_phone', 'tel', ['required' => true]) ?></div>

@@ -37,7 +37,7 @@ final class BlogController extends Controller
             '@context' => 'https://schema.org', '@type' => 'BlogPosting', 'headline' => mb_substr((string) $post['title'], 0, 110),
             'datePublished' => date('c', strtotime((string) $post['published_at'])), 'dateModified' => date('c', strtotime((string) ($post['updated_at'] ?? $post['published_at']))),
             'description' => (string) ($post['excerpt'] ?? ''), 'mainEntityOfPage' => absolute_url('blog/' . $post['slug']),
-            'publisher' => ['@type' => 'Organization', 'name' => (string) setting('company_name', 'BERRADI WALL ART')],
+            'publisher' => ['@type' => 'Organization', 'name' => brand()],
         ] + ($post['cover_image'] ? ['image' => absolute_url('uploads/' . $post['cover_image'])] : []);
         return $this->view('storefront/blog/show', [
             'post' => $post, 'html' => Posts::render((string) $post['body']), 'products' => Posts::products((int) $post['id']),

@@ -1,4 +1,4 @@
-<?php $company = (string) setting('company_name', 'BERRADI WALL ART'); ?>
+<?php $company = brand(); ?>
 <!doctype html>
 <html lang="<?= e(locale()) ?>" dir="<?= e(is_rtl() ? 'rtl' : 'ltr') ?>">
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title><?= e($subject ?? $company) ?></title></head>
@@ -7,8 +7,9 @@
     <tr><td align="center">
         <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#FFFFFF;border:1px solid #E6E1D7">
             <tr><td style="background:#171717;padding:26px 32px;text-align:center">
-                <div style="font-family:Georgia,serif;color:#FFFFFF;font-size:24px;letter-spacing:4px">BERRADI</div>
-                <div style="color:#C6A66B;font-size:10px;letter-spacing:6px;margin-top:4px">WALL ART</div>
+                <?php [$bn, $bs] = brand_parts(); ?>
+                <div style="font-family:Georgia,serif;color:#FFFFFF;font-size:24px;letter-spacing:4px"><?= e(mb_strtoupper($bn)) ?></div>
+                <?php if ($bs !== ''): ?><div style="color:#C6A66B;font-size:10px;letter-spacing:6px;margin-top:4px"><?= e(mb_strtoupper($bs)) ?></div><?php endif; ?>
             </td></tr>
             <tr><td style="padding:36px 32px;font-size:15px;line-height:1.6;text-align:<?= is_rtl() ? 'right' : 'left' ?>">
                 <?= $this->section('content') ?>

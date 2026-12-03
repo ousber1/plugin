@@ -2557,6 +2557,41 @@ $t->test('abandoned carts: reminder e-mail only with an e-mail, once; private re
     $S::set('birthday_enabled', '0', 'marketing', 'bool');
 });
 
+$t->test('trade name: every text follows Nom commercial; renaming replaces the old name in saved texts, never the legal name', function (TestRunner $t) use ($db): void {
+    $S = \App\Services\SettingsService::class;
+    $old = (string) $S::get('company_name', '');
+    $S::set('company_name', 'Atelier Nour Déco', 'company', 'string');
+    $S::flush();
+    $t->equals('Atelier Nour Déco', brand());
+    $t->equals(['Atelier', 'Nour Déco'], brand_parts());
+    $t->contains('Atelier Nour Déco', __('newsletter.consent'), 'translations use :brand');
+    $t->assert(!str_contains(__('common.whatsapp_greeting'), 'BERRADI'));
+    $t->contains('ATELIER', \App\Core\View::make('partials/brand', ['textOnly' => true]), 'logo text');
+    $mail = \App\Core\View::make('emails/marketing', ['subject' => 'x', 'paragraphs' => ['y']]);
+    $t->contains('ATELIER', $mail, 'e-mail header');
+    $t->assert(!str_contains($mail, 'BERRADI'), 'no old name in the e-mail');
+    // rename: saved texts follow
+    $S::set('company_name', 'BERRADI WALL ART', 'company', 'string');
+    $S::set('mail_from_name', 'BERRADI WALL ART', 'mail', 'string');
+    $S::set('seo_meta_title', 'BERRADI WALL ART — Tableaux', 'seo', 'string');
+    $S::set('company_legal_name', 'BERRADI WALL ART SARL', 'company', 'string');
+    $pid = $db->insert('pages', ['kind' => 'landing', 'title' => 'Promo BERRADI WALL ART', 'slug' => 'promo-brand-test', 'layout_draft' => json_encode(['sections' => [['type' => 'text', 'data' => ['text' => 'Chez BERRADI WALL ART']]]])]);
+    $n = \App\Services\System\BrandRename::run('BERRADI WALL ART', 'Maison "Nour" & Co');
+    $S::flush();
+    $t->assert($n >= 4, 'rows changed: ' . $n);
+    $t->equals('Maison "Nour" & Co', (string) $S::get('mail_from_name'), 'e-mail sender name');
+    $t->equals('Maison "Nour" & Co — Tableaux', (string) $S::get('seo_meta_title'));
+    $t->equals('BERRADI WALL ART SARL', (string) $S::get('company_legal_name'), 'legal name never changed');
+    $t->equals('Promo Maison "Nour" & Co', (string) $db->value('SELECT title FROM pages WHERE id = ?', [$pid]));
+    $layout = json_decode((string) $db->value('SELECT layout_draft FROM pages WHERE id = ?', [$pid]), true);
+    $t->equals('Chez Maison "Nour" & Co', $layout['sections'][0]['data']['text'] ?? null, 'page builder JSON stays valid');
+    $t->equals(0, \App\Services\System\BrandRename::run('X', 'X'));
+    $db->query('DELETE FROM pages WHERE id = ?', [$pid]);
+    $S::set('company_name', $old, 'company', 'string');
+    $S::set('company_legal_name', '', 'company', 'string');
+    $S::flush();
+});
+
 $demo->remove();
 
 exit($t->finish());

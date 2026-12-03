@@ -2910,4 +2910,23 @@ $t->test('2.0.1: after uploading new files, the database update runs by itself o
     $t->equals(200, $g->status);
 });
 
+$t->test('2.0.2: changing Nom commercial in the settings changes the whole site and the e-mails', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->get('/admin/settings?tab=company');
+    preg_match('#name="company_email"[^>]*value="([^"]*)"#', $o->body, $em);
+    preg_match('#name="company_phone"[^>]*value="([^"]*)"#', $o->body, $ph);
+    $o->post('/admin/settings/company', ['company_name' => 'Atelier Nour Déco', 'company_email' => $em[1] ?? 'contact@example.ma', 'company_phone' => $ph[1] ?? '0522000000'], '/admin/settings?tab=company');
+    $t->equals('Atelier Nour Déco', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'company_name'"));
+    $from = (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'mail_from_name'");
+    $t->equals('Atelier Nour Déco', $from !== '' ? $from : 'Atelier Nour Déco', 'e-mail sender: renamed, or empty = the trade name');
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('ATELIER', $g->body, 'logo text');
+    $t->contains('Atelier Nour Déco', $g->body, 'footer / title');
+    $t->assert(!str_contains($g->body, 'BERRADI WALL ART'), 'old name gone from the home page');
+    $g->get('/?lang=ar');
+    $t->assert(!str_contains($g->body, 'BERRADI WALL ART'), 'gone in Arabic too');
+    $o->get('/admin');
+    $t->contains('Atelier Nour Déco · v', $o->body, 'admin footer');
+});
+
 exit($t->finish());

@@ -36,7 +36,7 @@
                         <?= $this->section('content') ?>
                     </div>
                 </div>
-                <p class="text-center small text-muted-bwa mt-4">BERRADI WALL ART · <?= e(__('installer.title')) ?> · PHP <?= e(PHP_VERSION) ?></p>
+                <p class="text-center small text-muted-bwa mt-4"><?= e(brand()) ?> · <?= e(__('installer.title')) ?> · PHP <?= e(PHP_VERSION) ?></p>
             </div>
         </div>
     </div>

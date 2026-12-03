@@ -67,7 +67,7 @@ return [
     'system_role' => 'Les rôles système ne peuvent pas être supprimés.',
     'role_has_users' => 'Ce rôle est attribué à des membres : réaffectez-les avant de le supprimer.',
     'settings_max_days' => 'Le délai maximum doit être supérieur ou égal au délai minimum.',
-    'test_mail_subject' => 'E-mail de test — BERRADI WALL ART',
+    'test_mail_subject' => 'E-mail de test — :brand',
     'test_mail_ok' => 'E-mail de test envoyé à :email.',
     'test_mail_failed' => 'L’envoi a échoué. Vérifiez la configuration SMTP (détails dans storage/logs).',
     'nav_dashboard' => 'Tableau de bord',
@@ -425,4 +425,5 @@ return [
     'bulk_value_invalid' => 'Valeur invalide pour cette action.',
     'no_collection' => 'Sans collection',
     'nav_blog' => 'Blog',
+    'brand_rename_help' => 'Utilisé partout : en-tête et pied du site, e-mails (expéditeur et contenu), factures et devis, titres Google, messages WhatsApp. En le changeant, l’ancien nom écrit dans vos textes enregistrés est aussi remplacé.',
 ];

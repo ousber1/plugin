@@ -24,7 +24,7 @@ return [
     'buy_title' => 'Offrir une carte cadeau',
     'buy_text' => 'Choisissez le montant et le message : nous préparons la carte (imprimée ou envoyée par e-mail). Contactez-nous pour la commander.',
     'buy_whatsapp' => 'Commander une carte cadeau',
-    'buy_message' => 'Bonjour, je souhaite offrir une carte cadeau BERRADI.',
+    'buy_message' => 'Bonjour, je souhaite offrir une carte cadeau :brand.',
     // admin
     'title' => 'Cartes cadeaux',
     'intro' => 'Créez une carte (vendue en boutique, par téléphone ou offerte) : le client l’utilise au panier comme moyen de paiement. Chaque mouvement est enregistré.',
@@ -58,7 +58,7 @@ return [
     'none' => 'Aucune carte cadeau pour l’instant.',
     'search' => 'Rechercher un code ou un nom',
     'print' => 'Imprimer',
-    'email_subject' => 'Vous avez reçu une carte cadeau BERRADI WALL ART',
+    'email_subject' => 'Vous avez reçu une carte cadeau :brand',
     'email_intro' => ':sender vous offre une carte cadeau de :amount.',
     'email_use' => 'Utilisez ce code dans votre panier sur notre boutique :',
     'not_emailed' => 'E-mail non envoyé : vérifiez l’adresse du bénéficiaire et les réglages d’envoi des e-mails.',

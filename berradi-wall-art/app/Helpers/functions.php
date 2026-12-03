@@ -268,3 +268,30 @@ function status_class(string $status): string
         default => '',
     };
 }
+
+/** The shop name (Paramètres → Nom commercial), used in every text, e-mail, document and page. */
+function brand(): string
+{
+    static $default = 'BERRADI WALL ART';
+    try {
+        if (!\App\Core\App::instance()->isInstalled()) {
+            return $default;
+        }
+        $name = trim((string) setting('company_name', $default));
+        return $name !== '' ? $name : $default;
+    } catch (\Throwable) {
+        return $default;
+    }
+}
+
+/**
+ * The shop name split in two for the logo text: first word big, the rest small ("BERRADI" / "WALL ART").
+ *
+ * @return array{0:string,1:string}
+ */
+function brand_parts(): array
+{
+    $parts = preg_split('/\s+/u', brand(), 2) ?: [brand()];
+    return [(string) $parts[0], (string) ($parts[1] ?? '')];
+}
+
