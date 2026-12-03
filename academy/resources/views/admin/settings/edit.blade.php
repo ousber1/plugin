@@ -170,6 +170,48 @@
             </fieldset>
             <label class="check field"><input type="checkbox" name="store_reviews_moderated" value="1" @checked($s['store_reviews_moderated'])> مراجعة تقييمات المنتجات قبل نشرها</label>
             @break
+        @case('mail')
+            @php $notify = (array) ($s['mail_notify'] ?? []); $hasPass = (bool) \App\Support\Settings::get('mail_password'); @endphp
+            <div class="alert alert--info"><x-icon name="info"/> <span>هذه الإعدادات تُستعمل لكل رسائل الموقع: تأكيد البريد، استرجاع كلمة المرور، والإشعارات. عند التفعيل تحلّ محل إعدادات <span class="ltr">MAIL_*</span> في ملف <span class="ltr">.env</span>. كلمة المرور تُخزَّن مشفّرة.</span></div>
+            <p>الحالة: @if (\App\Support\MailSettings::enabled())<span class="badge badge--green">مفعّل — {{ ['smtp' => 'SMTP', 'sendmail' => 'Sendmail', 'log' => 'سجل فقط'][$s['mail_mailer']] ?? '' }}</span>@else<span class="badge badge--gray">غير مفعّل (يُستعمل ملف .env: <span class="ltr">{{ config('mail.default') }}</span>)</span>@endif</p>
+            <label class="check field"><input type="checkbox" name="mail_enabled" value="1" @checked(old('mail_enabled', $s['mail_enabled']))> <strong>تفعيل إعدادات البريد من لوحة التحكم</strong></label>
+
+            <fieldset class="field" style="border:1px solid var(--border);border-radius:12px;padding:12px"><legend class="label">خادم الإرسال</legend>
+                <div class="field"><label>إعدادات جاهزة (اختياري)</label>
+                    <div class="row" style="flex-wrap:wrap;gap:6px">@foreach (\App\Support\MailSettings::PRESETS as $k => $p)<button type="button" class="btn btn--ghost btn--sm" data-mail-preset='@json($p)'>{{ $p['label'] }}</button>@endforeach</div>
+                    <p class="hint" id="mail-preset-hint">اختر مزوّدك لتعبئة الخادم والمنفذ والتشفير تلقائيًا.</p></div>
+                <div class="form-grid">
+                    <div class="field"><label for="mail_mailer">طريقة الإرسال</label><select class="select" id="mail_mailer" name="mail_mailer">
+                        <option value="smtp" @selected(old('mail_mailer', $s['mail_mailer']) === 'smtp')>SMTP (موصى به)</option>
+                        <option value="sendmail" @selected(old('mail_mailer', $s['mail_mailer']) === 'sendmail')>Sendmail (خادم الاستضافة)</option>
+                        <option value="log" @selected(old('mail_mailer', $s['mail_mailer']) === 'log')>سجل فقط (للتجربة، لا يرسل)</option></select></div>
+                    <div class="field" data-smtp><label for="mail_host">خادم SMTP</label><input class="input ltr" id="mail_host" name="mail_host" value="{{ old('mail_host', $s['mail_host']) }}" placeholder="smtp.gmail.com" autocomplete="off"></div>
+                    <div class="field" data-smtp><label for="mail_port">المنفذ</label><input class="input ltr" type="number" id="mail_port" name="mail_port" value="{{ old('mail_port', $s['mail_port']) }}" min="1" max="65535"></div>
+                    <div class="field" data-smtp><label for="mail_encryption">التشفير</label><select class="select" id="mail_encryption" name="mail_encryption">
+                        @foreach (['tls' => 'TLS / STARTTLS (منفذ 587)', 'ssl' => 'SSL (منفذ 465)', 'none' => 'بدون تشفير (منفذ 25)'] as $k => $l)<option value="{{ $k }}" @selected(old('mail_encryption', $s['mail_encryption']) === $k)>{{ $l }}</option>@endforeach</select></div>
+                    <div class="field" data-smtp><label for="mail_username">اسم المستخدم (غالبًا البريد كاملًا)</label><input class="input ltr" id="mail_username" name="mail_username" value="{{ old('mail_username', $s['mail_username']) }}" autocomplete="off"></div>
+                    <div class="field" data-smtp><label for="mail_password">كلمة المرور</label><input class="input ltr" type="password" id="mail_password" name="mail_password" autocomplete="new-password" placeholder="{{ $hasPass ? '•••••••• (محفوظة — اتركها فارغة للإبقاء عليها)' : '' }}">
+                        @if ($hasPass)<label class="check small" style="margin-top:6px"><input type="checkbox" name="remove_mail_password" value="1"> حذف كلمة المرور المحفوظة</label>@endif</div>
+                </div>
+            </fieldset>
+
+            <fieldset class="field" style="border:1px solid var(--border);border-radius:12px;padding:12px"><legend class="label">المرسِل</legend>
+                <div class="form-grid">
+                    <div class="field"><label for="mail_from_address">بريد المرسِل</label><input class="input ltr" type="email" id="mail_from_address" name="mail_from_address" value="{{ old('mail_from_address', $s['mail_from_address']) }}" placeholder="no-reply@oxciracademy.com">
+                        <p class="hint">يُفضّل أن يكون من نفس نطاق موقعك أو نفس حساب SMTP، وإلا قد تصل الرسائل إلى غير المرغوب فيه.</p></div>
+                    <div class="field"><label for="mail_from_name">اسم المرسِل</label><input class="input" id="mail_from_name" name="mail_from_name" value="{{ old('mail_from_name', $s['mail_from_name']) }}" placeholder="{{ \App\Support\Settings::siteName() }}"></div>
+                    <div class="field"><label for="mail_reply_to">الرد على (اختياري)</label><input class="input ltr" type="email" id="mail_reply_to" name="mail_reply_to" value="{{ old('mail_reply_to', $s['mail_reply_to']) }}"></div>
+                </div>
+            </fieldset>
+
+            <fieldset class="field" style="border:1px solid var(--border);border-radius:12px;padding:12px"><legend class="label">إشعارات الإدارة بالبريد</legend>
+                <div class="field"><label for="mail_admin_to">ترسل الإشعارات إلى</label><input class="input ltr" id="mail_admin_to" name="mail_admin_to" value="{{ old('mail_admin_to', $s['mail_admin_to']) }}" placeholder="{{ $s['contact_email'] }}">
+                    <p class="hint">بريد واحد أو أكثر مفصولة بفاصلة. فارغ = بريد التواصل في «الهوية والتواصل».</p></div>
+                @foreach (\App\Support\MailSettings::EVENTS as $k => $l)
+                    <label class="check field"><input type="checkbox" name="mail_notify[{{ $k }}]" value="1" @checked(old("mail_notify.$k", $notify[$k] ?? false))> {{ $l }}</label>
+                @endforeach
+            </fieldset>
+            @break
         @case('ai')
             <div class="alert alert--info"><x-icon name="info"/> <span>مولّد الاختبارات بالذكاء الاصطناعي اختياري. عند تفعيله، يُرسَل النص الذي يلصقه المشرف إلى Anthropic لتوليد أسئلة قابلة للتعديل. يُخزَّن المفتاح مشفّرًا. النموذج: <span class="ltr">{{ config('academy.ai.model') }}</span>.</span></div>
             <p>الحالة: @if (app(\App\Services\QuizGenerator::class)->enabled())<span class="badge badge--green">مفعّل</span>@else<span class="badge badge--gray">غير مفعّل</span>@endif</p>
@@ -234,6 +276,36 @@
     @endswitch
     <button class="btn btn--primary btn--lg" type="submit">حفظ الإعدادات</button>
 </form>
+@if ($group === 'mail')
+<form class="card card--pad" style="max-width:900px;margin-top:16px" method="POST" action="{{ route('admin.settings.mail.test') }}">
+    @csrf
+    <h2 class="card__title" style="margin-top:0">إرسال رسالة تجريبية</h2>
+    <p class="muted small">احفظ الإعدادات أولًا، ثم أرسل رسالة تجريبية للتأكد من أنها تعمل. إن فشل الإرسال يظهر سبب الخطأ بالتفصيل.</p>
+    <div class="row" style="align-items:flex-end">
+        <div class="field" style="flex:1;margin:0"><label for="test_to">إلى</label><input class="input ltr" type="email" id="test_to" name="to" value="{{ old('to', auth()->user()->email) }}" required></div>
+        <button class="btn btn--outline" type="submit"><x-icon name="mail" size="18"/> إرسال رسالة تجريبية</button>
+    </div>
+</form>
+@push('scripts')
+<script>
+(function () {
+    var m = document.getElementById('mail_mailer');
+    function sync() { document.querySelectorAll('[data-smtp]').forEach(function (el) { el.hidden = m.value !== 'smtp'; }); }
+    m.addEventListener('change', sync); sync();
+    document.querySelectorAll('[data-mail-preset]').forEach(function (b) {
+        b.addEventListener('click', function () {
+            var p = JSON.parse(b.dataset.mailPreset);
+            m.value = 'smtp'; sync();
+            document.getElementById('mail_host').value = p.host;
+            document.getElementById('mail_port').value = p.port;
+            document.getElementById('mail_encryption').value = p.encryption;
+            document.getElementById('mail-preset-hint').textContent = p.hint || 'تمت التعبئة. أدخل اسم المستخدم وكلمة المرور ثم احفظ.';
+        });
+    });
+})();
+</script>
+@endpush
+@endif
 @if ($group === 'appearance')
     @foreach (\App\Support\Themes::all() as $key => $t)
         <form id="theme-{{ $key }}" method="POST" action="{{ route('admin.themes.apply', $key) }}" hidden>@csrf</form>

@@ -4,12 +4,14 @@ namespace App\Http\Controllers;
 
 use App\Models\Category;
 use App\Models\Coupon;
+use App\Models\Course;
 use App\Models\Order;
 use App\Models\OrderItem;
 use App\Models\Product;
 use App\Models\ProductReview;
 use App\Services\MediaService;
 use App\Support\Audit;
+use App\Support\MailSettings;
 use App\Support\Settings;
 use App\Support\Shop;
 use Illuminate\Http\Request;
@@ -88,7 +90,7 @@ class StoreController extends Controller
     }
 
     /** Paid course: add to the cart (optionally go straight to checkout). */
-    public function buyCourse(Request $request, \App\Models\Course $course)
+    public function buyCourse(Request $request, Course $course)
     {
         abort_unless($course->isPublished() && $course->isPaid(), 404);
         if ($request->user()?->isEnrolledIn($course)) {
@@ -177,7 +179,7 @@ class StoreController extends Controller
                 'status' => 'pending', 'customer_note' => $data['customer_note'] ?? null,
             ]);
             foreach ($totals['items'] as $p) {
-                $isCourse = $p instanceof \App\Models\Course;
+                $isCourse = $p instanceof Course;
                 $order->items()->create([
                     'product_id' => $isCourse ? null : $p->id, 'course_id' => $isCourse ? $p->id : null,
                     'title' => $p->tr('title'), 'price_cents' => $p->price($totals['currency']), 'billing' => $isCourse ? 'once' : $p->billing,
@@ -225,6 +227,7 @@ class StoreController extends Controller
         $order->status = 'review';
         $order->save();
         Audit::log('order.receipt_uploaded', $order, ['reference' => $order->reference]);
+        MailSettings::notify('receipt', 'وصل دفع جديد للطلب '.$order->reference, ['المرجع' => $order->reference, 'الاسم' => (string) $order->name, 'المبلغ' => $order->totalLabel()], route('admin.orders.show', $order));
 
         return back()->with('success', __('استلمنا وصل الدفع. سنراجعه ونفعّل طلبك في أقرب وقت.'));
     }

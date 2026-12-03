@@ -45,6 +45,7 @@ class Audit
             'order.created' => 'طلب جديد في المتجر',
             'certificate.updated' => 'تعديل بيانات شهادة',
             'certificate.transcript_saved' => 'حفظ كشف نقط',
+            'settings.mail_tested' => 'إرسال بريد تجريبي',
             'transcript.created' => 'إنشاء كشف نقط',
             'transcript.saved' => 'حفظ كشف نقط',
             'transcript.deleted' => 'حذف كشف نقط',

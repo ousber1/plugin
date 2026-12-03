@@ -15,7 +15,7 @@ class Settings
 {
     private const CACHE_KEY = 'academy.settings';
 
-    private const ENCRYPTED = ['ai_api_key'];
+    private const ENCRYPTED = ['ai_api_key', 'mail_password'];
 
     private static ?array $loaded = null;
 
@@ -177,6 +177,19 @@ class Settings
             'store_subtitle' => ['ar' => 'قوالب، إضافات، تطبيقات، كتب إلكترونية وأدوات جاهزة… اشترِ مرة واحدة وحمّل فورًا.', 'fr' => 'Thèmes, extensions, applications, e-books et outils prêts à l’emploi. Achetez une fois, téléchargez tout de suite.', 'en' => 'Themes, plugins, apps, e-books and ready-made tools. Buy once and download instantly.'],
             'store_reviews_moderated' => true,
             'ai_api_key' => null,
+            // Outgoing email (admin → البريد الإلكتروني); overrides MAIL_* from .env when enabled.
+            'mail_enabled' => false,
+            'mail_mailer' => 'smtp',
+            'mail_host' => '',
+            'mail_port' => 587,
+            'mail_encryption' => 'tls',
+            'mail_username' => '',
+            'mail_password' => null,
+            'mail_from_address' => '',
+            'mail_from_name' => '',
+            'mail_reply_to' => '',
+            'mail_admin_to' => '',
+            'mail_notify' => ['certificate_request' => true, 'order' => true, 'receipt' => true, 'contact' => true, 'register' => false],
             // Public AI quiz generator on the Tools page (uses the same key).
             'ai_public_tool' => true,
             'ai_public_daily_limit' => 10,

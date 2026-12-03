@@ -267,6 +267,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(fun
         Route::post('transcripts/{transcript}/reset', [A\TranscriptController::class, 'reset'])->name('transcripts.reset');
         Route::delete('transcripts/{transcript}', [A\TranscriptController::class, 'destroy'])->name('transcripts.destroy');
 
+        Route::post('settings/mail/test', [A\SettingsController::class, 'testMail'])->middleware('throttle:forms')->name('settings.mail.test');
         Route::get('settings/{group?}', [A\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings/{group}', [A\SettingsController::class, 'update'])->name('settings.update');
 

@@ -2,11 +2,16 @@
 
 namespace App\Http\Controllers\Admin;
 
+use App\Mail\AdminNotice;
 use App\Support\Audit;
 use App\Support\Locales;
+use App\Support\MailSettings;
 use App\Support\Settings;
+use App\Support\Themes;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 class SettingsController extends AdminController
 {
@@ -19,6 +24,7 @@ class SettingsController extends AdminController
         'home' => 'الصفحة الرئيسية',
         'social' => 'الشبكات الاجتماعية',
         'store' => 'المتجر والدفع',
+        'mail' => 'البريد الإلكتروني',
         'ai' => 'الذكاء الاصطناعي',
         'advanced' => 'متقدم',
     ];
@@ -42,6 +48,7 @@ class SettingsController extends AdminController
             'social' => $this->social($request),
             'store' => $this->store($request),
             'ai' => $this->ai($request),
+            'mail' => $this->mail($request),
             'appearance' => $this->appearance($request),
             'advanced' => $this->advanced($request),
         };
@@ -226,6 +233,71 @@ class SettingsController extends AdminController
         ];
     }
 
+    private function mail(Request $request): array
+    {
+        $enabled = $request->boolean('mail_enabled');
+        $smtp = $enabled && $request->input('mail_mailer') === 'smtp';
+        $data = $request->validate([
+            'mail_mailer' => ['required', 'in:smtp,sendmail,log'],
+            'mail_host' => [$smtp ? 'required' : 'nullable', 'string', 'max:190', 'regex:/^[A-Za-z0-9.\-]+$/'],
+            'mail_port' => [$smtp ? 'required' : 'nullable', 'integer', 'between:1,65535'],
+            'mail_encryption' => ['required', 'in:tls,ssl,none'],
+            'mail_username' => ['nullable', 'string', 'max:190'],
+            'mail_password' => ['nullable', 'string', 'max:300'], 'remove_mail_password' => ['nullable', 'boolean'],
+            'mail_from_address' => [$enabled ? 'required' : 'nullable', 'email', 'max:190'],
+            'mail_from_name' => ['nullable', 'string', 'max:120'],
+            'mail_reply_to' => ['nullable', 'email', 'max:190'],
+            'mail_admin_to' => ['nullable', 'string', 'max:500', function ($attr, $value, $fail) {
+                foreach (preg_split('/[\s,;]+/', (string) $value, -1, PREG_SPLIT_NO_EMPTY) as $e) {
+                    if (! filter_var($e, FILTER_VALIDATE_EMAIL)) {
+                        $fail("«{$e}» ليس بريدًا صحيحًا.");
+                    }
+                }
+            }],
+            'mail_notify' => ['nullable', 'array'], 'mail_notify.*' => ['nullable', 'boolean'],
+        ], ['mail_host.regex' => 'اكتب اسم الخادم فقط، مثل smtp.gmail.com (بدون http).']);
+        $values = [
+            'mail_enabled' => $enabled,
+            'mail_mailer' => $data['mail_mailer'],
+            'mail_host' => trim((string) ($data['mail_host'] ?? '')),
+            'mail_port' => (int) ($data['mail_port'] ?? 587),
+            'mail_encryption' => $data['mail_encryption'],
+            'mail_username' => trim((string) ($data['mail_username'] ?? '')),
+            'mail_from_address' => trim((string) ($data['mail_from_address'] ?? '')),
+            'mail_from_name' => trim((string) ($data['mail_from_name'] ?? '')),
+            'mail_reply_to' => trim((string) ($data['mail_reply_to'] ?? '')),
+            'mail_admin_to' => trim((string) ($data['mail_admin_to'] ?? '')),
+            'mail_notify' => collect(MailSettings::EVENTS)->mapWithKeys(fn ($l, $k) => [$k => $request->boolean("mail_notify.$k")])->all(),
+        ];
+        if ($request->boolean('remove_mail_password')) {
+            $values['mail_password'] = null;
+        } elseif ($request->filled('mail_password')) {
+            $values['mail_password'] = $request->input('mail_password');
+        }
+
+        return $values;
+    }
+
+    /** Send a test email with the saved settings and report the exact error if it fails. */
+    public function testMail(Request $request)
+    {
+        $data = $request->validate(['to' => ['required', 'email', 'max:190']]);
+        MailSettings::apply();
+        try {
+            Mail::to($data['to'])->send(new AdminNotice('رسالة تجريبية', [
+                'الخادم' => config('mail.default') === 'smtp' ? config('mail.mailers.smtp.host').':'.config('mail.mailers.smtp.port') : config('mail.default'),
+                'المرسل' => (string) config('mail.from.address'),
+                'الوقت' => now()->format('Y-m-d H:i'),
+            ], null, 'إذا وصلتك هذه الرسالة فإعدادات البريد تعمل بشكل صحيح.'));
+        } catch (\Throwable $e) {
+            return back()->with('error', 'فشل الإرسال: '.Str::limit($e->getMessage(), 400))->withInput();
+        }
+        Audit::log('settings.mail_tested', null, ['to' => $data['to']]);
+        $note = config('mail.default') === 'log' ? ' (الوضع الحالي «سجل فقط»: الرسالة كُتبت في ملف السجل ولم تُرسل فعليًا.)' : '';
+
+        return back()->with('success', 'أُرسلت الرسالة التجريبية إلى '.$data['to'].'. تحقق من صندوق الوارد والرسائل غير المرغوبة.'.$note);
+    }
+
     private function ai(Request $request): array
     {
         $request->validate([
@@ -251,18 +323,18 @@ class SettingsController extends AdminController
         $data = $request->validate([
             'theme_primary' => $color, 'theme_accent' => $color, 'theme_bg' => $color, 'theme_footer' => $color,
             'theme_radius' => ['required', 'in:square,normal,round'], 'theme_font' => ['required', 'in:tajawal,system'],
-            'header_style' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\Themes::HEADER))],
-            'button_shape' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\Themes::BUTTONS))],
-            'card_style' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\Themes::CARDS))],
-            'hero_style' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\Themes::HEROES))],
-            'footer_style' => ['nullable', 'in:'.implode(',', array_keys(\App\Support\Themes::FOOTERS))],
+            'header_style' => ['nullable', 'in:'.implode(',', array_keys(Themes::HEADER))],
+            'button_shape' => ['nullable', 'in:'.implode(',', array_keys(Themes::BUTTONS))],
+            'card_style' => ['nullable', 'in:'.implode(',', array_keys(Themes::CARDS))],
+            'hero_style' => ['nullable', 'in:'.implode(',', array_keys(Themes::HEROES))],
+            'footer_style' => ['nullable', 'in:'.implode(',', array_keys(Themes::FOOTERS))],
             'custom_css' => ['nullable', 'string', 'max:20000'],
         ]);
         foreach (['header_style', 'button_shape', 'card_style', 'hero_style', 'footer_style'] as $k) {
             $data[$k] ??= Settings::get($k);
         }
         if ($request->boolean('reset_colors')) {
-            $data = array_merge($data, \App\Support\Themes::settingsFor('nibras'), ['theme_font' => 'tajawal']);
+            $data = array_merge($data, Themes::settingsFor('nibras'), ['theme_font' => 'tajawal']);
         }
 
         return $data + [
