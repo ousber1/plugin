@@ -44,6 +44,7 @@ class Audit
             'theme.applied' => 'تطبيق ثيم',
             'order.created' => 'طلب جديد في المتجر',
             'certificate.updated' => 'تعديل بيانات شهادة',
+            'certificate.transcript_saved' => 'حفظ كشف نقط',
             'certificate.exported' => 'تصدير سجل الشهادات (Excel)',
             'order.receipt_uploaded' => 'رفع وصل دفع',
             'center.created' => 'إضافة مركز',

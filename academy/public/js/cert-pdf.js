@@ -5,9 +5,9 @@
     var C = window.CertCore;
 
     function tplOf(state) { return C.tplOf(state.template); }
-    function size(state) { var o = tplOf(state).o; return o === 'land' ? { w: 1122, h: 793, mmW: 297, mmH: 210, o: 'landscape' } : { w: 793, h: 1122, mmW: 210, mmH: 297, o: 'portrait' }; }
+    function size(state) { var o = state.kind === 'transcript' ? 'port' : tplOf(state).o; return o === 'land' ? { w: 1122, h: 793, mmW: 297, mmH: 210, o: 'landscape' } : { w: 793, h: 1122, mmW: 210, mmH: 297, o: 'portrait' }; }
     function html(state) {
-        var out = C.render(state);
+        var out = state.kind === 'transcript' ? window.Transcript.render(state) : C.render(state);
         if (state.revoked) out = out.replace(/<\/div>$/, '<div class="cert__void">VOID — ملغاة</div></div>');
         return out;
     }

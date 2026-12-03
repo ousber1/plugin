@@ -52,9 +52,9 @@ class IssuedCertificateController extends AdminController
                 $c->code, $c->serial ?? '', $c->holder_name, $c->holder_name_ar ?? '', $c->id_number ?? '', $c->birth_date?->format('Y-m-d') ?? '',
                 $c->course_title, $c->duration ?? '', $c->period ?? '', $c->issued_on->format('Y-m-d'),
                 $c->city ?? '', $c->phone ?? '', $c->isRevoked() ? 'ملغاة' : 'صالحة', $c->revocation_reason ?? '',
-                $c->request?->reference ?? '', $c->public_note ?? '', $c->verifyUrl(), $c->creator?->name ?? '', $c->created_at->format('Y-m-d H:i'),
+                $c->request?->reference ?? '', \App\Support\Transcript::average($c) ?? '', $c->public_note ?? '', $c->verifyUrl(), $c->creator?->name ?? '', $c->created_at->format('Y-m-d H:i'),
             ]);
-        $headers = ['رمز التحقق', 'الرقم المطبوع', 'الاسم', 'الاسم بالعربية', 'رقم البطاقة الوطنية', 'تاريخ الازدياد', 'الدورة / التخصص', 'المدة', 'فترة الدبلوم', 'تاريخ الإصدار', 'المدينة', 'الهاتف', 'الحالة', 'سبب الإلغاء', 'رقم الطلب', 'ملاحظة عامة', 'رابط التحقق', 'أُنشئت بواسطة', 'تاريخ التسجيل'];
+        $headers = ['رمز التحقق', 'الرقم المطبوع', 'الاسم', 'الاسم بالعربية', 'رقم البطاقة الوطنية', 'تاريخ الازدياد', 'الدورة / التخصص', 'المدة', 'فترة الدبلوم', 'تاريخ الإصدار', 'المدينة', 'الهاتف', 'الحالة', 'سبب الإلغاء', 'رقم الطلب', 'معدل كشف النقط', 'ملاحظة عامة', 'رابط التحقق', 'أُنشئت بواسطة', 'تاريخ التسجيل'];
         Audit::log('certificate.exported', null, ['count' => $rows->count()]);
 
         return response(\App\Support\Xlsx::build($headers, $rows->all(), 'الشهادات', true), 200, [

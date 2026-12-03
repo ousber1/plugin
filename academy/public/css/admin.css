@@ -212,3 +212,15 @@ body.admin { background: #f6f4ee; }
 .studio-upload__row { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
 .studio-upload__thumb { width: 64px; height: 64px; border-radius: 10px; border: 1px dashed var(--border-strong); display: grid; place-items: center; overflow: hidden; background: repeating-conic-gradient(#f3f4f6 0 25%, #fff 0 50%) 0 0 / 12px 12px; color: var(--muted); }
 .studio-upload__thumb img { max-width: 100%; max-height: 100%; object-fit: contain; }
+.tr-grid-wrap { overflow-x: auto; margin-top: 8px; }
+.tr-grid { width: 100%; border-collapse: collapse; min-width: 560px; }
+.tr-grid th, .tr-grid td { border: 1px solid var(--border); padding: 4px; vertical-align: top; }
+.tr-grid th { background: var(--ivory); font-size: .8rem; }
+.tr-grid th .input { font-weight: 700; text-align: center; }
+.tr-grid th { white-space: nowrap; }
+.tr-grid th .icon-btn { margin-top: 4px; }
+.input--sm { min-height: 34px; padding: 4px 8px; font-size: .88rem; }
+.tr-grid .tr-g { width: 72px; text-align: center; }
+.tr-grid textarea { min-height: 54px; resize: vertical; min-width: 170px; }
+.tr-summary { background: var(--indigo-50); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; }
+.tr-summary:empty { display: none; }

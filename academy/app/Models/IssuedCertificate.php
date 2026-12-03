@@ -9,7 +9,7 @@ class IssuedCertificate extends Model
 {
     protected $fillable = ['code', 'certificate_request_id', 'user_id', 'course_id', 'holder_name', 'course_title', 'issued_on', 'public_note', 'created_by', 'city', 'phone', 'gender', 'duration', 'lang', 'cert_type', 'template', 'holder_name_ar', 'id_number', 'birth_date', 'period', 'serial'];
 
-    protected $casts = ['issued_on' => 'date', 'revoked_at' => 'datetime', 'birth_date' => 'date'];
+    protected $casts = ['issued_on' => 'date', 'revoked_at' => 'datetime', 'birth_date' => 'date', 'transcript' => \App\Casts\Json::class];
 
     public function request()
     {

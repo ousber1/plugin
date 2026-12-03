@@ -35,7 +35,7 @@
         <td class="small">{{ $c->city ?: '—' }}</td><td class="small ltr">{{ $c->phone ?: '—' }}</td>
         <td class="small">{{ $c->issued_on->format('Y-m-d') }}</td>
         <td>@if ($c->isRevoked())<span class="badge badge--red">ملغاة</span>@else<span class="badge badge--green">صالحة</span>@endif</td>
-        <td class="row" style="flex-wrap:nowrap"><a class="btn btn--ghost btn--sm" href="{{ route('admin.certificates.show', $c) }}">عرض</a><a class="btn btn--ghost btn--sm" href="{{ route('admin.certificates.pdf', ['ids' => $c->id]) }}" aria-label="PDF {{ $c->code }}"><x-icon name="download" size="16"/></a></td></tr>
+        <td class="row" style="flex-wrap:nowrap"><a class="btn btn--ghost btn--sm" href="{{ route('admin.certificates.show', $c) }}">عرض</a><a class="btn btn--ghost btn--sm" href="{{ route('admin.certificates.pdf', ['ids' => $c->id]) }}" aria-label="PDF {{ $c->code }}"><x-icon name="download" size="16"/></a><a class="btn btn--ghost btn--sm" href="{{ route('admin.transcripts.edit', $c) }}" title="كشف النقط" aria-label="كشف النقط {{ $c->code }}"><x-icon name="list" size="16"/></a></td></tr>
 @empty<tr><td colspan="9" class="muted" style="text-align:center;padding:24px">لا توجد شهادات مسجلة.</td></tr>@endforelse
 </tbody></table></div>
 {{ $items->links() }}
