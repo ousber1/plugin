@@ -201,10 +201,10 @@ final class OrderService
                         'panels' => (int) $s['panels'], 'quantity' => (int) $l['quantity'], 'unit_price' => $l['unit_price'], 'unit_cost' => $l['unit_cost'],
                         'tax_rate' => $totals['tax_rate'], 'line_total' => $l['line_total'],
                         'options' => json_encode(array_filter(['variant' => $s['variant_name'], 'slug' => $s['slug'],
-                            'personalization' => $perso ?: null, 'addons' => $perso ? ($l['addons'] ?? null) : null]), JSON_UNESCAPED_UNICODE),
+                            'personalization' => $perso ?: null, 'addons' => $perso ? ($l['addons'] ?? null) : null, 'design' => $l['design'] ?? null]), JSON_UNESCAPED_UNICODE),
                         'preview_path' => $s['image'],
                     ]);
-                    self::attachPersonalization($db, $itemId, $perso, (bool) ($s['requires_proof'] ?? false), $customerId, $retention);
+                    self::attachPersonalization($db, $itemId, $perso, (bool) ($s['requires_proof'] ?? false), $customerId, $retention, $l['design'] ?? null);
                 }
             }
 
@@ -393,7 +393,7 @@ final class OrderService
      *
      * @param list<array<string,mixed>> $perso
      */
-    private static function attachPersonalization(Database $db, int $itemId, array $perso, bool $requiresProof, ?int $customerId, ?string $retention): void
+    private static function attachPersonalization(Database $db, int $itemId, array $perso, bool $requiresProof, ?int $customerId, ?string $retention, ?array $design = null): void
     {
         $n = 0;
         foreach ($perso as $p) {
@@ -403,6 +403,7 @@ final class OrderService
             $db->insert('order_customizations', [
                 'order_item_id' => $itemId, 'uploaded_image_id' => (int) $p['image_id'], 'panel_index' => $n++, 'field_key' => mb_substr((string) $p['key'], 0, 40),
                 'effective_dpi' => isset($p['dpi']) ? (int) $p['dpi'] : null, 'approval_status' => 'pending',
+                'design' => $n === 1 && $design !== null ? json_encode($design) : null, // the designer frames the first photo
             ]);
             $db->query("UPDATE uploaded_images SET status = 'ordered', retention_until = ?, customer_id = COALESCE(customer_id, ?) WHERE id = ?", [$retention, $customerId, (int) $p['image_id']]);
         }

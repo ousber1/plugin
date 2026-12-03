@@ -367,6 +367,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->get('/artwork/{itemId}', [ArtworkController::class, 'show'])->name('artwork.show');
             $router->get('/artwork/{itemId}/original/{cid}', [ArtworkController::class, 'original'])->name('artwork.original');
             $router->get('/artwork/{itemId}/print-file/{cid}', [ArtworkController::class, 'downloadPrintFile'])->name('artwork.print_file.download');
+            $router->get('/artwork/{itemId}/auto-print/{cid}', [ArtworkController::class, 'autoPrintFile'])->name('artwork.auto_print');
         });
         $router->group(['middleware' => ['can:artwork.approve']], function ($router): void {
             $router->post('/artwork/{itemId}/approve', [ArtworkController::class, 'approve'])->name('artwork.approve');
@@ -379,6 +380,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         // ---------------------------------------------------------------- production
         $router->group(['middleware' => ['can:production.view,production.manage']], function ($router): void {
             $router->get('/production', [ProductionController::class, 'index'])->name('production.index');
+            $router->get('/production/batch', [ProductionController::class, 'batch'])->name('production.batch');
             $router->get('/production/jobs/{id}', [ProductionController::class, 'show'])->name('production.show');
         });
         $router->group(['middleware' => ['can:production.manage']], function ($router): void {

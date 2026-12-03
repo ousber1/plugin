@@ -118,6 +118,25 @@ final class ArtworkController extends Controller
         return ArtworkService::servePrintFile($c, (string) $order['order_number']);
     }
 
+    /** v2.2: print-ready file made from the original photo and the customer's framing (300 DPI + bleed). */
+    public function autoPrintFile(string $itemId, string $cid): Response
+    {
+        ['item' => $item, 'order' => $order] = $this->item($itemId);
+        $c = Database::instance()->fetch('SELECT id FROM order_customizations WHERE id = ? AND order_item_id = ?', [(int) $cid, (int) $item['id']]);
+        if ($c === null) {
+            throw new HttpException(404);
+        }
+        try {
+            $f = \App\Services\Operations\PrintFile::forCustomization((int) $c['id']);
+        } catch (\RuntimeException $e) {
+            $this->flash('danger', $e->getMessage());
+            return $this->redirectRoute('admin.artwork.show', ['itemId' => (int) $item['id']]);
+        }
+        \App\Services\ActivityLogger::log('artwork.auto_print_file', 'order_customization', (int) $c['id']);
+        $name = $order['order_number'] . '-' . $item['id'] . '-' . $c['id'] . '-' . str_replace('.', ',', (string) $f['width_cm']) . 'x' . str_replace('.', ',', (string) $f['height_cm']) . 'cm-' . $f['dpi'] . 'dpi.jpg';
+        return Response::file($f['path'], 'image/jpeg', $name, false);
+    }
+
     /** Original customer photo (download is logged: personal data). */
     public function original(string $itemId, string $cid): Response
     {

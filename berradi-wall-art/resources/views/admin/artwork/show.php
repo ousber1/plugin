@@ -37,6 +37,9 @@ $proofUrl = \App\Core\Session::getFlash('proof_url');
                             <?php else: ?><div class="thumb-sm w-100" style="height:120px"><i class="bi bi-trash"></i></div><div class="small text-muted-bwa mt-1"><?= e(__('artwork.photo_purged')) ?></div><?php endif; ?>
                         </div>
                         <div class="col-sm-8 small">
+                            <?php $dz = json_decode((string) ($c['design'] ?? ''), true); if (is_array($dz)): ?>
+                                <div class="stat-line"><span><?= e(__('personalize.design_title')) ?></span><span><?= e(__('personalize.design_line', ['zoom' => (int) round($dz['zoom'] * 100), 'rot' => (int) $dz['rot'], 'x' => round($dz['x'], 2), 'y' => round($dz['y'], 2), 'size' => strtoupper((string) $dz['size']), 'pos' => (string) $dz['pos'], 'color' => (string) ($dz['color'] ?? 'auto')])) ?></span></div>
+                            <?php endif; ?>
                             <div class="stat-line"><span><?= e(__('artwork.file')) ?></span><span class="text-break"><?= e((string) $c['original_name']) ?></span></div>
                             <div class="stat-line"><span><?= e(__('artwork.source_px')) ?></span><span><?= (int) $c['width_px'] ?> × <?= (int) $c['height_px'] ?> px · <?= e(number_format((int) $c['size_bytes'] / 1048576, 1, ',', ' ')) ?> Mo</span></div>
                             <div class="stat-line"><span><?= e(__('artwork.crop')) ?></span><span><?= isset($crop['width']) ? (int) $crop['width'] . ' × ' . (int) $crop['height'] . ' px @ ' . (int) ($crop['x'] ?? 0) . ',' . (int) ($crop['y'] ?? 0) . (!empty($crop['rotate']) ? ' · ' . (int) $crop['rotate'] . '°' : '') : '—' ?></span></div>
@@ -47,6 +50,9 @@ $proofUrl = \App\Core\Session::getFlash('proof_url');
                             <div class="d-flex flex-wrap gap-2 mt-2">
                                 <?php if ($c['image_uuid'] && $c['image_status'] !== 'purged'): ?>
                                     <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.artwork.original', ['itemId' => $item['id'], 'cid' => $c['id']])) ?>"><i class="bi bi-download me-1"></i><?= e(__('artwork.download_original')) ?></a>
+                                <?php endif; ?>
+                                <?php if (!empty($c['uploaded_image_id'])): ?>
+                                    <a class="btn btn-sm btn-bwa" href="<?= e(route('admin.artwork.auto_print', ['itemId' => $item['id'], 'cid' => $c['id']])) ?>"><i class="bi bi-printer me-1"></i><?= e(__('workshop.auto_print')) ?></a>
                                 <?php endif; ?>
                                 <?php if ($c['print_file_path']): ?>
                                     <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.artwork.print_file.download', ['itemId' => $item['id'], 'cid' => $c['id']])) ?>"><i class="bi bi-file-earmark-arrow-down me-1"></i><?= e(__('artwork.download_print')) ?></a>

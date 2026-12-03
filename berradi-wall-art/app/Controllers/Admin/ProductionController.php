@@ -46,6 +46,34 @@ final class ProductionController extends Controller
         ]);
     }
 
+    /** v2.2: what is left to produce, grouped (same material / frame, same gift, same laser piece) — printable. */
+    public function batch(): Response
+    {
+        $db = Database::instance();
+        $rows = $db->fetchAll(
+            "SELECT j.id AS job_id, j.job_number, j.current_stage, j.priority, j.deadline_at, j.status, o.id AS order_id, o.order_number, o.requested_delivery_date,
+                    oi.id AS item_id, oi.title, oi.product_type, oi.width_cm, oi.height_cm, oi.material_name, oi.frame_name, oi.panels, oi.quantity, oi.options,
+                    (SELECT COUNT(*) FROM order_customizations oc WHERE oc.order_item_id = oi.id AND oc.uploaded_image_id IS NOT NULL) AS photos,
+                    (SELECT MIN(oc.id) FROM order_customizations oc WHERE oc.order_item_id = oi.id AND oc.uploaded_image_id IS NOT NULL) AS first_photo
+             FROM production_jobs j JOIN orders o ON o.id = j.order_id JOIN order_items oi ON oi.id = j.order_item_id
+             WHERE j.status IN ('pending','in_progress','on_hold')
+             ORDER BY COALESCE(o.requested_delivery_date, DATE(j.deadline_at)), j.priority = 'urgent' DESC, j.id"
+        );
+        $groups = [];
+        foreach ($rows as $r) {
+            $family = \App\Services\Catalog\ProductFamily::of((string) $r['product_type']);
+            $key = $family === 'wall'
+                ? trim((string) $r['material_name'] . ($r['frame_name'] ? ' · ' . $r['frame_name'] : ''))
+                : (string) $r['title'];
+            $gk = $family . '|' . ($key !== '' ? $key : (string) $r['product_type']);
+            $groups[$gk] ??= ['family' => $family, 'label' => $key !== '' ? $key : (string) $r['product_type'], 'qty' => 0, 'rows' => []];
+            $groups[$gk]['qty'] += (int) $r['quantity'];
+            $groups[$gk]['rows'][] = $r;
+        }
+        uasort($groups, fn ($a, $b) => [$a['family'], -$a['qty']] <=> [$b['family'], -$b['qty']]);
+        return $this->view('admin/production/batch', ['groups' => $groups, 'total' => count($rows)]);
+    }
+
     /** @return array<string,mixed> */
     private function job(string $id): array
     {

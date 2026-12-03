@@ -36,6 +36,27 @@ $groups = [['opt1', $p['option1_name'] ?: __('personalize.choose'), $o1, $defaul
         <?php if ($mockup !== null): ?>
             <figure class="mockup-box" data-mockup="<?= e($mockup) ?>" data-photo-here="<?= e(__('personalize.photo_here')) ?>" data-your-text="<?= e(__('personalize.your_text')) ?>">
                 <div class="mockup-stage" data-mockup-stage role="img" aria-label="<?= e(__('personalize.preview_title')) ?>"></div>
+                <?php $hasPhoto = in_array('photo', array_column($p['personalization'], 'field_type'), true); ?>
+                <input type="hidden" name="perso[_design]" value="" data-mk-design>
+                <div class="mk-tools" data-mk-tools>
+                    <?php if ($hasPhoto): ?>
+                        <div class="mk-row">
+                            <span class="mk-label"><i class="bi bi-image me-1"></i><?= e(__('personalize.d_photo')) ?></span>
+                            <label class="mk-zoom"><i class="bi bi-zoom-out" aria-hidden="true"></i><input type="range" min="100" max="300" step="5" value="100" data-mk-zoom aria-label="<?= e(__('personalize.d_zoom')) ?>"><i class="bi bi-zoom-in" aria-hidden="true"></i></label>
+                            <button type="button" class="mk-btn" data-mk-rotate title="<?= e(__('personalize.d_rotate')) ?>" aria-label="<?= e(__('personalize.d_rotate')) ?>"><i class="bi bi-arrow-clockwise"></i></button>
+                            <button type="button" class="mk-btn" data-mk-reset title="<?= e(__('personalize.d_reset')) ?>" aria-label="<?= e(__('personalize.d_reset')) ?>"><i class="bi bi-bullseye"></i></button>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($mockLines !== []): ?>
+                        <div class="mk-row">
+                            <span class="mk-label"><i class="bi bi-fonts me-1"></i><?= e(__('personalize.d_text')) ?></span>
+                            <span class="mk-colors"><button type="button" class="mk-swatch active" data-mk-color="" title="<?= e(__('personalize.d_auto')) ?>" aria-label="<?= e(__('personalize.d_auto')) ?>">A</button><?php foreach (\App\Services\Catalog\Personalization::DESIGN_COLORS as $c): ?><button type="button" class="mk-swatch" data-mk-color="<?= e($c) ?>" style="--sw:<?= e($c) ?>" aria-label="<?= e($c) ?>"></button><?php endforeach; ?></span>
+                            <span class="mk-seg"><?php foreach (['s' => 'A-', 'm' => 'A', 'l' => 'A+'] as $k => $l): ?><button type="button" class="mk-btn<?= $k === 'm' ? ' active' : '' ?>" data-mk-size="<?= $k ?>" aria-label="<?= e(__('personalize.d_size_' . $k)) ?>"><?= $l ?></button><?php endforeach; ?></span>
+                            <span class="mk-seg"><?php foreach (['top' => 'bi-align-top', 'middle' => 'bi-align-middle', 'bottom' => 'bi-align-bottom'] as $k => $ic): ?><button type="button" class="mk-btn<?= $k === 'bottom' ? ' active' : '' ?>" data-mk-pos="<?= $k ?>" aria-label="<?= e(__('personalize.d_pos_' . $k)) ?>"><i class="bi <?= $ic ?>"></i></button><?php endforeach; ?></span>
+                        </div>
+                    <?php endif; ?>
+                    <?php if ($hasPhoto): ?><p class="small text-muted-bwa mb-0"><i class="bi bi-arrows-move me-1"></i><?= e(__('personalize.d_drag')) ?></p><?php endif; ?>
+                </div>
                 <figcaption class="small text-muted-bwa"><i class="bi bi-eye me-1"></i><strong><?= e(__('personalize.preview_title')) ?></strong> · <?= e(__((int) $p['requires_proof'] === 1 ? 'personalize.preview_note_proof' : 'personalize.preview_note')) ?></figcaption>
             </figure>
         <?php endif; ?>

@@ -15,6 +15,12 @@
     const yourText = box.getAttribute('data-your-text') || '';
     let uid = 0;
     let photoUrl = '';
+    // v2.2 gift designer: photo zoom / position / rotation, text colour / size / position
+    const design = { zoom: 1, x: 0, y: 0, rot: 0, color: null, size: 'm', pos: 'bottom' };
+    const designInput = document.querySelector('[data-mk-design]');
+    const saveDesign = function () {
+        if (designInput) designInput.value = JSON.stringify(design);
+    };
 
     const esc = function (s) {
         return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; });
@@ -287,7 +293,9 @@
             const b = a.box;
             let inner;
             if (photoUrl) {
-                inner = '<image href="' + esc(photoUrl) + '" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" preserveAspectRatio="xMidYMid slice"' + (a.filter ? ' filter="url(#' + id + '-' + a.filter + ')"' : '') + '/>';
+                const cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2;
+                const tr = 'translate(' + (cx + design.x * b[2] / 2 * design.zoom) + ' ' + (cy + design.y * b[3] / 2 * design.zoom) + ') rotate(' + design.rot + ') scale(' + design.zoom + ') translate(' + (-cx) + ' ' + (-cy) + ')';
+                inner = '<image href="' + esc(photoUrl) + '" x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" preserveAspectRatio="xMidYMid slice" transform="' + tr + '"' + (a.filter ? ' filter="url(#' + id + '-' + a.filter + ')"' : '') + '/>';
             } else {
                 inner = '<rect x="' + b[0] + '" y="' + b[1] + '" width="' + b[2] + '" height="' + b[3] + '" fill="#e6dfd2"/>' +
                     (b[2] > 90 ? '<text x="' + (b[0] + b[2] / 2) + '" y="' + (b[1] + b[3] / 2 + 4) + '" text-anchor="middle" font-size="11" fill="#8b7d66">' + esc(photoHere) + '</text>' : '');
@@ -297,6 +305,11 @@
         });
         body += ref(s.over);
         const font = fontChoice();
+        // text position chosen in the designer: moved inside the photo area (or the object)
+        const area = s.areas.length ? s.areas[0].box : [60, 60, 280, 180];
+        const firstY = s.text.length ? s.text[0].y : 0;
+        const shiftY = design.pos === 'top' ? (area[1] + area[3] * 0.2) - firstY : (design.pos === 'middle' ? (area[1] + area[3] * 0.55) - firstY : 0);
+        const sizeK = design.size === 's' ? 0.8 : (design.size === 'l' ? 1.25 : 1);
         s.text.forEach(function (t, i) {
             let value = line(i + 1);
             if (value === null) return;
@@ -307,9 +320,9 @@
                 opacity = 0.5;
             }
             const family = t.script && font ? esc(font) + ', ' + serif : (t.serif === false ? 'inherit' : serif);
-            body += '<text data-max="' + t.max + '" x="' + t.x + '" y="' + t.y + '" text-anchor="middle" font-family="' + family + '" font-size="' + t.size + '"' +
+            body += '<text data-max="' + t.max + '" x="' + t.x + '" y="' + (t.y + shiftY) + '" text-anchor="middle" font-family="' + family + '" font-size="' + Math.round(t.size * sizeK) + '"' +
                 (t.weight ? ' font-weight="' + t.weight + '"' : ' font-weight="600"') +
-                ' fill="' + ref(t.fill || '#171717') + '"' + (t.stroke ? ' stroke="' + t.stroke + '" stroke-width="' + (t.strokeWidth || 0.6) + '" paint-order="stroke"' : '') +
+                ' fill="' + (design.color ? design.color : ref(t.fill || '#171717')) + '"' + (t.stroke ? ' stroke="' + t.stroke + '" stroke-width="' + (t.strokeWidth || 0.6) + '" paint-order="stroke"' : '') +
                 (t.filter ? ' filter="url(#' + id + '-' + t.filter + ')"' : '') + ' opacity="' + opacity + '">' + esc(value) + '</text>';
         });
         stage.innerHTML = '<svg viewBox="0 0 400 300" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><defs>' + defs + '</defs>' + body + '</svg>';
@@ -353,6 +366,43 @@
     const later = function () { clearTimeout(timer); timer = setTimeout(draw, 60); };
     document.addEventListener('input', function (e) { if (e.target.closest('[data-perso-field]')) later(); });
     document.addEventListener('change', function (e) { if (e.target.closest('[data-perso-field], [data-product-form]')) later(); });
+    const tools = document.querySelector('[data-mk-tools]');
+    if (tools) {
+        const zoom = tools.querySelector('[data-mk-zoom]');
+        if (zoom) zoom.addEventListener('input', function () { design.zoom = parseInt(zoom.value, 10) / 100; saveDesign(); draw(); });
+        tools.addEventListener('click', function (e) {
+            const b = e.target.closest('button');
+            if (!b) return;
+            if (b.hasAttribute('data-mk-rotate')) design.rot = (design.rot + 90) % 360;
+            if (b.hasAttribute('data-mk-reset')) { design.zoom = 1; design.x = 0; design.y = 0; design.rot = 0; if (zoom) zoom.value = '100'; }
+            if (b.hasAttribute('data-mk-color')) design.color = b.getAttribute('data-mk-color') || null;
+            if (b.hasAttribute('data-mk-size')) design.size = b.getAttribute('data-mk-size');
+            if (b.hasAttribute('data-mk-pos')) design.pos = b.getAttribute('data-mk-pos');
+            ['data-mk-color', 'data-mk-size', 'data-mk-pos'].forEach(function (attr) {
+                const key = attr === 'data-mk-color' ? 'color' : (attr === 'data-mk-size' ? 'size' : 'pos');
+                tools.querySelectorAll('[' + attr + ']').forEach(function (x) { x.classList.toggle('active', (x.getAttribute(attr) || null) === design[key]); });
+            });
+            saveDesign();
+            draw();
+        });
+        // move the photo by dragging it on the preview
+        let dragging = null;
+        stage.addEventListener('pointerdown', function (e) {
+            if (!photoUrl) return;
+            dragging = { x: e.clientX, y: e.clientY, dx: design.x, dy: design.y, w: stage.clientWidth, h: stage.clientHeight };
+            stage.setPointerCapture(e.pointerId);
+            stage.classList.add('is-dragging');
+        });
+        stage.addEventListener('pointermove', function (e) {
+            if (!dragging) return;
+            design.x = Math.max(-1, Math.min(1, dragging.dx + (e.clientX - dragging.x) / dragging.w * 2.5 / design.zoom));
+            design.y = Math.max(-1, Math.min(1, dragging.dy + (e.clientY - dragging.y) / dragging.h * 2.5 / design.zoom));
+            later();
+        });
+        const stop = function () { if (dragging) { dragging = null; stage.classList.remove('is-dragging'); saveDesign(); } };
+        stage.addEventListener('pointerup', stop);
+        stage.addEventListener('pointercancel', stop);
+    }
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(draw);
     draw();
 })();

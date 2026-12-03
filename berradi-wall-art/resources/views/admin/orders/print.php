@@ -41,7 +41,11 @@ use App\Services\Sales\OrderStatus;
         <tbody>
         <?php foreach ($items as $it): ?>
             <tr><td><span class="check"></span></td><td><strong><?= e($it['title']) ?></strong><br><span class="muted"><?= e((string) $it['sku']) ?></span></td>
-                <td><?= $it['width_cm'] ? e(cm($it['width_cm']) . ' × ' . cm($it['height_cm']) . ' cm') . '<br>' : '' ?><?= e((string) $it['material_name']) ?><?= $it['frame_name'] ? '<br>' . e($it['frame_name']) : '' ?><?= (int) $it['panels'] > 1 ? '<br>' . e(__('orders.n_panels', ['n' => (int) $it['panels']])) : '' ?><?= $this->insert('partials/personalization', ['options' => $it['options'], 'plain' => true]) ?></td>
+                <td><?= $it['width_cm'] ? e(cm($it['width_cm']) . ' × ' . cm($it['height_cm']) . ' cm') . '<br>' : '' ?><?= e((string) $it['material_name']) ?><?= $it['frame_name'] ? '<br>' . e($it['frame_name']) : '' ?><?= (int) $it['panels'] > 1 ? '<br>' . e(__('orders.n_panels', ['n' => (int) $it['panels']])) : '' ?><?= $this->insert('partials/personalization', ['options' => $it['options'], 'plain' => true]) ?>
+                    <?php foreach (\App\Core\Database::instance()->fetchAll('SELECT id, design FROM order_customizations WHERE order_item_id = ? AND uploaded_image_id IS NOT NULL ORDER BY panel_index', [(int) $it['id']]) as $ph): ?>
+                        <div style="display:flex;gap:8px;align-items:center;margin-top:6px"><img src="<?= e(route('admin.artwork.original', ['itemId' => $it['id'], 'cid' => $ph['id']])) ?>?v=preview" alt="" style="width:64px;height:64px;object-fit:cover;border:1px solid #ddd">
+                        <?php $dz = json_decode((string) ($ph['design'] ?? ''), true); if (is_array($dz)): ?><span class="muted" style="font-size:11px"><?= e(__('personalize.design_line', ['zoom' => (int) round($dz['zoom'] * 100), 'rot' => (int) $dz['rot'], 'x' => round($dz['x'], 2), 'y' => round($dz['y'], 2), 'size' => strtoupper((string) $dz['size']), 'pos' => (string) $dz['pos'], 'color' => (string) ($dz['color'] ?? 'auto')])) ?></span><?php endif; ?></div>
+                    <?php endforeach; ?></td>
                 <td><strong><?= (int) $it['quantity'] ?></strong></td></tr>
         <?php endforeach; ?>
         </tbody>

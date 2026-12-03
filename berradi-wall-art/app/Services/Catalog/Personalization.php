@@ -116,7 +116,7 @@ final class Personalization
         if ($errors !== []) {
             throw new ValidationException($errors);
         }
-        return ['items' => $items, 'addons' => $addons];
+        return ['items' => $items, 'addons' => $addons, 'design' => self::design($input['_design'] ?? null)];
     }
 
     /** Print resolution of a photo on the printed area of the field (null when the area is not set). @param array<string,mixed> $img @param array<string,mixed> $f */
@@ -160,4 +160,28 @@ final class Personalization
         }
         return Money::normalize($unit);
     }
+
+    /** Gift designer settings chosen on the product page (photo zoom / position / rotation, text style). */
+    public const DESIGN_COLORS = ['#171717', '#ffffff', '#c6a66b', '#b03a2e', '#1f4e79', '#2e7d4f'];
+
+    public static function design(mixed $raw): ?array
+    {
+        $d = is_string($raw) ? json_decode($raw, true) : (is_array($raw) ? $raw : null);
+        if (!is_array($d)) {
+            return null;
+        }
+        $num = fn ($v, float $min, float $max, float $def) => is_numeric($v) ? max($min, min($max, round((float) $v, 3))) : $def;
+        $out = [
+            'zoom' => $num($d['zoom'] ?? 1, 1, 4, 1),
+            'x' => $num($d['x'] ?? 0, -1, 1, 0),
+            'y' => $num($d['y'] ?? 0, -1, 1, 0),
+            'rot' => in_array((int) ($d['rot'] ?? 0), [0, 90, 180, 270], true) ? (int) $d['rot'] : 0,
+            'color' => in_array(strtolower((string) ($d['color'] ?? '')), self::DESIGN_COLORS, true) ? strtolower((string) $d['color']) : null,
+            'size' => in_array($d['size'] ?? '', ['s', 'm', 'l'], true) ? $d['size'] : 'm',
+            'pos' => in_array($d['pos'] ?? '', ['top', 'middle', 'bottom'], true) ? $d['pos'] : 'bottom',
+        ];
+        // nothing changed: no design stored
+        return $out === ['zoom' => 1.0, 'x' => 0.0, 'y' => 0.0, 'rot' => 0, 'color' => null, 'size' => 'm', 'pos' => 'bottom'] ? null : $out;
+    }
 }
+

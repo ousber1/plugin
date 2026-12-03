@@ -1797,3 +1797,18 @@ body.hover-none .product-card:hover .art-piece { transform: none !important; }
 .mat-compare { border: 1px solid var(--bwa-line); border-radius: 10px; padding: .6rem .8rem; background: #fff; }
 .mat-compare summary { cursor: pointer; font-weight: 600; font-size: .9rem; }
 .mat-compare th { font-weight: 600; white-space: nowrap; }
+
+/* v2.2 gift designer */
+.mk-tools { display: grid; gap: .45rem; margin: .6rem 0 .3rem; }
+.mk-row { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; }
+.mk-label { font-size: .78rem; font-weight: 600; min-width: 64px; }
+.mk-zoom { display: inline-flex; align-items: center; gap: .35rem; flex: 1 1 140px; margin: 0; }
+.mk-zoom input { flex: 1; accent-color: var(--bwa-gold); }
+.mk-btn { border: 1px solid var(--bwa-line); background: #fff; border-radius: 8px; min-width: 34px; height: 32px; padding: 0 .5rem; font-size: .8rem; display: inline-flex; align-items: center; justify-content: center; transition: border-color .15s, background .15s; }
+.mk-btn:hover { border-color: var(--bwa-black); }
+.mk-btn.active { background: var(--bwa-black); border-color: var(--bwa-black); color: #fff; }
+.mk-seg { display: inline-flex; gap: 2px; }
+.mk-colors { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+.mk-swatch { width: 24px; height: 24px; border-radius: 50%; border: 2px solid #fff; box-shadow: 0 0 0 1px var(--bwa-line); background: var(--sw, #fff); font-size: .62rem; font-weight: 700; padding: 0; }
+.mk-swatch.active { box-shadow: 0 0 0 2px var(--bwa-gold); }
+.mockup-stage { touch-action: none; cursor: grab; } .mockup-stage.is-dragging { cursor: grabbing; }

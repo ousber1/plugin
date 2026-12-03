@@ -167,7 +167,7 @@ final class CartService
         if (\App\Services\Catalog\Personalization::fields($productId) !== []) {
             $p = \App\Services\Catalog\Personalization::validate($productId, $perso ?? []);
             if ($p['items'] !== []) {
-                $options = ['personalization' => $p['items'], 'addons' => $p['addons']];
+                $options = ['personalization' => $p['items'], 'addons' => $p['addons']] + ($p['design'] !== null ? ['design' => $p['design']] : []);
                 $unit = Money::add($unit, $p['addons']);
             }
         }
@@ -350,6 +350,7 @@ final class CartService
                     'title' => $info['title'] ?? __('cart.unavailable_product'),
                     'details' => $info ? trim((string) ($info['variant_name'] ?? '')) : '',
                     'personalization' => $perso,
+                    'design' => $opt['design'] ?? null,
                     'addons' => Money::normalize((string) ($opt['addons'] ?? '0')),
                     'url' => $info ? route('product.show', ['slug' => $info['slug']]) : null,
                     'preview_url' => $info && $info['image'] ? upload_url($info['image']) : null,

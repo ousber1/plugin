@@ -11,6 +11,7 @@ foreach ($board as $jobs) {
     }
 }
 ?>
+<div class="d-flex justify-content-end mb-2"><a class="btn btn-sm btn-bwa" href="<?= e(route('admin.production.batch')) ?>"><i class="bi bi-list-check me-1"></i><?= e(__('workshop.batch_title')) ?></a></div>
 <div class="kpi-grid mb-3">
     <div class="kpi-tile"><div class="kpi-label"><i class="bi bi-printer"></i><?= e(__('production.open_jobs')) ?></div><div class="kpi-value"><?= $open ?></div></div>
     <div class="kpi-tile"><div class="kpi-label"><i class="bi bi-alarm"></i><?= e(__('production.late_jobs')) ?></div><div class="kpi-value<?= $late > 0 ? ' text-danger' : '' ?>"><?= $late ?></div></div>
