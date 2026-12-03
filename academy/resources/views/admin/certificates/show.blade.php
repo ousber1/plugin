@@ -37,6 +37,12 @@
                     <a class="btn btn--whatsapp btn--sm" target="_blank" rel="noopener" href="https://wa.me/{{ preg_replace('/\D+/', '', preg_replace('/^0/', '212', trim($cert->phone))) }}?text={{ rawurlencode('السلام عليكم '.$cert->holder_name.'، شهادتك جاهزة. رمز التحقق: '.$cert->code."\n".$cert->verifyUrl()) }}"><x-icon name="whatsapp" size="16"/> إرسال الرابط</a>
                 @endif
             </div>
+            @php $fmt = \App\Models\IssuedCertificate::codeFormat($cert->kind ?: 'certificate'); @endphp
+            @unless (str_starts_with($cert->code, $fmt['prefix'].'-'))
+                <form method="POST" action="{{ route('admin.certificates.regenerate-code', $cert) }}" data-confirm="توليد رمز جديد بصيغة {{ $cert->kindLabel() }} ({{ $fmt['prefix'] }}-…)؟ الرمز الحالي {{ $cert->code }} لن يعود صالحًا ويجب إعادة طباعة الوثيقة." style="margin-top:10px">@csrf
+                    <p class="small muted" style="margin:0 0 6px">هذا الرمز لا يحمل بادئة {{ $cert->kindLabel() }} ({{ $fmt['prefix'] }}).</p>
+                    <button class="btn btn--outline btn--sm"><x-icon name="qr" size="16"/> توليد رمز {{ $cert->kindLabel() }} جديد</button></form>
+            @endunless
             <hr style="border:0;border-top:1px solid var(--border);margin:16px 0">
             @if ($cert->isRevoked())
                 <p class="small">سبب الإلغاء (داخلي): {{ $cert->revocation_reason }}</p>

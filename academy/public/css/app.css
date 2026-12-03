@@ -191,6 +191,12 @@ body.no-scroll { overflow: hidden; }
 .search-bar { display: flex; gap: 8px; background: #fff; padding: 6px; border-radius: 16px; box-shadow: var(--shadow-lg); max-width: 620px; }
 .search-bar input { flex: 1; min-width: 0; border: 0; font: inherit; padding: 10px 12px; background: transparent; color: var(--ink); }
 .search-bar input:focus { outline: none; }
+.verify-kind { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; border: 0; padding: 0; margin: 0 auto 12px; }
+.verify-kind__label { color: rgba(255,255,255,.85); font-weight: 600; margin-inline-end: 4px; }
+.verify-kind__opt { display: inline-flex; align-items: center; gap: 6px; padding: 9px 18px; border-radius: 999px; background: rgba(255,255,255,.12); color: #fff; border: 1px solid rgba(255,255,255,.25); cursor: pointer; font-weight: 600; transition: background .15s, color .15s; }
+.verify-kind__opt input { position: absolute; opacity: 0; pointer-events: none; }
+.verify-kind__opt.is-on { background: #fff; color: var(--primary, #3b2f9e); border-color: #fff; }
+.verify-kind__opt:has(input:focus-visible) { outline: 2px solid #fff; outline-offset: 2px; }
 .search-bar:focus-within { box-shadow: var(--shadow-lg), 0 0 0 3px var(--amber); }
 .search-bar .icon { color: var(--muted); align-self: center; margin-inline-start: 8px; }
 .hero__art { position: relative; aspect-ratio: 1; max-width: 440px; justify-self: center; width: 100%; }

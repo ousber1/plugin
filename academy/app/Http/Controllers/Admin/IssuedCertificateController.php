@@ -109,7 +109,7 @@ class IssuedCertificateController extends AdminController
         $req = isset($data['certificate_request_id']) ? CertificateRequest::find($data['certificate_request_id']) : null;
 
         $cert = new IssuedCertificate($data + [
-            'code' => IssuedCertificate::generateCode(),
+            'code' => IssuedCertificate::generateCode($data['kind'] ?? 'certificate'),
             'user_id' => $req?->user_id,
             'created_by' => $request->user()->id,
         ]);
@@ -159,6 +159,20 @@ class IssuedCertificateController extends AdminController
             'lang' => ['nullable', 'in:ar,fr,en'], 'cert_type' => ['nullable', 'in:'.implode(',', CertStudio::TYPES)],
             'template' => ['nullable', 'in:'.implode(',', CertStudio::TEMPLATES)],
         ];
+    }
+
+    /** New code in the format of the document's kind (the old code stops verifying). */
+    public function regenerateCode(IssuedCertificate $certificate)
+    {
+        $old = $certificate->code;
+        $certificate->forceFill(['code' => IssuedCertificate::generateCode($certificate->kind ?: 'certificate')]);
+        if ($certificate->serial === $old) {
+            $certificate->serial = $certificate->code;
+        }
+        $certificate->save();
+        Audit::log('certificate.code_regenerated', $certificate, ['from' => $old, 'to' => $certificate->code]);
+
+        return back()->with('success', 'رمز التحقق الجديد: '.$certificate->code.'. أعد طباعة الوثيقة لأن الرمز القديم لم يعد صالحًا.');
     }
 
     public function revoke(Request $request, IssuedCertificate $certificate)

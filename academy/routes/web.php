@@ -253,6 +253,7 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(fun
         Route::get('certificates/{certificate}', [A\IssuedCertificateController::class, 'show'])->name('certificates.show');
         Route::put('certificates/{certificate}', [A\IssuedCertificateController::class, 'update'])->name('certificates.update');
         Route::get('certificates/{certificate}/transcript', [A\TranscriptController::class, 'forCertificate'])->name('transcripts.certificate');
+        Route::post('certificates/{certificate}/regenerate-code', [A\IssuedCertificateController::class, 'regenerateCode'])->name('certificates.regenerate-code');
         Route::post('certificates/{certificate}/revoke', [A\IssuedCertificateController::class, 'revoke'])->name('certificates.revoke');
         Route::post('certificates/{certificate}/restore', [A\IssuedCertificateController::class, 'restore'])->name('certificates.restore');
         Route::get('certificates/{certificate}/qr.svg', [A\IssuedCertificateController::class, 'qr'])->name('certificates.qr');

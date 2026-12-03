@@ -505,5 +505,16 @@
  "اطلب شهادتك الورقية لهذه الدورة عبر واتساب. أنشئ حسابًا مجانيًا أولًا ليُربط الطلب باسمك.": "Request your printed certificate on WhatsApp. Create a free account first so the request is linked to your name.",
  "الموقع قيد الصيانة": "Site under maintenance",
  "ملفات تعريف الارتباط": "Cookies",
- "موافق": "Accept"
+ "موافق": "Accept",
+ "نوع الوثيقة": "Document type",
+ "ما نوع الوثيقة؟": "Which document?",
+ "شهادة": "Certificate",
+ "دبلوم": "Diploma",
+ "اختر نوع الوثيقة ثم أدخل رمز التحقق المطبوع عليها، أو امسح رمز QR الموجود عليها.": "Choose the document type, then enter the verification code printed on it, or scan its QR code.",
+ "لم نجد دبلومًا بهذا الرمز": "No diploma found with this code",
+ "تأكّد أيضًا من اختيار نوع الوثيقة الصحيح (شهادة أو دبلوم).": "Also make sure you chose the right document type (certificate or diploma).",
+ "هذا الدبلوم ملغى": "This diploma has been revoked",
+ "دبلوم صالح": "Valid diploma",
+ "هذا الدبلوم صادر عن :site ومسجّل لدينا.": "This diploma was issued by :site and is in our register.",
+ "تحميل الدبلوم PDF": "Download the diploma (PDF)"
 }

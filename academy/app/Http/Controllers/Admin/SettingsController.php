@@ -100,9 +100,19 @@ class SettingsController extends AdminController
             'certificate_requires_completion' => ['nullable', 'boolean'],
             'verify_public_fields' => ['nullable', 'array'], 'verify_public_fields.*' => ['in:holder_name,course_title,issued_on'],
             'wa_float_side' => ['nullable', 'in:auto,left,right'],
+            'code_prefix_certificate' => ['nullable', 'required_with:code_prefix_diploma', 'regex:/^[A-Za-z0-9]{1,6}$/'],
+            'code_prefix_diploma' => ['nullable', 'required_with:code_prefix_certificate', 'regex:/^[A-Za-z0-9]{1,6}$/'],
+            'code_format_certificate' => ['nullable', 'in:short,year,long'], 'code_format_diploma' => ['nullable', 'in:short,year,long'],
             ...$this->trRules('wa_float_label', false, 40), ...$this->trRules('wa_float_message', false, 300),
             ...$this->trRules('cert_button_label', false, 60),
-        ], ['whatsapp_number.regex' => 'أدخل الرقم بالصيغة الدولية بدون رموز، مثل 212600000000.']);
+        ], [
+            'whatsapp_number.regex' => 'أدخل الرقم بالصيغة الدولية بدون رموز، مثل 212600000000.',
+            'code_prefix_certificate.regex' => 'البادئة من 1 إلى 6 حروف أو أرقام لاتينية.', 'code_prefix_diploma.regex' => 'البادئة من 1 إلى 6 حروف أو أرقام لاتينية.',
+        ]);
+        $codes = $request->has('code_prefix_certificate');
+        if ($codes && strcasecmp((string) $data['code_prefix_certificate'], (string) $data['code_prefix_diploma']) === 0) {
+            throw \Illuminate\Validation\ValidationException::withMessages(['code_prefix_diploma' => 'يجب أن تختلف بادئة الدبلوم عن بادئة الشهادة.']);
+        }
 
         return [
             'whatsapp_number' => preg_replace('/\D+/', '', (string) ($data['whatsapp_number'] ?? '')),
@@ -117,7 +127,11 @@ class SettingsController extends AdminController
             'wa_float_label' => $this->trInput($request, 'wa_float_label'),
             'wa_float_message' => $this->trInput($request, 'wa_float_message'),
             'cert_button_label' => $this->trInput($request, 'cert_button_label'),
-        ];
+        ] + ($codes ? [
+            'code_prefix_certificate' => strtoupper($data['code_prefix_certificate']), 'code_format_certificate' => $data['code_format_certificate'] ?? 'short',
+            'code_prefix_diploma' => strtoupper($data['code_prefix_diploma']), 'code_format_diploma' => $data['code_format_diploma'] ?? 'year',
+            'verify_kind_choice' => $request->boolean('verify_kind_choice'),
+        ] : []);
     }
 
     private function accreditation(Request $request): array

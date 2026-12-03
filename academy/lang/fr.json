@@ -518,5 +518,16 @@
  "اطلب شهادتك الورقية لهذه الدورة عبر واتساب. أنشئ حسابًا مجانيًا أولًا ليُربط الطلب باسمك.": "Demandez votre certificat imprimé sur WhatsApp. Créez d’abord un compte gratuit pour associer la demande à votre nom.",
  "الموقع قيد الصيانة": "Site en maintenance",
  "ملفات تعريف الارتباط": "Cookies",
- "موافق": "J’accepte"
+ "موافق": "J’accepte",
+ "نوع الوثيقة": "Type de document",
+ "ما نوع الوثيقة؟": "Quel type de document ?",
+ "شهادة": "Certificat",
+ "دبلوم": "Diplôme",
+ "اختر نوع الوثيقة ثم أدخل رمز التحقق المطبوع عليها، أو امسح رمز QR الموجود عليها.": "Choisissez le type de document puis saisissez le code de vérification imprimé dessus, ou scannez son code QR.",
+ "لم نجد دبلومًا بهذا الرمز": "Aucun diplôme avec ce code",
+ "تأكّد أيضًا من اختيار نوع الوثيقة الصحيح (شهادة أو دبلوم).": "Vérifiez aussi que vous avez choisi le bon type de document (certificat ou diplôme).",
+ "هذا الدبلوم ملغى": "Ce diplôme est révoqué",
+ "دبلوم صالح": "Diplôme valide",
+ "هذا الدبلوم صادر عن :site ومسجّل لدينا.": "Ce diplôme a été délivré par :site et figure dans notre registre.",
+ "تحميل الدبلوم PDF": "Télécharger le diplôme (PDF)"
 }

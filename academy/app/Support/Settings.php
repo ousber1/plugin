@@ -177,6 +177,10 @@ class Settings
             'store_subtitle' => ['ar' => 'قوالب، إضافات، تطبيقات، كتب إلكترونية وأدوات جاهزة… اشترِ مرة واحدة وحمّل فورًا.', 'fr' => 'Thèmes, extensions, applications, e-books et outils prêts à l’emploi. Achetez une fois, téléchargez tout de suite.', 'en' => 'Themes, plugins, apps, e-books and ready-made tools. Buy once and download instantly.'],
             'store_reviews_moderated' => true,
             'ai_api_key' => null,
+            // Verification code format per kind (different for certificates and diplomas).
+            'code_prefix_certificate' => 'NB', 'code_format_certificate' => 'short',
+            'code_prefix_diploma' => 'DP', 'code_format_diploma' => 'year',
+            'verify_kind_choice' => true,
             // Outgoing email (admin → البريد الإلكتروني); overrides MAIL_* from .env when enabled.
             'mail_enabled' => false,
             'mail_mailer' => 'smtp',

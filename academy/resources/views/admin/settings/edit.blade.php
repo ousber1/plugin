@@ -39,6 +39,18 @@
                 @endforeach
                 <p class="hint">رمز التحقق والحالة يظهران دائمًا. بيانات الشحن والملاحظات لا تظهر أبدًا.</p>
             </fieldset>
+            <fieldset class="field" style="border:1px solid var(--border);border-radius:12px;padding:12px"><legend class="label">رموز التحقق: الشهادة والدبلوم</legend>
+                <p class="hint" style="margin-top:0">لكل نوع رمز مختلف في البادئة والشكل، فيُعرف من الرمز وحده هل الوثيقة شهادة أم دبلوم. يُطبَّق على الوثائق الجديدة؛ الرموز المطبوعة سابقًا تبقى صالحة.</p>
+                @php $formats = ['short' => 'قصير: PFX-XXXX-XXXX', 'year' => 'بالسنة: PFX-'.now()->year.'-XXXXXX', 'long' => 'طويل: PFX-XXXX-XXXX-XXXX']; @endphp
+                <div class="form-grid">
+                    @foreach (['certificate' => 'الشهادة', 'diploma' => 'الدبلوم'] as $k => $l)
+                        <div class="field"><label for="code_prefix_{{ $k }}">بادئة رمز {{ $l }}</label><input class="input ltr" id="code_prefix_{{ $k }}" name="code_prefix_{{ $k }}" value="{{ old("code_prefix_$k", $s["code_prefix_$k"] ?? '') }}" maxlength="6" required style="text-transform:uppercase"></div>
+                        <div class="field"><label for="code_format_{{ $k }}">شكل رمز {{ $l }}</label><select class="select ltr" id="code_format_{{ $k }}" name="code_format_{{ $k }}">@foreach ($formats as $f => $fl)<option value="{{ $f }}" @selected(old("code_format_$k", $s["code_format_$k"] ?? '') === $f)>{{ $fl }}</option>@endforeach</select>
+                            <p class="hint">مثال حالي: <span class="ltr">{{ \App\Models\IssuedCertificate::codeExample($k) }}</span></p></div>
+                    @endforeach
+                </div>
+                <label class="check field"><input type="checkbox" name="verify_kind_choice" value="1" @checked(old('verify_kind_choice', $s['verify_kind_choice'] ?? true))> في صفحة التحقق: إظهار اختيار «شهادة / دبلوم» قبل إدخال الرمز</label>
+            </fieldset>
             <fieldset class="field" style="border:1px solid var(--border);border-radius:12px;padding:12px"><legend class="label">زر واتساب العائم (في كل صفحات الموقع)</legend>
                 <label class="check field"><input type="checkbox" name="wa_float_enabled" value="1" @checked($s['wa_float_enabled'] ?? true)> إظهار الزر العائم</label>
                 <div class="form-grid">
