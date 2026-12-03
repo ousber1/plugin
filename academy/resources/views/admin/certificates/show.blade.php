@@ -5,7 +5,7 @@
 <div class="page-head"><h1 class="ltr">{{ $cert->code }}</h1>
     <div class="row">
         @if ($cert->isRevoked())<span class="badge badge--red" style="font-size:1rem">ملغاة</span>@else<span class="badge badge--green" style="font-size:1rem">صالحة</span>@endif
-        <a class="btn btn--outline btn--sm" href="{{ route('admin.transcripts.edit', $cert) }}"><x-icon name="list" size="16"/> كشف النقط</a>
+        <a class="btn btn--outline btn--sm" href="{{ route('admin.transcripts.certificate', $cert) }}"><x-icon name="list" size="16"/> كشف النقط</a>
         <a class="btn btn--ghost btn--sm" href="{{ route('admin.certificates.studio') }}"><x-icon name="sparkles" size="16"/> تعديل التصميم</a>
     </div></div>
 <div class="cert-show">

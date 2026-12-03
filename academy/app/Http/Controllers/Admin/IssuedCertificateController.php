@@ -7,11 +7,13 @@ use App\Models\Course;
 use App\Models\IssuedCertificate;
 use App\Support\Audit;
 use App\Support\CertStudio;
+use App\Support\Xlsx;
 use BaconQrCode\Renderer\Image\SvgImageBackEnd;
 use BaconQrCode\Renderer\ImageRenderer;
 use BaconQrCode\Renderer\RendererStyle\RendererStyle;
 use BaconQrCode\Writer;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 
 /** Registry of printed certificates for public verification. */
 class IssuedCertificateController extends AdminController
@@ -49,17 +51,17 @@ class IssuedCertificateController extends AdminController
     /** Excel export of the (filtered) register, including private fields. */
     public function export(Request $request)
     {
-        $rows = $this->filtered($request)->with(['course:id,title', 'request:id,reference', 'creator:id,name'])->orderBy('issued_on')->get()
+        $rows = $this->filtered($request)->with(['course:id,title', 'request:id,reference', 'creator:id,name', 'gradeReport'])->orderBy('issued_on')->get()
             ->map(fn (IssuedCertificate $c) => [
                 $c->code, $c->kindLabel(), $c->serial ?? '', $c->holder_name, $c->holder_name_ar ?? '', $c->id_number ?? '', $c->birth_date?->format('Y-m-d') ?? '',
                 $c->course_title, $c->duration ?? '', $c->period ?? '', $c->issued_on->format('Y-m-d'),
                 $c->city ?? '', $c->phone ?? '', $c->isRevoked() ? 'ملغاة' : 'صالحة', $c->revocation_reason ?? '',
-                $c->request?->reference ?? '', \App\Support\Transcript::average($c) ?? '', $c->public_note ?? '', $c->verifyUrl(), $c->creator?->name ?? '', $c->created_at->format('Y-m-d H:i'),
+                $c->request?->reference ?? '', $c->gradeReport?->average ?? '', $c->public_note ?? '', $c->verifyUrl(), $c->creator?->name ?? '', $c->created_at->format('Y-m-d H:i'),
             ]);
         $headers = ['رمز التحقق', 'النوع', 'الرقم المطبوع', 'الاسم', 'الاسم بالعربية', 'رقم البطاقة الوطنية', 'تاريخ الازدياد', 'الدورة / التخصص', 'المدة', 'فترة الدبلوم', 'تاريخ الإصدار', 'المدينة', 'الهاتف', 'الحالة', 'سبب الإلغاء', 'رقم الطلب', 'معدل كشف النقط', 'ملاحظة عامة', 'رابط التحقق', 'أُنشئت بواسطة', 'تاريخ التسجيل'];
         Audit::log('certificate.exported', null, ['count' => $rows->count()]);
 
-        return response(\App\Support\Xlsx::build($headers, $rows->all(), 'الشهادات', true), 200, [
+        return response(Xlsx::build($headers, $rows->all(), 'الشهادات', true), 200, [
             'Content-Type' => 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet',
             'Content-Disposition' => 'attachment; filename="certificates-'.now()->format('Y-m-d').'.xlsx"',
             'Cache-Control' => 'no-store',
@@ -72,6 +74,7 @@ class IssuedCertificateController extends AdminController
         $ids = collect(explode(',', (string) $request->query('ids')))->map(fn ($v) => (int) $v)->filter()->values();
         $items = ($ids->isNotEmpty() ? IssuedCertificate::whereIn('id', $ids) : $this->filtered($request))->orderBy('issued_on')->limit(200)->get();
         abort_if($items->isEmpty(), 404);
+
         return view('admin.certificates.pdf', [
             'states' => $items->map(fn ($c) => CertStudio::state($c))->values(),
             'file' => $items->count() === 1 ? 'certificate-'.$items[0]->code : 'certificates-'.now()->format('Y-m-d').'-'.$items->count(),
@@ -151,7 +154,7 @@ class IssuedCertificateController extends AdminController
             'birth_date' => ['nullable', 'date', 'before:today'], 'period' => ['nullable', 'string', 'max:40'],
             'serial' => ['nullable', 'string', 'max:40'],
             'kind' => ['nullable', 'in:'.implode(',', array_keys(CertStudio::KINDS))],
-            'design_id' => ['nullable', 'string', 'max:40', \Illuminate\Validation\Rule::in(array_keys(CertStudio::designs()))],
+            'design_id' => ['nullable', 'string', 'max:40', Rule::in(array_keys(CertStudio::designs()))],
             'gender' => ['nullable', 'in:m,f,n'], 'duration' => ['nullable', 'string', 'max:60'],
             'lang' => ['nullable', 'in:ar,fr,en'], 'cert_type' => ['nullable', 'in:'.implode(',', CertStudio::TYPES)],
             'template' => ['nullable', 'in:'.implode(',', CertStudio::TEMPLATES)],

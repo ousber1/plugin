@@ -1,13 +1,15 @@
 @extends('layouts.admin')
-@section('title', 'كشف النقط — '.$cert->code)
+@section('title', 'كشف النقط — '.$report->reference)
 @include('admin.certificates._assets')
 @section('content')
-<div class="page-head"><h1>كشف النقط <span class="ltr muted" style="font-size:1rem">{{ $cert->code }}</span></h1>
+<div class="page-head"><h1>كشف النقط <span class="ltr muted" style="font-size:1rem">{{ $report->reference }}</span></h1>
     <div class="row">
-        <a class="btn btn--ghost btn--sm" href="{{ route('admin.certificates.show', $cert) }}">← الشهادة</a>
+        <a class="btn btn--ghost btn--sm" href="{{ route('admin.transcripts.index') }}">← كشوف النقط</a>
+        @if ($report->certificate)<a class="btn btn--ghost btn--sm" href="{{ route('admin.certificates.show', $report->certificate) }}"><x-icon name="shield" size="16"/> <span class="ltr">{{ $report->certificate->code }}</span></a>@endif
+        <a class="btn btn--outline btn--sm" href="{{ route('admin.transcripts.create') }}"><x-icon name="plus" size="16"/> كشف جديد</a>
         <a class="btn btn--ghost btn--sm" href="{{ route('admin.transcripts.template') }}"><x-icon name="sparkles" size="16"/> قالب كشف النقط</a>
     </div></div>
-<div class="alert alert--info small"><x-icon name="lock"/> <span>كشف النقط وثيقة داخلية: يظهر في لوحة التحكم فقط، ولا يظهر في الموقع ولا في صفحة التحقق.</span></div>
+<div class="alert alert--info small"><x-icon name="lock"/> <span>كشف النقط وثيقة داخلية: يظهر في لوحة التحكم فقط، ولا يظهر في الموقع ولا في صفحة التحقق.@if ($report->user) مرتبط بحساب <span class="ltr">{{ $report->user->email }}</span>.@endif</span></div>
 @if ($errors->any())<div class="alert alert--error"><x-icon name="alert"/> <span>@foreach ($errors->all() as $e){{ $e }}<br>@endforeach</span></div>@endif
 <div class="cert-show">
     <section class="card card--pad">
@@ -18,14 +20,16 @@
             </div></div>
         <div class="cert-frame" id="tr-frame"></div>
     </section>
-    <form class="card card--pad" method="POST" action="{{ route('admin.transcripts.update', $cert) }}" id="tr-form">
+    <form class="card card--pad" method="POST" action="{{ route('admin.transcripts.update', $report) }}" id="tr-form">
         @csrf @method('PUT')
         <input type="hidden" name="transcript" id="tr-json">
+        <input type="hidden" name="then" id="tr-then" value="">
         <h2 class="card__title">النقط</h2>
         <div class="form-grid">
             <div class="field"><label for="tr-nom">Nom</label><input class="input" id="tr-nom" data-k="nom" dir="auto"></div>
             <div class="field"><label for="tr-prenom">Prénom</label><input class="input" id="tr-prenom" data-k="prenom" dir="auto"></div>
-            <div class="field" style="grid-column:1/-1"><label for="tr-spec">التخصص</label><input class="input" id="tr-spec" data-k="spec" dir="auto"></div>
+            <div class="field"><label for="tr-spec">التخصص</label><input class="input" id="tr-spec" data-k="spec" dir="auto"></div>
+            <div class="field"><label for="tr-date">تاريخ الكشف</label><input class="input" type="date" id="tr-date" name="issued_on" value="{{ old('issued_on', $report->issued_on?->format('Y-m-d')) }}"></div>
         </div>
         <div class="tr-grid-wrap"><table class="tr-grid" id="tr-grid"></table></div>
         <div class="row" style="margin:10px 0">
@@ -35,11 +39,18 @@
         <div class="tr-summary" id="tr-summary"></div>
         <div class="field"><label for="tr-global">نتيجة التقدير العام (فارغ = تلقائي)</label><input class="input" id="tr-global" data-k="globalComment" maxlength="40"></div>
         <p class="hint">اترك خانة التعليق فارغة ليُكتب تلقائيًا حسب المعدل (Très bien، Bien…). النقط من 0 إلى {{ rtrim(rtrim(number_format($state['design']['max'], 2, '.', ''), '0'), '.') }}.</p>
-        <button class="btn btn--primary btn--lg" type="submit">حفظ كشف النقط</button>
+        <div class="row">
+            <button class="btn btn--primary btn--lg" type="submit">حفظ كشف النقط</button>
+            <button class="btn btn--outline btn--lg" type="submit" data-then="pdf"><x-icon name="download" size="18"/> حفظ وتحميل PDF</button>
+        </div>
     </form>
 </div>
-<form method="POST" action="{{ route('admin.transcripts.reset', $cert) }}" data-confirm="إعادة الكفاءات والأعمدة إلى القالب الافتراضي؟ ستُحذف النقط المدخلة." style="margin-top:12px">@csrf
+<div class="row" style="margin-top:12px">
+<form method="POST" action="{{ route('admin.transcripts.reset', $report) }}" data-confirm="إعادة الكفاءات والأعمدة إلى القالب الافتراضي؟ ستُحذف النقط المدخلة.">@csrf
     <button class="btn btn--ghost btn--sm" type="submit">إعادة تحميل الكفاءات من القالب</button></form>
+<form method="POST" action="{{ route('admin.transcripts.destroy', $report) }}" data-confirm="حذف كشف النقط {{ $report->reference }} نهائيًا؟">@csrf @method('DELETE')
+    <button class="btn btn--ghost btn--sm" type="submit" style="color:var(--danger,#b91c1c)"><x-icon name="trash" size="16"/> حذف الكشف</button></form>
+</div>
 @endsection
 @push('scripts')
 <script>
@@ -89,9 +100,17 @@
                 '<strong>المعدل العام: <span class="ltr">' + c.overall.toFixed(2) + '</span></strong> — ' + esc(T.mention(state.design, c.overall)) + ' · ' + esc(c.overall >= state.design.passMark ? state.design.passLabel : state.design.failLabel);
         });
     }
-    document.getElementById('tr-form').addEventListener('submit', function () { document.getElementById('tr-json').value = JSON.stringify(d); });
+    var form = document.getElementById('tr-form');
+    form.addEventListener('submit', function (e) {
+        document.getElementById('tr-then').value = e.submitter && e.submitter.dataset.then || '';
+        document.getElementById('tr-json').value = JSON.stringify(d);
+    });
     window.CertPdf.bind([state], state.file);
     draw(); paint();
+    @if (request()->boolean('download') && ! $errors->any())
+    // Saved with «حفظ وتحميل PDF»: start the download once the preview is painted.
+    setTimeout(function () { var b = document.querySelector('[data-cert-pdf]'); if (b) b.click(); }, 400);
+    @endif
 })();
 </script>
 @endpush

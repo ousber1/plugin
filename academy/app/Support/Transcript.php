@@ -2,12 +2,13 @@
 
 namespace App\Support;
 
-use App\Models\IssuedCertificate;
+use App\Models\GradeReport;
+use Illuminate\Support\Str;
 
 /**
  * Transcript of marks (relevé de notes). Admin-only document: never linked from the
- * public site or the verification page. Template in Settings 'transcript', grades per
- * issued certificate (issued_certificates.transcript).
+ * public site or the verification page. Template in Settings 'transcript', one record per
+ * transcript (table transcripts, model GradeReport).
  */
 class Transcript
 {
@@ -68,19 +69,19 @@ class Transcript
         return $out;
     }
 
-    /** Grades of one certificate, initialised from the template the first time. */
-    public static function data(IssuedCertificate $c, ?array $t = null): array
+    /** Grades of one transcript, initialised from the template the first time. */
+    public static function data(GradeReport $r, ?array $t = null): array
     {
         $t ??= self::get();
-        $saved = is_array($c->transcript) ? $c->transcript : [];
-        $parts = preg_split('/\s+/u', trim((string) $c->holder_name), 2);
+        $saved = is_array($r->data) ? $r->data : [];
+        $parts = preg_split('/\s+/u', trim((string) $r->holder_name), 2);
         $columns = array_values($saved['columns'] ?? $t['columns']);
         $rows = $saved['rows'] ?? array_map(fn ($label) => ['label' => $label, 'grades' => array_fill(0, count($columns), ''), 'comment' => ''], $t['rows']);
 
         return [
             'prenom' => $saved['prenom'] ?? ($parts[0] ?? ''),
             'nom' => $saved['nom'] ?? ($parts[1] ?? ''),
-            'spec' => $saved['spec'] ?? (string) $c->course_title,
+            'spec' => $saved['spec'] ?? (string) $r->specialty,
             'columns' => $columns,
             'rows' => array_values($rows),
             'globalComment' => $saved['globalComment'] ?? '',
@@ -93,7 +94,7 @@ class Transcript
     }
 
     /** Renderer state (public/js/transcript.js). */
-    public static function state(IssuedCertificate $c, ?array $t = null): array
+    public static function state(GradeReport $r, ?array $t = null): array
     {
         $t ??= self::get();
         $studio = CertStudio::get();
@@ -115,25 +116,47 @@ class Transcript
                 'sigRightImg' => $t['useStudioSignatures'] ? self::url($studio['s1img']) : null,
                 'stamp' => $t['useStudioSignatures'] ? self::url($studio['stamp']) : null,
             ],
-            'data' => self::data($c, $t) + ['code' => $c->code],
-            'file' => 'releve-de-notes-'.$c->code,
+            'data' => self::data($r, $t) + ['code' => $r->reference],
+            'file' => 'releve-de-notes-'.Str::slug($r->holder_name ?: 'x').'-'.$r->reference,
         ];
     }
 
-    /** Overall average (used in the register/Excel). */
-    public static function average(IssuedCertificate $c): ?float
+    /** Overall average = mean of the column averages (null when no grade yet). */
+    public static function averageOf(?array $data): ?float
     {
-        if (! is_array($c->transcript)) {
+        if (! is_array($data)) {
             return null;
         }
         $colAvgs = [];
-        foreach (array_keys($c->transcript['columns'] ?? []) as $i) {
-            $vals = collect($c->transcript['rows'] ?? [])->map(fn ($r) => $r['grades'][$i] ?? '')->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (float) $v);
+        foreach (array_keys($data['columns'] ?? []) as $i) {
+            $vals = collect($data['rows'] ?? [])->map(fn ($r) => $r['grades'][$i] ?? '')->filter(fn ($v) => is_numeric($v))->map(fn ($v) => (float) $v);
             if ($vals->isNotEmpty()) {
                 $colAvgs[] = $vals->avg();
             }
         }
 
         return $colAvgs ? round(array_sum($colAvgs) / count($colAvgs), 2) : null;
+    }
+
+    /** Mention text for an average (Très bien, Bien…). */
+    public static function mentionFor(?float $avg, ?array $t = null): string
+    {
+        if ($avg === null) {
+            return '';
+        }
+        foreach (self::mentions($t) as [$min, $label]) {
+            if ($avg >= $min) {
+                return $label;
+            }
+        }
+
+        return '';
+    }
+
+    public static function resultFor(?float $avg, ?array $t = null): string
+    {
+        $t ??= self::get();
+
+        return $avg === null ? '' : ($avg >= (float) $t['passMark'] ? $t['passLabel'] : $t['failLabel']);
     }
 }

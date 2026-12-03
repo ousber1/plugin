@@ -252,12 +252,20 @@ Route::prefix('admin')->name('admin.')->middleware(['auth', 'staff'])->group(fun
         Route::post('certificates', [A\IssuedCertificateController::class, 'store'])->name('certificates.store');
         Route::get('certificates/{certificate}', [A\IssuedCertificateController::class, 'show'])->name('certificates.show');
         Route::put('certificates/{certificate}', [A\IssuedCertificateController::class, 'update'])->name('certificates.update');
-        Route::get('certificates/{certificate}/transcript', [A\TranscriptController::class, 'edit'])->name('transcripts.edit');
-        Route::put('certificates/{certificate}/transcript', [A\TranscriptController::class, 'update'])->name('transcripts.update');
-        Route::post('certificates/{certificate}/transcript/reset', [A\TranscriptController::class, 'reset'])->name('transcripts.reset');
+        Route::get('certificates/{certificate}/transcript', [A\TranscriptController::class, 'forCertificate'])->name('transcripts.certificate');
         Route::post('certificates/{certificate}/revoke', [A\IssuedCertificateController::class, 'revoke'])->name('certificates.revoke');
         Route::post('certificates/{certificate}/restore', [A\IssuedCertificateController::class, 'restore'])->name('certificates.restore');
         Route::get('certificates/{certificate}/qr.svg', [A\IssuedCertificateController::class, 'qr'])->name('certificates.qr');
+
+        Route::get('transcripts', [A\TranscriptController::class, 'index'])->name('transcripts.index');
+        Route::get('transcripts/create', [A\TranscriptController::class, 'create'])->name('transcripts.create');
+        Route::post('transcripts', [A\TranscriptController::class, 'store'])->name('transcripts.store');
+        Route::get('transcripts/export', [A\TranscriptController::class, 'export'])->name('transcripts.export');
+        Route::get('transcripts/pdf', [A\TranscriptController::class, 'pdf'])->name('transcripts.pdf');
+        Route::get('transcripts/{transcript}', [A\TranscriptController::class, 'edit'])->name('transcripts.edit');
+        Route::put('transcripts/{transcript}', [A\TranscriptController::class, 'update'])->name('transcripts.update');
+        Route::post('transcripts/{transcript}/reset', [A\TranscriptController::class, 'reset'])->name('transcripts.reset');
+        Route::delete('transcripts/{transcript}', [A\TranscriptController::class, 'destroy'])->name('transcripts.destroy');
 
         Route::get('settings/{group?}', [A\SettingsController::class, 'edit'])->name('settings.edit');
         Route::put('settings/{group}', [A\SettingsController::class, 'update'])->name('settings.update');

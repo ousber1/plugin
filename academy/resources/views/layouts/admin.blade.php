@@ -36,7 +36,8 @@
                 <a class="{{ request()->routeIs('admin.certificates.*') && ! request()->routeIs('admin.certificates.studio*') && request('kind') !== 'diploma' ? 'is-active' : '' }}" href="{{ route('admin.certificates.index', ['kind' => 'certificate']) }}"><x-icon name="shield" size="18"/> الشهادات</a>
                 <a class="{{ request()->routeIs('admin.certificates.*') && request('kind') === 'diploma' ? 'is-active' : '' }}" href="{{ route('admin.certificates.index', ['kind' => 'diploma']) }}"><x-icon name="award" size="18"/> الدبلومات</a>
                 <a class="{{ $is('admin.certificates.studio*') }}" href="{{ route('admin.certificates.studio') }}"><x-icon name="sparkles" size="18"/> استوديو الشهادات</a>
-                <a class="{{ $is('admin.transcripts.template*') }}" href="{{ route('admin.transcripts.template') }}"><x-icon name="list" size="18"/> قالب كشف النقط</a>
+                <a class="{{ request()->routeIs('admin.transcripts.*') && ! request()->routeIs('admin.transcripts.template*') ? 'is-active' : '' }}" href="{{ route('admin.transcripts.index') }}"><x-icon name="list" size="18"/> كشوف النقط</a>
+                <a class="{{ $is('admin.transcripts.template*') }}" href="{{ route('admin.transcripts.template') }}"><x-icon name="edit" size="18"/> قالب كشف النقط</a>
                 <h2>المحتوى</h2>
                 <a class="{{ $is('admin.posts.*') }}" href="{{ route('admin.posts.index') }}"><x-icon name="file-text" size="18"/> المدونة</a>
                 <a class="{{ $is('admin.resources.*') }}" href="{{ route('admin.resources.index') }}"><x-icon name="folder" size="18"/> المكتبة</a>
