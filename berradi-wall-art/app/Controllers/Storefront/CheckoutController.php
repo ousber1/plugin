@@ -47,11 +47,22 @@ final class CheckoutController extends Controller
         $lines = CartService::lines($cart);
         $city = (string) old('city', $default['city'] ?? Session::get('cart_city', ''));
         $totals = CheckoutCalculator::totals($cart, $lines, $city !== '' ? $city : null);
+        $context = PaymentRegistry::context($lines, $totals['shipping'], $customer);
+        $methods = PaymentRegistry::available((string) $totals['grand_total'], $context);
+        // every method of other cities too (hidden), so a change of city only shows / hides them
+        unset($context['zone_id']);
+        $allMethods = PaymentRegistry::available((string) $totals['grand_total'], $context);
+        $selected = self::pickMethod($methods, (string) old('payment_method', ''));
+        if ($selected !== null) {
+            $totals = CheckoutCalculator::totals($cart, $lines, $city !== '' ? $city : null, null, $selected);
+        }
         \App\Services\Tracking\TrackingService::event('begin_checkout', ['value' => \App\Helpers\Money::toCents((string) $totals['grand_total']) / 100, 'items' => \App\Services\Tracking\TrackingService::cartItems($lines)]);
         return $this->view('storefront/checkout/index', [
             'lines' => $lines,
             'totals' => $totals,
-            'methods' => PaymentRegistry::available((string) $totals['grand_total']),
+            'methods' => $allMethods,
+            'offered' => array_column($methods, 'code'),
+            'selectedMethod' => $selected['code'] ?? '',
             'cities' => ShippingService::cities(),
             'customer' => $customer,
             'addresses' => $addresses,
@@ -65,6 +76,52 @@ final class CheckoutController extends Controller
             ],
             'seo' => SeoService::page(__('checkout.title'), null, ['noindex' => true]),
         ]);
+    }
+
+    /**
+     * v2.5 checkout totals for a city and a payment method (live update), with the methods offered there.
+     */
+    public function totals(): Response
+    {
+        $cart = CartService::current(false);
+        if ($cart === null) {
+            return $this->json(['ok' => false], 404);
+        }
+        $city = mb_substr($this->request->str('city'), 0, 100);
+        if ($city !== '') {
+            Session::put('cart_city', $city);
+        }
+        $lines = CartService::lines($cart);
+        $t = CheckoutCalculator::totals($cart, $lines, $city !== '' ? $city : null);
+        $methods = PaymentRegistry::available((string) $t['grand_total'], PaymentRegistry::context($lines, $t['shipping'], Auth::customer()));
+        $selected = self::pickMethod($methods, mb_substr($this->request->str('payment_method'), 0, 40));
+        if ($selected !== null) {
+            $t = CheckoutCalculator::totals($cart, $lines, $city !== '' ? $city : null, null, $selected);
+        }
+        return $this->json([
+            'ok' => true,
+            'html' => \App\Core\View::make('storefront/partials/totals', ['totals' => $t]),
+            'methods' => array_column($methods, 'code'),
+            'selected' => $selected['code'] ?? '',
+        ]);
+    }
+
+    /**
+     * The method asked for when it is offered, else the default one of Paramètres de paiement, else the first.
+     *
+     * @param list<array<string,mixed>> $methods
+     * @return array<string,mixed>|null
+     */
+    public static function pickMethod(array $methods, string $wanted): ?array
+    {
+        foreach ([$wanted, (string) setting('payment_default_method', '')] as $code) {
+            foreach ($methods as $m) {
+                if ($code !== '' && $m['code'] === $code) {
+                    return $m;
+                }
+            }
+        }
+        return $methods[0] ?? null;
     }
 
     public function place(): Response

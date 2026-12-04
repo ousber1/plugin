@@ -8,6 +8,7 @@
             }
             [$galleryCol, $summaryCol] = match ($layout) {
                 'wide' => ['col-12', 'col-12 col-lg-10 col-xl-8 mx-auto'],
+                'showcase' => ['col-lg-7 col-xl-7', 'col-lg-5 col-xl-5'],
                 'centered' => ['col-12 col-lg-8 col-xl-7 mx-auto', 'col-12 col-lg-7 col-xl-6 mx-auto'],
                 default => ['col-lg-7', 'col-lg-5'],
             };
@@ -20,9 +21,17 @@
             $wallStage = $default !== null && $p['family'] === 'wall' && (float) $default['width_cm'] > 0;
             $zoomable = $p['family'] !== 'wall' && $images !== [];
             $lightbox = array_map(fn ($img) => ['src' => upload_url($img['path']), 'alt' => (string) ($img['alt'] ?: $p['title'])], $images);
+            // v2.5 videos in the gallery (uploaded file, or YouTube / Vimeo loaded only when the visitor presses play)
+            $videos = $p['videos'] ?? [];
+            $slides = \App\Services\Catalog\ProductMedia::slides($images, $videos, (string) ($p['video_position'] ?? 'second'));
+            if (array_filter($videos, fn ($v) => $v['provider'] !== 'file') !== []) {
+                \App\Services\Csp::allow('frame-src', 'https://www.youtube-nocookie.com', 'https://player.vimeo.com');
+            }
+            $videoFirst = $videos !== [] && ($slides[0]['type'] ?? '') === 'video';
+            $fallbackPoster = $images !== [] ? upload_url($images[0]['path']) : '';
             ?>
             <div class="<?= e($galleryCol) ?>">
-                <div class="product-gallery layout-<?= e($layout) ?><?= count($images) > 1 ? ' has-thumbs' : '' ?>" data-gallery data-lightbox-images="<?= e((string) json_encode($lightbox, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
+                <div class="product-gallery layout-<?= e($layout) ?><?= count($slides) > 1 ? ' has-thumbs' : '' ?><?= $videoFirst ? ' is-video' : '' ?>" data-gallery data-lightbox-images="<?= e((string) json_encode($lightbox, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES)) ?>">
                     <div class="gallery-stage<?= $zoomable ? ' is-zoomable' : '' ?>" data-stage>
                         <?php if ($wallStage): ?>
                             <div class="gallery-views">
@@ -45,6 +54,15 @@
                                 <?php endif; ?>
                             </span>
                         </div>
+                        <?php foreach ($videos as $vi => $vid): ?>
+                            <div class="stage-video" data-stage-video="<?= $vi ?>"<?= $videoFirst && $vi === 0 ? '' : ' hidden' ?>>
+                                <?= $this->insert('storefront/product/video_player', ['v' => $vid, 'poster' => $vid['poster_url'] ?: $fallbackPoster, 'title' => (string) ($vid['title'] ?: $p['title']), 'autostart' => $videoFirst && $vi === 0]) ?>
+                            </div>
+                        <?php endforeach; ?>
+                        <?php if ($videos !== []): ?>
+                            <button type="button" class="stage-video-btn" data-video-open="0"><i class="bi bi-play-circle-fill"></i><span><?= e(__('media.watch')) ?></span></button>
+                            <button type="button" class="stage-video-close" data-video-close aria-label="<?= e(__('media.back_photos')) ?>"><i class="bi bi-images"></i><span><?= e(__('media.photos')) ?></span></button>
+                        <?php endif; ?>
                         <?php if ($images !== []): ?>
                             <button type="button" class="stage-expand" data-lightbox-open aria-label="<?= e(__('pdp.enlarge')) ?>"><i class="bi bi-arrows-fullscreen"></i></button>
                             <?php if (count($images) > 1): ?>
@@ -54,12 +72,19 @@
                             <?php endif; ?>
                         <?php endif; ?>
                     </div>
-                    <?php if (count($images) > 1 && !in_array($layout, ['grid', 'stacked'], true)): ?>
+                    <?php if (count($slides) > 1 && !in_array($layout, ['grid', 'stacked'], true)): ?>
                         <div class="gallery-thumbs">
-                            <?php foreach ($images as $i => $img): ?>
-                                <button type="button" class="thumb<?= $i === 0 ? ' active' : '' ?>" data-thumb="<?= e(upload_url($img['path'])) ?>" data-index="<?= $i ?>" aria-label="<?= e(__('product.image_n', ['n' => $i + 1])) ?>">
-                                    <img src="<?= e(upload_url($img['thumb_path'] ?: $img['path'])) ?>" alt="" loading="lazy">
-                                </button>
+                            <?php $ii = 0; $vn = 0; foreach ($slides as $si => $sl): ?>
+                                <?php if ($sl['type'] === 'video'): $thumbPoster = $sl['poster_url'] ?: ($images !== [] ? upload_url($images[0]['thumb_path'] ?: $images[0]['path']) : ''); ?>
+                                    <button type="button" class="thumb is-video<?= $videoFirst && $vn === 0 ? ' active' : '' ?>" data-video-open="<?= $vn ?>" aria-label="<?= e(__('media.video_n', ['n' => $vn + 1])) ?>">
+                                        <?php if ($thumbPoster !== ''): ?><img src="<?= e($thumbPoster) ?>" alt="" loading="lazy"><?php endif; ?>
+                                        <span class="thumb-play" aria-hidden="true"><i class="bi bi-play-fill"></i></span>
+                                    </button>
+                                <?php $vn++; else: ?>
+                                    <button type="button" class="thumb<?= $ii === 0 && !$videoFirst ? ' active' : '' ?>" data-thumb="<?= e(upload_url($sl['path'])) ?>" data-index="<?= $ii ?>" aria-label="<?= e(__('product.image_n', ['n' => $ii + 1])) ?>">
+                                        <img src="<?= e(upload_url($sl['thumb_path'] ?: $sl['path'])) ?>" alt="" loading="lazy">
+                                    </button>
+                                <?php $ii++; endif; ?>
                             <?php endforeach; ?>
                         </div>
                     <?php elseif (count($images) > 1): ?>
@@ -116,6 +141,11 @@
                     </div>
 
                     <?php if (!empty($p['short_description'])): ?><p class="product-lead"><?= e($p['short_description']) ?></p><?php endif; ?>
+                    <?php if (!empty($p['highlight_list'])): ?>
+                        <ul class="pdp-highlights" aria-label="<?= e(__('media.highlights')) ?>">
+                            <?php foreach ($p['highlight_list'] as $hl): ?><li><i class="bi bi-check2" aria-hidden="true"></i><span><?= e($hl) ?></span></li><?php endforeach; ?>
+                        </ul>
+                    <?php endif; ?>
 
                     <form class="product-form" data-product-form data-base-cents="<?= \App\Helpers\Money::toCents((string) ($default['effective_price'] ?? $p['display_price'])) ?>"
                           data-currency="<?= e((string) setting('currency_symbol', 'DH')) ?>" data-currency-before="<?= setting('currency_position', 'after') === 'before' ? '1' : '0' ?>" data-mode="<?= $p['family'] === 'wall' ? 'wall' : 'options' ?>" data-variants="<?= e(json_encode($variantJson, JSON_UNESCAPED_UNICODE)) ?>" data-whatsapp="<?= e($whatsapp) ?>"
@@ -238,16 +268,19 @@
                             <?php if ((bool) setting('gallery_wall_enabled', false) && $router->has('gallery_wall')): ?><a class="small" href="<?= e(route('gallery_wall')) ?>"><i class="bi bi-grid-1x2 me-1"></i><?= e(__('compare_mat.compose')) ?></a><?php endif; ?>
                         </details>
                     <?php endif; ?>
+                    <?php $payMethods = \App\Core\App::instance()->isInstalled() ? \App\Services\Payments\PaymentRegistry::available() : []; ?>
                     <ul class="trust-list">
-                        <li><i class="bi bi-cash-coin"></i><?= e(__('product.trust_cod')) ?></li>
+                        <?php if (in_array('cod', array_column($payMethods, 'code'), true)): ?><li><i class="bi bi-cash-coin"></i><?= e(__('product.trust_cod')) ?></li><?php endif; ?>
                         <li><i class="bi bi-brush"></i><?= e(__('product.trust_handmade')) ?></li>
                     </ul>
-                    <?php if (\App\Services\Marketing\Widgets::on('trust_payments')): $payMethods = \App\Services\Payments\PaymentRegistry::available(); ?>
-                        <?php if ($payMethods !== []): ?>
-                            <div class="trust-payments mb-3"><span class="small text-muted-bwa"><i class="bi bi-shield-lock me-1"></i><?= e(__('widgets.secure_payment')) ?></span>
-                                <div class="d-flex flex-wrap gap-1 mt-1"><?php foreach ($payMethods as $pm): ?><span class="chip-sm"><?= e((string) ($pm['label'] ?? $pm['name'] ?? '')) ?></span><?php endforeach; ?></div>
+                    <?php if (\App\Services\Marketing\Widgets::on('trust_payments') && $payMethods !== []): ?>
+                        <div class="trust-payments mb-3"><span class="small text-muted-bwa"><i class="bi bi-shield-lock me-1"></i><?= e(__('widgets.secure_payment')) ?></span>
+                            <div class="d-flex flex-wrap gap-1 mt-1">
+                                <?php foreach ($payMethods as $pm): $pmAdj = \App\Services\Payments\PaymentRegistry::adjustmentLabel($pm); ?>
+                                    <span class="chip-sm pay-chip"><?php if (!empty($pm['logo'])): ?><img src="<?= e(upload_url((string) $pm['logo'])) ?>" alt="" loading="lazy"><?php endif; ?><?= e((string) $pm['name']) ?><?php if ($pmAdj !== '' && (int) $pm['fee_is_discount'] === 1): ?> <strong class="text-success"><?= e($pmAdj) ?></strong><?php endif; ?></span>
+                                <?php endforeach; ?>
                             </div>
-                        <?php endif; ?>
+                        </div>
                     <?php endif; ?>
                     <?php if (\App\Services\Marketing\Widgets::on('share')): $shareUrl = absolute_url('product/' . $p['slug']); ?>
                         <div class="share-row mb-3" aria-label="<?= e(__('widgets.share')) ?>">

@@ -2962,6 +2962,129 @@ $t->test('hero studio: safe title markup, links, colours, Arabic fallback, chose
     $S::set('hero_style', 'classic', 'hero', 'string');
 });
 
+$t->section('v2.5 payment settings, product videos, product page');
+$t->test('payment methods: charge / discount maths, labels, zone / customer / personalised-cart rules', function (TestRunner $t): void {
+    $R = \App\Services\Payments\PaymentRegistry::class;
+    $t->equals(['fee' => 0, 'discount' => 0], $R::adjustment(null, 10000, 10000));
+    $t->equals(['fee' => 1500, 'discount' => 0], $R::adjustment(['fee_type' => 'fixed', 'fee_value' => '15.00', 'fee_is_discount' => 0], 10000, 12000), 'fixed charge');
+    $t->equals(['fee' => 240, 'discount' => 0], $R::adjustment(['fee_type' => 'percent', 'fee_value' => '2.00', 'fee_is_discount' => 0], 10000, 12000), '2 % of goods + shipping');
+    $t->equals(['fee' => 0, 'discount' => 500], $R::adjustment(['fee_type' => 'percent', 'fee_value' => '5.00', 'fee_is_discount' => 1], 10000, 12000), '5 % of goods');
+    $t->equals(['fee' => 0, 'discount' => 3000], $R::adjustment(['fee_type' => 'fixed', 'fee_value' => '50.00', 'fee_is_discount' => 1], 3000, 5000), 'never more than the goods');
+    $t->equals(['fee' => 2400, 'discount' => 0], $R::adjustment(['fee_type' => 'percent', 'fee_value' => '90.00', 'fee_is_discount' => 0], 10000, 12000), 'charge capped at 20 %');
+    $t->equals('', $R::adjustmentLabel(['fee_type' => 'none', 'fee_value' => '0']));
+    $t->contains('15,00', $R::adjustmentLabel(['fee_type' => 'fixed', 'fee_value' => '15.00', 'fee_is_discount' => 0]));
+    $t->equals('−5 %', $R::adjustmentLabel(['fee_type' => 'percent', 'fee_value' => '5.00', 'fee_is_discount' => 1]));
+    $t->equals([3, 7], $R::zoneIds('3, 7,0,x,3'));
+    $m = ['zone_ids' => '3', 'customer_scope' => 'business', 'exclude_custom' => 1];
+    $t->equals(true, $R::allowedFor($m, []), 'nothing known yet: offered');
+    $t->equals(false, $R::allowedFor($m, ['zone_id' => 4]), 'other zone');
+    $t->equals(false, $R::allowedFor($m, ['zone_id' => null]), 'city outside every zone');
+    $t->equals(true, $R::allowedFor($m, ['zone_id' => 3, 'business' => true, 'has_custom' => false]));
+    $t->equals(false, $R::allowedFor($m, ['zone_id' => 3, 'business' => false]), 'pro accounts only');
+    $t->equals(false, $R::allowedFor(['customer_scope' => 'retail'], ['business' => true]), 'retail only');
+    $t->equals(false, $R::allowedFor($m, ['zone_id' => 3, 'business' => true, 'has_custom' => true]), 'personalised item in the cart');
+    $t->equals(true, $R::context([['kind' => 'design']], null, null)['has_custom']);
+    $t->equals(false, array_key_exists('zone_id', $R::context([], null, null)), 'no city: zones not checked');
+});
+$t->test('checkout: the chosen method adds its charge (order line, taxed) or its discount; zone rule enforced when the order is placed', function (TestRunner $t) use ($db, $place): void {
+    $C = \App\Services\Sales\CartService::class;
+    $R = \App\Services\Payments\PaymentRegistry::class;
+    \App\Services\Auth::logoutCustomer();
+    $C::setToken(str_repeat('5', 64));
+    $prod = (int) $db->value("SELECT p.id FROM products p JOIN product_variants v ON v.product_id = p.id WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.is_customizable = 0 AND p.min_qty <= 1 AND (p.track_stock = 0 OR p.stock_quantity > 20) AND NOT EXISTS (SELECT 1 FROM product_personalization_fields f WHERE f.product_id = p.id) LIMIT 1");
+    $var = (int) $db->value('SELECT id FROM product_variants WHERE product_id = ? AND is_active = 1 LIMIT 1', [$prod]);
+    $db->query("UPDATE payment_methods SET fee_type = 'fixed', fee_value = 15, fee_is_discount = 0, zone_ids = NULL WHERE code = 'cod'");
+    $db->query("UPDATE payment_methods SET fee_type = 'percent', fee_value = 5, fee_is_discount = 1, zone_ids = NULL, is_active = 1 WHERE code = 'bank_transfer'");
+    $C::addProduct($prod, $var, 1);
+    $cart = $C::current(false);
+    $lines = $C::lines($cart);
+    $plain = \App\Services\Sales\CheckoutCalculator::totals($cart, $lines, 'Casablanca');
+    $cod = $R::find('cod', (string) $plain['grand_total']);
+    $withCod = \App\Services\Sales\CheckoutCalculator::totals($cart, $lines, 'Casablanca', null, $cod);
+    $t->equals('15.00', $withCod['payment_fee']);
+    $t->assert(\App\Helpers\Money::compare($withCod['grand_total'], $plain['grand_total']) > 0, 'total goes up');
+    $bank = $R::find('bank_transfer', (string) $plain['grand_total']);
+    $withBank = \App\Services\Sales\CheckoutCalculator::totals($cart, $lines, 'Casablanca', null, $bank);
+    $t->equals('payment', end($withBank['discounts'])['kind'], 'discount line of the method');
+    $left = \App\Helpers\Money::toCents($plain['subtotal']) - \App\Helpers\Money::toCents($plain['discount']);
+    $t->equals(\App\Helpers\Money::fromCents(intdiv($left * 5, 100)), end($withBank['discounts'])['amount'], '5 % of the goods left to pay');
+    $t->equals('0.00', $withBank['payment_fee']);
+    $r = $place(['payment_method' => 'cod']);
+    $o = $db->fetch('SELECT * FROM orders WHERE id = ?', [(int) $r['order']['id']]);
+    $t->equals('15.00', $o['payment_fee']);
+    $t->equals($withCod['grand_total'], $o['grand_total'], 'order total = total shown at checkout');
+    $t->equals('15.00', (string) $db->value("SELECT line_total FROM order_items WHERE order_id = ? AND sku = 'PAY-FEE'", [(int) $o['id']]), 'charge kept as an order line');
+    // zone rule: cash on delivery only in a zone that does not hold Casablanca
+    $zone = (int) $db->value("SELECT z.id FROM shipping_zones z WHERE NOT EXISTS (SELECT 1 FROM shipping_rates r WHERE r.shipping_zone_id = z.id AND r.city = 'Casablanca') LIMIT 1");
+    $db->update('payment_methods', ['zone_ids' => (string) $zone], ['code' => 'cod']);
+    $C::addProduct($prod, $var, 1);
+    $codes = array_column($R::available(null, $R::context($C::lines($C::current(false)), \App\Services\Sales\ShippingService::quote('Casablanca', '100.00'), null)), 'code');
+    $t->assert(!in_array('cod', $codes, true) && in_array('bank_transfer', $codes, true), 'not offered in Casablanca');
+    $refused = false;
+    try {
+        $place(['payment_method' => 'cod']);
+    } catch (\App\Core\ValidationException $e) {
+        $refused = isset($e->errors['payment_method']);
+    }
+    $t->assert($refused, 'refused when the order is placed');
+    $db->query("UPDATE payment_methods SET fee_type = 'none', fee_value = 0, fee_is_discount = 0, zone_ids = NULL WHERE code IN ('cod', 'bank_transfer')");
+});
+$t->test('product media: video links, real file type checks, gallery order, highlights, VideoObject, product loader', function (TestRunner $t) use ($db): void {
+    $M = \App\Services\Catalog\ProductMedia::class;
+    $t->equals('youtube', $M::parseLink('https://youtu.be/dQw4w9WgXcQ')['provider']);
+    $t->equals('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ?autoplay=1&rel=0', $M::parseLink('https://www.youtube.com/shorts/dQw4w9WgXcQ')['src'], 'Shorts, no-cookie player');
+    $t->equals('vimeo', $M::parseLink('https://vimeo.com/76979871')['provider']);
+    $t->equals(null, $M::parseLink('https://evil.example.com/watch?v=dQw4w9WgXcQ'));
+    $t->equals(null, $M::parseLink('javascript:alert(1)'));
+    $t->equals(null, $M::parseLink('/uploads/a.mp4'), 'site files are not links');
+    $dir = sys_get_temp_dir() . '/bwa_vid_' . bin2hex(random_bytes(3));
+    mkdir($dir);
+    file_put_contents($dir . '/ok.mp4', "\x00\x00\x00\x18ftypisom\x00\x00\x02\x00isomiso2\x00\x00\x00\x08free" . str_repeat("\x00", 64));
+    file_put_contents($dir . '/ok.webm', "\x1A\x45\xDF\xA3\x9F\x42\x86\x81\x01\x42\xF7\x81\x01\x42\xF2\x81\x04\x42\xF3\x81\x08\x42\x82\x84webm\x42\x87\x81\x02\x42\x85\x81\x02" . str_repeat("\x00", 32));
+    file_put_contents($dir . '/fake.mp4', '<?php echo 1; ?> not a video');
+    $t->equals(true, $M::validContainer($dir . '/ok.mp4', 'mp4'));
+    $t->equals(true, $M::validContainer($dir . '/ok.webm', 'webm'));
+    $t->equals(false, $M::validContainer($dir . '/fake.mp4', 'mp4'));
+    $rel = $M::storeVideo(['name' => 'clip.php', 'tmp_name' => $dir . '/ok.mp4', 'error' => UPLOAD_ERR_OK, 'size' => filesize($dir . '/ok.mp4')]);
+    $t->assert((bool) preg_match('#^products/videos/\d{4}/\d{2}/[a-f0-9]{32}\.mp4$#', $rel), 'random name, extension from the real type');
+    $t->assert(is_file(public_path('uploads/' . $rel)));
+    \App\Services\ImageUploadService::deletePublic($rel);
+    $refused = false;
+    try {
+        $M::storeVideo(['name' => 'x.mp4', 'tmp_name' => $dir . '/fake.mp4', 'error' => UPLOAD_ERR_OK, 'size' => 30]);
+    } catch (\App\Services\UploadException) {
+        $refused = true;
+    }
+    $t->assert($refused, 'a renamed text file is refused');
+    array_map('unlink', glob($dir . '/*') ?: []);
+    rmdir($dir);
+    $imgs = [['path' => 'a'], ['path' => 'b']];
+    $vids = [['src' => 'v']];
+    $t->equals(['image', 'video', 'image'], array_column($M::slides($imgs, $vids, 'second'), 'type'));
+    $t->equals(['video', 'image', 'image'], array_column($M::slides($imgs, $vids, 'first'), 'type'));
+    $t->equals(['image', 'image', 'video'], array_column($M::slides($imgs, $vids, 'last'), 'type'));
+    $t->equals(['Un', 'Deux'], $M::highlights("- Un\n\n• Deux\n"));
+    $t->equals(6, count($M::highlights(implode("\n", range(1, 9)))));
+    $t->equals(null, $M::cleanHighlights(" \n "));
+    $p = $db->fetch("SELECT id, slug FROM products WHERE is_active = 1 AND deleted_at IS NULL AND main_image IS NOT NULL AND main_image <> '' LIMIT 1");
+    $db->update('products', ['highlights' => "Prêt à accrocher\nFabriqué au Maroc", 'video_position' => 'first'], ['id' => (int) $p['id']]);
+    \App\Services\TranslationService::save('product', (int) $p['id'], 'ar', ['highlights' => 'جاهز للتعليق']);
+    $db->insert('product_videos', ['product_id' => (int) $p['id'], 'kind' => 'youtube', 'url' => 'https://youtu.be/dQw4w9WgXcQ', 'title' => 'Vue de près']);
+    $db->insert('product_videos', ['product_id' => (int) $p['id'], 'kind' => 'youtube', 'url' => 'https://bad.example/x']);
+    $prod = \App\Services\CatalogService::product((string) $p['slug']);
+    $t->equals(1, count($prod['videos']), 'broken link left out');
+    $t->equals(['Prêt à accrocher', 'Fabriqué au Maroc'], $prod['highlight_list']);
+    $ld = $M::jsonLd($prod);
+    $t->equals('VideoObject', $ld[0]['@type']);
+    $t->equals('https://www.youtube-nocookie.com/embed/dQw4w9WgXcQ', $ld[0]['embedUrl']);
+    \App\Core\Translator::setLocale('ar');
+    $t->equals(['جاهز للتعليق'], \App\Services\CatalogService::product((string) $p['slug'])['highlight_list'], 'Arabic highlights');
+    \App\Core\Translator::setLocale('fr');
+    $t->assert(in_array('showcase', \App\Services\Theme::LAYOUT['product'], true), '"Vitrine pro" product page style');
+    $db->query('DELETE FROM product_videos WHERE product_id = ?', [(int) $p['id']]);
+    $db->update('products', ['highlights' => null, 'video_position' => 'second'], ['id' => (int) $p['id']]);
+});
+
 $demo->remove();
 
 exit($t->finish());

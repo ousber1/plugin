@@ -51,7 +51,31 @@
         if (checkout) {
             const url = checkout.getAttribute('data-shipping-url');
             const city = checkout.querySelector('[data-city]');
-            if (city) city.addEventListener('change', () => liveTotals(url, city.value));
+            const totalsUrl = checkout.getAttribute('data-totals-url');
+            // v2.5 totals for the city AND the payment method (charge / discount), methods offered in that city
+            function refresh() {
+                if (!totalsUrl || typeof window.bwaFetch !== 'function') { if (city) liveTotals(url, city.value); return; }
+                const picked = checkout.querySelector('input[name="payment_method"]:checked');
+                window.bwaFetch(totalsUrl, { method: 'POST', body: { city: city ? city.value : '', payment_method: picked ? picked.value : '' } }).then(function (d) {
+                    const box = document.querySelector('[data-totals]');
+                    if (box && d.html) box.innerHTML = d.html;
+                    if (!Array.isArray(d.methods)) return;
+                    let changed = false;
+                    checkout.querySelectorAll('[data-payment-option]').forEach(function (opt) {
+                        const on = d.methods.indexOf(opt.getAttribute('data-payment-option')) !== -1;
+                        if (opt.classList.contains('d-none') === on) changed = true;
+                        opt.classList.toggle('d-none', !on);
+                        const radio = opt.querySelector('input');
+                        if (radio) { radio.disabled = !on; radio.checked = d.selected === radio.value; }
+                    });
+                    const none = checkout.querySelector('[data-no-payment]');
+                    if (none) none.classList.toggle('d-none', d.methods.length > 0);
+                    const note = checkout.querySelector('[data-payment-changed]');
+                    if (note && changed) note.classList.remove('d-none');
+                }).catch(function () { /* totals are recalculated on the server when the order is placed */ });
+            }
+            if (city) city.addEventListener('change', refresh);
+            checkout.querySelectorAll('input[name="payment_method"]').forEach(r => r.addEventListener('change', refresh));
 
             // fill the form from a saved address
             checkout.querySelectorAll('[data-fill-address]').forEach(function (btn) {
@@ -60,7 +84,7 @@
                     try { a = JSON.parse(btn.getAttribute('data-fill-address')); } catch (e) { return; }
                     Object.entries(a).forEach(([k, v]) => { const f = checkout.querySelector('[name="' + k + '"]'); if (f) f.value = v || ''; });
                     checkout.querySelectorAll('[data-fill-address]').forEach(b => b.classList.toggle('active', b === btn));
-                    if (city) liveTotals(url, city.value);
+                    if (city) refresh();
                 });
             });
 
@@ -70,7 +94,7 @@
                 wrap.addEventListener('change', function () {
                     const cityField = checkout.querySelector('[data-city]');
                     window.bwaFetch(wrap.getAttribute('data-url'), { method: 'POST', body: { on: wrap.checked ? 1 : 0, city: cityField ? cityField.value : '' } })
-                        .then(function (d) { const box = document.querySelector('[data-totals]'); if (box && d.html) box.innerHTML = d.html; })
+                        .then(function (d) { const box = document.querySelector('[data-totals]'); if (box && d.html) box.innerHTML = d.html; refresh(); })
                         .catch(function () { /* totals are recalculated on the server when the order is placed */ });
                 });
                 // the gift switch turned off: no gift wrap

@@ -34,6 +34,7 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#pricing" type="button"><?= e(__('admin.tab_pricing')) ?></button></li>
     <?php if ($isEdit): ?>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#images" type="button"><?= e(__('admin.tab_images')) ?> (<?= count($images) ?>)</button></li>
+        <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#videos" type="button"><i class="bi bi-play-btn me-1"></i><?= e(__('media.tab')) ?> (<?= count($videos ?? []) ?>)</button></li>
         <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#variants" type="button"><?= e(__('admin.tab_variants')) ?> (<?= count($variants) ?>)</button></li>
     <?php endif; ?>
     <li class="nav-item"><button class="nav-link" data-bs-toggle="tab" data-bs-target="#gift" type="button"><i class="bi bi-gift me-1"></i><?= e(__('personalize.tab')) ?><?= $persoFields !== [] ? ' (' . count($persoFields) . ')' : '' ?></button></li>
@@ -58,6 +59,7 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
                         <div class="col-md-6"><?= $this->insert('partials/field', ['name' => 'sku', 'label' => __('product.sku'), 'value' => $v('sku'), 'help' => __('admin.sku_auto'), 'form' => 'product-form']) ?></div>
                     </div>
                     <?= $this->insert('partials/field', ['name' => 'short_description', 'label' => __('admin.p_short'), 'type' => 'textarea', 'rows' => 2, 'value' => $v('short_description'), 'form' => 'product-form', 'attrs' => 'maxlength="500"']) ?>
+                    <?= $this->insert('partials/field', ['name' => 'highlights', 'label' => __('media.highlights'), 'type' => 'textarea', 'rows' => 4, 'value' => $v('highlights'), 'help' => __('media.highlights_help'), 'form' => 'product-form', 'attrs' => 'maxlength="900" placeholder="' . e(__('media.highlights_ph')) . '"']) ?>
                     <?= $this->insert('partials/field', ['name' => 'description', 'label' => __('product.description'), 'type' => 'textarea', 'rows' => 8, 'value' => $v('description'), 'form' => 'product-form']) ?>
                     <?php if (!$isEdit): ?>
                         <label class="form-label"><?= e(__('admin.tab_images')) ?></label>
@@ -209,11 +211,22 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
                                     </form>
                                 <?php endforeach; ?>
                             </div>
+                            <form method="post" action="<?= e(route('admin.products.image', ['id' => $p['id'], 'imageId' => $img['id']])) ?>" class="galt">
+                                <?= csrf_field() ?><input type="hidden" name="action" value="alt">
+                                <input class="form-control form-control-sm" name="alt" value="<?= e((string) $img['alt']) ?>" maxlength="191" placeholder="<?= e(__('media.alt_ph')) ?>" aria-label="<?= e(__('media.alt')) ?>">
+                                <button type="submit" class="btn btn-sm btn-outline-bwa" title="<?= e(__('common.save')) ?>" aria-label="<?= e(__('common.save')) ?>"><i class="bi bi-check2"></i></button>
+                            </form>
                         </div>
                     <?php endforeach; ?>
                 </div>
+                <p class="small text-muted-bwa mt-2 mb-0"><i class="bi bi-universal-access me-1"></i><?= e(__('media.alt_help')) ?></p>
             <?php endif; ?>
         </div></div>
+    </div>
+
+    <!-- ======================== v2.5 videos ======================== -->
+    <div class="tab-pane fade" id="videos" role="tabpanel">
+        <?= $this->insert('admin/products/videos', ['p' => $p, 'videos' => $videos ?? [], 'images' => $images]) ?>
     </div>
 
     <!-- ======================== variants ======================== -->
@@ -485,8 +498,8 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
             </div>
             <div class="col-lg-6">
                 <div class="admin-card h-100"><div class="card-header"><h2><?= e(__('admin.arabic_version')) ?></h2></div><div class="card-body">
-                    <?php foreach (['title' => 'text', 'short_description' => 'textarea', 'description' => 'textarea', 'seo_title' => 'text', 'seo_description' => 'textarea'] as $f => $type): ?>
-                        <?= $this->insert('partials/field', ['name' => 'ar_' . $f, 'label' => __('admin.ar_' . $f), 'type' => $type, 'rows' => $f === 'description' ? 6 : 2, 'value' => old('ar_' . $f, $ar[$f] ?? ''), 'form' => 'product-form', 'attrs' => 'dir="rtl" lang="ar"']) ?>
+                    <?php foreach (['title' => 'text', 'short_description' => 'textarea', 'highlights' => 'textarea', 'description' => 'textarea', 'seo_title' => 'text', 'seo_description' => 'textarea'] as $f => $type): ?>
+                        <?= $this->insert('partials/field', ['name' => 'ar_' . $f, 'label' => $f === 'highlights' ? __('media.highlights') . ' (AR)' : __('admin.ar_' . $f), 'type' => $type, 'rows' => $f === 'description' ? 6 : 2, 'value' => old('ar_' . $f, $ar[$f] ?? ''), 'form' => 'product-form', 'attrs' => 'dir="rtl" lang="ar"']) ?>
                     <?php endforeach; ?>
                     <p class="small text-muted-bwa mb-0"><?= e(__('admin.arabic_fallback')) ?></p>
                 </div></div>
@@ -495,6 +508,6 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
     </div>
 </div>
 
-<div class="admin-sticky-save" data-hide-on="images variants">
+<div class="admin-sticky-save" data-hide-on="images videos variants">
     <button class="btn btn-bwa btn-lg" type="submit" form="product-form"><i class="bi bi-check2 me-1"></i><?= e($isEdit ? __('common.save') : __('admin.create_product')) ?></button>
 </div>

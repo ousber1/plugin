@@ -298,3 +298,12 @@
 document.addEventListener('click', function (e) {
     if (e.target.closest('.gift-card-visual ~ div [data-print], [data-print-card]')) { e.preventDefault(); window.print(); }
 });
+// v2.5 product videos: show the file or link fields of the chosen source
+document.querySelectorAll('[data-video-form]').forEach(function (form) {
+    const sync = function () {
+        const picked = form.querySelector('[data-video-kind]:checked');
+        form.querySelectorAll('[data-video-for]').forEach(function (el) { el.hidden = !picked || el.getAttribute('data-video-for') !== picked.value; });
+    };
+    form.querySelectorAll('[data-video-kind]').forEach(function (r) { r.addEventListener('change', sync); });
+    sync();
+});

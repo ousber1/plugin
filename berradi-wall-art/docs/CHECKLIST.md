@@ -281,6 +281,17 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.5: payment settings, product videos, professional product page ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Charge / discount maths (limits, rounding, never above the goods), zones, customer type, personalised orders | ✅ | integration |
+| Charge shown and updated live at checkout, saved as an order line with VAT; methods not offered hidden | ✅ | integration + HTTP + Playwright |
+| Back office: limits refused, logo stored with a random name, default method and message | ✅ | HTTP + Playwright |
+| Videos: renamed text file refused, MP4 accepted, only YouTube / Vimeo links, order, position, delete removes the file | ✅ | integration + HTTP |
+| Gallery player; YouTube frame only after a click (no-cookie), CSP only on that page; VideoObject data | ✅ | HTTP + Playwright |
+| Product page FR / AR, desktop and phone without horizontal scroll, key points, image alt text | ✅ | HTTP + Playwright screenshots |
+
 ## v2.4: home page hero studio ✅
 
 | Item | Status | Verified by |

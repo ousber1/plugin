@@ -19,6 +19,8 @@ use App\Services\Auth;
  *               prices entered TTC (default): tax is the included part, grand total unchanged
  *               prices entered HT: tax is added on top
  *   gift card = a payment on the grand total (to_pay = grand_total − gift card), not a discount
+ *   payment   = v2.5 the chosen payment method may give a discount (last one, on the goods) or add a charge
+ *               (on goods + gift wrap + shipping, taxed like them)
  */
 final class CheckoutCalculator
 {
@@ -26,8 +28,9 @@ final class CheckoutCalculator
      * @param list<array<string,mixed>> $lines
      * @return array{subtotal:string,discount:string,shipping:array<string,mixed>|null,shipping_total:string,tax_rate:string,tax_total:string,
      *               tax_included:bool,grand_total:string,coupon:?array<string,mixed>,coupon_error:?string,item_count:int,has_unavailable:bool}
+     * @param array<string,mixed>|null $payment v2.5 chosen payment method row (PaymentRegistry::available()), for its charge / discount
      */
-    public static function totals(array $cart, array $lines, ?string $city = null, ?string $email = null): array
+    public static function totals(array $cart, array $lines, ?string $city = null, ?string $email = null, ?array $payment = null): array
     {
         $available = array_values(array_filter($lines, fn ($l) => $l['available']));
         $subtotal = Money::add('0', ...array_map(fn ($l) => $l['line_total'], $available));
@@ -106,6 +109,12 @@ final class CheckoutCalculator
                 $left -= Money::toCents($r['discount']);
             }
         }
+        // 5. v2.5 discount of the payment method (e.g. −5 % by bank transfer)
+        $pay = \App\Services\Payments\PaymentRegistry::adjustment($payment, max(0, $left), 0);
+        if ($pay['discount'] > 0) {
+            $discounts[] = ['kind' => 'payment', 'label' => (string) $payment['name'], 'amount' => Money::fromCents($pay['discount'])];
+            $left -= $pay['discount'];
+        }
         $discount = Money::sub($subtotal, Money::fromCents(max(0, $left)));
         $afterDiscount = Money::sub($subtotal, $discount);
         // v2.2 gift wrap (an extra line of the order, taxed like the goods)
@@ -113,7 +122,9 @@ final class CheckoutCalculator
             ? Money::normalize((string) setting('gift_wrap_price', '0')) : '0.00';
         $shipping = $city !== null && trim($city) !== '' ? ShippingService::quote($city, $afterDiscount, $freeShip) : null;
         $shippingTotal = $shipping['price'] ?? '0.00';
-        $base = Money::add($afterDiscount, $wrap, $shippingTotal);
+        // v2.5 charge of the payment method (e.g. +15 DH cash on delivery)
+        $fee = Money::fromCents(\App\Services\Payments\PaymentRegistry::adjustment($payment, 0, Money::toCents(Money::add($afterDiscount, $wrap, $shippingTotal)))['fee']);
+        $base = Money::add($afterDiscount, $wrap, $shippingTotal, $fee);
 
         $taxEnabled = (bool) setting('tax_enabled', true);
         $rate = $taxEnabled ? (string) setting('tax_default_rate', '20') : '0';
@@ -136,6 +147,8 @@ final class CheckoutCalculator
             'discount' => $discount,
             'discounts' => $discounts,
             'gift_wrap' => $wrap,
+            'payment_fee' => $fee,
+            'payment_method' => $payment,
             'promotion' => $promo['promotion'],
             'shipping_promotion' => $promo['shipping_promotion'],
             'points_used' => $pointsUsed,

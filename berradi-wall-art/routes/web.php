@@ -78,6 +78,7 @@ $router->post('/cart/points', [CartController::class, 'points'])->name('cart.poi
 $router->get('/r/{code}', [CartController::class, 'referral'])->name('referral.link');
 $router->post('/cart/shipping', [CartController::class, 'shipping'])->middleware('throttle:120,1,session')->name('cart.shipping');
 $router->get('/checkout', [CheckoutController::class, 'show'])->name('checkout.index');
+$router->post('/checkout/totals', [CheckoutController::class, 'totals'])->middleware('throttle:120,1,session')->name('checkout.totals');
 $router->post('/checkout', [CheckoutController::class, 'place'])->middleware('throttle:10,10')->name('checkout.place');
 $router->get('/order/confirmation/{number}', [CheckoutController::class, 'confirmation'])->name('checkout.confirmation');
 $router->get('/track', [TrackingController::class, 'form'])->name('order.track');

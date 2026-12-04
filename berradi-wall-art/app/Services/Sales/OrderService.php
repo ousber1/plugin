@@ -49,10 +49,12 @@ final class OrderService
             CartService::removeCoupon();
             throw new ValidationException(['coupon' => $totals['coupon_error']]);
         }
-        $method = PaymentRegistry::find($d['payment_method'], (string) $totals['grand_total']);
+        $method = PaymentRegistry::find($d['payment_method'], (string) $totals['grand_total'], PaymentRegistry::context($lines, $totals['shipping'], Auth::customer()));
         if ($method === null) {
             throw new ValidationException(['payment_method' => __('checkout.payment_invalid')]);
         }
+        // v2.5 the method's own charge or discount
+        $totals = CheckoutCalculator::totals($cart, $lines, $d['city'], $email, $method);
 
         $customer = Auth::customer();
         $token = bin2hex(random_bytes(24));
@@ -136,7 +138,8 @@ final class OrderService
                 'estimated_delivery_max' => $shipping['date_max'] ?? null,
                 'coupon_id' => $totals['coupon']['id'] ?? null,
                 'coupon_code' => $totals['coupon']['code'] ?? null,
-                'subtotal' => Money::add($totals['subtotal'], (string) ($totals['gift_wrap'] ?? '0.00')),
+                'subtotal' => Money::add($totals['subtotal'], (string) ($totals['gift_wrap'] ?? '0.00'), (string) ($totals['payment_fee'] ?? '0.00')),
+                'payment_fee' => (string) ($totals['payment_fee'] ?? '0.00'),
                 // v2.2 gift options
                 'is_gift' => !empty($d['is_gift']) ? 1 : 0,
                 'gift_wrap' => Money::toCents((string) ($totals['gift_wrap'] ?? '0')) > 0 ? 1 : 0,
@@ -212,6 +215,12 @@ final class OrderService
                 $db->insert('order_items', [
                     'order_id' => $orderId, 'sku' => 'GIFT-WRAP', 'title' => mb_substr(__('gift.wrap_line'), 0, 191), 'product_type' => 'service',
                     'quantity' => 1, 'unit_price' => $totals['gift_wrap'], 'tax_rate' => $totals['tax_rate'], 'line_total' => $totals['gift_wrap'],
+                ]);
+            }
+            if (Money::toCents((string) ($totals['payment_fee'] ?? '0')) > 0) {
+                $db->insert('order_items', [
+                    'order_id' => $orderId, 'sku' => 'PAY-FEE', 'title' => mb_substr(__('payment_methods.fee_line', ['name' => (string) $method['name']]), 0, 191), 'product_type' => 'service',
+                    'quantity' => 1, 'unit_price' => $totals['payment_fee'], 'tax_rate' => $totals['tax_rate'], 'line_total' => $totals['payment_fee'],
                 ]);
             }
             $couponPart = '0.00';

@@ -98,6 +98,7 @@ final class ProductController extends Controller
             'related' => $id ? array_map('intval', array_column($db->fetchAll('SELECT related_product_id FROM related_products WHERE product_id = ? ORDER BY sort_order', [$id]), 'related_product_id')) : [],
             'allProducts' => $db->fetchAll('SELECT id, title, sku FROM products WHERE deleted_at IS NULL' . ($id ? ' AND id <> ' . $id : '') . ' ORDER BY title LIMIT 1000'),
             'images' => $id ? $db->fetchAll('SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order, id', [$id]) : [],
+            'videos' => $id ? \App\Services\Catalog\ProductMedia::videos($id) : [],
             'variants' => $id ? $db->fetchAll('SELECT * FROM product_variants WHERE product_id = ? ORDER BY sort_order, id', [$id]) : [],
             'orderCount' => $id ? (int) $db->value('SELECT COUNT(*) FROM order_items WHERE product_id = ?', [$id]) : 0,
             // gifts & laser
@@ -181,6 +182,8 @@ final class ProductController extends Controller
             'collection_id' => 'nullable|integer|exists:collections,id',
             'product_type' => 'required|in:' . implode(',', CatalogService::TYPES),
             'short_description' => 'nullable|max:500',
+            'highlights' => 'nullable|max:900',
+            'ar_highlights' => 'nullable|max:900',
             'description' => 'nullable|max:20000',
             'base_price' => 'nullable|decimal:2|min:0',
             'selling_price' => 'required|decimal:2|min:0',
@@ -257,6 +260,7 @@ final class ProductController extends Controller
             'production_days' => ($d['production_days'] ?? '') !== '' && $d['production_days'] !== null ? (int) $d['production_days'] : null,
             'page_layout' => ($d['page_layout'] ?? '') !== '' ? (string) $d['page_layout'] : null,
             'mockup' => ($d['mockup'] ?? '') !== '' ? (string) $d['mockup'] : null,
+            'highlights' => \App\Services\Catalog\ProductMedia::cleanHighlights((string) ($d['highlights'] ?? '')),
         ];
         $dim = fn ($v) => $v !== null && $v !== '' && (float) $v > 0 ? number_format((float) $v, 1, '.', '') : null;
         $wall = \App\Services\Catalog\ProductFamily::of((string) $d['product_type']) === 'wall';
@@ -269,6 +273,7 @@ final class ProductController extends Controller
         foreach (CatalogAdmin::PRODUCT_AR_FIELDS as $f) {
             $ar[$f] = $d['ar_' . $f] ?? null;
         }
+        $ar['highlights'] = \App\Services\Catalog\ProductMedia::cleanHighlights((string) ($d['ar_highlights'] ?? ''));
         $ints = function (string $key): array {
             $v = $this->request->input($key, []);
             return is_array($v) ? array_values(array_filter(array_map('intval', $v), fn ($i) => $i > 0)) : [];

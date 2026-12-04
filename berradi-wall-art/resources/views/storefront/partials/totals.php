@@ -13,6 +13,7 @@ $ship = $totals['shipping'];
                 'coupon' => __('cart.discount') . ' (' . $dl['label'] . ')',
                 'referral' => __('loyalty.referral_line'),
                 'points' => __('loyalty.points_line', ['n' => $dl['label']]),
+                'payment' => __('payment_methods.discount_line', ['name' => $dl['label']]),
                 default => __('cart.discount'),
             }) ?></dt><dd>−<?= e(money($dl['amount'])) ?></dd></div>
         <?php endforeach; ?>
@@ -20,6 +21,7 @@ $ship = $totals['shipping'];
         <div class="is-discount"><dt><?= e(__('cart.discount')) ?><?= $totals['coupon'] ? ' (' . e($totals['coupon']['code']) . ')' : '' ?></dt><dd>−<?= e(money($totals['discount'])) ?></dd></div>
     <?php endif; ?>
     <?php if (\App\Helpers\Money::toCents((string) ($totals['gift_wrap'] ?? '0')) > 0): ?><div><dt><i class="bi bi-gift me-1"></i><?= e(__('gift.wrap_line')) ?></dt><dd><?= e(money((string) $totals['gift_wrap'])) ?></dd></div><?php endif; ?>
+    <?php if (\App\Helpers\Money::toCents((string) ($totals['payment_fee'] ?? '0')) > 0): ?><div data-total-fee><dt><i class="bi bi-credit-card me-1"></i><?= e(__('payment_methods.fee_line', ['name' => (string) ($totals['payment_method']['name'] ?? '')])) ?></dt><dd><?= e(money((string) $totals['payment_fee'])) ?></dd></div><?php endif; ?>
     <div><dt><?= e(__('cart.shipping')) ?></dt><dd data-total-shipping><?= $ship === null ? '<span class="text-muted-bwa small">' . e(__('cart.shipping_choose_city')) . '</span>' : ($ship['free'] ? e(__('cart.free')) : e(money($totals['shipping_total']))) ?></dd></div>
     <?php if (\App\Helpers\Money::toCents($totals['tax_total']) > 0): ?>
         <div class="is-tax"><dt><?= e($totals['tax_included'] ? __('cart.tax_included', ['label' => (string) setting('tax_label', 'TVA'), 'rate' => rtrim(rtrim($totals['tax_rate'], '0'), '.')]) : __('cart.tax_added', ['label' => (string) setting('tax_label', 'TVA'), 'rate' => rtrim(rtrim($totals['tax_rate'], '0'), '.')])) ?></dt><dd data-total-tax><?= e(money($totals['tax_total'])) ?></dd></div>

@@ -4,6 +4,45 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.5.0] — 2026-12-04
+
+> **Update required:** run *Maintenance → Update* (or `php bin/console migrate`) to apply migration
+> `2026_01_01_000020_payment_rules_product_media` (new payment method columns, `orders.payment_fee`,
+> `products.highlights` / `video_position`, table `product_videos`).
+
+### Added — payment settings
+- **Paiement → Paramètres généraux**: default method selected at checkout and a short message shown above the
+  payment choices (French and Arabic).
+- Per method: **charge or discount** (fixed amount or percentage; a charge is limited to 20 %, a discount to 50 %),
+  a short **label** (FR/AR, e.g. "Le plus choisi") and a **logo** (stored with a random name).
+- **When the method is offered**: shipping zones, customer type (all, retail, approved business customers only) and
+  "not for personalised orders".
+- Checkout: the charge or discount is shown next to each method and the totals update live when the city or the
+  method changes; methods not offered for the city are hidden. The server computes everything again when the order
+  is placed: a charge is saved as its own order line ("Frais de paiement") and in `orders.payment_fee` (VAT included),
+  a discount appears with the other discounts. Nothing is charged online by these settings.
+
+### Added — product videos and product images
+- **Produits → modifier → Vidéos**: up to 4 videos per product, uploaded as MP4 / WebM (checked by its content, not
+  only its name; size limit `VIDEO_MAX_MB`, default 40, and the server's PHP limit is shown when lower) or as a
+  YouTube / Vimeo link; optional cover image, title, muted autoplay loop for files, order, and place in the gallery
+  (before the photos, after the first photo, after all photos).
+- Product page: videos in the gallery with a play badge on their thumbnails; YouTube / Vimeo load only after a
+  click, through the privacy-friendly player (youtube-nocookie), allowed by the page's security policy only on
+  products that have one; "reduce motion" disables autoplay. Videos are added to the product's structured data
+  (`VideoObject`).
+- Image **alt text** editable under each product photo (better for accessibility and Google Images).
+
+### Added — professional product page
+- New product page style **Vitrine pro** (*showcase*): large sticky gallery with vertical thumbnails and a summary card.
+- **Key points** (up to 6 short lines, FR/AR) shown under the short description.
+- Payment methods shown on the product page with their logo and discount; the cash on delivery line appears only
+  when that method is really offered.
+
+### Changed
+- The **Bohème** theme preset now uses the *Vitrine pro* product page style (shops using this preset will see the new
+  product page; choose another style in *Apparence* to change it).
+
 ## [2.4.0] — 2026-12-04
 
 ### Added — home page hero studio

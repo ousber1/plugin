@@ -56,7 +56,7 @@ final class ProductController extends Controller
                     'canonical' => '/product/' . $product['slug'],
                     'type' => 'product',
                     'image' => $product['main_image'] ?: null,
-                    'jsonLd' => [SeoService::product($product), SeoService::breadcrumbs($crumbs)],
+                    'jsonLd' => array_merge([SeoService::product($product), SeoService::breadcrumbs($crumbs)], \App\Services\Catalog\ProductMedia::jsonLd($product)),
                 ]
             ),
         ]);

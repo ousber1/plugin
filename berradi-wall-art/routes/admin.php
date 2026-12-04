@@ -64,6 +64,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/settings/{tab}', [SettingsController::class, 'update'])->name('settings.update');
             $router->post('/settings-test-mail', [SettingsController::class, 'testMail'])->middleware('throttle:5,1')->name('settings.test_mail');
             $router->get('/payment-methods', [\App\Controllers\Admin\PaymentMethodController::class, 'index'])->name('payment_methods.index');
+            $router->post('/payment-methods-settings', [\App\Controllers\Admin\PaymentMethodController::class, 'settings'])->name('payment_methods.settings');
             $router->post('/payment-methods', [\App\Controllers\Admin\PaymentMethodController::class, 'save'])->name('payment_methods.store');
             $router->post('/payment-methods/{id}', [\App\Controllers\Admin\PaymentMethodController::class, 'save'])->name('payment_methods.update');
             $router->post('/payment-methods/{id}/delete', [\App\Controllers\Admin\PaymentMethodController::class, 'destroy'])->name('payment_methods.destroy');
@@ -110,6 +111,9 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/products/{id}/delete', [ProductController::class, 'destroy'])->name('products.destroy');
             $router->post('/products/{id}/images', [ProductController::class, 'uploadImages'])->name('products.images');
             $router->post('/products/{id}/images/{imageId}', [ProductController::class, 'imageAction'])->name('products.image');
+            $router->post('/products/{id}/videos', [\App\Controllers\Admin\ProductMediaController::class, 'store'])->name('products.videos');
+            $router->post('/products/{id}/videos-position', [\App\Controllers\Admin\ProductMediaController::class, 'position'])->name('products.videos.position');
+            $router->post('/products/{id}/videos/{videoId}', [\App\Controllers\Admin\ProductMediaController::class, 'action'])->name('products.video');
             $router->post('/products/{id}/variants', [ProductController::class, 'saveVariants'])->name('products.variants');
             $router->post('/products/{id}/variants/add', [ProductController::class, 'addVariant'])->name('products.variants.add');
             // gifts & laser: options, personalisation, price breaks, bill of materials, templates

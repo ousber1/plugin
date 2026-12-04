@@ -567,7 +567,55 @@
         var counter = gallery.querySelector('[data-stage-current]');
         var current = 0;
         var rtl = document.documentElement.dir === 'rtl';
+        // v2.5 videos of the gallery: shown over the photo, stopped when the visitor goes back to the photos
+        var videoBoxes = gallery.querySelectorAll('[data-stage-video]');
+        var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+        videoBoxes.forEach(function (box) { box.setAttribute('data-html', box.innerHTML); });
+        var hideVideos = function () {
+            videoBoxes.forEach(function (box) {
+                if (box.hidden) return;
+                var el = box.querySelector('video');
+                if (el) el.pause();
+                if (box.querySelector('iframe')) box.innerHTML = box.getAttribute('data-html'); // stops the player
+                box.hidden = true;
+            });
+            gallery.classList.remove('is-video');
+            gallery.querySelectorAll('[data-video-open].thumb').forEach(function (b) { b.classList.remove('active'); });
+        };
+        var showVideo = function (n) {
+            var box = gallery.querySelector('[data-stage-video="' + n + '"]');
+            if (!box) return;
+            hideVideos();
+            box.hidden = false;
+            gallery.classList.add('is-video');
+            gallery.querySelectorAll('[data-thumb]').forEach(function (b) { b.classList.remove('active'); });
+            gallery.querySelectorAll('[data-video-open].thumb').forEach(function (b) { b.classList.toggle('active', b.getAttribute('data-video-open') === String(n)); });
+            var el = box.querySelector('video');
+            if (el) { var p = el.play(); if (p && p.catch) p.catch(function () { /* the visitor presses play */ }); }
+        };
+        gallery.querySelectorAll('[data-video-open]').forEach(function (b) {
+            b.addEventListener('click', function () { showVideo(b.getAttribute('data-video-open')); });
+        });
+        gallery.querySelectorAll('[data-video-close]').forEach(function (b) {
+            b.addEventListener('click', function () { hideVideos(); gallery.querySelectorAll('[data-thumb]').forEach(function (t) { t.classList.toggle('active', parseInt(t.getAttribute('data-index'), 10) === current); }); });
+        });
+        gallery.addEventListener('click', function (e) {
+            var btn = e.target.closest('[data-gv-play]');
+            if (!btn) return;
+            var src = btn.getAttribute('data-gv-play');
+            if (!/^https:\/\/(www\.youtube-nocookie\.com|player\.vimeo\.com)\//.test(src)) return;
+            var frame = document.createElement('iframe');
+            frame.src = src;
+            frame.title = btn.getAttribute('aria-label') || 'video';
+            frame.allow = 'autoplay; fullscreen; picture-in-picture';
+            frame.allowFullscreen = true;
+            btn.replaceWith(frame);
+        });
+        if (reduceMotion) {
+            gallery.querySelectorAll('video[data-autoplay]').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+        }
         var show = function (i) {
+            hideVideos();
             if (!images.length || !main) return;
             current = (i + images.length) % images.length;
             main.src = images[current].src;

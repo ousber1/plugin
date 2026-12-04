@@ -1,7 +1,8 @@
 <?php
 $this->layout('layouts/storefront', ['seo' => $seo]);
 $guest = $customer === null;
-$selectedMethod = (string) old('payment_method', $methods[0]['code'] ?? '');
+$selectedMethod = (string) ($selectedMethod ?? old('payment_method', $methods[0]['code'] ?? ''));
+$payNote = trim((string) setting(locale() === 'ar' ? 'payment_checkout_note_ar' : 'payment_checkout_note', ''));
 ?>
 <section class="section-sm">
     <div class="container">
@@ -9,7 +10,7 @@ $selectedMethod = (string) old('payment_method', $methods[0]['code'] ?? '');
         <?php if (error('cart') || error('coupon')): ?>
             <div class="alert alert-danger"><?= e(error('cart') ?? error('coupon')) ?> <a href="<?= e(route('cart.index')) ?>"><?= e(__('checkout.review_cart')) ?></a></div>
         <?php endif; ?>
-        <form method="post" action="<?= e(route('checkout.place')) ?>" novalidate data-once data-checkout data-shipping-url="<?= e(route('cart.shipping')) ?>">
+        <form method="post" action="<?= e(route('checkout.place')) ?>" novalidate data-once data-checkout data-shipping-url="<?= e(route('cart.shipping')) ?>" data-totals-url="<?= e(route('checkout.totals')) ?>">
             <?= csrf_field() ?>
             <div class="row g-4">
                 <div class="col-lg-7">
@@ -58,22 +59,27 @@ $selectedMethod = (string) old('payment_method', $methods[0]['code'] ?? '');
                     <div class="card-bwa mb-4">
                         <div class="card-header"><span class="step-pill">2</span><?= e(__('checkout.payment')) ?></div>
                         <div class="card-body">
-                            <?php if ($methods === []): ?>
-                                <div class="alert alert-warning mb-0"><?= e(__('checkout.no_payment_method')) ?></div>
-                            <?php endif; ?>
+                            <div class="alert alert-warning mb-0<?= ($offered ?? array_column($methods, 'code')) === [] ? '' : ' d-none' ?>" data-no-payment><?= e(__('checkout.no_payment_method')) ?></div>
                             <div class="payment-methods">
-                                <?php foreach ($methods as $m): ?>
-                                    <label class="payment-option">
+                                <?php foreach ($methods as $m): $adj = \App\Services\Payments\PaymentRegistry::adjustmentLabel($m); ?>
+                                    <label class="payment-option<?= in_array($m['code'], $offered ?? array_column($methods, 'code'), true) ? '' : ' d-none' ?>" data-payment-option="<?= e($m['code']) ?>">
                                         <input type="radio" name="payment_method" value="<?= e($m['code']) ?>" <?= $selectedMethod === $m['code'] ? 'checked' : '' ?>>
                                         <span class="po-body">
-                                            <strong><i class="bi <?= ['cod' => 'bi-cash-coin', 'bank_transfer' => 'bi-bank', 'manual' => 'bi-receipt'][$m['code']] ?? 'bi-credit-card' ?> me-2"></i><?= e($m['name']) ?></strong>
+                                            <strong>
+                                                <?php if (!empty($m['logo'])): ?><img class="po-logo" src="<?= e(upload_url((string) $m['logo'])) ?>" alt="" loading="lazy">
+                                                <?php else: ?><i class="bi <?= ['cod' => 'bi-cash-coin', 'bank_transfer' => 'bi-bank', 'manual' => 'bi-receipt'][$m['code']] ?? 'bi-credit-card' ?> me-2"></i><?php endif; ?>
+                                                <?= e($m['name']) ?>
+                                                <?php if (!empty($m['badge'])): ?><span class="po-badge"><?= e((string) $m['badge']) ?></span><?php endif; ?>
+                                                <?php if ($adj !== ''): ?><span class="po-adj<?= (int) $m['fee_is_discount'] === 1 ? ' is-discount' : '' ?>"><?= e($adj) ?></span><?php endif; ?>
+                                            </strong>
                                             <?php if (!empty($m['description'])): ?><small><?= e($m['description']) ?></small><?php endif; ?>
                                         </span>
                                     </label>
                                 <?php endforeach; ?>
                             </div>
+                            <p class="small text-muted-bwa mt-2 mb-0 d-none" data-payment-changed><i class="bi bi-info-circle me-1"></i><?= e(__('payment_methods.list_changed')) ?></p>
                             <?php if (error('payment_method')): ?><div class="invalid-feedback d-block"><?= e(error('payment_method')) ?></div><?php endif; ?>
-                            <p class="small text-muted-bwa mt-3 mb-0"><i class="bi bi-info-circle me-1"></i><?= e(__('checkout.no_online_charge')) ?></p>
+                            <p class="small text-muted-bwa mt-3 mb-0"><i class="bi bi-info-circle me-1"></i><?= e($payNote !== '' ? $payNote : __('checkout.no_online_charge')) ?></p>
                         </div>
                     </div>
 

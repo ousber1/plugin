@@ -202,4 +202,5 @@ return [
     'lh_photo' => 'Carrées : toutes les photos ont la même taille, rendu net et moderne.',
     'lh_hover' => '« Deuxième photo » montre la 2ᵉ photo du produit au survol.',
     'lh_motion' => 'Apparition douce au défilement et transitions entre les pages.',
+    'lo_product_showcase' => 'Vitrine pro (galerie fixe + carte d’achat)',
 ];

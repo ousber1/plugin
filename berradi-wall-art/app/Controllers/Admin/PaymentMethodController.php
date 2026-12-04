@@ -11,6 +11,9 @@ use App\Core\Response;
 use App\Core\ValidationException;
 use App\Helpers\Money;
 use App\Services\ActivityLogger;
+use App\Services\ImageUploadService;
+use App\Services\SettingsService;
+use App\Services\UploadException;
 use App\Services\Payments\PaymentRegistry;
 use App\Services\TranslationService;
 
@@ -22,6 +25,28 @@ final class PaymentMethodController extends Controller
 {
     /** Methods the system relies on (seeded): can be switched off, never deleted. */
     private const CORE = ['cod', 'bank_transfer', 'manual', 'cmi', 'paypal'];
+    /** v2.5 charge or discount of a method (stored as fee_type + fee_is_discount). */
+    public const ADJUST = ['none', 'fee_fixed', 'fee_percent', 'discount_fixed', 'discount_percent'];
+
+    /** v2.5 general payment settings: method chosen by default at checkout, note under the methods (FR / AR). */
+    public function settings(): Response
+    {
+        $d = $this->validate([
+            'payment_default_method' => 'nullable|alpha_dash|max:40',
+            'payment_checkout_note' => 'nullable|max:300',
+            'payment_checkout_note_ar' => 'nullable|max:300',
+        ]);
+        $code = (string) ($d['payment_default_method'] ?? '');
+        if ($code !== '' && Database::instance()->value("SELECT id FROM payment_methods WHERE code = ? AND code <> 'gift_card'", [$code]) === null) {
+            throw new ValidationException(['payment_default_method' => __('checkout.payment_invalid')], $this->request->all());
+        }
+        SettingsService::set('payment_default_method', $code, 'payment', 'string');
+        SettingsService::set('payment_checkout_note', trim((string) ($d['payment_checkout_note'] ?? '')), 'payment', 'string');
+        SettingsService::set('payment_checkout_note_ar', trim((string) ($d['payment_checkout_note_ar'] ?? '')), 'payment', 'string');
+        ActivityLogger::log('payment_settings.updated', 'settings', null, 'payment', ['default' => $code]);
+        $this->flash('success', __('common.saved'));
+        return $this->redirectRoute('admin.payment_methods.index');
+    }
 
     public function index(): Response
     {
@@ -47,6 +72,8 @@ final class PaymentMethodController extends Controller
         unset($m);
         return $this->view('admin/payment_methods/index', [
             'methods' => $rows,
+            'zones' => $db->fetchAll('SELECT id, name FROM shipping_zones WHERE is_active = 1 ORDER BY sort_order, name'),
+            'b2bOn' => \App\Services\Sales\Business::enabled(),
             'callbackUrl' => absolute_url('webhooks/payments/cmi'),
             'checkoutPreview' => PaymentRegistry::available(),
         ]);
@@ -59,7 +86,7 @@ final class PaymentMethodController extends Controller
         if ($id !== null && $row === null) {
             throw new HttpException(404);
         }
-        $this->request->normalizeDecimals(['min_order_amount', 'max_order_amount']);
+        $this->request->normalizeDecimals(['min_order_amount', 'max_order_amount', 'adjust_value']);
         $online = $row !== null && (int) $row['is_online'] === 1;
         $rules = [
             'name' => 'required|min:2|max:120',
@@ -71,6 +98,12 @@ final class PaymentMethodController extends Controller
             'sort_order' => 'nullable|integer|between:0,999',
             'min_order_amount' => 'nullable|decimal:2|min:0',
             'max_order_amount' => 'nullable|decimal:2|min:0',
+            // v2.5 charge / discount, label, where and for whom
+            'adjust' => 'nullable|in:' . implode(',', self::ADJUST),
+            'adjust_value' => 'nullable|decimal:2|min:0|max:10000',
+            'badge' => 'nullable|max:40',
+            'ar_badge' => 'nullable|max:40',
+            'customer_scope' => 'nullable|in:all,retail,business',
         ];
         $class = $online ? PaymentRegistry::gatewayClass($row['provider']) : null;
         if ($class !== null) {
@@ -84,6 +117,28 @@ final class PaymentMethodController extends Controller
         if ($min !== null && $max !== null && Money::compare($min, $max) > 0) {
             throw new ValidationException(['max_order_amount' => __('payment_methods.err_min_max')], $this->request->all());
         }
+        [$feeType, $isDiscount] = match ((string) ($d['adjust'] ?? 'none')) {
+            'fee_fixed' => ['fixed', 0], 'fee_percent' => ['percent', 0],
+            'discount_fixed' => ['fixed', 1], 'discount_percent' => ['percent', 1],
+            default => ['none', 0],
+        };
+        $feeValue = ($d['adjust_value'] ?? '') !== '' ? Money::normalize((string) $d['adjust_value']) : '0.00';
+        if ($feeType !== 'none' && Money::toCents($feeValue) <= 0) {
+            throw new ValidationException(['adjust_value' => __('payment_methods.err_adjust_value')], $this->request->all());
+        }
+        if ($feeType === 'percent' && (float) $feeValue > ($isDiscount ? 50 : 20)) {
+            throw new ValidationException(['adjust_value' => __('payment_methods.err_adjust_percent', ['max' => $isDiscount ? 50 : 20])], $this->request->all());
+        }
+        if ($feeType === 'none') {
+            $feeValue = '0.00';
+        }
+        $zoneIds = [];
+        foreach ((array) $this->request->input('zones', []) as $z) {
+            if (is_scalar($z) && (int) $z > 0 && $db->value('SELECT id FROM shipping_zones WHERE id = ?', [(int) $z]) !== null) {
+                $zoneIds[] = (int) $z;
+            }
+        }
+        $zoneIds = array_values(array_unique($zoneIds));
         $active = $this->request->bool('is_active');
         $values = [
             'name' => (string) $d['name'],
@@ -92,6 +147,13 @@ final class PaymentMethodController extends Controller
             'sort_order' => (int) ($d['sort_order'] ?? 0),
             'min_order_amount' => $min,
             'max_order_amount' => $max,
+            'fee_type' => $feeType,
+            'fee_value' => $feeValue,
+            'fee_is_discount' => $isDiscount,
+            'badge' => ($d['badge'] ?? '') !== '' ? (string) $d['badge'] : null,
+            'zone_ids' => $zoneIds !== [] ? implode(',', $zoneIds) : null,
+            'customer_scope' => (string) (($d['customer_scope'] ?? '') !== '' ? $d['customer_scope'] : 'all'),
+            'exclude_custom' => $this->request->bool('exclude_custom') ? 1 : 0,
         ];
         $changedSecret = false;
         if ($online) {
@@ -127,6 +189,18 @@ final class PaymentMethodController extends Controller
             && (int) $db->value('SELECT COUNT(*) FROM payment_methods WHERE is_active = 1 AND is_online = 0 AND id <> ?', [(int) $row['id']]) === 0) {
             throw new ValidationException(['is_active' => __('payment_methods.err_last_offline')], $this->request->all());
         }
+        // v2.5 logo shown at checkout
+        $oldLogo = $row['logo'] ?? null;
+        $logo = $this->request->file('logo');
+        if ($logo !== null && (int) ($logo['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+            try {
+                $values['logo'] = ImageUploadService::storePublic($logo, 'payments', 400);
+            } catch (UploadException $e) {
+                throw new ValidationException(['logo' => $e->getMessage()], $this->request->all());
+            }
+        } elseif ($this->request->bool('remove_logo')) {
+            $values['logo'] = null;
+        }
         if ($row === null) {
             $values['code'] = $this->uniqueCode((string) $d['name']);
             $values['is_online'] = 0;
@@ -134,8 +208,12 @@ final class PaymentMethodController extends Controller
         } else {
             $db->update('payment_methods', $values, ['id' => (int) $id]);
         }
+        if (array_key_exists('logo', $values) && $oldLogo !== null && $oldLogo !== $values['logo']) {
+            ImageUploadService::deletePublic($oldLogo);
+        }
         TranslationService::save('payment_method', (int) $id, 'ar', [
             'name' => $d['ar_name'] ?? null, 'description' => $d['ar_description'] ?? null, 'instructions' => $d['ar_instructions'] ?? null,
+            'badge' => $d['ar_badge'] ?? null,
         ]);
         // credentials are never written to the log, only the fact that they changed
         ActivityLogger::log($row === null ? 'payment_method.created' : 'payment_method.updated', 'payment_method', (int) $id, (string) $values['name'], [

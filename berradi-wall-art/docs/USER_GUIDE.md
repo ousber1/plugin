@@ -498,6 +498,22 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
 * Le hero remplace le bloc « Hero » de la page d'accueil ; sa place se règle dans l'éditeur de pages. *Classique*
   garde l'ancien hero et vos bannières (*Contenu → Bannières*).
 
+## 12 terdecies. Paiement, vidéos produit et fiche produit « Vitrine pro » (v2.5)
+
+* *Paiement → Paramètres généraux* : moyen sélectionné par défaut au paiement et petit message affiché au-dessus
+  des moyens de paiement (français et arabe).
+* Pour chaque moyen : **frais ou remise** (montant fixe ou pourcentage ; frais 20 % maximum, remise 50 % maximum),
+  **étiquette** courte (« Le plus choisi »), **logo**, et *Quand ce moyen est proposé* : zones de livraison, type de
+  client (tous, particuliers, professionnels validés) et « pas pour les commandes personnalisées ». Les frais
+  apparaissent sur la commande comme une ligne « Frais de paiement ».
+* *Produits → modifier → Vidéos* : ajoutez jusqu'à 4 vidéos (fichier MP4 ou WebM, ou lien YouTube / Vimeo), une
+  image de couverture, un titre, la lecture automatique sans son (fichiers), l'ordre et la place dans la galerie.
+  Si votre hébergement limite la taille des envois, le maximum réel est indiqué sous le champ.
+* Sous chaque photo du produit : **texte alternatif** (décrivez la photo en quelques mots).
+* Onglet Général : **Points clés**, une ligne par point (6 maximum), affichés sous la description courte.
+* Style de fiche produit **Vitrine pro** (*Apparence* ou réglage du produit) : grande galerie qui reste visible et carte
+  de résumé.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

@@ -70,7 +70,7 @@ final class Theme
             'header' => 'centered', 'card' => 'minimal', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'portrait', 'hover' => 'zoom', 'motion' => 'on'],
         'boheme' => ['accent' => '#c4693d', 'primary' => '#3b2a22', 'bg' => '#fbf7f2', 'text' => '#3b2a22', 'muted' => '#7a6a5f', 'line' => '#eadfd3',
             'fonts' => 'playfair_karla', 'font_ar' => 'elmessiri', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'centered', 'card' => 'bordered', 'product' => 'thumbs_left', 'details' => 'tabs', 'footer_layout' => 'centered', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'swap', 'motion' => 'on'],
+            'header' => 'centered', 'card' => 'bordered', 'product' => 'showcase', 'details' => 'tabs', 'footer_layout' => 'centered', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'swap', 'motion' => 'on'],
         'luxe' => ['accent' => '#b8975a', 'primary' => '#0f1a2b', 'bg' => '#f6f3ee', 'text' => '#1e2430', 'muted' => '#69707d', 'line' => '#e3ded4',
             'fonts' => 'dmserif_dmsans', 'font_ar' => 'elmessiri', 'buttons' => 'square', 'cards' => 'soft', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '1',
             'header' => 'centered', 'card' => 'overlay', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'portrait', 'hover' => 'zoom', 'motion' => 'on'],
@@ -98,7 +98,7 @@ final class Theme
     public const LAYOUT = [
         'header' => ['classic', 'centered', 'compact'],
         'card' => ['classic', 'overlay', 'bordered', 'marketplace', 'minimal'],
-        'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered'],
+        'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered', 'showcase'],
         'buybox' => ['plain', 'card', 'shadow'],
         'details' => ['tabs', 'accordion'],
         'footer_layout' => ['columns', 'centered', 'minimal'],

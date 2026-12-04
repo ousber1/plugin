@@ -11,6 +11,7 @@
                 'coupon' => __('cart.discount') . ' (' . $dl['label'] . ')',
                 'referral' => __('loyalty.referral_line'),
                 'points' => __('loyalty.points_line', ['n' => (string) $dl['label']]),
+                'payment' => __('payment_methods.discount_line', ['name' => (string) $dl['label']]),
                 default => __('cart.discount'),
             }) ?></dt><dd>−<?= e(money((string) $dl['amount'])) ?></dd></div>
         <?php endforeach; ?>

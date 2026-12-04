@@ -21,6 +21,12 @@ return [
         'image/webp' => 'webp',
     ],
     'public_max_mb' => 8,
+    // v2.5 product videos (MP4 / WebM). The hosting's PHP upload limit (upload_max_filesize) must allow it too.
+    'video_max_mb' => (int) Env::get('VIDEO_MAX_MB', 40),
+    'video_mimes' => [
+        'video/mp4' => 'mp4',
+        'video/webm' => 'webm',
+    ],
     'preview_max_px' => 1600,
     'thumb_max_px' => 400,
 ];

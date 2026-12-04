@@ -25,7 +25,7 @@ final class CatalogService
         'gift_print', 'textile', 'stationery', 'gift_other', 'laser_engraving', 'laser_cut'];
     public const FLAGS = ['featured', 'best_seller', 'new', 'promo', 'customizable'];
 
-    private const PRODUCT_FIELDS = ['title', 'short_description', 'description', 'seo_title', 'seo_description'];
+    private const PRODUCT_FIELDS = ['title', 'short_description', 'description', 'seo_title', 'seo_description', 'highlights'];
     private const CATEGORY_FIELDS = ['name', 'description', 'seo_title', 'seo_description'];
     private const COLLECTION_FIELDS = ['name', 'description', 'seo_title', 'seo_description'];
 
@@ -279,7 +279,7 @@ final class CatalogService
         }
         $extra = $db->fetch(
             'SELECT description, seo_title, seo_description, promo_price, promo_ends_at, promo_starts_at, base_price,
-                    min_panels, max_panels, allow_custom_size, collection_id, option1_name, option2_name, requires_proof, min_qty, max_qty, production_days, page_layout, mockup
+                    min_panels, max_panels, allow_custom_size, collection_id, option1_name, option2_name, requires_proof, min_qty, max_qty, production_days, page_layout, mockup, highlights, video_position
              FROM products WHERE id = ?',
             [(int) $row['id']]
         ) ?? [];
@@ -294,6 +294,9 @@ final class CatalogService
             && ($product['promo_ends_at'] === null || strtotime((string) $product['promo_ends_at']) >= time());
 
         $product['images'] = $db->fetchAll('SELECT id, path, thumb_path, alt FROM product_images WHERE product_id = ? ORDER BY sort_order, id', [(int) $product['id']]);
+        // v2.5 videos of the gallery and key highlights
+        $product['videos'] = Catalog\ProductMedia::videos((int) $product['id']);
+        $product['highlight_list'] = Catalog\ProductMedia::highlights((string) ($product['highlights'] ?? ''));
 
         $variants = $db->fetchAll(
             'SELECT v.id, v.sku, v.name, v.option1, v.option2, v.color_hex, v.width_cm, v.height_cm, v.panels, v.price, v.promo_price, v.stock_quantity, v.is_default,
