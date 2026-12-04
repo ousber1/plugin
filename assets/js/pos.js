@@ -20,7 +20,22 @@
   };
   var money = function (n) { return fmt(n) + ' ' + CFG.config.currency; };
   var bs = function (id) { return bootstrap.Modal.getOrCreateInstance($(id)); };
-  var STORE = 'hoc-pos-cart';
+  var STORE = 'hoc-pos-cart', PREFS = 'hoc-pos-prefs';
+  var prefs = { view: 'grid', sound: !!CFG.config.sound, autoPrint: !!CFG.config.autoPrint };
+  try { Object.assign(prefs, JSON.parse(localStorage.getItem(PREFS) || '{}')); } catch (e) { /* ignoré */ }
+  function savePrefs() { try { localStorage.setItem(PREFS, JSON.stringify(prefs)); } catch (e) { /* ignoré */ } }
+
+  /** Bip court (Web Audio) à l'ajout d'un article. */
+  var audioCtx = null;
+  function beep(ok) {
+    if (!prefs.sound) { return; }
+    try {
+      audioCtx = audioCtx || new (window.AudioContext || window.webkitAudioContext)();
+      var o = audioCtx.createOscillator(), g = audioCtx.createGain();
+      o.frequency.value = ok === false ? 220 : 1046; o.type = 'sine'; g.gain.value = 0.06;
+      o.connect(g); g.connect(audioCtx.destination); o.start(); o.stop(audioCtx.currentTime + (ok === false ? 0.25 : 0.07));
+    } catch (e) { /* audio indisponible */ }
+  }
 
   /* ------------------------------------------------------------------
      État du panier
@@ -110,7 +125,9 @@
   grid.addEventListener('click', function (e) {
     if (e.target.closest('[data-custom]')) { openCustom(); return; }
     var b = e.target.closest('.pos-card'); if (!b) { return; }
-    addItem(lastItems[+b.dataset.i]);
+    var ps = parseSearch();
+    addItem(lastItems[+b.dataset.i], ps.mult);
+    if (ps.mult !== 1) { search.value = ps.q; }
   });
 
   $('posChips').addEventListener('click', function (e) {
@@ -120,9 +137,14 @@
     loadProducts('', currentCat);
   });
 
+  /** « 3*code » : multiplicateur de quantité devant la recherche. */
+  function parseSearch() {
+    var v = search.value.trim(), m = v.match(/^(\d+(?:[.,]\d+)?)\s*\*\s*(.*)$/);
+    return m ? { mult: Math.max(0.001, num(m[1])), q: m[2].trim() } : { mult: 1, q: v };
+  }
   search.addEventListener('input', function () {
     clearTimeout(searchTimer);
-    var q = search.value.trim();
+    var q = parseSearch().q;
     searchTimer = setTimeout(function () { loadProducts(q, q ? '' : currentCat); }, 220);
   });
   // Scanner de codes-barres : saisie rapide terminée par Entrée → ajout direct si correspondance exacte
@@ -130,10 +152,10 @@
     if (e.key !== 'Enter') { return; }
     e.preventDefault();
     clearTimeout(searchTimer);
-    var q = search.value.trim(); if (!q) { return; }
+    var ps = parseSearch(), q = ps.q; if (!q) { return; }
     loadProducts(q, '').then(function (d) {
       var hit = d.exact || (d.items.length === 1 ? d.items[0] : null);
-      if (hit) { addItem(hit); search.value = ''; search.focus(); }
+      if (hit) { addItem(hit, ps.mult); search.value = ''; search.focus(); } else if (!d.items.length) { beep(false); }
     });
   });
 
@@ -142,16 +164,18 @@
      ------------------------------------------------------------------ */
   var pendingArea = null;
 
-  function addItem(p) {
+  function addItem(p, mult) {
     if (!p) { return; }
-    if (p.is_area) { pendingArea = p; openArea(p); return; }
+    mult = mult && mult > 0 ? mult : 1;
+    if (!p.decimal) { mult = Math.max(1, Math.round(mult)); }
+    if (p.is_area) { pendingArea = p; openArea(p, Math.max(1, Math.round(mult))); return; }
     // Même article sans modification : on incrémente la quantité
     var same = state.items.find(function (it) {
       return it.type === p.type && (it.product_id || it.pack_id) === p.id && !it.is_area && !it.manual_price && num(it.discount_percent) === num(p.discount);
     });
-    if (same) { same.quantity = num(same.quantity) + 1; }
-    else { state.items.push(fromCatalog(p, {})); }
-    render(); flash(state.items.length - 1);
+    if (same) { same.quantity = r2(num(same.quantity) + mult); }
+    else { state.items.push(fromCatalog(p, { quantity: mult })); }
+    render(); flash(same ? state.items.indexOf(same) : state.items.length - 1); beep();
   }
 
   function fromCatalog(p, extra) {
@@ -163,9 +187,9 @@
     }, extra);
   }
 
-  function openArea(p) {
+  function openArea(p, copies) {
     $('areaProduct').textContent = p.name + ' — ' + money(p.price * (1 + p.tax_rate / 100)) + ' TTC / m²';
-    $('aW').value = ''; $('aH').value = ''; $('aQ').value = '1'; areaPreview();
+    $('aW').value = ''; $('aH').value = ''; $('aQ').value = String(copies || 1); areaPreview();
     bs('areaModal').show();
     setTimeout(function () { $('aW').focus(); }, 300);
   }
@@ -179,7 +203,7 @@
     e.preventDefault();
     if (num($('aW').value) <= 0 || num($('aH').value) <= 0) { return; }
     state.items.push(fromCatalog(pendingArea, { width: num($('aW').value), height: num($('aH').value), quantity: Math.max(1, Math.round(num($('aQ').value))) }));
-    bs('areaModal').hide(); render(); flash(state.items.length - 1);
+    bs('areaModal').hide(); render(); flash(state.items.length - 1); beep();
   });
 
   function openCustom() {
@@ -217,7 +241,8 @@
         return '<div class="pos-line' + (below ? ' warn' : '') + '" data-k="' + it.key + '">'
           + '<div class="pos-line-head"><div class="pos-line-name">' + esc(it.name) + (it.type === 'custom' ? ' <span class="badge text-bg-light border">libre</span>' : '')
           + (it.type === 'pack' ? ' <span class="badge text-bg-dark">pack</span>' : '') + (it.manual_price ? ' <span class="badge text-bg-warning">prix modifié</span>' : '')
-          + '</div><button class="btn btn-sm btn-link text-danger p-0" data-act="remove" aria-label="Retirer"><i class="bi bi-x-lg"></i></button></div>'
+          + '</div><span class="text-nowrap"><button class="btn btn-sm btn-link pos-line-dup p-0 me-2" data-act="dup" title="Dupliquer la ligne" aria-label="Dupliquer"><i class="bi bi-copy"></i></button>'
+          + '<button class="btn btn-sm btn-link text-danger p-0" data-act="remove" aria-label="Retirer"><i class="bi bi-x-lg"></i></button></span></div>'
           + (it.is_area ? '<div class="pos-line-dims"><input class="form-control form-control-sm" data-f="width" value="' + fmt(it.width).replace(',00', '') + '" inputmode="decimal" aria-label="Largeur cm"> × '
             + '<input class="form-control form-control-sm" data-f="height" value="' + fmt(it.height).replace(',00', '') + '" inputmode="decimal" aria-label="Hauteur cm"> cm'
             + ' <span class="text-body-secondary">= ' + fmt(billedQty(it)).replace(/,?0+$/, '') + ' m²</span></div>' : '')
@@ -256,6 +281,10 @@
     var b = e.target.closest('[data-act]'); if (!b) { return; }
     var it = itemByEl(b);
     if (b.dataset.act === 'remove') { state.items.splice(state.items.indexOf(it), 1); }
+    if (b.dataset.act === 'dup') {
+      var copy = JSON.parse(JSON.stringify(it)); copy.key = ++seq;
+      state.items.splice(state.items.indexOf(it) + 1, 0, copy); render(); flash(state.items.indexOf(copy)); return;
+    }
     if (b.dataset.act === 'plus') { it.quantity = num(it.quantity) + 1; }
     if (b.dataset.act === 'minus') { it.quantity = Math.max(it.decimal ? 0.001 : 1, num(it.quantity) - 1); }
     render();
@@ -273,14 +302,29 @@
   });
   linesEl.addEventListener('keydown', function (e) { if (e.key === 'Enter' && e.target.matches('input')) { e.target.blur(); } });
 
-  $('posDiscountValue').addEventListener('input', function () { state.discount_value = num(this.value); render(); });
-  $('posDiscountType').addEventListener('change', function () { state.discount_type = this.value; render(); });
+  $('posDiscountValue').addEventListener('input', function () { state.discount_value = num(this.value); render(); markQuickDisc(); });
+  function markQuickDisc() {
+    document.querySelectorAll('#posQuickDisc [data-disc]').forEach(function (b) {
+      b.classList.toggle('active', state.discount_type === 'percent' && num(b.dataset.disc) > 0 && num(b.dataset.disc) === num(state.discount_value));
+    });
+  }
+  if ($('posQuickDisc')) {
+    $('posQuickDisc').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-disc]'); if (!b) { return; }
+      var v = num(b.dataset.disc);
+      if (v > CFG.config.maxDiscount && !CFG.perms.override) { alert('Remise maximale autorisée : ' + CFG.config.maxDiscount + ' %'); return; }
+      state.discount_type = 'percent'; state.discount_value = v;
+      $('posDiscountType').value = 'percent'; $('posDiscountValue').value = v ? String(v).replace('.', ',') : '';
+      render(); markQuickDisc();
+    });
+  }
+  $('posDiscountType').addEventListener('change', function () { state.discount_type = this.value; render(); markQuickDisc(); });
   $('posNotesToggle').addEventListener('click', function () { $('posNotes').classList.toggle('d-none'); $('posNotes').focus(); });
   $('posNotes').addEventListener('input', function () { state.notes = this.value; save(); });
 
   function clearCart() {
     state.items = []; state.discount_value = 0; state.notes = ''; state.draft_id = null;
-    $('posDiscountValue').value = ''; $('posNotes').value = ''; $('posNotes').classList.add('d-none');
+    $('posDiscountValue').value = ''; $('posNotes').value = ''; $('posNotes').classList.add('d-none'); markQuickDisc();
     setCustomer({ id: CFG.walkIn.id, name: CFG.walkIn.name, walk_in: true }, false);
     render();
   }
@@ -442,6 +486,7 @@
     HOC.fetchJson(CFG.urls.checkout, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p) })
       .then(function (d) {
         lastSale = d.sale;
+        try { localStorage.setItem('hoc-pos-last', JSON.stringify({ number: d.sale.number, receipt_url: d.sale.receipt_url })); } catch (e) { /* ignoré */ }
         bs('payModal').hide();
         $('doneNumber').textContent = 'Ticket ' + d.sale.number + ' · ' + money(d.sale.total);
         $('doneChange').classList.toggle('d-none', !(d.sale.change > 0));
@@ -451,7 +496,7 @@
         $('doneA4').href = d.sale.a4_url; $('doneShow').href = d.sale.show_url;
         clearCart();
         bs('doneModal').show();
-        if (CFG.config.autoPrint) { printReceipt(CFG.config.receiptWidth); }
+        if (prefs.autoPrint) { printReceipt(CFG.config.receiptWidth); }
         loadProducts('', currentCat); // stocks à jour
       })
       .catch(function (err) {
@@ -463,7 +508,8 @@
 
   /** Impression du ticket dans une fenêtre dédiée (évite d'imprimer le POS). */
   function printReceipt(w) {
-    if (!lastSale) { return; }
+    if (!lastSale) { try { lastSale = JSON.parse(localStorage.getItem('hoc-pos-last') || 'null'); } catch (e) { /* ignoré */ } }
+    if (!lastSale) { toast('Aucune vente récente à réimprimer.'); return; }
     var u = lastSale.receipt_url + (lastSale.receipt_url.indexOf('?') >= 0 ? '&' : '?') + 'w=' + w + '&print=1';
     window.open(u, 'hoc_receipt', 'width=420,height=700');
   }
@@ -534,11 +580,146 @@
   }
 
   /* ------------------------------------------------------------------
+     Options de la caisse
+     ------------------------------------------------------------------ */
+  function applyPrefs() {
+    grid.classList.toggle('list', prefs.view === 'list');
+    $('optViewLabel').textContent = prefs.view === 'list' ? 'Affichage grille' : 'Affichage liste';
+    $('optSoundLabel').textContent = prefs.sound ? 'Son activé' : 'Son coupé';
+    $('optSoundIcon').className = 'bi ' + (prefs.sound ? 'bi-volume-up' : 'bi-volume-mute');
+    $('optPrintLabel').textContent = prefs.autoPrint ? 'Impression auto : oui' : 'Impression auto : non';
+  }
+  $('posMore').addEventListener('click', function () { bs('optionsModal').show(); });
+  $('optionsModal').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-opt]'); if (!b) { return; }
+    var o = b.dataset.opt;
+    var close = function () { bs('optionsModal').hide(); };
+    if (o === 'recent') { close(); openRecent(); }
+    if (o === 'reprint') { close(); printReceipt(CFG.config.receiptWidth); }
+    if (o === 'deposit' || o === 'withdrawal') { close(); openMove(o); }
+    if (o === 'report') { close(); openReport(); }
+    if (o === 'quote') { close(); cartToQuote(); }
+    if (o === 'discount') { close(); lineDiscountAll(); }
+    if (o === 'view') { prefs.view = prefs.view === 'list' ? 'grid' : 'list'; savePrefs(); applyPrefs(); }
+    if (o === 'sound') { prefs.sound = !prefs.sound; savePrefs(); applyPrefs(); beep(); }
+    if (o === 'autoprint') { prefs.autoPrint = !prefs.autoPrint; savePrefs(); applyPrefs(); toast(prefs.autoPrint ? 'Le ticket sera imprimé après chaque vente.' : 'Impression automatique désactivée.'); }
+    if (o === 'fullscreen') {
+      close();
+      if (document.fullscreenElement) { document.exitFullscreen(); } else if (document.documentElement.requestFullscreen) { document.documentElement.requestFullscreen().catch(function () { toast('Plein écran indisponible : utilisez F11.'); }); }
+    }
+    if (o === 'shortcuts') { close(); bs('keysModal').show(); }
+  });
+
+  /* Dernières ventes */
+  var recentTimer = null;
+  function openRecent() { $('recentSearch').value = ''; bs('recentModal').show(); loadRecent(''); setTimeout(function () { $('recentSearch').focus(); }, 350); }
+  function loadRecent(q) {
+    $('recentList').innerHTML = '<div class="p-4 text-center"><span class="spinner-border"></span></div>';
+    HOC.fetchJson(CFG.urls.recent + (CFG.urls.recent.indexOf('?') >= 0 ? '&' : '?') + 'q=' + encodeURIComponent(q)).then(function (d) {
+      var title = d.scope === 'session' ? 'Ventes de la session en cours' : (d.scope === 'today' ? 'Ventes du jour' : 'Résultats de recherche');
+      if (!d.sales.length) { $('recentList').innerHTML = '<div class="hoc-empty"><i class="bi bi-receipt"></i>Aucune vente.</div>'; return; }
+      var total = d.sales.filter(function (x) { return x.status !== 'cancelled'; }).reduce(function (t, x) { return t + x.total; }, 0);
+      $('recentList').innerHTML = '<div class="px-3 py-2 small text-body-secondary border-bottom d-flex justify-content-between"><span>' + title + ' · ' + d.sales.length + ' vente(s)</span><strong>' + money(total) + '</strong></div>'
+        + '<div class="list-group list-group-flush">' + d.sales.map(function (x) {
+          var cls = x.status === 'cancelled' ? 'text-bg-secondary' : (x.status === 'completed' ? (x.due > 0 ? 'text-bg-warning' : 'text-bg-success') : 'text-bg-info');
+          return '<div class="list-group-item d-flex flex-wrap align-items-center gap-2"><div class="flex-grow-1"><strong>' + esc(x.number) + '</strong> <span class="badge ' + cls + '">' + esc(x.due > 0 && x.status === 'completed' ? 'Reste ' + money(x.due) : x.status_label) + '</span>'
+            + '<div class="small text-body-secondary">' + esc(d.scope === 'search' ? x.date : x.time) + ' · ' + esc(x.customer) + ' · ' + x.lines + ' ligne(s)</div></div>'
+            + '<strong class="me-1">' + money(x.total) + '</strong>'
+            + '<div class="btn-group btn-group-sm"><button class="btn btn-outline-dark" data-rprint="' + esc(x.receipt_url) + '" title="Réimprimer le ticket"><i class="bi bi-printer"></i></button>'
+            + '<a class="btn btn-outline-dark" target="_blank" href="' + esc(x.a4_url) + '" title="Bon A4"><i class="bi bi-file-earmark-text"></i></a>'
+            + '<a class="btn btn-outline-dark" href="' + esc(x.show_url) + '" title="Détail"><i class="bi bi-eye"></i></a>'
+            + (x.return_url ? '<a class="btn btn-outline-danger" href="' + esc(x.return_url) + '" title="Retour / remboursement"><i class="bi bi-arrow-return-left"></i></a>' : '')
+            + '</div></div>';
+        }).join('') + '</div>';
+    }).catch(function (e) { $('recentList').innerHTML = '<div class="alert alert-danger m-3">' + esc(e.message || 'Erreur') + '</div>'; });
+  }
+  $('recentSearch').addEventListener('input', function () { var v = this.value.trim(); clearTimeout(recentTimer); recentTimer = setTimeout(function () { loadRecent(v); }, 250); });
+  $('recentList').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rprint]'); if (!b) { return; }
+    var u = b.dataset.rprint; window.open(u + (u.indexOf('?') >= 0 ? '&' : '?') + 'w=' + CFG.config.receiptWidth + '&print=1', 'hoc_receipt', 'width=420,height=700');
+  });
+
+  /* Rapport X */
+  function openReport() {
+    $('reportBody').innerHTML = '<div class="p-4 text-center"><span class="spinner-border"></span></div>';
+    $('reportClose').classList.add('d-none');
+    bs('reportModal').show();
+    HOC.fetchJson(CFG.urls.report).then(function (d) {
+      var r = d.report;
+      $('reportBody').innerHTML = '<div class="small text-body-secondary mb-2">Session ' + esc(r.number) + ' · ouverte le ' + esc(r.opened_at) + (r.opened_by ? ' par ' + esc(r.opened_by) : '') + '<br>Édité le ' + esc(new Date().toLocaleString('fr-FR')) + '</div>'
+        + '<table class="table table-sm pos-report-table"><tbody>'
+        + '<tr><td>Ventes</td><td>' + r.sales.count + ' · <strong>' + money(r.sales.total) + '</strong></td></tr>'
+        + (r.sales.credit > 0 ? '<tr><td>Dont à crédit</td><td>' + money(r.sales.credit) + '</td></tr>' : '')
+        + (r.sales.cancelled ? '<tr><td>Ventes annulées</td><td>' + r.sales.cancelled + '</td></tr>' : '')
+        + '<tr><td>Fond de caisse</td><td>' + money(r.opening) + '</td></tr>'
+        + '</tbody></table><div class="fw-semibold small text-uppercase text-body-secondary">Par mode de paiement</div><table class="table table-sm pos-report-table"><tbody>'
+        + (r.by_method.length ? r.by_method.map(function (m) { return '<tr><td>' + esc(m.method) + ' <small class="text-body-secondary">(' + m.count + ')</small>' + (m.out > 0 ? '<br><small class="text-body-secondary">Entrées ' + money(m.in) + ' · sorties ' + money(m.out) + '</small>' : '') + '</td><td><strong>' + money(m.net) + '</strong></td></tr>'; }).join('') : '<tr><td colspan="2" class="text-body-secondary">Aucun mouvement.</td></tr>')
+        + '</tbody></table>'
+        + '<div class="pos-pay-total"><span>Espèces attendues en caisse</span><strong>' + money(r.expected) + '</strong></div>'
+        + (r.top.length ? '<div class="fw-semibold small text-uppercase text-body-secondary mt-3">Meilleures ventes</div><table class="table table-sm pos-report-table mb-0"><tbody>' + r.top.map(function (t) { return '<tr><td>' + esc(t.name) + ' <small class="text-body-secondary">× ' + String(t.qty).replace('.', ',') + '</small></td><td>' + money(t.total) + '</td></tr>'; }).join('') + '</tbody></table>' : '');
+      if (r.close_url) { $('reportClose').href = r.close_url; $('reportClose').classList.remove('d-none'); }
+    }).catch(function (e) { $('reportBody').innerHTML = '<div class="alert alert-warning mb-0">' + esc(e.message || 'Rapport indisponible.') + '</div>'; });
+  }
+  $('reportPrint').addEventListener('click', function () {
+    var w = window.open('', 'hoc_report', 'width=420,height=700'); if (!w) { return; }
+    w.document.write('<!doctype html><html lang="fr"><head><meta charset="utf-8"><title>Rapport X</title><style>body{font:13px/1.4 monospace;margin:10px;max-width:' + (CFG.config.receiptWidth === 58 ? 200 : 290) + 'px}table{width:100%;border-collapse:collapse}td{padding:2px 0;border-bottom:1px dashed #999}td:last-child{text-align:right}.pos-pay-total{display:flex;justify-content:space-between;font-weight:bold;margin-top:8px;border-top:2px solid #000;padding-top:4px}small{color:#555}</style></head><body><h3 style="margin:0 0 6px">RAPPORT X</h3>'
+      + $('reportBody').innerHTML + '<script>window.onload=function(){window.print();}<\/script></body></html>');
+    w.document.close();
+  });
+
+  /* Entrée / sortie d'espèces */
+  function openMove(type) {
+    $('mvType').value = type; $('moveTitle').textContent = type === 'deposit' ? 'Entrée d\'espèces' : 'Sortie d\'espèces';
+    $('mvAmount').value = ''; $('mvDesc').value = ''; $('mvError').classList.add('d-none');
+    bs('moveModal').show(); setTimeout(function () { $('mvAmount').focus(); }, 350);
+  }
+  $('moveForm').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var btn = $('mvSubmit'); btn.disabled = true;
+    HOC.fetchJson(CFG.urls.cashMove, { method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ type: $('mvType').value, amount: num($('mvAmount').value), description: $('mvDesc').value.trim() }) })
+      .then(function (d) { bs('moveModal').hide(); toast(d.message + ' Espèces attendues : ' + money(d.expected)); })
+      .catch(function (err) { $('mvError').textContent = err.message || 'Erreur.'; $('mvError').classList.remove('d-none'); })
+      .finally(function () { btn.disabled = false; });
+  });
+
+  /* Panier → devis */
+  function cartToQuote() {
+    if (!state.items.length) { toast('Le panier est vide.'); return; }
+    if (state.customer.walk_in) { toast('Choisissez d\'abord un client enregistré pour établir un devis.'); var ci = custBox.querySelector('[data-lookup-input]'); ci.focus(); return; }
+    if (!confirm('Créer un devis pour ' + state.customer.name + ' avec le contenu du panier ?')) { return; }
+    HOC.fetchJson(CFG.urls.quote, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(payload()) })
+      .then(function (d) {
+        clearCart(); toast('Devis ' + d.number + ' créé.');
+        setTimeout(function () { window.location.href = d.url; }, 700);
+      })
+      .catch(function (err) { alert(err.message || 'Impossible de créer le devis.'); });
+  }
+
+  /* Remise sur chaque ligne */
+  function lineDiscountAll() {
+    if (!state.items.length) { toast('Le panier est vide.'); return; }
+    if (!CFG.perms.discount) { toast('Vous n\'avez pas le droit d\'accorder des remises.'); return; }
+    var v = prompt('Remise (%) à appliquer à chaque ligne du panier :', '10'); if (v === null) { return; }
+    v = Math.max(0, Math.min(100, num(v)));
+    if (v > CFG.config.maxDiscount && !CFG.perms.override) { alert('Remise maximale autorisée : ' + CFG.config.maxDiscount + ' %'); return; }
+    state.items.forEach(function (it) { it.discount_percent = v; }); render(); toast('Remise de ' + String(v).replace('.', ',') + ' % appliquée à ' + state.items.length + ' ligne(s).');
+  }
+
+  /* ------------------------------------------------------------------
      Raccourcis clavier
      ------------------------------------------------------------------ */
   document.addEventListener('keydown', function (e) {
     if (e.key === 'F2') { e.preventDefault(); search.focus(); search.select(); }
     if (e.key === 'F9') { e.preventDefault(); if (!document.querySelector('.modal.show')) { openPay(); } }
+    var free = !document.querySelector('.modal.show');
+    if (e.key === 'F3') { e.preventDefault(); if (free) { openCustom(); } }
+    if (e.key === 'F4') { e.preventDefault(); if (free) { var ci = custBox.querySelector('[data-lookup-input]'); ci.focus(); ci.select(); } }
+    if (e.key === 'F6') { e.preventDefault(); if (free) { $('posSuspend').click(); } }
+    if (e.key === 'F7') { e.preventDefault(); if (free) { $('posDrafts').click(); } }
+    if (e.key === 'F8') { e.preventDefault(); if (free) { bs('optionsModal').show(); } }
+    if (e.key === 'F10') { e.preventDefault(); if (free) { openRecent(); } }
+    if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P') && free) { e.preventDefault(); printReceipt(CFG.config.receiptWidth); }
     if (e.key === 'Enter' && $('doneModal').classList.contains('show')) { e.preventDefault(); closeDone(); }
   });
 
@@ -557,6 +738,7 @@
     state.customer = { id: CFG.walkIn.id, name: CFG.walkIn.name, walk_in: true }; renderCustomer();
   }
   render();
+  applyPrefs(); markQuickDisc();
   loadProducts('', currentCat);
   if (!document.getElementById('posClosed')) { search.focus(); }
   // Ouverture directe d'une vente en attente (ex. devis converti en vente au comptoir)

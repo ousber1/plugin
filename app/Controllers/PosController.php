@@ -44,6 +44,9 @@ final class PosController extends Controller
                 'autoPrint'      => (bool) Settings::get('auto_print_receipt', false),
                 'requireSession' => (bool) Settings::get('require_cash_session', true),
                 'taxEnabled'     => (bool) Settings::get('tax_enabled', true),
+                'quickDiscounts' => array_values(array_filter(array_map(static fn($v) => (float) str_replace(',', '.', trim($v)),
+                    explode(',', (string) Settings::get('pos_quick_discounts', '5,10,15,20'))), static fn($v) => $v > 0 && $v <= 100)),
+                'sound'          => (bool) Settings::get('pos_sound', true),
                 'defaultTax'     => (float) ($this->db->fetchColumn('SELECT rate FROM taxes WHERE id = ?', [(int) Settings::get('default_tax_id', 1)]) ?? 20),
             ],
             'perms' => [
@@ -54,6 +57,10 @@ final class PosController extends Controller
                 'newProduct' => can('products.create'),
                 'openCash'   => can('cash.open'),
                 'newCustomer'=> can('customers.create'),
+                'cashMove'   => can('cash.movements'),
+                'quote'      => can('quotations.create'),
+                'cashView'   => can('cash.view'),
+                'refund'     => can('pos.refund'),
             ],
         ], 'pos');
     }
@@ -246,5 +253,118 @@ final class PosController extends Controller
             \App\Core\AuditLog::log('delete', 'pos', 'sale', $id, 'Vente en attente supprimée');
         }
         Response::json(['success' => (bool) $n]);
+    }
+
+    /* ------------------------------------------------------------------
+       Options du point de vente
+       ------------------------------------------------------------------ */
+
+    /** Dernières ventes (session en cours ou aujourd'hui) : réimpression, détail. */
+    public function recent(): void
+    {
+        $session = CashService::openSession();
+        $q = Request::string('q');
+        $where = ["s.status <> 'suspended'"];
+        $params = [];
+        if ($q !== '') {
+            $where[] = '(s.number LIKE :q OR c.full_name LIKE :q2 OR c.company_name LIKE :q3)';
+            $params += ['q' => "%{$q}%", 'q2' => "%{$q}%", 'q3' => "%{$q}%"];
+        } elseif ($session) {
+            $where[] = 's.cash_session_id = :sid';
+            $params['sid'] = (int) $session['id'];
+        } else {
+            $where[] = 'DATE(s.sale_date) = CURDATE()';
+        }
+        $rows = $this->db->fetchAll(
+            'SELECT s.id, s.number, s.sale_date, s.total, s.paid_amount, s.status, COALESCE(NULLIF(c.company_name, \'\'), c.full_name) AS customer,
+                    (SELECT COUNT(*) FROM sale_items si WHERE si.sale_id = s.id) AS line_count
+               FROM sales s JOIN customers c ON c.id = s.customer_id
+              WHERE ' . implode(' AND ', $where) . ' ORDER BY s.id DESC LIMIT 30',
+            $params
+        );
+        $labels = ['completed' => 'Payée', 'partially_refunded' => 'Remb. partiel', 'refunded' => 'Remboursée', 'cancelled' => 'Annulée'];
+        Response::json(['success' => true, 'scope' => $q !== '' ? 'search' : ($session ? 'session' : 'today'), 'sales' => array_map(static fn($r) => [
+            'id' => (int) $r['id'], 'number' => $r['number'], 'time' => date('H:i', strtotime($r['sale_date'])), 'date' => format_date($r['sale_date'], true),
+            'customer' => $r['customer'], 'total' => (float) $r['total'], 'due' => max(0, round((float) $r['total'] - (float) $r['paid_amount'], 2)),
+            'status' => $r['status'], 'status_label' => $labels[$r['status']] ?? $r['status'], 'lines' => (int) $r['line_count'],
+            'receipt_url' => url('sales/' . $r['id'] . '/receipt'), 'a4_url' => url('sales/' . $r['id'] . '/print'), 'show_url' => url('sales/' . $r['id']),
+            'return_url' => can('pos.refund') && in_array($r['status'], ['completed', 'partially_refunded'], true) ? url('sales/' . $r['id'] . '/return') : null,
+        ], $rows)]);
+    }
+
+    /** Rapport X : situation de la session de caisse en cours, sans la clôturer. */
+    public function report(): void
+    {
+        $session = CashService::openSession();
+        if (!$session) {
+            Response::json(['success' => false, 'message' => 'Aucune caisse ouverte.'], 422);
+        }
+        $sum = CashService::summary((int) $session['id']);
+        $top = $this->db->fetchAll(
+            "SELECT si.description, SUM(si.quantity) AS qty, SUM(si.line_total) AS total
+               FROM sale_items si JOIN sales s ON s.id = si.sale_id
+              WHERE s.cash_session_id = ? AND s.status IN ('completed','partially_refunded')
+              GROUP BY si.description ORDER BY total DESC LIMIT 5",
+            [(int) $session['id']]
+        );
+        Response::json(['success' => true, 'report' => [
+            'number' => $session['number'], 'opened_at' => format_date($session['opened_at'], true), 'opened_by' => $session['opened_by_name'] ?? '',
+            'opening' => (float) $session['opening_balance'], 'expected' => $sum['expected'], 'sales' => $sum['sales'],
+            'by_method' => array_map(static fn($m) => ['method' => $m['method'], 'in' => (float) $m['inflow'], 'out' => (float) $m['outflow'],
+                'net' => (float) $m['net'], 'count' => (int) $m['operations'], 'cash' => (bool) $m['affects_cash']], $sum['by_method']),
+            'top' => array_map(static fn($t) => ['name' => $t['description'], 'qty' => (float) $t['qty'], 'total' => (float) $t['total']], $top),
+            'close_url' => can('cash.close') ? url('cash') : null,
+        ]]);
+    }
+
+    /** Entrée ou sortie d'espèces depuis le POS. */
+    public function cashMovement(): void
+    {
+        if (!can('cash.movements')) {
+            Response::json(['success' => false, 'message' => 'Vous n\'avez pas le droit d\'enregistrer des mouvements de caisse.'], 403);
+        }
+        $session = CashService::openSession();
+        if (!$session) {
+            Response::json(['success' => false, 'message' => 'La caisse est fermée.'], 422);
+        }
+        $d = Request::json();
+        $type = (string) ($d['type'] ?? '');
+        $amount = round((float) str_replace(',', '.', (string) ($d['amount'] ?? 0)), 2);
+        $description = mb_substr(trim((string) ($d['description'] ?? '')), 0, 255);
+        if (!in_array($type, ['deposit', 'withdrawal'], true) || $amount <= 0) {
+            Response::json(['success' => false, 'message' => 'Type ou montant invalide.'], 422);
+        }
+        if (mb_strlen($description) < 3) {
+            Response::json(['success' => false, 'message' => 'Indiquez le motif du mouvement.'], 422);
+        }
+        $expected = CashService::expectedCash((int) $session['id']);
+        if ($type === 'withdrawal' && $expected - $amount < -0.004) {
+            Response::json(['success' => false, 'message' => 'Montant supérieur aux espèces théoriquement présentes (' . money($expected) . ').'], 422);
+        }
+        $id = CashService::movement((int) $session['id'], $type, $type === 'deposit' ? $amount : -$amount, null, 'manual', null, $description);
+        $label = $type === 'deposit' ? 'Entrée d\'espèces' : 'Sortie d\'espèces';
+        \App\Core\AuditLog::log('cash_' . $type, 'cash', 'cash_movement', $id, $label . ' (POS) : ' . money($amount) . ' — ' . $description);
+        Response::json(['success' => true, 'message' => $label . ' de ' . money($amount) . ' enregistrée.', 'expected' => CashService::expectedCash((int) $session['id'])]);
+    }
+
+    /** Transforme le panier en devis (client enregistré obligatoire). */
+    public function quote(): void
+    {
+        if (!can('quotations.create')) {
+            Response::json(['success' => false, 'message' => 'Vous n\'avez pas le droit de créer des devis.'], 403);
+        }
+        $d = Request::json();
+        try {
+            $id = \App\Services\QuotationService::save(null, [
+                'customer_id' => (int) ($d['customer_id'] ?? 0), 'items' => (array) ($d['items'] ?? []),
+                'discount_type' => $d['discount_type'] ?? 'none', 'discount_value' => $d['discount_value'] ?? 0,
+                'notes' => $d['notes'] ?? null, 'title' => 'Devis comptoir',
+            ]);
+        } catch (\DomainException $e) {
+            Response::json(['success' => false, 'message' => $e->getMessage()], 422);
+        }
+        $number = (string) $this->db->fetchColumn('SELECT number FROM quotations WHERE id = ?', [$id]);
+        \App\Core\AuditLog::log('create', 'quotations', 'quotation', $id, 'Devis ' . $number . ' créé depuis le point de vente');
+        Response::json(['success' => true, 'id' => $id, 'number' => $number, 'url' => url('quotations/' . $id)]);
     }
 }

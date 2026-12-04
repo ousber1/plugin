@@ -89,6 +89,8 @@ $router->post('settings/{slug}',       [SettingsController::class, 'save'],     
 // --- Journal & système --------------------------------------------------
 $router->get('logs',          [ActivityLogController::class, 'index'], ['auth', 'can:logs.view']);
 $router->get('system/status', [SystemController::class, 'status'],     ['auth', 'can:settings.manage']);
+$router->get('system/reset',  [SystemController::class, 'reset'],      ['auth', 'can:system.reset']);
+$router->post('system/reset', [SystemController::class, 'resetRun'],   ['auth', 'can:system.reset']);
 
 /* ======================================================================
    Phase 3 — Gestion commerciale
@@ -198,6 +200,10 @@ $router->post('pos/suspend',              [PosController::class, 'suspend'],    
 $router->get('pos/drafts',                [PosController::class, 'drafts'],      ['auth', 'can:pos.access']);
 $router->get('pos/drafts/{id}',           [PosController::class, 'resume'],      ['auth', 'can:pos.access']);
 $router->post('pos/drafts/{id}/delete',   [PosController::class, 'deleteDraft'], ['auth', 'can:pos.access']);
+$router->get('pos/recent',                [PosController::class, 'recent'],      ['auth', 'can:pos.access']);
+$router->get('pos/report',                [PosController::class, 'report'],      ['auth', 'can:pos.access']);
+$router->post('pos/cash-movement',        [PosController::class, 'cashMovement'],['auth', 'can:pos.access']);
+$router->post('pos/quote',                [PosController::class, 'quote'],       ['auth', 'can:pos.access']);
 
 $router->get('sales',                [SaleController::class, 'index'],       ['auth', 'can:pos.access']);
 $router->get('sales/export',         [SaleController::class, 'export'],      ['auth', 'can:pos.access']);

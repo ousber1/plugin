@@ -9,6 +9,8 @@ $cfg = [
         'checkout' => url('pos/checkout'), 'suspend' => url('pos/suspend'), 'drafts' => url('pos/drafts'),
         'resume' => url('pos/drafts/0'), 'deleteDraft' => url('pos/drafts/0/delete'), 'customers' => url('customers/lookup'),
         'newCustomer' => url('customers/create'),
+        'recent' => url('pos/recent'), 'report' => url('pos/report'), 'cashMove' => url('pos/cash-movement'), 'quote' => url('pos/quote'),
+        'cash' => url('cash'), 'sales' => url('sales'),
     ],
     'methods' => array_map(static fn($m) => ['id' => (int) $m['id'], 'code' => $m['code'], 'name' => $m['name'],
         'cash' => (bool) $m['affects_cash'], 'ref' => (bool) $m['requires_reference'], 'credit' => (bool) $m['is_credit']], $methods),
@@ -62,6 +64,12 @@ $cfg = [
           <input class="form-control" id="posDiscountValue" inputmode="decimal" placeholder="0">
           <select class="form-select" id="posDiscountType" style="max-width:90px" aria-label="Type de remise"><option value="percent">%</option><option value="amount"><?= e($config['currency']) ?></option></select>
         </div>
+        <?php if ($config['quickDiscounts']): ?>
+          <div class="pos-quick-disc" id="posQuickDisc">
+            <?php foreach ($config['quickDiscounts'] as $qd): ?><button type="button" class="btn btn-sm btn-light border" data-disc="<?= e((string) $qd) ?>"><?= e(rtrim(rtrim(number_format($qd, 2, ',', ''), '0'), ',')) ?> %</button><?php endforeach; ?>
+            <button type="button" class="btn btn-sm btn-light border" data-disc="0" title="Retirer la remise"><i class="bi bi-x"></i></button>
+          </div>
+        <?php endif; ?>
       </div>
       <div class="pos-totals">
         <div><span>Sous-total HT</span><span id="posSubtotal">0,00</span></div>
@@ -73,6 +81,7 @@ $cfg = [
         <button class="btn btn-outline-secondary" type="button" id="posSuspend" title="Mettre en attente"><i class="bi bi-pause-circle"></i><span> Attente</span></button>
         <button class="btn btn-outline-secondary position-relative" type="button" id="posDrafts" title="Ventes en attente"><i class="bi bi-inboxes"></i><span> Reprendre</span></button>
         <button class="btn btn-outline-danger" type="button" id="posClear" title="Vider le panier"><i class="bi bi-trash"></i></button>
+        <button class="btn btn-outline-dark" type="button" id="posMore" title="Plus d'options (F8)"><i class="bi bi-grid-3x3-gap"></i><span> Options</span></button>
         <button class="btn btn-accent btn-lg pos-pay" type="button" id="posPay" disabled><i class="bi bi-cash-coin"></i> Encaisser <small>(F9)</small></button>
       </div>
       <button class="btn btn-link btn-sm p-0 mt-1 text-decoration-none" type="button" id="posNotesToggle"><i class="bi bi-chat-left-text"></i> Note sur la vente</button>
@@ -176,4 +185,76 @@ $cfg = [
 <div class="modal fade" id="draftsModal" tabindex="-1" aria-labelledby="draftsTitle" aria-hidden="true"><div class="modal-dialog modal-lg"><div class="modal-content">
   <div class="modal-header"><h2 class="modal-title h5" id="draftsTitle">Ventes en attente</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
   <div class="modal-body p-0" id="draftsList"></div>
+</div></div></div>
+
+<!-- Options de la caisse -->
+<div class="modal fade" id="optionsModal" tabindex="-1" aria-labelledby="optionsTitle" aria-hidden="true"><div class="modal-dialog modal-lg"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="optionsTitle"><i class="bi bi-grid-3x3-gap"></i> Options de la caisse</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+  <div class="modal-body">
+    <div class="pos-options">
+      <button type="button" class="pos-opt" data-opt="recent"><i class="bi bi-clock-history"></i><span>Dernières ventes</span><small>Réimprimer, détail, retour · F10</small></button>
+      <button type="button" class="pos-opt" data-opt="reprint"><i class="bi bi-printer"></i><span>Réimprimer le dernier ticket</span><small>Ticket de la dernière vente</small></button>
+      <?php if ($perms['cashMove']): ?>
+        <button type="button" class="pos-opt" data-opt="deposit"><i class="bi bi-box-arrow-in-down text-success"></i><span>Entrée d'espèces</span><small>Apport, fond complémentaire</small></button>
+        <button type="button" class="pos-opt" data-opt="withdrawal"><i class="bi bi-box-arrow-up text-danger"></i><span>Sortie d'espèces</span><small>Achat urgent, dépôt banque</small></button>
+      <?php endif; ?>
+      <button type="button" class="pos-opt" data-opt="report"><i class="bi bi-clipboard-data"></i><span>Rapport X</span><small>Situation de la caisse sans clôture</small></button>
+      <?php if ($perms['quote']): ?><button type="button" class="pos-opt" data-opt="quote"><i class="bi bi-file-earmark-text"></i><span>Panier → devis</span><small>Enregistrer le panier en devis client</small></button><?php endif; ?>
+      <button type="button" class="pos-opt" data-opt="discount"><i class="bi bi-percent"></i><span>Remise sur tout le panier</span><small>Appliquer un % à chaque ligne</small></button>
+      <button type="button" class="pos-opt" data-opt="view"><i class="bi bi-list-ul"></i><span id="optViewLabel">Affichage liste</span><small>Grille d'images ou liste compacte</small></button>
+      <button type="button" class="pos-opt" data-opt="sound"><i class="bi bi-volume-up" id="optSoundIcon"></i><span id="optSoundLabel">Son activé</span><small>Bip à l'ajout d'un article</small></button>
+      <button type="button" class="pos-opt" data-opt="autoprint"><i class="bi bi-printer-fill"></i><span id="optPrintLabel">Impression auto</span><small>Ticket imprimé après chaque vente</small></button>
+      <button type="button" class="pos-opt" data-opt="fullscreen"><i class="bi bi-arrows-fullscreen"></i><span>Plein écran</span><small>Masquer le navigateur · F11</small></button>
+      <button type="button" class="pos-opt" data-opt="shortcuts"><i class="bi bi-keyboard"></i><span>Raccourcis clavier</span><small>Travailler sans souris</small></button>
+      <?php if ($perms['cashView']): ?><a class="pos-opt" href="<?= e(url('cash')) ?>"><i class="bi bi-safe"></i><span>Gestion de caisse</span><small>Mouvements, clôture (rapport Z)</small></a><?php endif; ?>
+      <a class="pos-opt" href="<?= e(url('sales')) ?>"><i class="bi bi-receipt"></i><span>Historique des ventes</span><small>Toutes les ventes, export CSV</small></a>
+    </div>
+  </div>
+</div></div></div>
+
+<!-- Dernières ventes -->
+<div class="modal fade" id="recentModal" tabindex="-1" aria-labelledby="recentTitle" aria-hidden="true"><div class="modal-dialog modal-lg modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header gap-2"><h2 class="modal-title h5" id="recentTitle">Dernières ventes</h2>
+    <input type="search" class="form-control form-control-sm ms-auto" style="max-width:240px" id="recentSearch" placeholder="N° ticket ou client…" aria-label="Rechercher une vente">
+    <button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+  <div class="modal-body p-0" id="recentList"></div>
+</div></div></div>
+
+<!-- Rapport X -->
+<div class="modal fade" id="reportModal" tabindex="-1" aria-labelledby="reportTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="reportTitle">Rapport X — situation de caisse</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+  <div class="modal-body" id="reportBody"></div>
+  <div class="modal-footer"><button type="button" class="btn btn-outline-dark" id="reportPrint"><i class="bi bi-printer"></i> Imprimer</button><a class="btn btn-dark d-none" id="reportClose" href="#"><i class="bi bi-lock"></i> Clôturer la caisse</a></div>
+</div></div></div>
+
+<!-- Entrée / sortie d'espèces -->
+<div class="modal fade" id="moveModal" tabindex="-1" aria-labelledby="moveTitle" aria-hidden="true"><div class="modal-dialog modal-sm"><form class="modal-content" id="moveForm">
+  <div class="modal-header"><h2 class="modal-title h5" id="moveTitle">Sortie d'espèces</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+  <div class="modal-body">
+    <input type="hidden" id="mvType" value="withdrawal">
+    <label class="form-label" for="mvAmount">Montant (<?= e($config['currency']) ?>)</label>
+    <input class="form-control form-control-lg mb-2" id="mvAmount" inputmode="decimal" required>
+    <label class="form-label" for="mvDesc">Motif</label>
+    <input class="form-control" id="mvDesc" maxlength="255" required placeholder="Ex. achat encre, dépôt banque…">
+    <div class="alert alert-danger small mt-2 mb-0 d-none" id="mvError" role="alert"></div>
+  </div>
+  <div class="modal-footer"><button class="btn btn-dark w-100" id="mvSubmit">Enregistrer</button></div>
+</form></div></div>
+
+<!-- Raccourcis -->
+<div class="modal fade" id="keysModal" tabindex="-1" aria-labelledby="keysTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="keysTitle">Raccourcis clavier</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+  <div class="modal-body p-0"><table class="table table-sm mb-0 pos-keys">
+    <tr><td><kbd>F2</kbd></td><td>Rechercher / scanner un article</td></tr>
+    <tr><td><kbd>3*</kbd> puis code</td><td>Ajouter 3 exemplaires d'un coup (ex. <code>3*CV500</code>)</td></tr>
+    <tr><td><kbd>F3</kbd></td><td>Article libre / travail sur mesure</td></tr>
+    <tr><td><kbd>F4</kbd></td><td>Choisir le client</td></tr>
+    <tr><td><kbd>F6</kbd></td><td>Mettre la vente en attente</td></tr>
+    <tr><td><kbd>F7</kbd></td><td>Reprendre une vente en attente</td></tr>
+    <tr><td><kbd>F8</kbd></td><td>Options de la caisse</td></tr>
+    <tr><td><kbd>F9</kbd></td><td>Encaisser</td></tr>
+    <tr><td><kbd>F10</kbd></td><td>Dernières ventes</td></tr>
+    <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Réimprimer le dernier ticket</td></tr>
+    <tr><td><kbd>Entrée</kbd></td><td>Nouvelle vente (après validation)</td></tr>
+  </table></div>
 </div></div></div>

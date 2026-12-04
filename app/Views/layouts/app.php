@@ -40,7 +40,8 @@ $menu = [
     ['route' => 'roles', 'icon' => 'bi-shield-check', 'label' => 'Rôles & permissions', 'perm' => 'users.view', 'match' => 'roles'],
     ['route' => 'settings', 'icon' => 'bi-gear', 'label' => 'Paramètres', 'perm' => 'settings.manage', 'match' => 'settings'],
     ['route' => 'logs', 'icon' => 'bi-journal-text', 'label' => 'Journal d\'activité', 'perm' => 'logs.view', 'match' => 'logs'],
-    ['route' => 'system/status', 'icon' => 'bi-activity', 'label' => 'État du système', 'perm' => 'settings.manage', 'match' => 'system'],
+    ['route' => 'system/status', 'icon' => 'bi-activity', 'label' => 'État du système', 'perm' => 'settings.manage', 'match' => 'system/status'],
+    ['route' => 'system/reset', 'icon' => 'bi-arrow-counterclockwise', 'label' => 'Remise à zéro', 'perm' => 'system.reset', 'match' => 'system/reset'],
 ];
 // Retire les sections vides (aucune entrée autorisée)
 $visible = [];

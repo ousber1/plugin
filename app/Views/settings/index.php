@@ -20,6 +20,9 @@ $genericTabs = ['business', 'currency', 'documents', 'pos', 'stock', 'pdf', 'app
         </a>
       <?php endforeach; ?>
     </div>
+    <?php if (can('system.reset')): ?>
+      <a href="<?= e(url('system/reset')) ?>" class="btn btn-outline-danger w-100 mt-3"><i class="bi bi-arrow-counterclockwise"></i> Remettre à zéro achats et transactions</a>
+    <?php endif; ?>
   </div>
 
   <div class="col-lg-9">

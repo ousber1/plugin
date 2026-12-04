@@ -28,6 +28,7 @@
 | Documents commerciaux | Lignes, prix, remises, frais et totaux recalculés côté serveur (mêmes règles que le POS) ; facture validée verrouillée et corrigée uniquement par avoir ; brouillon non envoyable ; chaque validation, envoi, annulation, avoir, paiement et acceptation en ligne journalisé | `DocumentService.php`, `InvoiceService.php` |
 | Génération PDF | dompdf sans accès réseau (`isRemoteEnabled = false`), sans PHP (`isPhpEnabled = false`), `chroot` limité ; images intégrées en data URI ; dossier `vendor/` interdit au web | `DocumentRenderer.php`, `.htaccess` |
 | Intégrité financière | Numérotation sous verrou `SELECT … FOR UPDATE` dans la transaction du document : pas de doublon ni de trou ; documents validés verrouillés (`is_locked`) | `DocumentNumber.php` |
+| Remise à zéro | Permission `system.reset` (administrateur), confirmation écrite + mot de passe re-vérifié, sauvegarde SQL préalable obligatoire (annulation si elle échoue), dépendances calculées depuis les clés étrangères, tables de référence protégées, journalisation (y compris les refus) | `ResetService.php`, `SystemController.php` |
 
 ## Rôles par défaut
 

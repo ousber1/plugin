@@ -86,6 +86,8 @@ final class SettingsSchema
                 'max_discount_percent'   => ['Remise maximale sans autorisation (%)', 'decimal', ['min' => 0, 'max' => 100, 'group' => 'pos', 'col' => 6]],
                 'receipt_header'         => ['En-tête du ticket', 'textarea', ['max' => 500, 'group' => 'pos']],
                 'receipt_footer'         => ['Pied du ticket', 'textarea', ['max' => 500, 'group' => 'pos']],
+                'pos_quick_discounts'    => ['Boutons de remise rapide (%, séparés par des virgules)', 'text', ['max' => 60, 'group' => 'pos', 'col' => 6]],
+                'pos_sound'              => ['Bip sonore à l\'ajout d\'un article', 'bool', ['group' => 'pos', 'col' => 6]],
                 'loyalty_enabled'        => ['Programme de fidélité actif', 'bool', ['group' => 'loyalty']],
                 'points_per_amount'      => ['Points gagnés par tranche de 100 DH', 'decimal', ['min' => 0, 'max' => 1000, 'group' => 'loyalty', 'col' => 6]],
             ],

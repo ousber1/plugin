@@ -223,3 +223,7 @@ body { font-family: var(--bs-font-sans-serif); background: var(--hoc-bg); -webki
 .hoc-timeline li { position: relative; padding: 0 0 .9rem 1.1rem; border-left: 2px solid var(--hoc-border); margin-left: .35rem; font-size: .85rem; }
 .hoc-timeline li::before { content: ''; position: absolute; left: -6px; top: .3rem; width: 10px; height: 10px; border-radius: 50%; background: var(--hoc-accent); }
 .hoc-public { max-width: 980px; margin: 0 auto; }
+
+/* Remise à zéro */
+.hoc-reset-card { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.hoc-reset-card:has(input:checked) { border-color: var(--bs-danger); box-shadow: 0 0 0 .2rem rgba(var(--bs-danger-rgb), .15); }

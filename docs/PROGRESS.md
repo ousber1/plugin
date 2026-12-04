@@ -89,6 +89,18 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - ✅ Mises à jour du schéma automatiques (migrations) pour les installations existantes
 - ⏭ Relevé de compte client en PDF : imprimable / enregistrable en PDF par le navigateur ; PDF dédié en Phase 7 (finances)
 
+## Complément — Remise à zéro et options du POS ✅
+- ✅ *Administration › Remise à zéro* (et bouton dans *Paramètres*) : remet à zéro, au choix,
+  ventes / factures / encaissements, achats fournisseurs, dépenses, production et livraisons, stock (quantités à 0)
+- ✅ Clients, fournisseurs, produits, matières, machines, utilisateurs et paramètres conservés
+- ✅ Sauvegarde SQL automatique avant suppression (`storage/backups/remise-a-zero-*.sql`, restaurable dans phpMyAdmin),
+  confirmation « REMISE A ZERO » + mot de passe, journal d'activité, numérotation remise à 1 en option
+- ✅ POS — menu *Options* (F8) : dernières ventes (réimpression, A4, détail, retour), réimpression du dernier ticket,
+  entrée / sortie d'espèces, rapport X, panier → devis, remise sur toutes les lignes, affichage liste / grille,
+  son, impression automatique, plein écran, aide des raccourcis
+- ✅ POS — boutons de remise rapide (configurables), duplication de ligne, multiplicateur `3*code`,
+  raccourcis F3 / F4 / F6 / F7 / F8 / F10 / Ctrl+P, bip sonore à l'ajout
+
 ## Phase 6 — ERP impression 🟡
 - 🟡 Calculateurs (bâche, vinyle, DTF, sublimation, laser, Konica Minolta) · Coûts machines · Production (Kanban, calendrier) · Design · Consommation matières · Maintenance
 

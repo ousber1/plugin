@@ -6,6 +6,9 @@ namespace App\Controllers;
 use App\Core\Config;
 use App\Core\Controller;
 use App\Core\DocumentNumber;
+use App\Core\Request;
+use App\Core\Session;
+use App\Services\ResetService;
 
 /**
  * État technique de l'installation (base, schéma, séquences, activité).
@@ -15,6 +18,41 @@ final class SystemController extends Controller
     public function status(): void
     {
         $this->view('system/status', $this->collectStatus() + ['title' => 'État du système']);
+    }
+
+    /** Écran de remise à zéro (aperçu des volumes concernés). */
+    public function reset(): void
+    {
+        $this->view('system/reset', [
+            'title'   => 'Remise à zéro des données',
+            'groups'  => ResetService::GROUPS,
+            'counts'  => ResetService::counts(),
+            'backups' => $this->db->fetchAll(
+                "SELECT b.filename, b.file_size, b.created_at, u.full_name FROM backups b LEFT JOIN users u ON u.id = b.created_by
+                  WHERE b.filename LIKE 'remise-a-zero-%' ORDER BY b.id DESC LIMIT 10"
+            ),
+        ]);
+    }
+
+    public function resetRun(): void
+    {
+        $groups = array_map('strval', (array) Request::post('groups', []));
+        if (strtoupper(trim(Request::string('confirm_text'))) !== 'REMISE A ZERO') {
+            $this->fail('Confirmation incorrecte : tapez exactement REMISE A ZERO.', 'system/reset');
+        }
+        $hash = (string) $this->db->fetchColumn('SELECT password_hash FROM users WHERE id = ?', [\App\Core\Auth::id()]);
+        if (!password_verify((string) Request::post('password', ''), $hash)) {
+            \App\Core\AuditLog::log('data_reset_denied', 'system', null, null, 'Remise à zéro refusée : mot de passe incorrect');
+            $this->fail('Mot de passe incorrect : aucune donnée n\'a été supprimée.', 'system/reset');
+        }
+        try {
+            $r = ResetService::run($groups, Request::post('reset_numbering') === '1');
+        } catch (\DomainException $e) {
+            $this->fail($e->getMessage(), 'system/reset');
+        }
+        Session::flash('success', 'Remise à zéro effectuée : ' . number_format(array_sum($r['tables']), 0, ',', ' ')
+            . ' ligne(s) supprimée(s) ou remise(s) à 0. Sauvegarde : storage/backups/' . $r['backup']);
+        $this->redirect('system/reset');
     }
 
     private function collectStatus(): array
