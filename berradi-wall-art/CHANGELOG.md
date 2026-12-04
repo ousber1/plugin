@@ -4,6 +4,29 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.4.0] — 2026-12-04
+
+### Added — home page hero studio
+- **Apparence → Hero d'accueil**: choose the design of the big banner at the top of the home page and personalise
+  it without code. Six new designs plus the original one:
+  - **Galerie**: three framed products floating, with the price tag of the first;
+  - **Mur vivant**: a living-room wall whose frame changes artwork every 4.5 seconds;
+  - **Éditorial**: large centred title and an endless ribbon of products (pauses on hover);
+  - **Plein écran**: your photo full width with a slow zoom and the text on frosted glass (without your photo: a
+    large framed artwork);
+  - **Mosaïque**: your featured categories as clickable tiles;
+  - **Cadeaux**: search bar and product photos floating around;
+  - **Classique**: the original hero / banners carousel (default, nothing changes until you choose).
+- Personalisation: small title, title (a word between *stars* is shown in italic and colour), subtitle, two
+  buttons with their links, up to 3 highlights, all in French and Arabic (empty = default text); photos from best
+  sellers, new products, featured, promotions, chosen products (in order) or a category; background image for
+  desktop and mobile with darkness control; background tone (dark, light, gold, custom colour), accent colour,
+  height, text alignment, customer rating (only when there are reviews), search bar, animations.
+- **Live preview** in the back office (desktop / phone) of each design before publishing; only logged-in staff can
+  preview a design that is not saved.
+- Animations respect "reduce motion" on the visitor's device; right-to-left layout for Arabic; links limited to
+  pages of the site, https, mailto and tel.
+
 ## [2.3.0] — 2026-12-04
 
 ### Added — sell more

@@ -57,6 +57,7 @@ $sections = [
     ],
     'admin.nav_appearance' => [
         ['admin.pages.index', 'bi-layout-text-window-reverse', 'admin.nav_pages', 'pages.manage'],
+        ['admin.appearance.hero', 'bi-stars', 'admin.nav_hero', 'pages.manage'],
         ['admin.appearance.theme', 'bi-palette2', 'admin.nav_theme', 'pages.manage'],
         ['admin.appearance.widgets', 'bi-puzzle', 'admin.nav_widgets', 'pages.manage'],
         ['admin.appearance.popups', 'bi-window-stack', 'admin.nav_popups', 'marketing.manage'],

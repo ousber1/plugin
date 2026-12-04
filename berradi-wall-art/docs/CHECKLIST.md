@@ -281,6 +281,17 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.4: home page hero studio ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 7 designs render (one main title each); classic keeps the original hero | ✅ | integration + HTTP |
+| Title markup escaped, *word* highlighted; unsafe links refused and never used | ✅ | integration + HTTP |
+| Arabic texts and Arabic defaults (no French text on the Arabic site); lines split without breaking letters | ✅ | integration + HTTP + screenshots |
+| Chosen products in order; photo sources; category mosaic | ✅ | integration + screenshots |
+| Live preview in the back office (same-site frame allowed only on that page); visitors cannot preview | ✅ | HTTP + Playwright |
+| Desktop 1440 px and phone 390 px without horizontal scroll, no console errors (6 designs, FR + AR) | ✅ | Playwright screenshots |
+
 ## v2.3: packs, occasions, business customers, support, WhatsApp, speed & SEO, profit ✅
 
 | Item | Status | Verified by |

@@ -2906,6 +2906,62 @@ $t->test('SEO: product feed XML is valid, lists active products with price and a
     $t->assert(isset($a['score']) && $a['score'] >= 0 && $a['score'] <= 100, 'product SEO score');
 });
 
+$t->section('v2.4 home page hero studio');
+$t->test('hero studio: safe title markup, links, colours, Arabic fallback, chosen products in order, preview only for staff', function (TestRunner $t) use ($db): void {
+    $H = \App\Services\HeroStudio::class;
+    $S = \App\Services\SettingsService::class;
+    $t->equals('Des <em>œuvres</em> uniques', $H::titleHtml('Des *œuvres* uniques'));
+    $t->equals('&lt;script&gt;x&lt;/script&gt; <em>&lt;b&gt;</em>', $H::titleHtml('<script>x</script> *<b>*'), 'everything escaped');
+    $t->equals('/shop', $H::safeUrl('/shop'));
+    $t->equals('https://wa.me/212600000000', $H::safeUrl('https://wa.me/212600000000'));
+    foreach (['javascript:alert(1)', '//evil.test', 'http://plain.test', 'data:text/html,x'] as $bad) {
+        $t->equals('', $H::safeUrl($bad), $bad . ' refused');
+    }
+    $t->equals('#a1b2c3', $H::color('#A1B2C3'));
+    $t->equals(null, $H::color('red'));
+    $t->equals('light', $H::inkFor('#f4eee2'), 'dark text on a light background');
+    $t->equals('dark', $H::inkFor('#1b1916'));
+    $S::set('hero_style', 'mosaic', 'hero', 'string');
+    $_GET['hero_preview'] = 'wall';
+    \App\Services\Auth::logoutAdmin();
+    $t->equals('mosaic', $H::style(), 'visitors cannot preview another design');
+    $_GET['hero_preview'] = 'nope';
+    $t->equals('mosaic', $H::style());
+    unset($_GET['hero_preview']);
+    $S::set('hero_style', 'unknown', 'hero', 'string');
+    $t->equals('classic', $H::style(), 'unknown design: classic');
+    $S::set('hero_title', 'Titre *perso*', 'hero', 'string');
+    $S::set('hero_title_ar', '', 'hero', 'string');
+    $S::set('hero_points', "Un\nDeux\nTrois\nQuatre", 'hero', 'string');
+    $S::set('hero_points_ar', "صُنع في المغرب\nتوصيل", 'hero', 'string');
+    $S::set('hero_btn1_url', 'javascript:alert(1)', 'hero', 'string');
+    $c = $H::config();
+    $t->equals('Titre *perso*', $c['title']);
+    $t->equals(['Un', 'Deux', 'Trois'], $c['points'], 'three points at most');
+    $t->assert(!str_starts_with($c['btn1_url'], 'javascript'), 'unsafe stored link never used');
+    \App\Core\Translator::setLocale('ar');
+    $c = $H::config();
+    $t->equals(__('hero.default_title'), $c['title'], 'no Arabic title: Arabic default, not the French text');
+    $t->equals(['صُنع في المغرب', 'توصيل'], $c['points'], 'Arabic lines split without breaking letters');
+    \App\Core\Translator::setLocale('fr');
+    $ids = array_map('intval', array_column($db->fetchAll('SELECT p.id FROM products p WHERE p.is_active = 1 AND p.deleted_at IS NULL AND EXISTS (SELECT 1 FROM product_images i WHERE i.product_id = p.id) ORDER BY p.id DESC LIMIT 3'), 'id'));
+    $S::set('hero_source', 'picked', 'hero', 'string');
+    $S::set('hero_products', implode(',', array_merge($ids, [0, 999999])), 'hero', 'string');
+    $t->equals($ids, array_map(fn ($p) => (int) $p['id'], $H::products(6)), 'chosen products in the chosen order, unknown ones skipped');
+    $S::set('hero_source', 'best', 'hero', 'string');
+    $t->assert(count($H::products(3)) > 0, 'best sellers (or newest) with a photo');
+    foreach (['eyebrow', 'title', 'title_ar', 'points', 'points_ar', 'btn1_url', 'products'] as $k) {
+        $S::set('hero_' . $k, '', 'hero', 'string');
+    }
+    foreach ($H::STYLES as $st) {
+        $S::set('hero_style', $st, 'hero', 'string');
+        $html = \App\Core\View::make('storefront/sections/home/hero', []);
+        $t->contains($st === 'classic' ? 'class="hero' : 'hs-' . $st, $html, $st . ' renders');
+        $t->assert(substr_count($html, '<h1') === 1, $st . ': one main title');
+    }
+    $S::set('hero_style', 'classic', 'hero', 'string');
+});
+
 $demo->remove();
 
 exit($t->finish());

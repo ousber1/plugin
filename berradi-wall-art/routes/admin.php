@@ -330,6 +330,8 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         });
         $router->group(['middleware' => ['can:pages.manage']], function ($router): void {
             $ap = \App\Controllers\Admin\AppearanceController::class;
+            $router->get('/appearance/hero', [$ap, 'hero'])->name('appearance.hero');
+            $router->post('/appearance/hero', [$ap, 'saveHero'])->name('appearance.hero.save');
             $router->get('/appearance/theme', [$ap, 'theme'])->name('appearance.theme');
             $router->post('/appearance/theme', [$ap, 'saveTheme'])->name('appearance.theme.save');
             $router->get('/appearance/widgets', [$ap, 'widgets'])->name('appearance.widgets');

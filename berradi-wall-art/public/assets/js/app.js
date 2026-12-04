@@ -153,5 +153,62 @@
             form.addEventListener('change', sync);
             sync();
         });
+
+        // v2.4 back office hero studio: preview follows the chosen design; fields shown for the chosen photo source / tone
+        document.querySelectorAll('[data-hero-admin]').forEach(function (form) {
+            const iframe = form.querySelector('[data-hero-iframe]');
+            const wrap = form.querySelector('[data-hero-frame-wrap]');
+            const nameEl = form.querySelector('[data-hero-preview-name]');
+            let names = {};
+            try { names = JSON.parse((document.querySelector('[data-hero-names]') || {}).textContent || '{}'); } catch (e) { names = {}; }
+            form.querySelectorAll('[data-hero-style]').forEach(function (r) {
+                r.addEventListener('change', function () {
+                    if (iframe) { iframe.src = iframe.getAttribute('data-base') + '?hero_preview=' + encodeURIComponent(r.value); }
+                    if (nameEl) { nameEl.textContent = names[r.value] || r.value; }
+                });
+            });
+            form.querySelectorAll('[data-hero-device]').forEach(function (b) {
+                b.addEventListener('click', function () {
+                    form.querySelectorAll('[data-hero-device]').forEach(function (x) { x.classList.toggle('active', x === b); });
+                    if (wrap) { wrap.classList.toggle('is-mobile', b.getAttribute('data-hero-device') === 'mobile'); }
+                });
+            });
+            const source = form.querySelector('[data-hero-source]');
+            const syncSource = function () {
+                form.querySelectorAll('[data-hero-for]').forEach(function (el) { el.hidden = !source || el.getAttribute('data-hero-for') !== source.value; });
+            };
+            if (source) { source.addEventListener('change', syncSource); }
+            syncSource();
+            const syncTone = function () {
+                const t = (form.querySelector('[data-hero-tone]:checked') || {}).value;
+                form.querySelectorAll('[data-hero-for-tone]').forEach(function (el) { el.hidden = el.getAttribute('data-hero-for-tone') !== t; });
+            };
+            form.querySelectorAll('[data-hero-tone]').forEach(function (r) { r.addEventListener('change', syncTone); });
+            syncTone();
+            const range = form.querySelector('[data-hero-overlay]');
+            const out = form.querySelector('[data-hero-overlay-out]');
+            if (range && out) { range.addEventListener('input', function () { out.textContent = range.value + ' %'; }); }
+        });
+
+        // v2.4 hero "Mur vivant": the frame on the wall changes artwork every 4.5 s (paused when hidden or reduced motion)
+        document.querySelectorAll('[data-hs-cycle]').forEach(function (frame) {
+            const slides = frame.querySelectorAll('.hs-slide');
+            if (slides.length < 2 || !frame.closest('.hs-anim') || window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                return;
+            }
+            let i = 0;
+            setInterval(function () {
+                if (document.hidden) {
+                    return;
+                }
+                slides[i].classList.remove('is-on');
+                slides[i].setAttribute('tabindex', '-1');
+                slides[i].setAttribute('aria-hidden', 'true');
+                i = (i + 1) % slides.length;
+                slides[i].classList.add('is-on');
+                slides[i].removeAttribute('tabindex');
+                slides[i].removeAttribute('aria-hidden');
+            }, 4500);
+        });
     });
 })();

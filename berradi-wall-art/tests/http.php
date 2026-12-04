@@ -3177,4 +3177,37 @@ $t->test('v2.3: customer support request with photo, staff answer and internal n
     $t->contains('make_webp', $o->body);
 });
 
+$t->section('v2.4 home page hero studio');
+$t->test('v2.4: hero studio page with live preview, design saved and shown on the home page, unsafe link refused, visitors cannot preview', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->get('/admin/appearance/hero');
+    $t->equals(200, $o->status);
+    $t->contains('data-hero-iframe', $o->body);
+    $t->assert((bool) preg_match("/frame-src [^;]*'self'/", (string) ($o->headers['content-security-policy'] ?? '')), 'preview allowed in a frame of the same site');
+    $o->get('/?hero_preview=wall');
+    $t->contains('hs-wall', $o->body, 'staff preview');
+    $form = ['hero_style' => 'gallery', 'hero_source' => 'best', 'hero_tone' => 'gold', 'hero_height' => 'normal', 'hero_align' => 'start', 'hero_overlay' => '40',
+        'hero_title' => 'Votre *mur*, votre histoire', 'hero_title_ar' => 'جدارك، *قصتك*', 'hero_subtitle' => 'Des tableaux faits main.', 'hero_btn1_label' => 'Créer',
+        'hero_btn1_url' => 'javascript:alert(1)', 'hero_points' => "Un\nDeux", 'hero_animate' => '1', 'hero_show_search' => '1'];
+    $o->post('/admin/appearance/hero', $form, '/admin/appearance/hero');
+    $o->follow();
+    $t->contains('Lien non accepté', $o->body, 'unsafe link refused');
+    $o->post('/admin/appearance/hero', ['hero_btn1_url' => '/custom-wall-art'] + $form, '/admin/appearance/hero');
+    $t->equals('gallery', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'hero_style'"));
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('hs-gallery', $g->body);
+    $t->contains('hs-tone-gold', $g->body);
+    $t->contains('Votre <em>mur</em>, votre histoire', $g->body, 'title with the highlighted word');
+    $t->contains('href="/custom-wall-art"', $g->body);
+    $t->contains('class="hs-search', $g->body, 'search bar');
+    $g->get('/?hero_preview=mosaic');
+    $t->assert(!str_contains($g->body, 'hs-mosaic') && str_contains($g->body, 'hs-gallery'), 'visitors see the saved design only');
+    $g->get('/lang/ar');
+    $g->get('/');
+    $t->contains('جدارك، <em>قصتك</em>', $g->body, 'Arabic title');
+    $o->post('/admin/appearance/hero', ['hero_style' => 'classic', 'hero_btn1_url' => ''] + $form, '/admin/appearance/hero');
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'data-hero-studio'), 'back to the classic hero');
+});
+
 exit($t->finish());

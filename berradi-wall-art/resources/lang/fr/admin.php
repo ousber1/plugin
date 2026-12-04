@@ -433,4 +433,5 @@ return [
     'nav_whatsapp' => 'WhatsApp',
     'nav_b2b' => 'Comptes pros',
     'nav_quote_requests' => 'Demandes de devis',
+    'nav_hero' => 'Hero d’accueil',
 ];

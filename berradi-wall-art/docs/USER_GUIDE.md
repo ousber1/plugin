@@ -483,6 +483,21 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   (matières sous le stock minimum, quantité conseillée). Pour un bénéfice juste, renseignez le coût des produits et le
   coût de livraison des expéditions.
 
+## 12 duodecies. Hero de la page d'accueil (v2.4)
+
+* *Apparence → Hero d'accueil* : cliquez sur un design (Galerie, Mur vivant, Éditorial, Plein écran, Mosaïque,
+  Cadeaux ou Classique) pour le voir dans l'aperçu (bouton ordinateur / téléphone), puis **Enregistrer et mettre en
+  ligne**.
+* **Textes** en français et en arabe : laissez vide pour garder le texte par défaut. Dans le titre, mettez un mot
+  entre étoiles (`Des *œuvres* uniques`) pour l'afficher en couleur. Points forts : une ligne par point, 3 maximum.
+* **Photos** : meilleures ventes, nouveautés, produits en vedette ou en promotion, produits choisis (dans l'ordre)
+  ou une catégorie. Le design *Plein écran* utilise votre image de fond (grande photo horizontale, 2000 px) ; ajoutez
+  une image verticale pour les téléphones si besoin.
+* **Apparence** : fond sombre, clair, doré ou couleur personnalisée, couleur d'accent, hauteur, alignement, note
+  des avis, barre de recherche, animations.
+* Le hero remplace le bloc « Hero » de la page d'accueil ; sa place se règle dans l'éditeur de pages. *Classique*
+  garde l'ancien hero et vos bannières (*Contenu → Bannières*).
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

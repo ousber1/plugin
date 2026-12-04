@@ -22,6 +22,139 @@ use App\Services\UploadException;
  */
 final class AppearanceController extends Controller
 {
+    // ------------------------------------------------------------------ hero studio (v2.4)
+
+    public function hero(): Response
+    {
+        $db = Database::instance();
+        $products = \App\Services\TranslationService::apply('product', $db->fetchAll(
+            "SELECT p.id, p.title FROM products p WHERE p.is_active = 1 AND p.deleted_at IS NULL
+               AND EXISTS (SELECT 1 FROM product_images i WHERE i.product_id = p.id) ORDER BY p.title LIMIT 600"
+        ), ['title']);
+        $values = [];
+        foreach (\App\Services\HeroStudio::TEXTS as $k) {
+            $values[$k] = (string) setting('hero_' . $k, '');
+            $values[$k . '_ar'] = (string) setting('hero_' . $k . '_ar', '');
+        }
+        \App\Services\Csp::allowSelf('frame-src'); // the live preview is the home page of this site
+        return $this->view('admin/appearance/hero', [
+            'title' => __('hero.admin_title'),
+            'saved' => \App\Services\HeroStudio::style(),
+            'values' => $values,
+            'products' => $products,
+            'categories' => \App\Services\CatalogService::categories(false),
+            'picked' => \App\Services\HeroStudio::pickedIds(),
+        ]);
+    }
+
+    public function saveHero(): Response
+    {
+        $H = \App\Services\HeroStudio::class;
+        $rules = [
+            'hero_style' => 'required|in:' . implode(',', $H::STYLES),
+            'hero_source' => 'required|in:' . implode(',', $H::SOURCES),
+            'hero_tone' => 'required|in:' . implode(',', $H::TONES),
+            'hero_height' => 'required|in:' . implode(',', $H::HEIGHTS),
+            'hero_align' => 'required|in:start,center',
+            'hero_overlay' => 'nullable|integer|between:0,85',
+            'hero_category' => 'nullable|integer',
+            'hero_btn1_url' => 'nullable|max:500',
+            'hero_btn2_url' => 'nullable|max:500',
+            'hero_bg' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+            'hero_accent' => ['nullable', 'regex:/^#[0-9a-fA-F]{6}$/'],
+        ];
+        $max = ['eyebrow' => 80, 'title' => 140, 'subtitle' => 320, 'btn1_label' => 40, 'btn2_label' => 40, 'points' => 300];
+        foreach ($max as $k => $m) {
+            $rules['hero_' . $k] = 'nullable|max:' . $m;
+            $rules['hero_' . $k . '_ar'] = 'nullable|max:' . $m;
+        }
+        $d = $this->validate($rules, [
+            'hero_btn1_url' => __('hero.btn1_url'), 'hero_btn2_url' => __('hero.btn2_url'), 'hero_bg' => __('hero.bg'), 'hero_accent' => __('hero.accent'),
+            'hero_title' => __('hero.f_title'), 'hero_subtitle' => __('hero.f_subtitle'),
+        ]);
+        $errors = [];
+        foreach (['hero_btn1_url', 'hero_btn2_url'] as $k) {
+            $v = trim((string) ($d[$k] ?? ''));
+            if ($v !== '' && $H::safeUrl($v) === '') {
+                $errors[$k] = __('hero.err_url');
+            }
+        }
+        $points = [];
+        foreach (['hero_points', 'hero_points_ar'] as $k) {
+            $lines = array_values(array_filter(array_map('trim', preg_split('/\R/u', (string) ($d[$k] ?? '')) ?: [])));
+            if (count($lines) > 3) {
+                $errors[$k] = __('hero.err_points');
+            }
+            $points[$k] = implode("\n", array_map(fn ($l) => mb_substr($l, 0, 60), array_slice($lines, 0, 3)));
+        }
+        $picked = [];
+        foreach (array_slice((array) $this->request->input('hero_products', []), 0, $H::MAX_PICKED) as $v) {
+            if (is_string($v) && ctype_digit($v) && (int) $v > 0) {
+                $picked[] = (int) $v;
+            }
+        }
+        $picked = array_values(array_unique($picked));
+        if ($d['hero_source'] === 'picked' && count($picked) < 1) {
+            $errors['hero_products'] = __('hero.err_picked');
+        }
+        if ($d['hero_source'] === 'category' && (int) ($d['hero_category'] ?? 0) <= 0) {
+            $errors['hero_category'] = __('hero.err_category');
+        }
+        if ($d['hero_tone'] === 'custom' && empty($d['hero_bg'])) {
+            $errors['hero_bg'] = __('hero.err_bg');
+        }
+        // images
+        $images = [];
+        foreach (['hero_image' => 2400, 'hero_image_mobile' => 1200] as $k => $px) {
+            $file = $this->request->file($k);
+            if ($file !== null && (int) ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_NO_FILE) {
+                try {
+                    $images[$k] = ImageUploadService::storePublic($file, 'hero', $px);
+                } catch (UploadException $e) {
+                    $errors[$k] = $e->getMessage();
+                }
+            } elseif ($this->request->bool($k . '_remove')) {
+                $images[$k] = '';
+            }
+        }
+        if ($errors !== []) {
+            foreach ($images as $path) {
+                ImageUploadService::deletePublic($path !== '' ? $path : null);
+            }
+            throw new ValidationException($errors, $this->request->all());
+        }
+        $S = SettingsService::class;
+        foreach (['hero_style', 'hero_source', 'hero_tone', 'hero_height', 'hero_align'] as $k) {
+            $S::set($k, (string) $d[$k], 'hero', 'string');
+        }
+        foreach (['eyebrow', 'title', 'subtitle', 'btn1_label', 'btn2_label'] as $k) {
+            $S::set('hero_' . $k, trim((string) ($d['hero_' . $k] ?? '')), 'hero', 'string');
+            $S::set('hero_' . $k . '_ar', trim((string) ($d['hero_' . $k . '_ar'] ?? '')), 'hero', 'string');
+        }
+        $S::set('hero_points', $points['hero_points'], 'hero', 'string');
+        $S::set('hero_points_ar', $points['hero_points_ar'], 'hero', 'string');
+        $S::set('hero_btn1_url', trim((string) ($d['hero_btn1_url'] ?? '')), 'hero', 'string');
+        $S::set('hero_btn2_url', trim((string) ($d['hero_btn2_url'] ?? '')), 'hero', 'string');
+        $S::set('hero_products', implode(',', $picked), 'hero', 'string');
+        $S::set('hero_category', (int) ($d['hero_category'] ?? 0), 'hero', 'int');
+        $S::set('hero_overlay', (int) ($d['hero_overlay'] ?? 45), 'hero', 'int');
+        $S::set('hero_bg', strtolower((string) ($d['hero_bg'] ?? '')), 'hero', 'string');
+        $S::set('hero_accent', $this->request->bool('hero_accent_default') ? '' : strtolower((string) ($d['hero_accent'] ?? '')), 'hero', 'string');
+        foreach (['hero_animate', 'hero_show_rating', 'hero_show_search'] as $k) {
+            $S::set($k, $this->request->bool($k), 'hero', 'bool');
+        }
+        foreach ($images as $k => $path) {
+            $old = (string) setting($k, '');
+            $S::set($k, $path, 'hero', 'string');
+            if ($old !== '' && $old !== $path) {
+                ImageUploadService::deletePublic($old);
+            }
+        }
+        ActivityLogger::log('hero.update', null, null, (string) $d['hero_style']);
+        $this->flash('success', __('hero.saved'));
+        return $this->redirectRoute('admin.appearance.hero');
+    }
+
     // ------------------------------------------------------------------ theme
 
     public function theme(): Response
