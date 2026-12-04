@@ -260,6 +260,35 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/posts/{id}', [$pc, 'save'])->name('posts.update');
             $router->post('/posts/{id}/delete', [$pc, 'destroy'])->name('posts.destroy');
         });
+        // v2.3 business customers, quote requests, support, WhatsApp messages
+        $router->group(['middleware' => ['can:customers.manage']], function ($router): void {
+            $b2 = \App\Controllers\Admin\B2bController::class;
+            $router->get('/b2b/accounts', [$b2, 'accounts'])->name('b2b.accounts');
+            $router->post('/b2b/accounts/settings', [$b2, 'settings'])->name('b2b.settings');
+            $router->post('/b2b/accounts/{id}', [$b2, 'decide'])->name('b2b.decide');
+        });
+        $router->group(['middleware' => ['can:quotations.manage']], function ($router): void {
+            $b2 = \App\Controllers\Admin\B2bController::class;
+            $router->get('/b2b/quotes', [$b2, 'quotes'])->name('b2b.quotes');
+            $router->get('/b2b/quotes/{id}', [$b2, 'quote'])->name('b2b.quotes.show');
+            $router->post('/b2b/quotes/{id}', [$b2, 'quoteUpdate'])->name('b2b.quotes.update');
+        });
+        $router->group(['middleware' => ['can:support.manage']], function ($router): void {
+            $sp = \App\Controllers\Admin\SupportController::class;
+            $router->get('/support', [$sp, 'index'])->name('support.index');
+            $router->post('/support/settings', [$sp, 'settings'])->name('support.settings');
+            $router->get('/support/{id}', [$sp, 'show'])->name('support.show');
+            $router->post('/support/{id}', [$sp, 'reply'])->name('support.reply');
+            $router->get('/support/{id}/photo/{msg}/{n}', [$sp, 'photo'])->name('support.photo');
+        });
+        $router->group(['middleware' => ['can:orders.view']], function ($router): void {
+            $wa = \App\Controllers\Admin\WhatsappController::class;
+            $router->get('/whatsapp', [$wa, 'index'])->name('whatsapp.index');
+            $router->get('/whatsapp/{order}/{step}', [$wa, 'open'])->name('whatsapp.open');
+        });
+        $router->group(['middleware' => ['can:settings.manage']], function ($router): void {
+            $router->post('/whatsapp/templates', [\App\Controllers\Admin\WhatsappController::class, 'templates'])->name('whatsapp.templates');
+        });
         // v2.0 marketing: promotions, gift cards, abandoned carts, loyalty & referral
         $router->group(['middleware' => ['can:marketing.manage']], function ($router): void {
             $mk = \App\Controllers\Admin\MarketingController::class;

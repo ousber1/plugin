@@ -71,6 +71,13 @@
                                 <?php endif; ?>
                             </div>
                         </div>
+                        <?php if (app()->router()->has('customer.support.create')): ?>
+                            <div class="card-bwa mb-3"><div class="card-body small">
+                                <p class="fw-semibold mb-1"><i class="bi bi-life-preserver me-1 text-gold"></i><?= e(__('support.problem_title')) ?></p>
+                                <p class="text-muted-bwa mb-2"><?= e(__('support.problem_text')) ?></p>
+                                <a class="btn btn-sm btn-outline-bwa w-100" href="<?= e(route('customer.support.create') . '?type=' . ($order['status'] === 'delivered' ? 'reprint' : 'question')) ?>"><?= e(__('support.problem_button')) ?></a>
+                            </div></div>
+                        <?php endif; ?>
                         <?php if ($cancellable): ?>
                             <div class="card-bwa">
                                 <div class="card-body">

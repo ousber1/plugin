@@ -142,5 +142,16 @@
             tick();
             setInterval(tick, 30000);
         }
+
+        // v2.3 support request form: order item + reason for a return / exchange / reprint, subject for a question
+        document.querySelectorAll('[data-support-form]').forEach(function (form) {
+            const sync = function () {
+                const t = (form.querySelector('input[name=type]:checked') || {}).value || 'question';
+                form.querySelectorAll('[data-for-claim]').forEach(function (el) { el.hidden = t === 'question'; });
+                form.querySelectorAll('[data-for-question]').forEach(function (el) { el.hidden = t !== 'question'; });
+            };
+            form.addEventListener('change', sync);
+            sync();
+        });
     });
 })();

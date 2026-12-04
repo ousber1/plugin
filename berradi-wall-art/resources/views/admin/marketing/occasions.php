@@ -11,7 +11,7 @@ use App\Services\Catalog\Occasions;
         <span class="small text-muted-bwa"><?= e(__('occasions.deadline_rule', ['days' => (int) setting('production_days', 3) + (int) setting('shipping_max_days', 5)])) ?></span>
     </div></div>
     <div class="table-responsive admin-card">
-        <table class="table table-admin align-middle mb-0">
+        <table class="table table-bwa align-middle mb-0">
             <thead><tr><th><?= e(__('occasions.occasion')) ?></th><th><?= e(__('occasions.date')) ?></th><th><?= e(__('occasions.yearly')) ?></th><th><?= e(__('occasions.countdown')) ?></th><th><?= e(__('occasions.message')) ?></th><th><?= e(__('occasions.status')) ?></th></tr></thead>
             <tbody>
             <?php foreach ($rows as $r): $id = (int) $r['id']; ?>

@@ -101,6 +101,12 @@ $router->get('/contact', [PageController::class, 'contact'])->name('page.contact
 $router->post('/contact', [PageController::class, 'sendContact'])->middleware('throttle:5,10')->name('page.contact.send');
 $router->get('/faq', [PageController::class, 'faq'])->name('page.faq');
 $router->get('/terms', [PageController::class, 'terms'])->name('page.terms');
+// v2.3 business customers & support
+$router->get('/business', [\App\Controllers\Storefront\BusinessController::class, 'index'])->name('business.index');
+$router->get('/business/quote', [\App\Controllers\Storefront\BusinessController::class, 'quoteForm'])->name('business.quote');
+$router->post('/business/quote', [\App\Controllers\Storefront\BusinessController::class, 'quoteSend'])->middleware('throttle:5,10')->name('business.quote.send');
+$router->get('/business/order', [\App\Controllers\Storefront\BusinessController::class, 'bulkForm'])->name('business.order');
+$router->post('/business/order', [\App\Controllers\Storefront\BusinessController::class, 'bulkAdd'])->middleware('throttle:20,1')->name('business.order.add');
 $router->get('/gallery-wall', [\App\Controllers\Storefront\GalleryWallController::class, 'index'])->name('gallery_wall');
 $router->post('/gallery-wall', [\App\Controllers\Storefront\GalleryWallController::class, 'add'])->middleware('throttle:20,10')->name('gallery_wall.add');
 $router->get('/blog', [\App\Controllers\Storefront\BlogController::class, 'index'])->name('blog.index');
@@ -137,6 +143,13 @@ $router->group(['prefix' => '/account'], function ($router): void {
         $router->post('/orders/{number}/review', [CustomerOrderController::class, 'review'])->middleware('throttle:10,60')->name('customer.orders.review');
         $router->get('/invoices/{id}', [\App\Controllers\Storefront\DocumentController::class, 'customerInvoice'])->name('customer.invoices.download');
         $router->get('/loyalty', [\App\Controllers\Storefront\LoyaltyController::class, 'account'])->name('customer.loyalty');
+        $router->post('/business', [\App\Controllers\Storefront\BusinessController::class, 'apply'])->middleware('throttle:5,10')->name('business.apply');
+        $router->get('/support', [\App\Controllers\Customer\SupportController::class, 'index'])->name('customer.support');
+        $router->get('/support/new', [\App\Controllers\Customer\SupportController::class, 'create'])->name('customer.support.create');
+        $router->post('/support', [\App\Controllers\Customer\SupportController::class, 'store'])->middleware('throttle:10,60')->name('customer.support.store');
+        $router->get('/support/{ref}', [\App\Controllers\Customer\SupportController::class, 'show'])->name('customer.support.show');
+        $router->post('/support/{ref}', [\App\Controllers\Customer\SupportController::class, 'reply'])->middleware('throttle:30,60')->name('customer.support.reply');
+        $router->get('/support/{ref}/photo/{msg}/{n}', [\App\Controllers\Customer\SupportController::class, 'photo'])->name('customer.support.photo');
         $router->post('/birthday', [\App\Controllers\Storefront\LoyaltyController::class, 'birthday'])->name('customer.birthday');
         $router->get('/addresses', [AddressController::class, 'index'])->name('customer.addresses');
         $router->post('/addresses', [AddressController::class, 'store'])->name('customer.addresses.store');
