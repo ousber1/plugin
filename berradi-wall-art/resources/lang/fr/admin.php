@@ -434,4 +434,6 @@ return [
     'nav_b2b' => 'Comptes pros',
     'nav_quote_requests' => 'Demandes de devis',
     'nav_hero' => 'Hero d’accueil',
+    'nav_social_proof' => 'Achats récents',
+    'nav_chat' => 'Chat en direct',
 ];

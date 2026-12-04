@@ -41,6 +41,8 @@ final class RetentionService
             $db->update('order_customizations', ['print_file_path' => null], ['id' => (int) $f['id']]);
             $out['print_files']++;
         }
+        // v2.7 live chat conversations without a message for longer than the chosen delay
+        $out['chats'] = \App\Services\Chat\LiveChat::prune();
         $out['backups'] = BackupService::rotate((int) setting('backup_keep', 14));
         if (array_sum($out) > 0) {
             ActivityLogger::log('retention.purged', null, null, json_encode($out) ?: '');
@@ -80,6 +82,8 @@ final class RetentionService
             'wishlist' => $db->fetchAll('SELECT p.title, w.created_at FROM wishlist_items w JOIN products p ON p.id = w.product_id WHERE w.customer_id = ?', [$customerId]),
             'newsletter' => $c['email'] ? $db->fetch('SELECT status, subscribed_at, unsubscribed_at FROM newsletter_subscribers WHERE email = ?', [$c['email']]) : null,
             'reviews' => $db->fetchAll('SELECT rating, title, body, is_approved, created_at FROM reviews WHERE customer_id = ?', [$customerId]),
+            'chats' => array_map(fn ($c) => $c + ['messages' => $db->fetchAll('SELECT sender, body, created_at FROM chat_messages WHERE conversation_id = ? ORDER BY id', [(int) $c['id']])],
+                $db->fetchAll('SELECT id, name, contact, page, status, created_at FROM chat_conversations WHERE customer_id = ?', [$customerId])),
         ];
         ActivityLogger::log('customer.exported', 'customer', $customerId);
         return $out;

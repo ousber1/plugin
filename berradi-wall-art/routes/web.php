@@ -49,6 +49,9 @@ $router->get('/product/{slug}', [ProductController::class, 'show'])->name('produ
 // favourites & comparison (v1.9)
 $router->get('/wishlist', [\App\Controllers\Storefront\WishlistController::class, 'index'])->name('wishlist.index');
 $router->post('/wishlist/toggle', [\App\Controllers\Storefront\WishlistController::class, 'toggle'])->middleware('throttle:120,1,session')->name('wishlist.toggle');
+// v2.7 live chat (bubble on every page)
+$router->post('/chat/state', [\App\Controllers\Storefront\ChatController::class, 'state'])->middleware('throttle:120,1,session')->name('chat.state');
+$router->post('/chat/send', [\App\Controllers\Storefront\ChatController::class, 'send'])->middleware('throttle:12,1,session')->name('chat.send');
 $router->get('/review-photo/{id}/{variant}', [ProductController::class, 'reviewPhoto'])->name('review.photo');
 $router->get('/compare', [\App\Controllers\Storefront\WishlistController::class, 'compare'])->name('compare.index');
 

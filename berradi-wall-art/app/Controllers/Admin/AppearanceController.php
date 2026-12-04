@@ -266,7 +266,9 @@ final class AppearanceController extends Controller
             SettingsService::set('widget_' . $k, trim((string) ($d[$k] ?? '')), 'widgets', 'string');
         }
         SettingsService::set('widget_countdown_end', str_replace('T', ' ', $end), 'widgets', 'string');
-        SettingsService::set('widget_recent_sales_days', (string) (int) ($d['recent_sales_days'] ?? 7 ?: 7), 'widgets', 'string');
+        if (($d['recent_sales_days'] ?? '') !== '' && $d['recent_sales_days'] !== null) {
+            SettingsService::set('widget_recent_sales_days', (string) (int) $d['recent_sales_days'], 'widgets', 'string');
+        }
         SettingsService::set('widget_coupon_code', $coupon, 'widgets', 'string');
         SettingsService::set('widget_hours_open', $open, 'widgets', 'string');
         SettingsService::set('widget_hours_close', $close, 'widgets', 'string');

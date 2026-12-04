@@ -47,4 +47,11 @@ return [
     'ago_day' => 'il y a :n j',
     'cart_reminder' => '🛍 Votre panier vous attend (:n)',
     'reading_progress' => 'Progression de la lecture',
+    'via_whatsapp' => 'via WhatsApp',
+    'via_shop' => 'en boutique',
+    'via_phone' => 'par téléphone',
+    'via_instagram' => 'via Instagram',
+    'via_facebook' => 'via Facebook',
+    'via_fair' => 'sur un salon',
+    'via_other' => 'hors site',
 ];

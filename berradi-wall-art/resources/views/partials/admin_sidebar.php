@@ -11,6 +11,7 @@ $sections = [
     'admin.nav_sales' => [
         ['admin.orders.index', 'bi-receipt', 'admin.nav_orders', 'orders.view', false, 'orders.manage'],
         ['admin.customers.index', 'bi-people', 'admin.nav_customers', 'customers.view', false, 'customers.manage'],
+        ['admin.chat', 'bi-chat-dots', 'admin.nav_chat', 'chat.manage'],
         ['admin.support.index', 'bi-life-preserver', 'admin.nav_support', 'support.manage'],
         ['admin.whatsapp.index', 'bi-whatsapp', 'admin.nav_whatsapp', 'orders.view'],
         ['admin.b2b.accounts', 'bi-briefcase', 'admin.nav_b2b', 'customers.manage'],
@@ -47,6 +48,7 @@ $sections = [
         ['admin.occasions', 'bi-calendar-heart', 'admin.nav_occasions', 'marketing.manage'],
         ['admin.marketing.gift_cards', 'bi-gift', 'admin.nav_gift_cards', 'marketing.manage'],
         ['admin.marketing.carts', 'bi-cart-x', 'admin.nav_carts', 'marketing.manage'],
+        ['admin.social_proof', 'bi-bag-check', 'admin.nav_social_proof', 'marketing.manage'],
         ['admin.marketing.loyalty', 'bi-stars', 'admin.nav_loyalty', 'marketing.manage'],
         ['admin.reviews.index', 'bi-star', 'admin.nav_reviews', 'reviews.manage'],
         ['admin.content.index', 'bi-easel', 'admin.nav_content', 'marketing.manage'],
@@ -91,6 +93,7 @@ $sections = [
                 <?php $href = route($item[0]); ?>
                 <a class="nav-link <?= active($href, $item[0] === 'admin.dashboard') ?>" href="<?= e($href) ?>">
                     <i class="bi <?= e($item[1]) ?>"></i><span><?= e(__($item[2])) ?></span>
+                    <?php if ($item[0] === 'admin.chat' && ($chatUnread = \App\Services\Chat\LiveChat::unreadConversations()) > 0): ?><span class="nav-badge" data-chat-nav-badge><?= $chatUnread ?></span><?php endif; ?>
                 </a>
             <?php endforeach; ?>
         <?php endforeach; ?>

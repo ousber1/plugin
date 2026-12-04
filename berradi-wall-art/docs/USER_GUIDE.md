@@ -519,13 +519,36 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
 *Apparence → Widgets* : activez un widget puis réglez-le dans *Réglages des widgets* en bas de la page.
 * **Compte à rebours** : texte (FR/AR), date et heure de fin (heure du Maroc), lien facultatif. Le bandeau disparaît
   tout seul à la fin.
-* **Achats récents** : utilise uniquement vos vraies commandes des derniers jours (1 à 30), avec le produit et la
-  ville de livraison, jamais le nom du client. Rien ne s'affiche tant qu'il n'y a pas de commande.
+* **Achats récents** : se règle dans *Marketing → Achats récents* (voir 12 quindecies).
 * **Onglet code promo** : choisissez un code existant (*Marketing → Codes promo*) et une accroche. L'onglet se
   masque dès que le code n'est plus valable ; un avertissement s'affiche alors ici.
 * **Horaires d'ouverture** : heures d'ouverture et de fermeture, jours d'ouverture.
 * **Bouton d'appel** : utilise le téléphone de *Paramètres → Entreprise*.
 * **Rappel du panier dans l'onglet** et **Barre de lecture** (articles du blog) : rien à régler.
+
+## 12 quindecies. Achats récents et chat en direct (v2.7)
+
+> Après la mise à jour des fichiers, lancez *Maintenance → Mise à jour* (ou `php bin/console migrate`).
+
+**Marketing → Achats récents**
+* *Personnalisation* : activer, ventes utilisées (commandes du site, ventes ajoutées, ou les deux), période, pages,
+  position, textes FR/AR (« :city » est remplacé par la ville), rythme et éléments affichés. L'aperçu à droite montre
+  exactement ce que verront vos visiteurs.
+* *Ajouter une vente faite hors du site* : pour une **vraie** vente conclue sur WhatsApp, en boutique, par téléphone,
+  sur Instagram, Facebook ou un salon. Indiquez le produit, la ville du client (facultatif), la vraie date (ni dans le
+  futur, ni plus de 90 jours) et cochez « Je confirme que cette vente a vraiment eu lieu ». La notification indique
+  « via WhatsApp », « en boutique »… Vous pouvez masquer ou supprimer une vente à tout moment.
+* N'ajoutez jamais une vente inventée : c'est une publicité trompeuse, interdite par la loi sur la protection du
+  consommateur, et vos clients la remarquent.
+
+**Ventes → Chat en direct**
+* Onglet *Réglages* : cochez « Afficher le chat sur le site », puis titre, message d'accueil, message hors ligne
+  (FR/AR), coordonnées demandées, réponses rapides (une par ligne) et durée de conservation.
+* Onglet *Conversations* : gardez cette page ouverte pendant vos heures de travail. Le site affiche alors « En ligne »
+  et les nouveaux messages arrivent tout seuls (toutes les 4 secondes). Sinon, la cloche vous prévient.
+* *Entrée* envoie la réponse, *Maj + Entrée* passe à la ligne. « Terminer » ferme la conversation (le client peut
+  réécrire), « Supprimer » l'efface définitivement.
+* Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
 ## 13. Moyens de paiement et paiement par carte (CMI)
 

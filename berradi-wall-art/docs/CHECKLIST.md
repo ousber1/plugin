@@ -281,6 +281,17 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.7: recent purchases settings, offline sales, live chat ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Recent purchases settings (source, period, pages, corner, texts, timing, what is shown) saved and applied | ✅ | integration + HTTP |
+| Offline sale: future date refused, more than 90 days refused, confirmation required, "via WhatsApp" shown, hide / delete | ✅ | integration + HTTP + Playwright |
+| Chat: conversation tied to a random cookie (hash stored), other visitors see nothing, contact rule, plain text only | ✅ | integration + HTTP |
+| Chat: inbox updates live, reply reaches the visitor, unread counters, close / delete, not on checkout, off switch closes the endpoints | ✅ | HTTP + Playwright |
+| Chat retention by the daily cron, conversations in the customer data export | ✅ | integration |
+| Desktop 1440 px and phone 390 px, FR + AR, without horizontal scroll or console errors | ✅ | Playwright screenshots |
+
 ## v2.6: more site widgets ✅
 
 | Item | Status | Verified by |

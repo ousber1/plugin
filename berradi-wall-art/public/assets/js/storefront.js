@@ -940,34 +940,39 @@
     if (toast && ss.get('bwa_sales_off') !== '1') {
         var sales = [];
         try { sales = JSON.parse(toast.getAttribute('data-sales')) || []; } catch (e) { sales = []; }
+        var cfg = { first: 9, show: 7, gap: 18, max: 3 };
+        try { var c2 = JSON.parse(toast.getAttribute('data-sales-config') || '{}'); Object.keys(cfg).forEach(function (k) { if (typeof c2[k] === 'number') cfg[k] = c2[k]; }); } catch (e) { /* defaults */ }
         var i = parseInt(ss.get('bwa_sales_i') || '0', 10) || 0;
         var shown = 0;
         var link = toast.querySelector('[data-st-link]');
         var img = toast.querySelector('[data-st-img]');
         var hideT = null;
         var next = function () {
-            if (!sales.length || shown >= 3 || ss.get('bwa_sales_off') === '1') return;
+            if (!sales.length || shown >= cfg.max || ss.get('bwa_sales_off') === '1') return;
             var s = sales[i % sales.length];
             i++; shown++;
             ss.set('bwa_sales_i', String(i));
             link.href = s.url;
             if (s.image) { img.src = s.image; img.hidden = false; } else { img.hidden = true; }
+            var meta = toast.querySelector('[data-st-meta]');
+            var parts = [s.ago, s.via].filter(function (x) { return x; });
+            meta.hidden = !parts.length;
             toast.querySelector('[data-st-line]').textContent = s.city ? toast.getAttribute('data-tpl-city').replace(':city', s.city) : toast.getAttribute('data-tpl');
             toast.querySelector('[data-st-title]').textContent = s.title;
-            toast.querySelector('[data-st-ago]').textContent = s.ago;
+            toast.querySelector('[data-st-ago]').textContent = parts.join(' · ');
             toast.hidden = false;
             requestAnimationFrame(function () { toast.classList.add('is-in'); });
             hideT = setTimeout(function () {
                 toast.classList.remove('is-in');
-                setTimeout(function () { toast.hidden = true; setTimeout(next, 18000); }, reduce ? 0 : 400);
-            }, 6500);
+                setTimeout(function () { toast.hidden = true; setTimeout(next, cfg.gap * 1000); }, reduce ? 0 : 400);
+            }, cfg.show * 1000);
         };
         toast.querySelector('[data-st-close]').addEventListener('click', function () {
             clearTimeout(hideT);
             toast.hidden = true;
             ss.set('bwa_sales_off', '1');
         });
-        setTimeout(next, 9000);
+        setTimeout(next, cfg.first * 1000);
     }
 
     // coupon tab
@@ -1015,4 +1020,122 @@
         window.addEventListener('resize', upd);
         upd();
     }
+})();
+
+/* v2.7 live chat (visitor): short polling, every message shown as text */
+(function () {
+    'use strict';
+    var box = document.querySelector('[data-chat]');
+    if (!box) return;
+    var csrf = (document.querySelector('meta[name="csrf-token"]') || {}).content || '';
+    var panel = box.querySelector('.chat-panel');
+    var fab = box.querySelector('.chat-fab');
+    var body = box.querySelector('[data-chat-body]');
+    var form = box.querySelector('[data-chat-form]');
+    var input = form.querySelector('textarea[name="message"]');
+    var badge = box.querySelector('[data-chat-badge]');
+    var err = box.querySelector('[data-chat-error]');
+    var intro = box.querySelector('[data-chat-intro]');
+    var statusEl = box.querySelector('[data-chat-status]');
+    var statusText = box.querySelector('[data-chat-status-text]');
+    var offline = box.querySelector('[data-chat-offline]');
+    var started = box.getAttribute('data-started') === '1';
+    var lastId = 0;
+    var timer = null;
+    var busy = false;
+    var isOpen = function () { return !panel.hidden; };
+
+    var add = function (m) {
+        if (m.id <= lastId) return;
+        lastId = m.id;
+        var row = document.createElement('div');
+        row.className = 'chat-msg ' + (m.from === 'me' ? 'me' : (m.from === 'system' ? 'system' : 'them'));
+        var t = document.createElement('span'); t.className = 'chat-text'; t.textContent = m.text;
+        var time = document.createElement('time'); time.textContent = m.time;
+        row.appendChild(t); row.appendChild(time);
+        body.appendChild(row);
+    };
+    var setOnline = function (on) {
+        statusEl.classList.toggle('is-online', !!on);
+        statusText.textContent = box.getAttribute(on ? 'data-t-online' : 'data-t-offline');
+        if (offline) offline.hidden = !!on;
+    };
+    var setUnread = function (n) {
+        badge.textContent = String(n);
+        badge.hidden = !(n > 0) || isOpen();
+    };
+    var apply = function (d) {
+        if (!d || !d.ok) return;
+        setOnline(d.online);
+        if (d.started) { started = true; if (intro) intro.hidden = true; }
+        var before = body.scrollHeight - body.scrollTop - body.clientHeight < 40;
+        (d.messages || []).forEach(add);
+        if (before || isOpen()) body.scrollTop = body.scrollHeight;
+        setUnread(d.unread || 0);
+    };
+    var post = function (url, data) {
+        data.append('after', String(lastId));
+        return fetch(url, { method: 'POST', body: data, credentials: 'same-origin', headers: { 'X-CSRF-Token': csrf, 'Accept': 'application/json' } })
+            .then(function (r) { return r.json().then(function (j) { return { status: r.status, data: j }; }); });
+    };
+    var poll = function () {
+        if (busy || document.hidden || (!started && !isOpen())) { schedule(); return; }
+        busy = true;
+        var fd = new FormData();
+        if (isOpen()) fd.append('open', '1');
+        post(box.getAttribute('data-state-url'), fd).then(function (r) { apply(r.data); }).catch(function () { /* offline: retry later */ })
+            .then(function () { busy = false; schedule(); });
+    };
+    var schedule = function () {
+        clearTimeout(timer);
+        timer = setTimeout(poll, isOpen() ? 4000 : 30000);
+    };
+    var toggle = function () {
+        var open = panel.hidden;
+        panel.hidden = !open;
+        box.classList.toggle('is-open', open);
+        fab.setAttribute('aria-expanded', open ? 'true' : 'false');
+        if (open) {
+            badge.hidden = true;
+            setTimeout(function () { input.focus(); }, 50);
+            poll();
+        } else {
+            fab.focus();
+            schedule();
+        }
+    };
+    box.querySelectorAll('[data-chat-toggle]').forEach(function (b) { b.addEventListener('click', toggle); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && isOpen()) toggle(); });
+    input.addEventListener('keydown', function (e) {
+        if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.dispatchEvent(new Event('submit', { cancelable: true })); }
+    });
+    input.addEventListener('input', function () { input.style.height = 'auto'; input.style.height = Math.min(input.scrollHeight, 120) + 'px'; });
+    form.addEventListener('submit', function (e) {
+        e.preventDefault();
+        err.hidden = true;
+        if (input.value.trim() === '') return;
+        if (intro && !intro.hidden) {
+            var missing = Array.prototype.filter.call(intro.querySelectorAll('[data-required]'), function (f) { return f.value.trim() === ''; });
+            if (missing.length) { missing[0].focus(); missing[0].classList.add('is-invalid'); return; }
+        }
+        var fd = new FormData(form);
+        fd.append('page', window.location.pathname);
+        var btn = form.querySelector('.chat-send');
+        btn.disabled = true;
+        post(box.getAttribute('data-send-url'), fd).then(function (r) {
+            if (r.status >= 400 || !r.data.ok) {
+                err.textContent = (r.data && r.data.error) || box.getAttribute('data-t-error');
+                err.hidden = false;
+                return;
+            }
+            input.value = ''; input.style.height = 'auto';
+            apply(r.data);
+            body.scrollTop = body.scrollHeight;
+        }).catch(function () {
+            err.textContent = box.getAttribute('data-t-error');
+            err.hidden = false;
+        }).then(function () { btn.disabled = false; input.focus(); });
+    });
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
+    if (started) poll(); else schedule();
 })();

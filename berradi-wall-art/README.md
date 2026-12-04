@@ -34,6 +34,7 @@ No Node, Docker, Redis, queue workers or SSH required — a cron job every 15 mi
 | Hero studio (v2.4) | Six home page hero designs (gallery, living wall, editorial, full screen, mosaic, gifts) personalised from the back office: texts FR/AR, buttons, photos, colours, height, live preview |
 | Payments & videos (v2.5) | Payment charge / discount, label, logo, zones, customer type and default method; product videos (MP4 / WebM or YouTube / Vimeo) in the gallery; image alt text; key points; *Vitrine pro* product page style |
 | More widgets (v2.6) | Countdown bar, recent purchases from real orders (no names), coupon tab, opening hours, call button, basket reminder in the tab title, blog reading progress |
+| Recent purchases & live chat (v2.7) | "Achats récents" settings page with real offline sales (WhatsApp, shop, phone…), self-hosted live chat with a team inbox |
 | Orders | Status workflow with history and customer e-mails, phone/WhatsApp orders, shipments with tracking and cash on delivery, offline payments and refunds, printable work order |
 | Artwork | Review of customer photos (DPI, crop, original), single-use proof links for the customer, print-ready files |
 | Production | One job per order line with a route per family (print → press for sublimation, engrave → finish for laser, print → cut → frame for wall art), kanban board, operators, machines (laser pre-selected), real costs; stock consumed where the object is made |

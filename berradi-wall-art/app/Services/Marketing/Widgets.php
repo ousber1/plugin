@@ -115,65 +115,13 @@ final class Widgets
     }
 
     /**
-     * Real recent orders for the "recent purchases" notice: product (active, with its public photo), city, time.
-     * No name, e-mail, phone or customer photo is ever used. Cancelled and returned orders are left out.
+     * Notices for "Achats récents" (website orders and sales entered by the team, see SocialProof).
      *
-     * @return list<array{title:string,url:string,image:string,city:string,ago:string}>
+     * @return list<array<string,string>>
      */
     public static function recentSales(int $limit = 6): array
     {
-        $days = max(1, min(30, (int) setting('widget_recent_sales_days', 7)));
-        try {
-            $rows = \App\Core\Database::instance()->fetchAll(
-                "SELECT o.id, o.shipping_city, o.placed_at, p.id AS product_id, p.slug, p.main_image
-                   FROM orders o
-                   JOIN order_items oi ON oi.order_id = o.id
-                   JOIN products p ON p.id = oi.product_id AND p.is_active = 1 AND p.deleted_at IS NULL
-                  WHERE o.placed_at >= ? AND o.status NOT IN ('cancelled', 'returned')
-                  ORDER BY o.placed_at DESC, oi.id
-                  LIMIT 60",
-                [date('Y-m-d H:i:s', time() - $days * 86400)]
-            );
-        } catch (\Throwable) {
-            return [];
-        }
-        $out = [];
-        $seen = [];
-        $titles = [];
-        foreach ($rows as $r) {
-            if (isset($seen[(int) $r['id']])) {
-                continue;
-            }
-            $seen[(int) $r['id']] = true;
-            $titles[] = (int) $r['product_id'];
-            $out[] = $r;
-            if (count($out) >= $limit) {
-                break;
-            }
-        }
-        if ($out === []) {
-            return [];
-        }
-        $products = [];
-        foreach (\App\Services\CatalogService::byIds(array_values(array_unique($titles))) as $p) {
-            $products[(int) $p['id']] = $p;
-        }
-        $list = [];
-        foreach ($out as $r) {
-            $p = $products[(int) $r['product_id']] ?? null;
-            if ($p === null) {
-                continue;
-            }
-            $city = trim((string) $r['shipping_city']);
-            $list[] = [
-                'title' => (string) $p['title'],
-                'url' => url('product/' . $p['slug']),
-                'image' => !empty($p['main_image']) ? upload_url((string) $p['main_image']) : '',
-                'city' => $city !== '' ? mb_convert_case(mb_substr($city, 0, 40), MB_CASE_TITLE) : '',
-                'ago' => self::ago((string) $r['placed_at']),
-            ];
-        }
-        return $list;
+        return SocialProof::notices($limit);
     }
 
     /** "il y a 5 min", "il y a 3 h", "il y a 2 j". */

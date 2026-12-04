@@ -293,6 +293,16 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         $router->group(['middleware' => ['can:settings.manage']], function ($router): void {
             $router->post('/whatsapp/templates', [\App\Controllers\Admin\WhatsappController::class, 'templates'])->name('whatsapp.templates');
         });
+        // v2.7 live chat
+        $router->group(['middleware' => ['can:chat.manage']], function ($router): void {
+            $ch = \App\Controllers\Admin\ChatController::class;
+            $router->get('/chat', [$ch, 'index'])->name('chat');
+            $router->post('/chat/poll', [$ch, 'poll'])->middleware('throttle:240,1,session')->name('chat.poll');
+            $router->post('/chat/settings', [$ch, 'settings'])->name('chat.settings');
+            $router->post('/chat/{id}/reply', [$ch, 'reply'])->middleware('throttle:60,1,session')->name('chat.reply');
+            $router->post('/chat/{id}/action', [$ch, 'action'])->name('chat.action');
+        });
+
         // v2.0 marketing: promotions, gift cards, abandoned carts, loyalty & referral
         $router->group(['middleware' => ['can:marketing.manage']], function ($router): void {
             $mk = \App\Controllers\Admin\MarketingController::class;
@@ -305,6 +315,12 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->get('/marketing/gift-cards/{id}', [$mk, 'giftCard'])->name('marketing.gift_cards.show');
             $router->post('/marketing/gift-cards/{id}', [$mk, 'giftCardAction'])->name('marketing.gift_cards.action');
             $router->get('/marketing/carts', [$mk, 'carts'])->name('marketing.carts');
+            // v2.7 "Achats récents": settings and real sales made outside the website
+            $sp = \App\Controllers\Admin\SocialProofController::class;
+            $router->get('/marketing/recent-purchases', [$sp, 'index'])->name('social_proof');
+            $router->post('/marketing/recent-purchases/settings', [$sp, 'settings'])->name('social_proof.settings');
+            $router->post('/marketing/recent-purchases', [$sp, 'store'])->name('social_proof.store');
+            $router->post('/marketing/recent-purchases/{id}', [$sp, 'action'])->name('social_proof.action');
             $router->post('/marketing/carts/{id}/remind', [$mk, 'cartRemind'])->middleware('throttle:60,10')->name('marketing.carts.remind');
             $router->get('/marketing/loyalty', [$mk, 'loyalty'])->name('marketing.loyalty');
             $router->post('/marketing/loyalty', [$mk, 'loyaltySave'])->name('marketing.loyalty.save');

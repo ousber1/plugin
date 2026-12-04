@@ -242,4 +242,5 @@ return [
     'err_hours_days' => 'Choisissez au moins un jour d’ouverture.',
     'recent_sales_help' => 'Seules les commandes réelles non annulées de la période choisie sont utilisées, avec le produit (s’il est en ligne) et la ville de livraison.',
     'recent_sales_days' => 'Commandes des derniers (jours)',
+    'w_recent_sales_link' => 'Personnaliser et ajouter des ventes',
 ];

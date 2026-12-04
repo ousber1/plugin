@@ -56,4 +56,5 @@ return [
     'backups_manage' => 'Gérer les sauvegardes',
     'module_support' => 'Service client',
     'support_manage' => 'Gérer les demandes clients (retours, échanges, questions)',
+    'chat_manage' => 'Répondre au chat en direct et régler le chat',
 ];

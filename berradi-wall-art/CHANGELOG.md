@@ -4,6 +4,37 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.7.0] — 2026-12-04
+
+> **Update required:** run *Maintenance → Update* (or `php bin/console migrate`) to apply migration
+> `2026_01_01_000021_social_proof_live_chat` (new tables `social_proof_entries`, `chat_conversations`,
+> `chat_messages`). The update also adds the permission `chat.manage` (given to Support and Sales manager roles;
+> Super Admin and Administrator have every permission).
+
+### Added — "Achats récents" settings page (*Marketing → Achats récents*)
+- Turn the notice on or off, choose the sales used (website orders, sales added by hand, or both), the period
+  (1 to 30 days), the pages (whole site, shop and product pages, product pages only) and the corner.
+- French and Arabic texts (with or without the city), timing (delay before the first notice, display time, pause,
+  maximum per visit), and what is shown (product photo, city, "il y a…", sales channel, on phones).
+- Live preview of the notices your visitors will see.
+- **Sales made outside the website**: add a real sale concluded by WhatsApp, in the shop, by phone, on Instagram,
+  Facebook, at a fair… with its product, the customer's city (optional), its real date and an internal reference.
+  The date can't be in the future or more than 90 days old, a box "I confirm this sale really happened" must be
+  ticked, and the notice says where it was made ("via WhatsApp"). Each entry can be hidden or deleted; the author
+  is recorded. Showing sales that never happened is misleading advertising, which is why these rules exist.
+
+### Added — live chat on the website (*Ventes → Chat en direct*)
+- A chat bubble on every page (except the checkout): the visitor writes, the team answers from the back office.
+  Runs on your own hosting, no outside service; the bubble checks for answers every few seconds while open.
+- Inbox with open / finished / all conversations, unread counter in the menu and in the tab title, page the visitor
+  was on, link to the customer account and recent orders when signed in, quick replies, finish / reopen / delete.
+- "En ligne" is shown while someone has the inbox open (otherwise your offline message); the bell notifies the team
+  of each new conversation, and of new messages when nobody is online.
+- Settings: on/off, title, welcome and offline messages (FR/AR), ask for name and e-mail/phone (no, optional,
+  required), quick replies, how long conversations are kept (30 to 730 days, deleted by the daily cron).
+- Messages are plain text (never HTML), limited in length and rate; the visitor is recognised by a random cookie of
+  which only a hash is stored; conversations are included in the customer data export.
+
 ## [2.6.0] — 2026-12-04
 
 ### Added — seven new site widgets (*Apparence → Widgets*)

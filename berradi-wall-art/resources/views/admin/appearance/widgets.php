@@ -32,7 +32,7 @@ if (is_array($oldDays)) {
                             <?php if ($k === 'whatsapp' && !$hasWhatsapp): ?><p class="small text-warning-emphasis mt-1 mb-0"><i class="bi bi-exclamation-triangle me-1"></i><?= e(__('appearance.w_whatsapp_missing')) ?></p><?php endif; ?>
                             <?php if ($k === 'call_button' && !$hasPhone): ?><p class="small text-warning-emphasis mt-1 mb-0"><i class="bi bi-exclamation-triangle me-1"></i><?= e(__('appearance.w_phone_missing')) ?></p><?php endif; ?>
                             <?php if ($k === 'coupon_tab' && Widgets::on('coupon_tab') && !$couponLive): ?><p class="small text-warning-emphasis mt-1 mb-0"><i class="bi bi-exclamation-triangle me-1"></i><?= e(__('appearance.w_coupon_not_live')) ?></p><?php endif; ?>
-                            <?php if ($k === 'recent_sales'): ?><p class="small text-muted-bwa mt-1 mb-0"><i class="bi bi-info-circle me-1"></i><?= e(__('appearance.w_recent_sales_count', ['n' => $salesCount])) ?></p><?php endif; ?>
+                            <?php if ($k === 'recent_sales'): ?><p class="small text-muted-bwa mt-1 mb-0"><i class="bi bi-info-circle me-1"></i><?= e(__('appearance.w_recent_sales_count', ['n' => $salesCount])) ?> <a href="<?= e(route('admin.social_proof')) ?>"><?= e(__('appearance.w_recent_sales_link')) ?></a></p><?php endif; ?>
                             <?php if ($k === 'social_float' && $socials === []): ?><p class="small text-warning-emphasis mt-1 mb-0"><i class="bi bi-exclamation-triangle me-1"></i><?= e(__('appearance.w_social_missing')) ?></p><?php endif; ?>
                         </div>
                     </div>
@@ -136,8 +136,7 @@ if (is_array($oldDays)) {
             <div class="admin-card h-100" id="w-sales"><div class="card-body">
                 <h3 class="h6 mb-1"><i class="bi bi-bag-check me-1"></i><?= e(__('appearance.w_recent_sales')) ?></h3>
                 <p class="small text-muted-bwa"><?= e(__('appearance.recent_sales_help')) ?></p>
-                <label class="form-label small" for="rs-days"><?= e(__('appearance.recent_sales_days')) ?></label>
-                <input class="form-control form-control-sm<?= invalid('recent_sales_days') ?>" style="max-width:140px" type="number" min="1" max="30" id="rs-days" name="recent_sales_days" value="<?= e((string) old('recent_sales_days', (string) setting('widget_recent_sales_days', '7'))) ?>">
+                <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.social_proof')) ?>"><i class="bi bi-sliders me-1"></i><?= e(__('appearance.w_recent_sales_link')) ?></a>
             </div></div>
         </div>
     </div>

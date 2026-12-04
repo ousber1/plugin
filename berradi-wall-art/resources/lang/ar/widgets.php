@@ -46,4 +46,11 @@ return [
     'ago_day' => 'منذ :n ي',
     'cart_reminder' => '🛍 سلتك في انتظارك (:n)',
     'reading_progress' => 'تقدّم القراءة',
+    'via_whatsapp' => 'عبر واتساب',
+    'via_shop' => 'في المحل',
+    'via_phone' => 'بالهاتف',
+    'via_instagram' => 'عبر إنستغرام',
+    'via_facebook' => 'عبر فيسبوك',
+    'via_fair' => 'في معرض',
+    'via_other' => 'خارج الموقع',
 ];

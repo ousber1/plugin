@@ -19,7 +19,7 @@ return [
         'finance' => ['payments.view', 'payments.manage', 'expenses.manage', 'finance.view', 'reports.view'],
         'marketing' => ['coupons.manage', 'marketing.manage', 'reviews.manage', 'newsletter.manage', 'pages.manage'],
         'shipping' => ['shipping.manage', 'shipments.manage'],
-        'support' => ['support.manage'],
+        'support' => ['support.manage', 'chat.manage'],
         'system' => ['settings.manage', 'users.manage', 'roles.manage', 'logs.view', 'backups.manage'],
     ],
 
@@ -42,7 +42,7 @@ return [
                 'orders.view', 'orders.manage', 'orders.status', 'orders.create', 'artwork.view',
                 'quotations.view', 'quotations.manage', 'invoices.view', 'payments.view',
                 'coupons.manage', 'marketing.manage', 'reviews.manage', 'newsletter.manage', 'pages.manage',
-                'shipping.manage', 'shipments.manage', 'reports.view', 'support.manage',
+                'shipping.manage', 'shipments.manage', 'reports.view', 'support.manage', 'chat.manage',
             ],
         ],
         'designer' => [

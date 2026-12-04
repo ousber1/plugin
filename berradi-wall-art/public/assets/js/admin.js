@@ -307,3 +307,92 @@ document.querySelectorAll('[data-video-form]').forEach(function (form) {
     form.querySelectorAll('[data-video-kind]').forEach(function (r) { r.addEventListener('change', sync); });
     sync();
 });
+
+/* v2.7 live chat inbox: new messages and conversation list every few seconds, answers without reloading */
+(function () {
+    'use strict';
+    var box = document.querySelector('[data-chat-inbox]');
+    if (!box) return;
+    var csrf = box.getAttribute('data-csrf');
+    var id = parseInt(box.getAttribute('data-id'), 10) || 0;
+    var after = parseInt(box.getAttribute('data-after'), 10) || 0;
+    var msgs = box.querySelector('[data-chat-messages]');
+    var list = box.querySelector('[data-chat-list]');
+    var form = box.querySelector('[data-chat-reply]');
+    var errEl = box.querySelector('[data-chat-reply-error]');
+    var base = box.getAttribute('data-base');
+    var filter = box.getAttribute('data-filter');
+    var title = document.title;
+    if (msgs) msgs.scrollTop = msgs.scrollHeight;
+
+    var add = function (m) {
+        if (!msgs || m.id <= after) return;
+        after = m.id;
+        var row = document.createElement('div');
+        row.className = 'chat-msg ' + m.from;
+        var t = document.createElement('span'); t.className = 'chat-text'; t.textContent = m.text;
+        var time = document.createElement('time'); time.textContent = m.time + (m.author ? ' · ' + m.author : '');
+        row.appendChild(t); row.appendChild(time);
+        msgs.appendChild(row);
+        msgs.scrollTop = msgs.scrollHeight;
+    };
+    var renderList = function (items) {
+        if (!list) return;
+        list.textContent = '';
+        items.forEach(function (c) {
+            var a = document.createElement('a');
+            a.className = 'chat-item' + (c.id === id ? ' active' : '') + (c.unread > 0 ? ' unread' : '');
+            a.href = base + '?filter=' + encodeURIComponent(filter) + '&id=' + c.id;
+            var top = document.createElement('span'); top.className = 'ci-top';
+            var n = document.createElement('strong'); n.textContent = c.name;
+            var tm = document.createElement('small'); tm.textContent = c.time;
+            top.appendChild(n); top.appendChild(tm);
+            var last = document.createElement('span'); last.className = 'ci-last'; last.textContent = c.last;
+            a.appendChild(top); a.appendChild(last);
+            if (c.unread > 0) { var b = document.createElement('span'); b.className = 'ci-badge'; b.textContent = String(c.unread); a.appendChild(b); }
+            list.appendChild(a);
+        });
+    };
+    var post = function (url, fd) {
+        fd.append('_token', csrf);
+        return fetch(url, { method: 'POST', body: fd, credentials: 'same-origin', headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' } })
+            .then(function (r) { return r.json().then(function (j) { return { status: r.status, data: j }; }); });
+    };
+    var poll = function () {
+        var fd = new FormData();
+        fd.append('id', String(id)); fd.append('after', String(after)); fd.append('filter', filter);
+        post(box.getAttribute('data-poll-url'), fd).then(function (r) {
+            if (!r.data || !r.data.ok) return;
+            (r.data.messages || []).forEach(add);
+            renderList(r.data.list || []);
+            document.title = r.data.unread > 0 ? '(' + r.data.unread + ') ' + title : title;
+            var nb = document.querySelector('[data-chat-nav-badge]');
+            if (nb) { nb.textContent = String(r.data.unread); nb.hidden = !(r.data.unread > 0); }
+        }).catch(function () { /* retry next time */ }).then(function () { setTimeout(poll, document.hidden ? 15000 : 4000); });
+    };
+    setTimeout(poll, 4000);
+
+    if (form) {
+        var ta = form.querySelector('textarea');
+        form.querySelectorAll('[data-quick]').forEach(function (b) {
+            b.addEventListener('click', function () { ta.value = b.getAttribute('data-quick'); ta.focus(); });
+        });
+        ta.addEventListener('keydown', function (e) {
+            if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) { e.preventDefault(); form.requestSubmit ? form.requestSubmit() : form.submit(); }
+        });
+        form.addEventListener('submit', function (e) {
+            e.preventDefault();
+            if (ta.value.trim() === '') return;
+            errEl.hidden = true;
+            var fd = new FormData();
+            fd.append('message', ta.value); fd.append('after', String(after));
+            var btn = form.querySelector('button[type=submit]'); btn.disabled = true;
+            post(form.action, fd).then(function (r) {
+                if (r.status >= 400 || !r.data.ok) { errEl.textContent = (r.data && r.data.error) || box.getAttribute('data-t-error'); errEl.hidden = false; return; }
+                ta.value = '';
+                (r.data.messages || []).forEach(add);
+            }).catch(function () { errEl.textContent = box.getAttribute('data-t-error'); errEl.hidden = false; })
+              .then(function () { btn.disabled = false; ta.focus(); });
+        });
+    }
+})();
