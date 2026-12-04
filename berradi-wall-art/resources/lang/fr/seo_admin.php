@@ -87,4 +87,8 @@ return [
     'err_duplicate' => 'Cette ancienne adresse a déjà une redirection.',
     'moved_hint' => 'Le titre et la description par défaut, la vérification Google et les autres réglages SEO sont dans l’outil SEO.',
     'auto_description' => 'Description automatique (texte de la page)',
+    'feed_switch' => 'Activer le flux produits (Google Merchant Center, Facebook catalogue)',
+    'feed_help' => 'Adresse du flux à donner à Google Merchant Center :',
+    'product_check' => 'Référencement de ce produit : :score %',
+    'product_perfect' => 'Fiche complète pour le référencement.',
 ];

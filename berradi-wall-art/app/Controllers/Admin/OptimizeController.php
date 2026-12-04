@@ -33,6 +33,18 @@ final class OptimizeController extends Controller
                 $r = Optimizer::optimizeImages();
                 return __('admin2.done_images', ['n' => $r['files'], 'kb' => number_format($r['saved'] / 1024, 0, ',', ' '), 'left' => $r['left']]);
             })(),
+            'make_webp' => (function (): string {
+                try {
+                    $r = Optimizer::makeWebp();
+                } catch (\RuntimeException $e) {
+                    return $e->getMessage();
+                }
+                return __('admin2.done_webp', ['n' => $r['files'], 'left' => $r['left']]);
+            })(),
+            'webp_off' => (function (): string {
+                \App\Services\SettingsService::set('images_webp', '0', 'performance', 'bool');
+                return __('admin2.done_webp_off');
+            })(),
             'clear_cache' => __('admin2.done_cache', ['n' => Optimizer::clearCaches()]),
             'optimize_db' => __('admin2.done_db', ['n' => Optimizer::optimizeDatabase()]),
             'fill_alt' => __('admin2.done_alt', ['n' => Optimizer::fillAlt()]),

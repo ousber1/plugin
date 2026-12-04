@@ -94,4 +94,5 @@ return [
     'seo_og_image' => 'صورة المشاركة (Open Graph)',
     'maintenance_mode' => 'وضع الصيانة (المتجر مغلق أمام الزوار)',
     'saved_instantly' => 'تُطبق التعديلات فوراً.',
+    'saved' => 'تم حفظ الإعدادات.',
 ];

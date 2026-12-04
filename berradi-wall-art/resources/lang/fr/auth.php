@@ -42,4 +42,6 @@ return [
     'reset_button' => 'Réinitialiser le mot de passe',
     'reset_invalid' => 'Ce lien de réinitialisation est invalide ou a expiré.',
     'reset_done' => 'Votre mot de passe a été réinitialisé. Vous pouvez vous connecter.',
+    'login' => 'Se connecter',
+    'register' => 'Créer un compte',
 ];

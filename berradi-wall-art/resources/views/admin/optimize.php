@@ -19,13 +19,14 @@ $btn = function (string $action, string $label, string $cls = 'btn-outline-bwa')
         <div class="admin-card h-100"><div class="card-body">
             <h2 class="h6 mb-3"><i class="bi bi-lightning-charge me-1 text-gold"></i><?= e(__('admin2.quick_actions')) ?></h2>
             <div class="opt-actions">
-                <?php foreach ([['optimize_images', 'bi-image', 'btn-bwa'], ['clear_cache', 'bi-arrow-repeat', 'btn-outline-bwa'], ['optimize_db', 'bi-database-check', 'btn-outline-bwa'], ['cleanup', 'bi-trash3', 'btn-outline-bwa'], ['fill_alt', 'bi-card-text', 'btn-outline-bwa'], ['fill_seo', 'bi-google', 'btn-outline-bwa']] as [$a, $i, $cls]): ?>
+                <?php foreach ([['optimize_images', 'bi-image', 'btn-bwa'], ['make_webp', 'bi-file-earmark-image', 'btn-outline-bwa'], ['clear_cache', 'bi-arrow-repeat', 'btn-outline-bwa'], ['optimize_db', 'bi-database-check', 'btn-outline-bwa'], ['cleanup', 'bi-trash3', 'btn-outline-bwa'], ['fill_alt', 'bi-card-text', 'btn-outline-bwa'], ['fill_seo', 'bi-google', 'btn-outline-bwa']] as [$a, $i, $cls]): ?>
                     <div class="opt-action">
                         <i class="bi <?= $i ?>"></i>
                         <div class="flex-grow-1"><strong><?= e(__('admin2.act_' . $a)) ?></strong><small><?= e(__('admin2.act_' . $a . '_help')) ?></small></div>
                         <?= $btn($a, __('admin2.run'), $cls) ?>
                     </div>
                 <?php endforeach; ?>
+                <?php if ((bool) setting('images_webp', false)): ?><div class="small text-success mt-1"><i class="bi bi-check2-circle me-1"></i><?= e(__('admin2.webp_on')) ?> <?= $btn('webp_off', __('admin2.webp_turn_off'), 'btn-link btn-sm p-0 ms-1') ?></div><?php endif; ?>
             </div>
         </div></div>
     </div>

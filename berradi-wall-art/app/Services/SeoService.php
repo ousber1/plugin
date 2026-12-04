@@ -173,6 +173,20 @@ final class SeoService
                 'itemCondition' => 'https://schema.org/NewCondition',
             ];
         }
+        // v2.3 shipping and return policy (Google product results)
+        $offers['shippingDetails'] = [
+            '@type' => 'OfferShippingDetails',
+            'shippingDestination' => ['@type' => 'DefinedRegion', 'addressCountry' => 'MA'],
+            'deliveryTime' => [
+                '@type' => 'ShippingDeliveryTime',
+                'handlingTime' => ['@type' => 'QuantitativeValue', 'minValue' => 0, 'maxValue' => (int) setting('production_days', 3), 'unitCode' => 'DAY'],
+                'transitTime' => ['@type' => 'QuantitativeValue', 'minValue' => (int) setting('shipping_min_days', 2), 'maxValue' => (int) setting('shipping_max_days', 5), 'unitCode' => 'DAY'],
+            ],
+        ];
+        $days = (int) setting('returns_window_days', 14);
+        $offers['hasMerchantReturnPolicy'] = $days > 0 && empty($p['is_customizable'])
+            ? ['@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'MA', 'returnPolicyCategory' => 'https://schema.org/MerchantReturnFiniteReturnWindow', 'merchantReturnDays' => $days]
+            : ['@type' => 'MerchantReturnPolicy', 'applicableCountry' => 'MA', 'returnPolicyCategory' => 'https://schema.org/MerchantReturnNotPermitted'];
         $data = [
             '@context' => 'https://schema.org',
             '@type' => 'Product',

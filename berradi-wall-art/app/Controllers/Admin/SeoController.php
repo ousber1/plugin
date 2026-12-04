@@ -96,6 +96,8 @@ final class SeoController extends Controller
             SettingsService::set($k, $v, 'seo');
         }
         SettingsService::set('seo_log_404', $this->request->bool('seo_log_404') ? '1' : '0', 'seo', 'bool');
+        SettingsService::set('product_feed_enabled', $this->request->bool('product_feed_enabled') ? '1' : '0', 'seo', 'bool');
+        @unlink(storage_path('cache/product-feed.xml'));
         SitemapService::forget();
         ActivityLogger::log('seo.settings_updated');
         $this->flash('success', __('common.saved'));

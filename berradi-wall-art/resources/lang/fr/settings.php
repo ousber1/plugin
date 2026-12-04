@@ -94,4 +94,5 @@ return [
     'seo_og_image' => 'Image de partage (Open Graph)',
     'maintenance_mode' => 'Mode maintenance (boutique fermée aux visiteurs)',
     'saved_instantly' => 'Les modifications s’appliquent immédiatement.',
+    'saved' => 'Réglages enregistrés.',
 ];

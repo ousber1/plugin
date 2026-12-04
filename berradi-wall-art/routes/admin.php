@@ -284,7 +284,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         $router->group(['middleware' => ['can:orders.view']], function ($router): void {
             $wa = \App\Controllers\Admin\WhatsappController::class;
             $router->get('/whatsapp', [$wa, 'index'])->name('whatsapp.index');
-            $router->get('/whatsapp/{order}/{step}', [$wa, 'open'])->name('whatsapp.open');
+            $router->post('/whatsapp/{order}/{step}', [$wa, 'open'])->name('whatsapp.open');
         });
         $router->group(['middleware' => ['can:settings.manage']], function ($router): void {
             $router->post('/whatsapp/templates', [\App\Controllers\Admin\WhatsappController::class, 'templates'])->name('whatsapp.templates');

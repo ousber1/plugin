@@ -471,6 +471,13 @@ foreach (\App\Services\CatalogService::TYPES as $t) {
             <div class="col-lg-6">
                 <div class="admin-card h-100"><div class="card-header"><h2>SEO (FR)</h2></div><div class="card-body" data-serp-form>
                     <div class="small mb-1"><?= e(__('seo_admin.title')) ?> <span class="serp-count" data-max="60"></span> · <?= e(__('seo_admin.description')) ?> <span class="serp-count" data-max="160"></span></div>
+                    <?php $seoCheck = !empty($product['id']) ? \App\Services\Seo\SeoAudit::forProduct((int) $product['id']) : null; if ($seoCheck !== null): ?>
+                        <div class="seo-check mb-3">
+                            <p class="small fw-semibold mb-1"><?= e(__('seo_admin.product_check', ['score' => $seoCheck['score']])) ?></p>
+                            <?php if ($seoCheck['issues'] === []): ?><p class="small text-success mb-0"><i class="bi bi-check2-circle me-1"></i><?= e(__('seo_admin.product_perfect')) ?></p>
+                            <?php else: ?><ul class="small mb-0"><?php foreach ($seoCheck['issues'] as $iss): ?><li><?= e(__('seo_admin.issue_' . $iss)) ?></li><?php endforeach; ?></ul><?php endif; ?>
+                        </div>
+                    <?php endif; ?>
                     <?= $this->insert('partials/field', ['name' => 'seo_title', 'label' => __('settings.seo_meta_title'), 'value' => $v('seo_title'), 'help' => __('admin.seo_title_help'), 'form' => 'product-form', 'attrs' => 'maxlength="191" data-serp-title']) ?>
                     <?= $this->insert('partials/field', ['name' => 'seo_description', 'label' => __('settings.seo_meta_description'), 'type' => 'textarea', 'rows' => 3, 'value' => $v('seo_description'), 'form' => 'product-form', 'attrs' => 'maxlength="320" data-serp-desc']) ?>
                     <div class="serp-preview" dir="ltr"><div class="serp-url"><?= e(absolute_url('product/' . ($v('slug') ?: '…'))) ?></div><div class="serp-title" data-serp-title-out><?= e($v('seo_title') ?: $v('title')) ?></div><div class="serp-desc" data-serp-desc-out><?= e($v('seo_description')) ?></div></div>

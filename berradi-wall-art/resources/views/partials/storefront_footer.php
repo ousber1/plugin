@@ -29,8 +29,8 @@ $socials = \App\Core\App::instance()->isInstalled() ? \App\Services\Marketing\Wi
             <div class="col-6 col-lg-2">
                 <h6><?= e(__('nav.help')) ?></h6>
                 <ul class="list-unstyled d-grid gap-2">
-                    <?php foreach (['page.about' => 'nav.about', 'page.faq' => 'pages.faq', 'page.contact' => 'nav.contact', 'order.track' => 'nav.track', 'blog.index' => 'blog.title', 'inspiration' => 'blog.insp_title', 'gift_card' => 'giftcard.page_title', 'gallery_wall' => 'gallery.title'] as $r => $label): ?>
-                        <?php if (app()->router()->has($r) && ($r !== 'gallery_wall' || (bool) setting('gallery_wall_enabled', false))): ?><li><a href="<?= e(route($r)) ?>"><?= e(__($label)) ?></a></li><?php endif; ?>
+                    <?php foreach (['page.about' => 'nav.about', 'page.faq' => 'pages.faq', 'page.contact' => 'nav.contact', 'order.track' => 'nav.track', 'blog.index' => 'blog.title', 'inspiration' => 'blog.insp_title', 'gift_card' => 'giftcard.page_title', 'gallery_wall' => 'gallery.title', 'business.index' => 'b2b.nav'] as $r => $label): ?>
+                        <?php if (app()->router()->has($r) && ($r !== 'gallery_wall' || (bool) setting('gallery_wall_enabled', false)) && ($r !== 'business.index' || \App\Services\Sales\Business::enabled())): ?><li><a href="<?= e(route($r)) ?>"><?= e(__($label)) ?></a></li><?php endif; ?>
                     <?php endforeach; ?>
                     <li><a href="<?= e(auth_customer() ? route('customer.account') : route('customer.login')) ?>"><?= e(__('nav.account')) ?></a></li>
                     <?php if (\App\Core\App::instance()->isInstalled()): ?>

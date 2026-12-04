@@ -7,6 +7,7 @@ namespace App\Services\System;
 use App\Core\Database;
 use App\Services\ActivityLogger;
 use App\Services\ImageUploadService;
+use App\Services\SettingsService;
 
 /**
  * Système → Optimisation: site speed and catalogue quality checks with one-click fixes
@@ -174,6 +175,44 @@ final class Optimizer
         $left = array_filter(self::heavyImages(5000)[0], fn ($p) => ($seen[$p] ?? null) !== @filemtime($p));
         ActivityLogger::log('optimize.images', null, null, $done . ' / ' . $saved);
         return ['files' => $done, 'saved' => $saved, 'left' => max(0, count($left) - 0)];
+    }
+
+    /**
+     * v2.3 create the WebP copies of the catalogue images (in batches, so shared hosting time limits are respected)
+     * and turn on their use.
+     *
+     * @return array{files:int,left:int}
+     */
+    public static function makeWebp(int $batch = 60, int $seconds = 20): array
+    {
+        if (!function_exists('imagewebp')) {
+            throw new \RuntimeException(__('admin2.webp_unsupported'));
+        }
+        $start = microtime(true);
+        $root = realpath(public_path('uploads'));
+        $todo = [];
+        if ($root !== false) {
+            $it = new \RecursiveIteratorIterator(new \RecursiveDirectoryIterator($root, \FilesystemIterator::SKIP_DOTS));
+            foreach ($it as $f) {
+                $p = $f->getPathname();
+                if ($f->isFile() && preg_match('/\.(jpe?g|png)$/i', $p) && !is_file($p . '.webp') && !is_file($p . '.nowebp')) {
+                    $todo[] = $p;
+                }
+            }
+        }
+        $done = 0;
+        foreach ($todo as $p) {
+            if ($done >= $batch || microtime(true) - $start > $seconds) {
+                break;
+            }
+            if (!ImageUploadService::webpCopy($p)) {
+                @touch($p . '.nowebp'); // no gain for this file: not tried again
+            }
+            $done++;
+        }
+        SettingsService::set('images_webp', '1', 'performance', 'bool');
+        ActivityLogger::log('optimize.webp', null, null, (string) $done);
+        return ['files' => $done, 'left' => max(0, count($todo) - $done)];
     }
 
     /** Empty the caches (settings, menus, sitemap, compiled files). @return int files removed */

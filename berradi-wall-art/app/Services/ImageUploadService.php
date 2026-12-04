@@ -87,7 +87,47 @@ final class ImageUploadService
             }
         }
         @chmod($dest, 0644);
+        if ((bool) setting('images_webp', false)) {
+            self::webpCopy($dest);
+        }
         return $relDir . '/' . $name;
+    }
+
+    /**
+     * v2.3 lighter copy of a JPEG / PNG image in WebP, next to it ("photo.jpg.webp"). The site serves the copy when
+     * it exists (Optimisation → WebP versions); the original stays for old browsers, e-mails and documents.
+     */
+    public static function webpCopy(string $abs, int $quality = 80): bool
+    {
+        if (!function_exists('imagewebp') || !is_file($abs) || str_ends_with(strtolower($abs), '.webp')) {
+            return false;
+        }
+        $mime = (string) (@getimagesize($abs)['mime'] ?? '');
+        $img = match ($mime) {
+            'image/jpeg' => @imagecreatefromjpeg($abs),
+            'image/png' => @imagecreatefrompng($abs),
+            default => false,
+        };
+        if (!$img) {
+            return false;
+        }
+        if ($mime === 'image/png') {
+            imagepalettetotruecolor($img);
+            imagealphablending($img, true);
+            imagesavealpha($img, true);
+        }
+        $tmp = $abs . '.webp.tmp';
+        $ok = imagewebp($img, $tmp, $quality);
+        imagedestroy($img);
+        clearstatcache(true, $tmp);
+        // keep the copy only when it is really lighter
+        if ($ok && is_file($tmp) && filesize($tmp) > 0 && filesize($tmp) < (int) filesize($abs)) {
+            rename($tmp, $abs . '.webp');
+            @chmod($abs . '.webp', 0644);
+            return true;
+        }
+        @unlink($tmp);
+        return false;
     }
 
     private static function moveFile(string $from, string $to): bool
@@ -172,6 +212,9 @@ final class ImageUploadService
         $real = realpath($path);
         if ($root !== false && $real !== false && str_starts_with($real, $root . DIRECTORY_SEPARATOR) && is_file($real)) {
             @unlink($real);
+            if (is_file($real . '.webp')) {
+                @unlink($real . '.webp'); // v2.3 WebP copy
+            }
         }
     }
 }

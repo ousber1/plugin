@@ -98,7 +98,14 @@ function upload_url(?string $path): string
     if ($path === null || $path === '') {
         return '';
     }
-    return url('uploads/' . ltrim($path, '/'));
+    $path = ltrim($path, '/');
+    // v2.3: lighter WebP copy when it exists (Optimisation → WebP versions)
+    static $webp = null;
+    $webp ??= App::instance()->isInstalled() && (bool) setting('images_webp', false);
+    if ($webp && !str_ends_with(strtolower($path), '.webp') && !str_contains($path, '..') && is_file(public_path('uploads/' . $path . '.webp'))) {
+        $path .= '.webp';
+    }
+    return url('uploads/' . $path);
 }
 
 /** @param array<string,string|int|float> $replace */

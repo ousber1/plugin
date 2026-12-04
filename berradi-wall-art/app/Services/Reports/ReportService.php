@@ -14,7 +14,7 @@ use App\Helpers\Money;
  */
 final class ReportService
 {
-    public const REPORTS = ['sales', 'products', 'categories', 'customers', 'cities', 'channels', 'production', 'inventory', 'expenses', 'catalogue'];
+    public const REPORTS = ['sales', 'products', 'categories', 'customers', 'cities', 'channels', 'production', 'inventory', 'expenses', 'catalogue', 'profit', 'purchase_list'];
     private const ACTIVE = "o.status NOT IN ('cancelled','returned')";
 
     /**
@@ -33,6 +33,8 @@ final class ReportService
             'inventory' => self::inventory($from, $to),
             'expenses' => self::expenses($from, $to),
             'catalogue' => self::catalogue(),
+            'profit' => self::profit($from, $to),
+            'purchase_list' => self::purchaseList(),
             default => throw new \InvalidArgumentException('Unknown report'),
         };
     }
@@ -305,6 +307,72 @@ final class ReportService
      *
      * @param array{columns:list<array{key:string,label:string,type:string}>,rows:list<array<string,mixed>>} $data
      */
+    /**
+     * v2.3 real profit of each order: sales without VAT − production cost (actual cost of the finished production
+     * jobs when recorded, else the cost estimated at order time) − real courier cost (shipments).
+     * Gift card amounts are a means of payment and do not change the profit.
+     */
+    private static function profit(string $from, string $to): array
+    {
+        $rows = [];
+        foreach (self::db()->fetchAll(
+            "SELECT o.id, o.order_number, o.placed_at, o.shipping_city, o.grand_total, o.tax_total, o.discount_total, o.shipping_total,
+                    (SELECT COALESCE(SUM(oi.unit_cost * oi.quantity), 0) FROM order_items oi WHERE oi.order_id = o.id) AS est_cost,
+                    (SELECT COALESCE(SUM(j.material_cost + j.labor_cost + j.machine_cost + j.other_cost), 0) FROM production_jobs j WHERE j.order_id = o.id AND j.status = 'completed') AS job_cost,
+                    (SELECT COALESCE(SUM(s.shipping_cost), 0) FROM shipments s WHERE s.order_id = o.id) AS ship_cost
+             FROM orders o WHERE " . self::ACTIVE . " AND o.placed_at >= ? AND o.placed_at < ? ORDER BY o.placed_at DESC LIMIT 2000",
+            [$from, $to]
+        ) as $r) {
+            $ht = Money::sub(self::money($r['grand_total']), self::money($r['tax_total']));
+            $cost = Money::toCents((string) $r['job_cost']) > 0 ? self::money($r['job_cost']) : self::money($r['est_cost']);
+            $profit = Money::sub(Money::sub($ht, $cost), self::money($r['ship_cost']));
+            $rows[] = [
+                'order' => $r['order_number'], 'date' => substr((string) $r['placed_at'], 0, 10), 'city' => (string) $r['shipping_city'],
+                'sales_ht' => $ht, 'discounts' => self::money($r['discount_total']), 'cost' => $cost, 'ship_cost' => self::money($r['ship_cost']),
+                'profit' => $profit, 'margin_pct' => Money::toCents($ht) > 0 ? round(Money::toCents($profit) * 100 / Money::toCents($ht), 1) : 0,
+            ];
+        }
+        $totals = self::sum($rows, ['sales_ht', 'discounts', 'cost', 'ship_cost', 'profit']);
+        $totals['margin_pct'] = Money::toCents((string) ($totals['sales_ht'] ?? '0')) > 0 ? round(Money::toCents((string) $totals['profit']) * 100 / Money::toCents((string) $totals['sales_ht']), 1) : 0;
+        return [
+            'columns' => self::cols([['order', 'order', 'text'], ['date', 'date', 'text'], ['city', 'city', 'text'], ['sales_ht', 'sales_ht', 'money'],
+                ['discounts', 'discounts', 'money'], ['cost', 'cost', 'money'], ['ship_cost', 'ship_cost', 'money'], ['profit', 'profit', 'money'], ['margin_pct', 'margin_pct', 'number']]),
+            'rows' => $rows, 'chart' => null, 'totals' => $totals,
+        ];
+    }
+
+    /**
+     * v2.3 what to buy: materials at or under their minimum stock, with the consumption of the last 30 days, the days
+     * of stock left and a suggested quantity (back to twice the minimum, at least 30 days of consumption).
+     */
+    private static function purchaseList(): array
+    {
+        $rows = [];
+        foreach (self::db()->fetchAll(
+            "SELECT m.id, m.sku, m.name, m.unit, m.stock_quantity, m.min_stock, m.unit_cost, s.name AS supplier,
+                    (SELECT COALESCE(-SUM(sm.quantity), 0) FROM stock_movements sm WHERE sm.material_id = m.id AND sm.quantity < 0 AND sm.created_at >= DATE_SUB(NOW(), INTERVAL 30 DAY)) AS used30
+             FROM materials m LEFT JOIN suppliers s ON s.id = m.supplier_id
+             WHERE m.is_active = 1 AND m.min_stock > 0 AND m.stock_quantity <= m.min_stock ORDER BY s.name, m.name"
+        ) as $r) {
+            $stock = (float) $r['stock_quantity'];
+            $daily = (float) $r['used30'] / 30;
+            $suggest = max((float) $r['min_stock'] * 2 - $stock, $daily * 30 - $stock, 0);
+            $rows[] = [
+                'material' => $r['name'], 'sku' => $r['sku'], 'supplier' => (string) ($r['supplier'] ?? '—'), 'unit' => __('inventory.unit_' . $r['unit']),
+                'stock' => round($stock, 3), 'min' => round((float) $r['min_stock'], 3), 'used30' => round((float) $r['used30'], 3),
+                'days_left' => $daily > 0 ? (int) floor(max(0, $stock) / $daily) : '—',
+                'suggest' => round(ceil($suggest * 10) / 10, 1),
+                'amount' => Money::normalize(number_format($suggest * (float) $r['unit_cost'], 2, '.', '')),
+            ];
+        }
+        return [
+            'columns' => self::cols([['material', 'material', 'text'], ['sku', 'sku', 'text'], ['supplier', 'supplier', 'text'], ['unit', 'unit', 'text'],
+                ['stock', 'stock_now', 'number'], ['min', 'min_stock', 'number'], ['used30', 'used30', 'number'], ['days_left', 'days_left', 'text'],
+                ['suggest', 'suggest_qty', 'number'], ['amount', 'est_amount', 'money']]),
+            'rows' => $rows, 'chart' => null, 'totals' => self::sum($rows, ['amount']),
+        ];
+    }
+
     public static function csv(array $data): string
     {
         $fh = fopen('php://temp', 'r+');

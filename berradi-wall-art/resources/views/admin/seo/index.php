@@ -61,6 +61,8 @@ $serp = function (string $titleName, string $descName, string $title, string $de
             <?php if (error('seo_robots_extra')): ?><div class="invalid-feedback d-block"><?= e(error('seo_robots_extra')) ?></div><?php endif; ?>
             <details class="mt-2"><summary class="small"><?= e(__('seo_admin.robots_current')) ?></summary><pre class="code-block small mt-2" dir="ltr"><?= e($robots) ?></pre></details>
             <label class="form-check form-switch mt-3 mb-0"><input class="form-check-input" type="checkbox" role="switch" name="seo_log_404" value="1" <?= $values['seo_log_404'] ? 'checked' : '' ?>><span class="form-check-label small"><?= e(__('seo_admin.log_404')) ?></span></label>
+            <label class="form-check form-switch mt-2 mb-0"><input class="form-check-input" type="checkbox" role="switch" name="product_feed_enabled" value="1" <?= (bool) setting('product_feed_enabled', false) ? 'checked' : '' ?>><span class="form-check-label small"><?= e(__('seo_admin.feed_switch')) ?></span></label>
+            <p class="small text-muted-bwa mt-1 mb-0"><?= e(__('seo_admin.feed_help')) ?> <code><?= e(absolute_url('feed/products.xml')) ?></code></p>
         </div></div>
         <button class="btn btn-bwa" type="submit"><?= e(__('common.save')) ?></button>
     </form>

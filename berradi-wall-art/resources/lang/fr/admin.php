@@ -427,4 +427,10 @@ return [
     'nav_blog' => 'Blog',
     'brand_rename_help' => 'Utilisé partout : en-tête et pied du site, e-mails (expéditeur et contenu), factures et devis, titres Google, messages WhatsApp. En le changeant, l’ancien nom écrit dans vos textes enregistrés est aussi remplacé.',
     'og_mat' => 'Passe-partout (cadres, papier)',
+    'nav_packs' => 'Packs & suggestions',
+    'nav_occasions' => 'Occasions & saisons',
+    'nav_support' => 'SAV & retours',
+    'nav_whatsapp' => 'WhatsApp',
+    'nav_b2b' => 'Comptes pros',
+    'nav_quote_requests' => 'Demandes de devis',
 ];

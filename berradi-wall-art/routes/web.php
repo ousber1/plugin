@@ -26,6 +26,7 @@ use App\Controllers\Storefront\ShopController;
 
 $router->get('/', [HomeController::class, 'index'])->name('home');
 $router->get('/sitemap.xml', [\App\Controllers\Storefront\SeoController::class, 'sitemap'])->name('seo.sitemap');
+$router->get('/feed/products.xml', [\App\Controllers\Storefront\SeoController::class, 'productFeed'])->middleware('throttle:30,1')->name('seo.product_feed');
 $router->get('/robots.txt', [\App\Controllers\Storefront\SeoController::class, 'robots'])->name('seo.robots');
 $router->get('/lang/{locale}', [LocaleController::class, 'switch'])->name('locale.switch');
 

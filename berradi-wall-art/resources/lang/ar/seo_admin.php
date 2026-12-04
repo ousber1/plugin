@@ -87,4 +87,8 @@ return [
     'err_duplicate' => 'هذا العنوان القديم له تحويل مسبقاً.',
     'moved_hint' => 'العنوان والوصف الافتراضيان والتحقق لدى Google وباقي إعدادات SEO موجودة في أداة SEO.',
     'auto_description' => 'وصف تلقائي (نص الصفحة)',
+    'feed_switch' => 'تفعيل تدفق المنتجات (Google Merchant Center، كتالوج فيسبوك)',
+    'feed_help' => 'عنوان التدفق لإعطائه لـ Google Merchant Center:',
+    'product_check' => 'تحسين ظهور هذا المنتج: :score %',
+    'product_perfect' => 'الصفحة مكتملة لمحركات البحث.',
 ];

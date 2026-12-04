@@ -116,4 +116,11 @@ return [
     'mk_box' => 'Coffret',
     'mk_poster' => 'Affiche encadrée',
     'mk_canvas' => 'Toile',
+    'act_make_webp' => 'Créer les copies WebP',
+    'act_make_webp_help' => 'Crée une version WebP plus légère de chaque photo (l’original est gardé) et la sert aux navigateurs compatibles.',
+    'done_webp' => ':n copie(s) WebP créée(s). Restant à traiter : :left (relancez si besoin).',
+    'done_webp_off' => 'Les copies WebP ne sont plus servies (les originaux sont utilisés).',
+    'webp_on' => 'Copies WebP actives.',
+    'webp_turn_off' => 'Désactiver',
+    'webp_unsupported' => 'Le serveur ne sait pas créer d’images WebP (extension GD sans WebP). Demandez à votre hébergeur d’activer WebP dans GD.',
 ];

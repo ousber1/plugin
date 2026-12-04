@@ -25,7 +25,18 @@ $cod = $method !== null && $method['code'] === 'cod';
     <div class="page-actions">
         <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.orders.print', ['id' => $o['id']])) ?>" target="_blank" rel="noopener"><i class="bi bi-printer me-1"></i><?= e(__('orders.work_order')) ?></a>
         <a class="btn btn-sm btn-outline-bwa" href="<?= e(route('admin.orders.gift_slip', ['id' => $o['id']])) ?>" target="_blank" rel="noopener"><i class="bi bi-<?= !empty($o['is_gift']) ? 'gift' : 'file-earmark-text' ?> me-1"></i><?= e(__(!empty($o['is_gift']) ? 'gift.slip_gift' : 'gift.slip')) ?></a>
-        <?php if ($o['customer_phone']): ?><a class="btn btn-sm btn-outline-bwa" href="<?= e(whatsapp_link((string) $o['customer_phone'], __('orders.wa_message', ['number' => $o['order_number']]))) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a><?php endif; ?>
+        <?php if ($o['customer_phone']): $waSent = \App\Services\Sales\WhatsappMessages::sent((int) $o['id']); $waNow = \App\Services\Sales\WhatsappMessages::stepFor($o); ?>
+            <details class="wa-menu">
+                <summary class="btn btn-sm btn-outline-bwa"><i class="bi bi-whatsapp me-1"></i>WhatsApp</summary>
+                <div class="wa-menu-list">
+                    <?php foreach (\App\Services\Sales\WhatsappMessages::STEPS as $st): ?>
+                        <form method="post" action="<?= e(route('admin.whatsapp.open', ['order' => $o['id'], 'step' => $st])) ?>" target="_blank"><?= csrf_field() ?>
+                            <button type="submit" class="<?= $st === $waNow ? 'is-now' : '' ?>"><?= in_array($st, $waSent, true) ? '<i class="bi bi-check2 text-success"></i>' : '<i class="bi bi-chat"></i>' ?> <?= e(__('whatsapp.step_' . $st)) ?></button></form>
+                    <?php endforeach; ?>
+                    <a href="<?= e(whatsapp_link(\App\Services\Sales\WhatsappMessages::phone((string) $o['customer_phone']), '')) ?>" target="_blank" rel="noopener"><i class="bi bi-pencil"></i> <?= e(__('whatsapp.free_text')) ?></a>
+                </div>
+            </details>
+        <?php endif; ?>
     </div>
 </div>
 <?php if (!empty($o['is_gift'])): ?>

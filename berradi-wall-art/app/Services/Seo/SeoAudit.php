@@ -68,6 +68,17 @@ final class SeoAudit
         ];
     }
 
+    /** v2.3 SEO checklist of one product (product edit page). @return array<string,mixed>|null */
+    public static function forProduct(int $id): ?array
+    {
+        foreach (self::run()['items'] as $it) {
+            if ($it['type'] === 'product' && $it['id'] === $id) {
+                return $it;
+            }
+        }
+        return null;
+    }
+
     /** Title Google will show (the site name is appended by the layout). @param array<string,mixed> $row */
     public static function effectiveTitle(array $row): string
     {
