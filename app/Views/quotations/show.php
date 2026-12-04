@@ -11,6 +11,7 @@ $net = (float) $q['total'] - (float) $q['tax_total'];
   <div><h1 class="h3 fw-bold mb-1">Devis <?= e($q['number']) ?> <?= status_badge('quotation', $st) ?></h1>
     <p class="text-body-secondary mb-0"><a href="<?= e(url('customers/' . $q['customer_id'])) ?>"><?= e($customerName) ?></a><?= $q['title'] ? ' · ' . e($q['title']) : '' ?> · <?= e(money($q['total'])) ?> TTC</p></div>
   <div class="d-flex flex-wrap gap-2">
+    <?php \App\Core\View::partial('production_launch', ['type' => 'quotation', 'id' => $q['id'], 'allowed' => in_array($st, ['accepted', 'converted'], true)]); ?>
     <?php if ($editable && can('quotations.edit')): ?><a class="btn btn-outline-dark" href="<?= e(url('quotations/' . $q['id'] . '/edit')) ?>"><i class="bi bi-pencil"></i> Modifier</a><?php endif; ?>
     <a class="btn btn-outline-secondary" href="<?= e(url('documents/quotation/' . $q['id'] . '/pdf')) ?>" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
     <a class="btn btn-outline-secondary" href="<?= e(url('documents/quotation/' . $q['id'] . '/pdf', ['download' => 1])) ?>"><i class="bi bi-download"></i></a>

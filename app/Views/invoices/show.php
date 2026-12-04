@@ -9,6 +9,7 @@ $typeLabel = \App\Services\InvoiceService::TYPES[$inv['invoice_type']] ?? 'Factu
   <div><h1 class="h3 fw-bold mb-1"><?= e($typeLabel) ?> <?= e($inv['number'] ?? '(brouillon)') ?> <?= status_badge('invoice', $st) ?><?= (int) $inv['is_locked'] ? ' <i class="bi bi-lock-fill text-body-secondary fs-6" title="Document verrouillé"></i>' : '' ?></h1>
     <p class="text-body-secondary mb-0"><a href="<?= e(url('customers/' . $inv['customer_id'])) ?>"><?= e($customerName) ?></a> · <?= e(money($inv['total'])) ?> TTC<?= $open ? ' · <span class="text-danger fw-semibold">reste dû ' . e(money($inv['balance_due'])) . '</span>' : '' ?></p></div>
   <div class="d-flex flex-wrap gap-2">
+    <?php \App\Core\View::partial('production_launch', ['type' => 'invoice', 'id' => $inv['id'], 'allowed' => $inv['status'] !== 'cancelled']); ?>
     <?php if ($draft): ?>
       <?php if (can('invoices.edit') && !$inv['sale_id']): ?><a class="btn btn-outline-dark" href="<?= e(url('invoices/' . $inv['id'] . '/edit')) ?>"><i class="bi bi-pencil"></i> Modifier</a><?php endif; ?>
       <?php if (can('invoices.validate')): ?><form method="post" action="<?= e(url('invoices/' . $inv['id'] . '/validate')) ?>" data-confirm="Valider la facture ? Elle recevra son numéro définitif et ne pourra plus être modifiée."><?= csrf_field() ?><button class="btn btn-accent"><i class="bi bi-check2-circle"></i> Valider la facture</button></form><?php endif; ?>

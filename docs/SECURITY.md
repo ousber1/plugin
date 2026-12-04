@@ -30,6 +30,8 @@
 | Intégrité financière | Numérotation sous verrou `SELECT … FOR UPDATE` dans la transaction du document : pas de doublon ni de trou ; documents validés verrouillés (`is_locked`) | `DocumentNumber.php` |
 | Remise à zéro | Permission `system.reset` (administrateur), confirmation écrite + mot de passe re-vérifié, sauvegarde SQL préalable obligatoire (annulation si elle échoue), dépendances calculées depuis les clés étrangères, tables de référence protégées, journalisation (y compris les refus) | `ResetService.php`, `SystemController.php` |
 | Images importées par URL | HTTPS uniquement, hôte résolu vers une IP publique (pas d'adresse interne / SSRF), connexion épinglée sur l'IP vérifiée, sans redirection, taille limitée (3 Mo), type réel contrôlé (finfo) et ré-encodage GD | `Uploader::publicImageFromUrl()` |
+| Fichiers de production et de design | Stockage privé `storage/uploads/production|design/{id}` (interdit au web), nom aléatoire, type MIME réel contrôlé (liste blanche PDF/JPG/PNG/WEBP/SVG/AI/EPS/ZIP), téléchargement par contrôleur avec permission ; aperçu en ligne limité aux PDF et images matricielles (SVG / AI / EPS toujours en téléchargement), `nosniff` + CSP sans script | `ProductionController::file()` |
+| Production | Permissions distinctes : voir, créer, modifier, changer le statut, supprimer ; design, machines (gestion / maintenance), calculateurs (utilisation / paramètres) ; changements de statut, consommations (mouvements de stock tracés), maintenance, arrêts journalisés ; ordre avec consommations non supprimable (annulation uniquement) | `ProductionService.php`, `routes.php` |
 
 ## Rôles par défaut
 

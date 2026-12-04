@@ -6,6 +6,7 @@ $cost = (float) $sale['cost_total']; $net = (float) $sale['total'] - (float) $sa
   <div><h1 class="h3 fw-bold mb-1">Ticket <?= e($sale['number']) ?> <?= status_badge('sale', $sale['status']) ?></h1>
     <p class="text-body-secondary mb-0"><?= e(format_date($sale['sale_date'], true)) ?> · <?= e($sale['user_name'] ?? '') ?><?= $sale['session_number'] ? ' · caisse ' . e($sale['session_number']) : '' ?></p></div>
   <div class="d-flex flex-wrap gap-2">
+    <?php \App\Core\View::partial('production_launch', ['type' => 'sale', 'id' => $sale['id'], 'allowed' => $sale['status'] === 'completed']); ?>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/receipt')) ?>" target="hoc_receipt"><i class="bi bi-printer"></i> Ticket</a>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/print')) ?>" target="_blank"><i class="bi bi-file-earmark-text"></i> Bon A4</a>
     <?php if (!empty($invoice)): ?><a class="btn btn-outline-dark" href="<?= e(url('invoices/' . $invoice['id'])) ?>"><i class="bi bi-file-earmark-ruled"></i> Facture <?= e($invoice['number'] ?? '') ?></a><?php endif; ?>

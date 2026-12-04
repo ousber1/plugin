@@ -4,6 +4,7 @@ $billed = (bool) array_filter($invoices, static fn($i) => $i['status'] !== 'canc
   <div><h1 class="h3 fw-bold mb-1">Bon de commande <?= e($so['number']) ?> <?= status_badge('sales_order', $so['status']) ?></h1>
     <p class="text-body-secondary mb-0"><a href="<?= e(url('customers/' . $so['customer_id'])) ?>"><?= e($customerName) ?></a> · <?= e(money($so['total'])) ?> TTC<?= $quotation ? ' · devis <a href="' . e(url('quotations/' . $quotation['id'])) . '">' . e($quotation['number']) . '</a>' : '' ?></p></div>
   <div class="d-flex flex-wrap gap-2">
+    <?php \App\Core\View::partial('production_launch', ['type' => 'sales-order', 'id' => $so['id'], 'allowed' => $so['status'] !== 'cancelled']); ?>
     <a class="btn btn-outline-secondary" href="<?= e(url('documents/sales_order/' . $so['id'] . '/pdf')) ?>" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
     <?php if (can('quotations.send')): ?><div class="dropdown"><button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-send"></i> Envoyer</button>
       <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#mailModal"><i class="bi bi-envelope"></i> Par e-mail</button></li>

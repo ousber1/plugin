@@ -36,6 +36,10 @@ use App\Controllers\PaymentController;
 use App\Controllers\PublicDocumentController;
 use App\Controllers\QuotationController;
 use App\Controllers\SalesOrderController;
+use App\Controllers\CalculatorController;
+use App\Controllers\DesignController;
+use App\Controllers\MachineController;
+use App\Controllers\ProductionController;
 
 // --- Authentification ---------------------------------------------------
 $router->get('login',  [AuthController::class, 'showLogin'], ['guest']);
@@ -291,3 +295,68 @@ $router->post('payments',                [PaymentController::class, 'store'],   
 $router->get('payments/{id}',            [PaymentController::class, 'show'],     ['auth', 'can:payments.view']);
 $router->post('payments/{id}/allocate',  [PaymentController::class, 'allocate'], ['auth', 'can:payments.create']);
 $router->post('payments/{id}/cancel',    [PaymentController::class, 'cancel'],   ['auth', 'can:payments.cancel']);
+
+// --- Phase 6 : ERP impression --------------------------------------------
+// Calculateurs de coûts (routes spécifiques avant calculator/{slug})
+$router->get('calculator',                        [CalculatorController::class, 'index'],          ['auth', 'can:calculator.use']);
+$router->get('calculator/estimates',              [CalculatorController::class, 'estimates'],      ['auth', 'can:calculator.use']);
+$router->get('calculator/estimates/{id}',         [CalculatorController::class, 'estimate'],       ['auth', 'can:calculator.use']);
+$router->post('calculator/estimates/{id}/quote',  [CalculatorController::class, 'toQuote'],        ['auth', 'can:quotations.create']);
+$router->post('calculator/estimates/{id}/product',[CalculatorController::class, 'toProduct'],      ['auth', 'can:products.create']);
+$router->post('calculator/estimates/{id}/delete', [CalculatorController::class, 'deleteEstimate'], ['auth', 'can:calculator.use']);
+$router->get('calculator/settings',               [CalculatorController::class, 'settings'],       ['auth', 'can:calculator.settings']);
+$router->post('calculator/settings',              [CalculatorController::class, 'saveSettings'],   ['auth', 'can:calculator.settings']);
+$router->get('calculator/{slug}',                 [CalculatorController::class, 'show'],           ['auth', 'can:calculator.use']);
+$router->post('calculator/{slug}/compute',        [CalculatorController::class, 'compute'],        ['auth', 'can:calculator.use']);
+$router->post('calculator/{slug}/save',           [CalculatorController::class, 'save'],           ['auth', 'can:calculator.use']);
+
+// Machines et maintenance
+$router->get('machines',                       [MachineController::class, 'index'],           ['auth', 'can:machines.view']);
+$router->get('machines/create',                [MachineController::class, 'create'],          ['auth', 'can:machines.manage']);
+$router->post('machines',                      [MachineController::class, 'store'],           ['auth', 'can:machines.manage']);
+$router->get('machines/maintenance',           [MachineController::class, 'maintenance'],     ['auth', 'can:machines.view']);
+$router->get('machines/{id}',                  [MachineController::class, 'show'],            ['auth', 'can:machines.view']);
+$router->get('machines/{id}/edit',             [MachineController::class, 'edit'],            ['auth', 'can:machines.manage']);
+$router->post('machines/{id}',                 [MachineController::class, 'update'],          ['auth', 'can:machines.manage']);
+$router->post('machines/{id}/delete',          [MachineController::class, 'delete'],          ['auth', 'can:machines.manage']);
+$router->post('machines/{id}/maintenance',     [MachineController::class, 'maintenanceStore'],['auth', 'can:machines.maintenance']);
+$router->post('machines/{id}/downtime',        [MachineController::class, 'downtimeStart'],   ['auth', 'can:machines.maintenance']);
+$router->post('machines/{id}/downtime/end',    [MachineController::class, 'downtimeEnd'],     ['auth', 'can:machines.maintenance']);
+$router->post('machines/{id}/usage',           [MachineController::class, 'usageStore'],      ['auth', 'can:production.status']);
+
+// Production
+$router->get('production',                         [ProductionController::class, 'index'],       ['auth', 'can:production.view']);
+$router->get('production/kanban',                  [ProductionController::class, 'kanban'],      ['auth', 'can:production.view']);
+$router->get('production/calendar',                [ProductionController::class, 'calendar'],    ['auth', 'can:production.view']);
+$router->get('production/consumption',             [ProductionController::class, 'consumption'], ['auth', 'can:production.view']);
+$router->get('production/create',                  [ProductionController::class, 'create'],      ['auth', 'can:production.create']);
+$router->post('production',                        [ProductionController::class, 'store'],       ['auth', 'can:production.create']);
+$router->post('production/from/{slug}/{id}',       [ProductionController::class, 'from'],        ['auth', 'can:production.create']);
+$router->get('production/files/{id}',              [ProductionController::class, 'file'],        ['auth']);
+$router->post('production/files/{id}/delete',      [ProductionController::class, 'deleteFile'],  ['auth']);
+$router->get('production/{id}',                    [ProductionController::class, 'show'],        ['auth', 'can:production.view']);
+$router->get('production/{id}/edit',               [ProductionController::class, 'edit'],        ['auth', 'can:production.edit']);
+$router->get('production/{id}/print',              [ProductionController::class, 'print'],       ['auth', 'can:production.view']);
+$router->post('production/{id}',                   [ProductionController::class, 'update'],      ['auth', 'can:production.edit']);
+$router->post('production/{id}/status',            [ProductionController::class, 'status'],      ['auth', 'can:production.status']);
+$router->post('production/{id}/assign',            [ProductionController::class, 'assign'],      ['auth', 'can:production.edit']);
+$router->post('production/{id}/items/{id2}/toggle',[ProductionController::class, 'toggleItem'],  ['auth', 'can:production.status']);
+$router->post('production/{id}/files',             [ProductionController::class, 'upload'],      ['auth', 'can:production.status']);
+$router->post('production/{id}/consume',           [ProductionController::class, 'consume'],     ['auth', 'can:production.status']);
+$router->post('production/{id}/deduct',            [ProductionController::class, 'deduct'],      ['auth', 'can:production.status']);
+$router->post('production/{id}/consumptions/{id2}/delete', [ProductionController::class, 'deleteConsumption'], ['auth', 'can:production.edit']);
+$router->post('production/{id}/cancel',            [ProductionController::class, 'cancel'],      ['auth', 'can:production.status']);
+$router->post('production/{id}/delete',            [ProductionController::class, 'delete'],      ['auth', 'can:production.delete']);
+
+// Design
+$router->get('design',                  [DesignController::class, 'index'],    ['auth', 'can:design.view']);
+$router->get('design/create',           [DesignController::class, 'create'],   ['auth', 'can:design.manage']);
+$router->post('design',                 [DesignController::class, 'store'],    ['auth', 'can:design.manage']);
+$router->get('design/{id}',             [DesignController::class, 'show'],     ['auth', 'can:design.view']);
+$router->get('design/{id}/edit',        [DesignController::class, 'edit'],     ['auth', 'can:design.manage']);
+$router->post('design/{id}',            [DesignController::class, 'update'],   ['auth', 'can:design.manage']);
+$router->post('design/{id}/status',     [DesignController::class, 'status'],   ['auth', 'can:design.manage']);
+$router->post('design/{id}/revisions',  [DesignController::class, 'revision'], ['auth', 'can:design.manage']);
+$router->post('design/{id}/feedback',   [DesignController::class, 'feedback'], ['auth', 'can:design.manage']);
+$router->post('design/{id}/files',      [DesignController::class, 'upload'],   ['auth', 'can:design.manage']);
+$router->post('design/{id}/delete',     [DesignController::class, 'delete'],   ['auth', 'can:design.manage']);

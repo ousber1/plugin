@@ -227,3 +227,63 @@ body { font-family: var(--bs-font-sans-serif); background: var(--hoc-bg); -webki
 /* Remise à zéro */
 .hoc-reset-card { cursor: pointer; transition: border-color .15s, box-shadow .15s; }
 .hoc-reset-card:has(input:checked) { border-color: var(--bs-danger); box-shadow: 0 0 0 .2rem rgba(var(--bs-danger-rgb), .15); }
+
+/* Calculateurs (Phase 6) */
+.hoc-calc-card { transition: border-color .15s, box-shadow .15s, transform .15s; }
+.hoc-calc-card:hover { border-color: var(--hoc-accent); box-shadow: 0 8px 24px rgba(0,0,0,.08); transform: translateY(-2px); }
+.hoc-calc-icon { width: 52px; height: 52px; flex: none; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; background: rgba(255,61,0,.1); color: var(--hoc-accent); }
+@media (min-width: 1200px) { .hoc-calc-result { position: sticky; top: 80px; } }
+.hoc-calc-group { margin-bottom: .6rem; }
+.hoc-calc-gh { display: flex; justify-content: space-between; font-weight: 700; font-size: .8rem; text-transform: uppercase; letter-spacing: .03em; color: var(--bs-secondary-color); border-bottom: 1px solid var(--hoc-border); padding-bottom: .2rem; margin-bottom: .2rem; }
+.hoc-calc-line { display: flex; justify-content: space-between; gap: .75rem; font-size: .9rem; padding: .15rem 0; }
+.hoc-calc-line small { display: block; color: var(--bs-secondary-color); font-size: .75rem; }
+.hoc-calc-line > span { white-space: nowrap; }
+.hoc-calc-totals > div { display: flex; justify-content: space-between; padding: .3rem 0; border-bottom: 1px dashed var(--hoc-border); }
+.hoc-calc-price { font-size: 1.25rem; }
+.hoc-calc-price strong { color: var(--hoc-accent); }
+
+/* ---------- Production : Kanban ---------- */
+.hoc-kanban { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(250px, 1fr); gap: .75rem; overflow-x: auto; padding-bottom: .75rem; }
+.hoc-kanban-col { background: var(--bs-tertiary-bg); border-radius: 12px; display: flex; flex-direction: column; min-height: 320px; }
+.hoc-kanban-head { display: flex; align-items: center; gap: .35rem; padding: .6rem .75rem; font-weight: 700; font-size: .85rem; }
+.hoc-kanban-body { flex: 1; padding: 0 .5rem .5rem; display: flex; flex-direction: column; gap: .5rem; border-radius: 10px; transition: background .15s; }
+.hoc-kanban-body.is-over { background: rgba(255, 61, 0, .08); outline: 2px dashed rgba(255, 61, 0, .5); }
+.hoc-kanban-card { background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-left: 4px solid var(--bs-info); border-radius: 10px; padding: .6rem .7rem; cursor: grab; box-shadow: 0 1px 2px rgba(0,0,0,.04); }
+.hoc-kanban-card[draggable="false"] { cursor: default; }
+.hoc-kanban-card.is-dragging { opacity: .45; }
+.hoc-kanban-card.pri-low { border-left-color: var(--bs-secondary); }
+.hoc-kanban-card.pri-high { border-left-color: var(--bs-warning); }
+.hoc-kanban-card.pri-urgent { border-left-color: var(--bs-danger); }
+.hoc-kanban-card.is-late { background: rgba(var(--bs-danger-rgb), .06); border-color: rgba(var(--bs-danger-rgb), .4); }
+
+/* ---------- Production : calendrier ---------- */
+.hoc-cal { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.hoc-cal-dow { font-size: .75rem; font-weight: 700; text-transform: uppercase; color: var(--bs-secondary-color); text-align: center; padding: .25rem 0; }
+.hoc-cal-day { background: var(--bs-body-bg); border: 1px solid var(--bs-border-color); border-radius: 8px; min-height: 110px; padding: .3rem; display: flex; flex-direction: column; gap: 3px; min-width: 0; }
+.hoc-cal-day.is-empty { background: transparent; border-style: dashed; opacity: .4; }
+.hoc-cal-day.is-past { background: var(--bs-tertiary-bg); }
+.hoc-cal-day.is-today { border: 2px solid #ff3d00; }
+.hoc-cal-num { font-size: .75rem; font-weight: 700; color: var(--bs-secondary-color); }
+.hoc-cal-ev { display: block; font-size: .72rem; line-height: 1.25; padding: 2px 4px; border-radius: 4px; background: var(--bs-tertiary-bg); color: var(--bs-body-color); text-decoration: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.hoc-cal-ev:hover { background: var(--bs-secondary-bg); }
+@media (max-width: 767.98px) {
+  .hoc-cal { grid-template-columns: 1fr; }
+  .hoc-cal-dow, .hoc-cal-day.is-empty { display: none; }
+  .hoc-cal-day { min-height: 0; }
+  .hoc-cal-day:not(:has(.hoc-cal-ev)) { display: none; }
+}
+
+/* ---------- Étapes (workflow) ---------- */
+.hoc-stepper { list-style: none; display: flex; padding: 0; margin: 0; overflow-x: auto; }
+.hoc-stepper li { flex: 1 1 0; min-width: 84px; position: relative; text-align: center; }
+.hoc-stepper li::before { content: ''; position: absolute; top: 15px; left: -50%; right: 50%; height: 2px; background: var(--bs-border-color); z-index: 0; }
+.hoc-stepper li:first-child::before { display: none; }
+.hoc-stepper li.done::before, .hoc-stepper li.current::before { background: #198754; }
+.hoc-stepper form { margin: 0; }
+.hoc-step-btn { background: none; border: 0; padding: 0; display: flex; flex-direction: column; align-items: center; gap: .25rem; width: 100%; color: inherit; position: relative; z-index: 1; }
+button.hoc-step-btn:hover .hoc-step-dot { border-color: #ff3d00; }
+.hoc-step-dot { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: .8rem; font-weight: 700; background: var(--bs-body-bg); border: 2px solid var(--bs-border-color); }
+.hoc-step-label { font-size: .72rem; line-height: 1.2; color: var(--bs-secondary-color); }
+.hoc-stepper li.done .hoc-step-dot { background: #198754; border-color: #198754; color: #fff; }
+.hoc-stepper li.current .hoc-step-dot { background: #0b0b0c; border-color: #0b0b0c; color: #fff; box-shadow: 0 0 0 4px rgba(255, 61, 0, .25); }
+.hoc-stepper li.current .hoc-step-label { color: var(--bs-body-color); font-weight: 700; }

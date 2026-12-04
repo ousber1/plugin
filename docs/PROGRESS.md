@@ -106,8 +106,37 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - ✅ POS : catégories principales en puces, sous-catégories affichées sous la catégorie choisie
 - ✅ Catalogue SupplyTech (2 089 articles dont 1 418 déclinaisons, 165 catégories) fourni en CSV prêt à importer
 
-## Phase 6 — ERP impression 🟡
-- 🟡 Calculateurs (bâche, vinyle, DTF, sublimation, laser, Konica Minolta) · Coûts machines · Production (Kanban, calendrier) · Design · Consommation matières · Maintenance
+## Phase 6 — ERP impression ✅
+- ✅ **Calculateurs de coûts** : bâche, vinyle, DTF, sublimation, laser CO2, Konica Minolta — détail ligne par ligne
+  (matière, encre, gâche, temps machine, électricité, main-d'œuvre, finitions, design, pose, transport), marge, prix HT / TTC,
+  bénéfice ; calcul en direct
+- ✅ Tous les paramètres (prix au m², consommations d'encre, vitesses, coûts unitaires, marges…) sont **modifiables par
+  l'administrateur** (*Calculateurs › Paramètres*) ; aucune valeur de consommation n'est imposée : un paramètre à 0 utilisé
+  dans un calcul est signalé par un avertissement. Une matière en stock peut fournir son coût moyen réel
+- ✅ Estimations enregistrées, rouvertes, converties en **devis** ou en **produit** du catalogue
+- ✅ **Machines** : fiche complète, coût horaire complet (machine + électricité kW × prix du kWh + maintenance),
+  amortissement linéaire estimé, heures de production, travaux, coût d'utilisation, consommables liés et consommés
+- ✅ **Maintenance** : interventions (préventive, corrective, nettoyage, calibrage, pièces), coût, arrêt, intervenant ;
+  prochaine échéance calculée depuis la fréquence ; rappels (notification « maintenance à prévoir / en retard ») ;
+  pannes et arrêts (début / remise en service, disponibilité en %) ; vue globale échéancier + historique
+- ✅ **Ordres de production** (BP-AAAA-NNNN) : client, lignes (dimensions cm, quantité, matière, machine, finition),
+  priorité, échéance (par défaut + N jours, paramètre), opérateur, machine, instructions, notes
+- ✅ Création depuis un **devis accepté**, un **bon de commande**, une **facture**, une **vente** (bouton « Lancer la
+  production ») ; création **automatique à l'encaissement POS** des travaux à produire (paramètre « Créer un ordre de
+  production à chaque vente »)
+- ✅ Workflow Commande → Design → Validation design → Production → Finition → Contrôle qualité → Prêt → Livraison → Terminé
+  (+ Annulé) : étapes cliquables, historique complet avec notes, bon de commande lié synchronisé
+- ✅ **Kanban** (glisser-déposer ou sélecteur « Déplacer vers » sur mobile), **calendrier** mensuel des échéances
+  (production + design), liste filtrable (en cours, en retard, priorité, opérateur, machine, « mes travaux »)
+- ✅ Fichiers privés (PDF, JPG, PNG, WEBP, SVG, AI, EPS, ZIP) : aperçus, BAT, pièces jointes — aperçu des images et PDF,
+  téléchargement contrôlé ; lignes cochées « terminées » ; bon de fabrication imprimable
+- ✅ **Consommations de matières** : saisie réelle (déduite du stock immédiatement, annulable), déduction automatique de la
+  nomenclature au passage à « Prêt » (une seule fois, paramètre), temps machine valorisé → **coût réel** et **marge réelle**
+- ✅ Alertes : nouvel ordre, échéance proche, retard, travail prêt
+- ✅ **Design** (DSG-AAAA-NNNN) : brief, type, designer, échéance, tarif, révisions incluses ; versions envoyées au client
+  (maquette + commentaire), retours client, compteur de révisions avec alerte de dépassement du forfait, validation ;
+  l'ordre de production lié avance automatiquement (design → validation → production)
+- ✅ Rapport des consommations (par matière, par machine, détail)
 
 ## Phase 7 — Finances 🟡
 - 🟡 Dépenses · Caisse · Dettes clients/fournisseurs · Analyse de marge · Rapports

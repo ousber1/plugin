@@ -500,6 +500,7 @@
         try { localStorage.setItem('hoc-pos-last', JSON.stringify({ number: d.sale.number, receipt_url: d.sale.receipt_url })); } catch (e) { /* ignoré */ }
         bs('payModal').hide();
         $('doneNumber').textContent = 'Ticket ' + d.sale.number + ' · ' + money(d.sale.total);
+        if (d.sale.production_id) { $('doneNumber').textContent += ' · ordre de production créé'; }
         $('doneChange').classList.toggle('d-none', !(d.sale.change > 0));
         $('doneChange').innerHTML = 'Monnaie à rendre<strong>' + money(d.sale.change) + '</strong>';
         $('doneDue').classList.toggle('d-none', !(d.sale.due > 0));

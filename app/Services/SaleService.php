@@ -390,10 +390,16 @@ final class SaleService
                 }
             }
 
+            // Ordre de production automatique pour les travaux à fabriquer (paramètre « auto_create_from_sale »)
+            $productionId = null;
+            if (Settings::get('auto_create_from_sale', false)) {
+                $productionId = ProductionService::fromSale($saleId);
+            }
+
             $overrides = count(array_filter($calcLines, static fn($l) => $l['price_overridden']));
             AuditLog::log('sale', 'pos', 'sale', $saleId, sprintf('Vente %s : %s%s%s', $number, money($calc['total']),
                 $due > 0.004 ? ' (crédit ' . money($due) . ')' : '', $overrides ? " — {$overrides} prix modifié(s)" : ''));
-            return ['id' => $saleId, 'number' => $number];
+            return ['id' => $saleId, 'number' => $number, 'production_id' => $productionId];
         });
 
         if ($due > 0.004) {

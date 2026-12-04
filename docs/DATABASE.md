@@ -57,6 +57,9 @@ applique les mêmes migrations sur une nouvelle base. Les scripts sont rejouable
 | Migration | Contenu |
 |---|---|
 | `2026_11_26_001_documents_partage_envoi` | `document_shares` (liens de consultation sécurisés : jeton, expiration, révocation, compteur de vues), `document_emails` (journal des envois e-mail / WhatsApp), paramètres `share_link_days`, `default_deposit_percent`, `quotation_intro`, `email_signature` |
+| `2026_12_04_001_remise_a_zero_pos` | permission `system.reset`, paramètres POS `pos_quick_discounts`, `pos_sound` |
+| `2026_12_04_002_images_catalogue` | `products.image_source_url` (image à récupérer après un import CSV) |
+| `2026_12_04_003_production_erp` | `production_orders.materials_deducted_at` (nomenclature déduite une seule fois), notifications `production_new`, `production_ready`, `design_validation` |
 
 ## Règles comptables des documents (Phase 5)
 
@@ -66,3 +69,18 @@ applique les mêmes migrations sur une nouvelle base. Les scripts sont rejouable
 - `paid_amount`, `credited_amount`, `balance_due` et le statut (payée, partielle, impayée, en retard) sont recalculés à partir de `payment_allocations` et `credit_note_allocations`.
 - Facture de solde = lignes du devis + une ligne négative par taux de TVA et par facture d'acompte (`invoice_deposits`) ; la remise globale ne s'applique jamais aux lignes négatives.
 - Un règlement non imputé reste une avance (`payments.unallocated_amount`) imputable plus tard ; un ticket facturé transmet ses règlements à la facture.
+
+## Règles de production (Phase 6)
+
+- **Coût horaire machine** = `hourly_cost` + électricité (`electricity_cost_per_hour`, sinon `power_kw` × prix du kWh
+  paramétré) + `maintenance_cost_per_hour`. `machine_usage.cost` = heures × coût horaire au moment de la saisie.
+- **Coût réel d'un ordre** (`production_orders.actual_cost`) = Σ `material_consumption.total_cost` + Σ `machine_usage.cost`,
+  recalculé à chaque saisie / annulation.
+- **Consommations** : chaque ligne de `material_consumption` est liée à son mouvement de stock (`stock_movement_id`,
+  type « consumption ») ; l'annulation crée un ajustement positif. La nomenclature (`product_materials` : quantité par unité
+  vendue + gâche %) est déduite une fois (`materials_deducted_at`) au passage à « Prêt » si `auto_deduct_production` est actif ;
+  une matière au m² sans dimensions n'est jamais estimée.
+- **Ventes POS** : avec `auto_create_from_sale`, les lignes de type travail d'impression / design / pose / produit fini
+  créent un ordre et la nomenclature n'est plus déduite à la vente (la production s'en charge) : pas de double sortie.
+- **Calculateurs** : `cost_parameters` (par calculateur, valeur, unité, matière liée facultative). Les valeurs par défaut sont 0 ;
+  un paramètre à 0 utilisé est signalé. `cost_estimates` conserve entrées, détail et résultats de chaque estimation.
