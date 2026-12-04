@@ -514,6 +514,19 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
 * Style de fiche produit **Vitrine pro** (*Apparence* ou réglage du produit) : grande galerie qui reste visible et carte
   de résumé.
 
+## 12 quaterdecies. Nouveaux widgets (v2.6)
+
+*Apparence → Widgets* : activez un widget puis réglez-le dans *Réglages des widgets* en bas de la page.
+* **Compte à rebours** : texte (FR/AR), date et heure de fin (heure du Maroc), lien facultatif. Le bandeau disparaît
+  tout seul à la fin.
+* **Achats récents** : utilise uniquement vos vraies commandes des derniers jours (1 à 30), avec le produit et la
+  ville de livraison, jamais le nom du client. Rien ne s'affiche tant qu'il n'y a pas de commande.
+* **Onglet code promo** : choisissez un code existant (*Marketing → Codes promo*) et une accroche. L'onglet se
+  masque dès que le code n'est plus valable ; un avertissement s'affiche alors ici.
+* **Horaires d'ouverture** : heures d'ouverture et de fermeture, jours d'ouverture.
+* **Bouton d'appel** : utilise le téléphone de *Paramètres → Entreprise*.
+* **Rappel du panier dans l'onglet** et **Barre de lecture** (articles du blog) : rien à régler.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

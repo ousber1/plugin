@@ -4,6 +4,26 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.6.0] — 2026-12-04
+
+### Added — seven new site widgets (*Apparence → Widgets*)
+No database update needed: the settings are stored with the other widget settings.
+- **Compte à rebours**: a bar at the top of the site with the time left before the end of an offer (days, hours,
+  minutes, seconds), French / Arabic text and an optional link. It counts down from the server's time and disappears
+  by itself at the end date.
+- **Achats récents**: a small notice "Quelqu'un à Casablanca a commandé…" built only from your real orders of the
+  chosen period (1 to 30 days): product (if online, with its public photo), delivery city and time. Never a name,
+  e-mail, phone or customer photo; cancelled and returned orders left out; at most 3 notices per page, closable for
+  the visit; never on the basket, checkout, account or order pages.
+- **Onglet code promo**: a side tab showing one of your coupons (copy in one click, minimum order and end date).
+  Shown only while the code can really be used (active, started, not ended, uses left, not reserved to one customer);
+  hidden on the checkout.
+- **Horaires d'ouverture**: "Ouvert · jusqu'à 19:00" or "Fermé · ouvre lun. à 09:00" in the top bar (opening and
+  closing time, opening days).
+- **Bouton d'appel**: floating phone button on phones and tablets (company phone number).
+- **Rappel du panier dans l'onglet**: when the visitor switches tab with items in the basket, the tab title reminds them.
+- **Barre de lecture**: thin progress bar at the top of blog articles (on by default).
+
 ## [2.5.0] — 2026-12-04
 
 > **Update required:** run *Maintenance → Update* (or `php bin/console migrate`) to apply migration

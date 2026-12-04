@@ -1,4 +1,5 @@
 <?php $this->layout('layouts/storefront', ['seo' => $seo]); ?>
+<?php if (\App\Services\Marketing\Widgets::on('reading_progress')): ?><div class="reading-progress" role="progressbar" aria-label="<?= e(__('widgets.reading_progress')) ?>" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><span data-reading-progress></span></div><?php endif; ?>
 <article class="post-article">
     <header class="post-hero">
         <div class="container" style="max-width:820px">
@@ -12,7 +13,7 @@
     <?php if (!empty($post['cover_image'])): ?>
         <div class="container" style="max-width:1000px"><img class="post-cover" src="<?= e(upload_url((string) $post['cover_image'])) ?>" alt="<?= e((string) $post['title']) ?>"></div>
     <?php endif; ?>
-    <div class="container post-body" style="max-width:760px" dir="auto"><?= $html ?></div>
+    <div class="container post-body" style="max-width:760px" dir="auto" data-reading-body><?= $html ?></div>
     <div class="container" style="max-width:760px">
         <div class="share-row my-4">
             <span class="small text-muted-bwa me-1"><?= e(__('widgets.share')) ?></span>

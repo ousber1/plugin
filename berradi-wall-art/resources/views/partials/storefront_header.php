@@ -31,10 +31,14 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
     return $html;
 };
 ?>
+<?php if ($installed && \App\Services\Marketing\Widgets::on('countdown') && empty($pagePreview)): ?><?= $this->insert('partials/countdown_bar') ?><?php endif; ?>
 <div class="topbar py-2">
     <div class="container d-flex justify-content-between align-items-center gap-3">
         <span class="d-none d-md-inline"><?= e(__('common.topbar_message')) ?></span>
         <div class="d-flex align-items-center gap-3 ms-auto">
+            <?php if ($installed && \App\Services\Marketing\Widgets::on('store_hours') && ($hours = \App\Services\Marketing\Widgets::storeHours()) !== null): ?>
+                <span class="store-hours <?= $hours['open'] ? 'is-open' : 'is-closed' ?>"><span class="dot" aria-hidden="true"></span><strong><?= e(__($hours['open'] ? 'widgets.open_now' : 'widgets.closed_now')) ?></strong><span class="d-none d-sm-inline"> · <?= e($hours['text']) ?></span></span>
+            <?php endif; ?>
             <?php if ($phone !== ''): ?>
                 <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone)) ?>"><i class="bi bi-telephone me-1"></i><span dir="ltr"><?= e($phone) ?></span></a>
             <?php endif; ?>

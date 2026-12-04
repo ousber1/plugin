@@ -203,6 +203,10 @@ final class AppearanceController extends Controller
             'title' => __('appearance.widgets_title'),
             'socials' => Widgets::socials(),
             'hasWhatsapp' => whatsapp_link() !== '',
+            'hasPhone' => Widgets::phone() !== '',
+            'coupons' => Database::instance()->fetchAll('SELECT code, discount_type, discount_value, ends_at FROM coupons WHERE is_active = 1 AND customer_id IS NULL AND (ends_at IS NULL OR ends_at > NOW()) ORDER BY code'),
+            'couponLive' => Widgets::coupon() !== null,
+            'salesCount' => count(Widgets::recentSales()),
         ]);
     }
 
@@ -213,7 +217,42 @@ final class AppearanceController extends Controller
             'whatsapp_label_ar' => 'nullable|max:40',
             'social_youtube' => ['nullable', 'max:255', 'regex:/^https:\/\/[^\s]+$/'],
             'social_pinterest' => ['nullable', 'max:255', 'regex:/^https:\/\/[^\s]+$/'],
-        ]);
+            // v2.6
+            'countdown_text' => 'nullable|max:120',
+            'countdown_text_ar' => 'nullable|max:120',
+            'countdown_end' => 'nullable|max:20',
+            'countdown_link' => ['nullable', 'max:255', 'regex:/^(\/(?!\/)[^\s\\\\]*|https:\/\/[^\s]+)$/'],
+            'recent_sales_days' => 'nullable|integer|between:1,30',
+            'coupon_code' => 'nullable|max:40',
+            'coupon_text' => 'nullable|max:80',
+            'coupon_text_ar' => 'nullable|max:80',
+            'hours_open' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            'hours_close' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+        ], ['countdown_link' => __('appearance.countdown_link'), 'hours_open' => __('appearance.hours_open'), 'hours_close' => __('appearance.hours_close')]);
+        $errors = [];
+        $end = trim((string) ($d['countdown_end'] ?? ''));
+        if ($end !== '' && Widgets::parseDateTime($end) === null) {
+            $errors['countdown_end'] = __('appearance.err_countdown_end');
+        }
+        if ($this->request->bool('countdown') && (trim((string) ($d['countdown_text'] ?? '')) === '' || $end === '')) {
+            $errors['countdown_text'] = __('appearance.err_countdown_needed');
+        }
+        $coupon = strtoupper(trim((string) ($d['coupon_code'] ?? '')));
+        if ($coupon !== '' && Database::instance()->value('SELECT id FROM coupons WHERE code = ? AND customer_id IS NULL', [$coupon]) === null) {
+            $errors['coupon_code'] = __('appearance.err_coupon');
+        }
+        $open = (string) ($d['hours_open'] ?? '') !== '' ? (string) $d['hours_open'] : '09:00';
+        $close = (string) ($d['hours_close'] ?? '') !== '' ? (string) $d['hours_close'] : '19:00';
+        $days = array_values(array_intersect(Widgets::DAYS, array_map('intval', array_filter((array) $this->request->input('hours_days', []), 'is_scalar'))));
+        if ($open >= $close) {
+            $errors['hours_close'] = __('appearance.err_hours');
+        }
+        if ($this->request->bool('store_hours') && $days === []) {
+            $errors['hours_days'] = __('appearance.err_hours_days');
+        }
+        if ($errors !== []) {
+            throw new ValidationException($errors, $this->request->all());
+        }
         foreach (array_keys(Widgets::TOGGLES) as $k) {
             SettingsService::set('widget_' . $k, $this->request->bool($k), 'widgets', 'bool');
         }
@@ -223,6 +262,15 @@ final class AppearanceController extends Controller
         SettingsService::set('widget_whatsapp_label_ar', (string) ($d['whatsapp_label_ar'] ?? ''), 'widgets', 'string');
         SettingsService::set('social_youtube', (string) ($d['social_youtube'] ?? ''), 'company', 'string');
         SettingsService::set('social_pinterest', (string) ($d['social_pinterest'] ?? ''), 'company', 'string');
+        foreach (['countdown_text', 'countdown_text_ar', 'countdown_link', 'coupon_text', 'coupon_text_ar'] as $k) {
+            SettingsService::set('widget_' . $k, trim((string) ($d[$k] ?? '')), 'widgets', 'string');
+        }
+        SettingsService::set('widget_countdown_end', str_replace('T', ' ', $end), 'widgets', 'string');
+        SettingsService::set('widget_recent_sales_days', (string) (int) ($d['recent_sales_days'] ?? 7 ?: 7), 'widgets', 'string');
+        SettingsService::set('widget_coupon_code', $coupon, 'widgets', 'string');
+        SettingsService::set('widget_hours_open', $open, 'widgets', 'string');
+        SettingsService::set('widget_hours_close', $close, 'widgets', 'string');
+        SettingsService::set('widget_hours_days', implode(',', $days), 'widgets', 'string');
         ActivityLogger::log('widgets.update');
         $this->flash('success', __('appearance.widgets_saved'));
         return $this->redirectRoute('admin.appearance.widgets');

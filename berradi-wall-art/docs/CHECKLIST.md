@@ -281,6 +281,16 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.6: more site widgets ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Countdown: invalid dates refused, needs a text, hidden after the end, unsafe links refused, FR/AR, ticks in the browser | ✅ | integration + HTTP + Playwright |
+| Recent purchases: real non-cancelled orders only, no name / e-mail / phone, not on basket / checkout | ✅ | integration + HTTP + Playwright |
+| Coupon tab: only while the coupon is usable (expired, used up, inactive → hidden, admin warned), not on checkout | ✅ | integration + HTTP |
+| Opening hours (open now, opens later, next opening day), call button, basket reminder, reading progress | ✅ | integration + HTTP + Playwright |
+| Desktop 1440 px and phone 390 px, FR + AR, without horizontal scroll or console errors | ✅ | Playwright screenshots |
+
 ## v2.5: payment settings, product videos, professional product page ✅
 
 | Item | Status | Verified by |

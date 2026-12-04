@@ -3085,6 +3085,70 @@ $t->test('product media: video links, real file type checks, gallery order, high
     $db->update('products', ['highlights' => null, 'video_position' => 'second'], ['id' => (int) $p['id']]);
 });
 
+$t->section('v2.6 more site widgets');
+$t->test('widgets: countdown dates, opening hours, coupon only while usable, recent purchases from real orders without names', function (TestRunner $t) use ($db): void {
+    $W = \App\Services\Marketing\Widgets::class;
+    $S = \App\Services\SettingsService::class;
+    $t->equals(null, $W::parseDateTime('2026-13-40 10:00'), 'impossible date');
+    $t->equals(null, $W::parseDateTime('demain'));
+    $t->assert($W::parseDateTime('2026-12-24T23:59') === $W::parseDateTime('2026-12-24 23:59'), 'both formats');
+    $S::set('widget_countdown_text', 'Soldes d’hiver', 'widgets', 'string');
+    $S::set('widget_countdown_end', date('Y-m-d H:i', time() + 7200), 'widgets', 'string');
+    $S::set('widget_countdown_link', '//evil.example', 'widgets', 'string');
+    $cd = $W::countdown();
+    $t->assert($cd !== null && $cd['text'] === 'Soldes d’hiver', 'countdown running');
+    $t->equals('', $cd['link'], 'link to another site without https refused');
+    $t->equals(null, $W::countdown(time() + 3 * 3600), 'ended: hidden');
+    $S::set('widget_countdown_text', '', 'widgets', 'string');
+    $t->equals(null, $W::countdown(), 'no text: hidden');
+
+    $S::set('widget_hours_open', '09:00', 'widgets', 'string');
+    $S::set('widget_hours_close', '19:00', 'widgets', 'string');
+    $S::set('widget_hours_days', '1,2,3,4,5,6', 'widgets', 'string');
+    $tz = new DateTimeZone(date_default_timezone_get());
+    $h = $W::storeHours(new DateTimeImmutable('2026-12-07 10:30', $tz)); // Monday
+    $t->assert($h !== null && $h['open'] && str_contains($h['text'], '19:00'), 'open on Monday morning');
+    $h = $W::storeHours(new DateTimeImmutable('2026-12-07 08:00', $tz));
+    $t->assert($h !== null && !$h['open'] && str_contains($h['text'], '09:00'), 'opens later today');
+    $h = $W::storeHours(new DateTimeImmutable('2026-12-12 20:00', $tz)); // Saturday evening → Monday
+    $t->assert($h !== null && !$h['open'] && str_contains($h['text'], __('widgets.day_1')), 'closed on Sunday: reopens Monday');
+    $S::set('widget_hours_close', '08:00', 'widgets', 'string');
+    $t->equals(null, $W::storeHours(), 'closing before opening: nothing shown');
+    $S::set('widget_hours_close', '19:00', 'widgets', 'string');
+
+    $t->equals(__('widgets.ago_min', ['n' => 5]), $W::ago(date('Y-m-d H:i:s', 1000000 - 300), 1000000));
+    $t->equals(__('widgets.ago_day', ['n' => 2]), $W::ago(date('Y-m-d H:i:s', 1000000 - 2 * 86400 - 50), 1000000));
+
+    $db->pdo()->exec("DELETE FROM coupons WHERE code IN ('WTAB26', 'WTABOLD')");
+    $db->insert('coupons', ['code' => 'WTAB26', 'discount_type' => 'percent', 'discount_value' => '10.00', 'is_active' => 1, 'used_count' => 0]);
+    $db->insert('coupons', ['code' => 'WTABOLD', 'discount_type' => 'fixed', 'discount_value' => '50.00', 'is_active' => 1, 'used_count' => 0, 'ends_at' => date('Y-m-d H:i:s', time() - 60)]);
+    $S::set('widget_coupon_code', 'WTAB26', 'widgets', 'string');
+    $c = $W::coupon();
+    $t->assert($c !== null && $c['code'] === 'WTAB26' && $c['label'] === '-10 %', 'usable coupon shown');
+    $db->pdo()->exec("UPDATE coupons SET usage_limit = 3, used_count = 3 WHERE code = 'WTAB26'");
+    $t->equals(null, $W::coupon(), 'no uses left: hidden');
+    $S::set('widget_coupon_code', 'WTABOLD', 'widgets', 'string');
+    $t->equals(null, $W::coupon(), 'expired: hidden');
+    $S::set('widget_coupon_code', '', 'widgets', 'string');
+    $db->pdo()->exec("DELETE FROM coupons WHERE code IN ('WTAB26', 'WTABOLD')");
+
+    $S::set('widget_recent_sales_days', '30', 'widgets', 'string');
+    $sales = $W::recentSales(50);
+    $live = (int) $db->value("SELECT COUNT(DISTINCT o.id) FROM orders o JOIN order_items oi ON oi.order_id = o.id JOIN products p ON p.id = oi.product_id AND p.is_active = 1 AND p.deleted_at IS NULL WHERE o.placed_at >= ? AND o.status NOT IN ('cancelled', 'returned')", [date('Y-m-d H:i:s', time() - 30 * 86400)]);
+    $t->equals(min(50, $live), count($sales), 'one notice per real order');
+    $json = (string) json_encode($sales);
+    foreach ($db->fetchAll("SELECT customer_name, customer_email, customer_phone FROM orders WHERE customer_name <> '' LIMIT 20") as $o) {
+        foreach (['customer_name', 'customer_email', 'customer_phone'] as $f) {
+            $v = trim((string) $o[$f]);
+            $t->assert(strlen($v) < 4 || !str_contains($json, json_encode($v) === false ? $v : trim((string) json_encode($v), '"')), 'no customer ' . $f . ' in the notices: ' . $v);
+        }
+    }
+    foreach ($sales as $sl) {
+        $t->equals(['title', 'url', 'image', 'city', 'ago'], array_keys($sl));
+    }
+    $S::set('widget_recent_sales_days', '7', 'widgets', 'string');
+});
+
 $demo->remove();
 
 exit($t->finish());

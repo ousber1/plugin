@@ -3299,4 +3299,85 @@ $t->test('v2.5: product videos (file checked by its content, YouTube link), gall
     $pdo5->exec("UPDATE products SET highlights = NULL, video_position = 'second' WHERE id = {$pid}");
 });
 
+$t->section('v2.6 more site widgets');
+$t->test('v2.6 widgets: countdown bar, opening hours, call button, coupon tab, recent purchases, basket reminder, reading progress', function (TestRunner $t) use ($o, $base, $q6, $pdo5, $simpleProduct): void {
+    $on = array_fill_keys(['back_to_top', 'whatsapp', 'countdown', 'recent_sales', 'coupon_tab', 'store_hours', 'call_button', 'cart_reminder', 'reading_progress'], '1') + ['whatsapp_side' => 'end'];
+    $o->get('/admin/appearance/widgets');
+    $t->contains('Compte à rebours', $o->body);
+    $t->contains('Réglages des widgets', $o->body);
+    $o->post('/admin/appearance/widgets', $on + ['countdown_text' => 'Soldes', 'countdown_end' => '2026-02-31T10:00', 'hours_open' => '18:00', 'hours_close' => '09:00', 'coupon_code' => 'NOPE-404'], '/admin/appearance/widgets');
+    $o->follow();
+    $t->contains('Date de fin invalide', $o->body);
+    $t->contains('après l’heure d’ouverture', $o->body);
+    $t->contains('Ce code promo n’existe pas', $o->body);
+    $o->post('/admin/appearance/widgets', $on + ['countdown_link' => '//evil.example'], '/admin/appearance/widgets');
+    $o->follow();
+    $t->contains('id="cd-link" name="countdown_link"', $o->body);
+    $t->assert((bool) preg_match('/is-invalid"\s+id="cd-link"|is-invalid" id="cd-link"/', $o->body), 'unsafe link refused');
+    $t->equals(0, (int) $q6("SELECT COUNT(*) FROM settings WHERE setting_key = 'widget_countdown' AND setting_value = '1'"), 'nothing saved');
+    $o->post('/admin/appearance/widgets', $on + ['countdown_end' => date('Y-m-d\TH:i', time() + 86400 * 2)], '/admin/appearance/widgets');
+    $o->follow();
+    $t->contains('indiquez un texte et une date de fin', $o->body, 'countdown needs a text');
+
+    $pdo5->exec("DELETE FROM coupons WHERE code = 'BIENVENUE26'");
+    $pdo5->exec("INSERT INTO coupons (code, discount_type, discount_value, min_order_amount, is_active, used_count) VALUES ('BIENVENUE26', 'percent', 10, 300, 1, 0)");
+    $pdo5->exec("UPDATE settings SET setting_value = '+212 522 00 00 00' WHERE setting_key = 'company_phone'");
+    if ((int) $q6("SELECT COUNT(*) FROM settings WHERE setting_key = 'company_phone'") === 0) {
+        $pdo5->exec("INSERT INTO settings (setting_key, setting_value, setting_group, value_type) VALUES ('company_phone', '+212 522 00 00 00', 'company', 'string')");
+    }
+    $o->post('/admin/appearance/widgets', $on + ['countdown_text' => 'Soldes d’hiver -20 %', 'countdown_text_ar' => 'تخفيضات الشتاء', 'countdown_end' => date('Y-m-d\TH:i', time() + 86400 * 2 + 300), 'countdown_link' => '/shop',
+        'coupon_code' => 'bienvenue26', 'coupon_text' => 'Votre cadeau de bienvenue', 'hours_open' => '00:00', 'hours_close' => '23:59', 'hours_days' => ['1', '2', '3', '4', '5', '6', '7'], 'recent_sales_days' => '30'], '/admin/appearance/widgets');
+    $t->equals('BIENVENUE26', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'widget_coupon_code'"));
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('class="countdown-bar"', $g->body);
+    $t->contains('Soldes d’hiver -20 %', $g->body);
+    $t->contains('data-cd="d">02<', $g->body, 'two days left');
+    $t->contains('href="/shop"', $g->body);
+    $t->contains('store-hours is-open', $g->body, 'open now');
+    $t->contains('class="call-fab', $g->body);
+    $t->contains('href="tel:+212522000000"', $g->body);
+    $t->contains('data-coupon-tab', $g->body);
+    $t->contains('data-pb-copy="BIENVENUE26"', $g->body);
+    $t->contains('-10 %', $g->body);
+    $t->contains('dès 300,00', $g->body, 'minimum order shown');
+    $t->contains('data-cart-reminder=', $g->body);
+    $orders = (int) $q6("SELECT COUNT(*) FROM orders WHERE placed_at >= NOW() - INTERVAL 30 DAY AND status NOT IN ('cancelled', 'returned')");
+    if ($orders > 0) {
+        $t->contains('data-sales=', $g->body, 'recent purchases from real orders');
+        preg_match("/data-sales='([^']*)'/", $g->body, $m);
+        $list = json_decode(html_entity_decode($m[1] ?? '[]', ENT_QUOTES), true);
+        $t->assert(is_array($list) && $list !== [], 'notices decoded');
+        $t->assert(!str_contains($m[1] ?? '', '@'), 'no e-mail address');
+    }
+    $g->get('/lang/ar');
+    $g->get('/');
+    $t->contains('تخفيضات الشتاء', $g->body, 'Arabic countdown text');
+    $g->get('/lang/fr');
+    $slug = $simpleProduct();
+    $g->get('/product/' . $slug);
+    preg_match('/name="product_id" value="(\d+)"/', $g->body, $p);
+    preg_match('/name="variant_id" value="(\d+)"/', $g->body, $v);
+    $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1']);
+    $g->get('/checkout');
+    $t->assert(!str_contains($g->body, 'data-sales=') && !str_contains($g->body, 'data-coupon-tab'), 'calm checkout: no notice, no coupon tab');
+    $pdo5->exec("DELETE FROM posts WHERE slug = 'lire-widget-v26'");
+    $pdo5->exec("INSERT INTO posts (slug, title, body, category, status, published_at, created_at) VALUES ('lire-widget-v26', 'Choisir sa toile', 'Un texte pour lire.', 'guides', 'published', NOW() - INTERVAL 1 HOUR, NOW())");
+    $g->get('/blog/lire-widget-v26');
+    $t->equals(200, $g->status);
+    $t->contains('data-reading-progress', $g->body, 'reading progress on articles');
+    $pdo5->exec("DELETE FROM posts WHERE slug = 'lire-widget-v26'");
+    $pdo5->exec("UPDATE coupons SET is_active = 0 WHERE code = 'BIENVENUE26'");
+    $pdo5->exec("UPDATE settings SET setting_value = '" . date('Y-m-d H:i', time() - 60) . "' WHERE setting_key = 'widget_countdown_end'");
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'class="countdown-bar"'), 'countdown ended: bar gone');
+    $t->assert(!str_contains($g->body, 'data-coupon-tab'), 'coupon disabled: tab gone');
+    $o->get('/admin/appearance/widgets');
+    $t->contains('n’est pas valable actuellement', $o->body, 'admin warned about the coupon');
+    $o->post('/admin/appearance/widgets', array_fill_keys(['back_to_top', 'sticky_cart', 'whatsapp', 'recently_viewed', 'trust_payments', 'free_shipping_bar', 'share', 'reading_progress'], '1') + ['whatsapp_side' => 'end'], '/admin/appearance/widgets');
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'store-hours') && !str_contains($g->body, 'call-fab'), 'switched off');
+    $pdo5->exec("DELETE FROM coupons WHERE code = 'BIENVENUE26'");
+});
+
 exit($t->finish());
