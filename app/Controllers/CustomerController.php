@@ -426,11 +426,11 @@ final class CustomerController extends Controller
         if ($from > $to) {
             [$from, $to] = [$to, $from];
         }
-        $this->view('customers/statement', [
+        $this->printable('customers/statement', [
             'title' => 'Relevé de compte — ' . CustomerService::displayName($c),
             'c' => $c, 'from' => $from, 'to' => $to,
             'st' => CustomerService::statement($id, $from, $to),
-        ], 'print');
+        ], 'releve-' . $c['code'] . '-' . $to);
     }
 
     /* ================================================================

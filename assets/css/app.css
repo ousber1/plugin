@@ -180,8 +180,8 @@ body { font-family: var(--bs-font-sans-serif); background: var(--hoc-bg); -webki
 .hoc-quick { display: flex; flex-wrap: wrap; gap: .5rem; }
 
 /* Palette des graphiques : ordre catégoriel fixe, validé clair / sombre (daltonisme) */
-[data-bs-theme="light"] { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; }
-[data-bs-theme="dark"]  { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; }
+[data-bs-theme="light"] { --series-1: #257de0; --series-2: #f47230; --series-3: #00b894; --series-4: #8e5cd9; --series-5: #d6457a; --series-6: #c9a227; }
+[data-bs-theme="dark"]  { --series-1: #338ced; --series-2: #e76624; --series-3: #00a888; --series-4: #9d6fe6; --series-5: #e2588c; --series-6: #d4ae3a; }
 .hoc-bar { background: var(--series-1); }
 /* Les libellés .visually-hidden (position absolue) restent dans la zone défilante */
 .table-responsive { position: relative; }

@@ -182,9 +182,15 @@ final class DocumentRenderer
     /** @return array{filename: string, content: string} */
     public static function pdf(string $type, int $id): array
     {
-        require_once BASE_PATH . '/vendor/autoload.php';
         $data = self::data($type, $id);
         $html = View::render('documents/document', $data + ['forPdf' => true], null);
+        return ['filename' => $data['filename'], 'content' => self::pdfFromHtml($html)];
+    }
+
+    /** HTML autonome → PDF (dompdf, sans ressource externe). Utilisé aussi par les relevés et rapports. */
+    public static function pdfFromHtml(string $html, string $orientation = 'portrait'): string
+    {
+        require_once BASE_PATH . '/vendor/autoload.php';
         $cache = BASE_PATH . '/storage/cache/dompdf';
         if (!is_dir($cache)) {
             @mkdir($cache, 0755, true);
@@ -199,11 +205,12 @@ final class DocumentRenderer
         $options->set('chroot', [BASE_PATH . '/vendor/dompdf/dompdf']);
         $pdf = new \Dompdf\Dompdf($options);
         $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper((string) Settings::get('paper_size', 'A4'), 'portrait');
+        $pdf->setPaper((string) Settings::get('paper_size', 'A4'), $orientation === 'landscape' ? 'landscape' : 'portrait');
         $pdf->render();
         $canvas = $pdf->getCanvas();
-        $canvas->page_text(520, 815, 'Page {PAGE_NUM} / {PAGE_COUNT}', $pdf->getFontMetrics()->getFont('DejaVu Sans'), 7, [0.45, 0.45, 0.45]);
-        return ['filename' => $data['filename'], 'content' => $pdf->output()];
+        [$x, $y] = $orientation === 'landscape' ? [770, 570] : [520, 815];
+        $canvas->page_text($x, $y, 'Page {PAGE_NUM} / {PAGE_COUNT}', $pdf->getFontMetrics()->getFont('DejaVu Sans'), 7, [0.45, 0.45, 0.45]);
+        return $pdf->output();
     }
 
     private static function filename(string $type, array $d): string

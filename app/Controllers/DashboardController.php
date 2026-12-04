@@ -17,6 +17,13 @@ final class DashboardController extends Controller
         if (!can('dashboard.view')) {
             $this->redirect('profile');
         }
+        // Échéances : dépenses récurrentes à générer / rappeler, factures fournisseurs à payer
+        if (can('expenses.view')) {
+            \App\Services\ExpenseService::processRecurring();
+        }
+        if (can('purchases.view')) {
+            \App\Services\PurchaseService::notifyDue();
+        }
         $service = new DashboardService();
         $financial = can('dashboard.financial');
 

@@ -36,12 +36,14 @@
 │   │   ├── Validator.php       Validation (messages FR, ICE, téléphone…)
 │   │   ├── Settings.php        Paramètres métier en base
 │   │   ├── DocumentNumber.php  Numérotation unique et sans trou
+│   │   ├── Receipt.php         Justificatifs privés (dépenses, factures fournisseurs)
 │   │   ├── AuditLog.php        Journal d'audit
 │   │   └── Logger.php          Journal technique (storage/logs)
 │   ├── Controllers/      Un contrôleur par module
 │   ├── Models/           (Phase 2+) Accès aux données par entité
-│   ├── Services/         (Phase 3+) Logique métier transversale : StockService,
-│   │                     PricingService, PaymentService, CostCalculator, PdfService…
+│   ├── Services/         Logique métier : StockService, PricingService, PaymentService, CostCalculator,
+│   │                     ExpenseService, PurchaseService, DebtService, ReportService (rapports à
+│   │                     structure unique : écran, CSV, impression, PDF), Analytics (définition du CA)…
 │   └── Views/            layouts/, partials/, un dossier par module, errors/
 ├── assets/               css/, js/, img/ (public)
 ├── config/               [PRIVÉ] config.php (généré), config.sample.php
@@ -65,7 +67,8 @@ navigateur → .htaccess → index.php → bootstrap.php
    └─ Router::dispatch
         ├─ middlewares : auth → guest → can:permission
         ├─ POST : vérification CSRF obligatoire
-        └─ Contrôleur → (Service → Database) → View (layout app/auth) ou JSON
+        └─ Contrôleur → (Service → Database) → View (layout app/auth/print/pdf) ou JSON
+             Controller::printable() : même vue imprimable (gabarit print) ou PDF (?format=pdf, gabarit pdf + dompdf)
 ```
 
 ## 4. Conventions

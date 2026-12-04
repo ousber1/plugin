@@ -11,6 +11,7 @@ use App\Core\Paginator;
 use App\Core\Request;
 use App\Core\Response;
 use App\Core\Session;
+use App\Services\PurchaseService;
 use App\Core\Validator;
 
 /**
@@ -57,7 +58,7 @@ final class SupplierController extends Controller
     }
 
     /** Dette fournisseur = factures fournisseurs non soldées. */
-    private const DEBT_SQL = "(SELECT COALESCE(SUM(pi.total - pi.paid_amount), 0) FROM purchase_invoices pi WHERE pi.supplier_id = s.id AND pi.status IN ('unpaid','partial'))";
+    private const DEBT_SQL = PurchaseService::BALANCE_SQL;
 
     public function index(): void
     {
@@ -176,7 +177,7 @@ final class SupplierController extends Controller
     public function delete(int $id): void
     {
         $s = $this->findOrFail('suppliers', $id, 'suppliers', 'Fournisseur');
-        $debt = (float) $this->db->fetchColumn("SELECT COALESCE(SUM(total - paid_amount), 0) FROM purchase_invoices WHERE supplier_id = ? AND status IN ('unpaid','partial')", [$id]);
+        $debt = PurchaseService::balance($id);
         if ($debt >= 0.01) {
             $this->fail('Ce fournisseur a une dette de ' . money($debt) . ' : réglez-la avant de le supprimer.', 'suppliers/' . $id);
         }
@@ -192,7 +193,6 @@ final class SupplierController extends Controller
         $db = $this->db;
         $stats = $db->fetch(
             "SELECT COALESCE(SUM(CASE WHEN status <> 'cancelled' THEN total END), 0) AS purchased,
-                    COALESCE(SUM(CASE WHEN status IN ('unpaid','partial') THEN total - paid_amount END), 0) AS debt,
                     SUM(status IN ('unpaid','partial') AND due_date < CURDATE()) AS overdue,
                     COUNT(*) AS invoices
                FROM purchase_invoices WHERE supplier_id = ?",
@@ -202,7 +202,8 @@ final class SupplierController extends Controller
             'title'       => $s['company'] ?: $s['name'],
             'breadcrumbs' => [['Fournisseurs', 'suppliers'], [$s['company'] ?: $s['name'], null]],
             's'           => $s,
-            'stats'       => $stats + ['paid' => (float) $db->fetchColumn("SELECT COALESCE(SUM(amount), 0) FROM supplier_payments WHERE supplier_id = ? AND status = 'valid'", [$id])],
+            'stats'       => $stats + ['debt' => PurchaseService::balance($id), 'paid' => (float) $db->fetchColumn("SELECT COALESCE(SUM(amount), 0) FROM supplier_payments WHERE supplier_id = ? AND status = 'valid'", [$id])],
+            'methods'     => $db->fetchAll('SELECT id, name FROM payment_methods WHERE is_active = 1 AND is_credit = 0 ORDER BY sort_order'),
             'orders'      => $db->fetchAll('SELECT id, number, status, order_date, expected_date, total FROM purchase_orders WHERE supplier_id = ? ORDER BY order_date DESC, id DESC LIMIT 20', [$id]),
             'invoices'    => $db->fetchAll('SELECT id, number, supplier_invoice_number, status, invoice_date, due_date, total, paid_amount FROM purchase_invoices WHERE supplier_id = ? ORDER BY invoice_date DESC LIMIT 20', [$id]),
             'payments'    => $db->fetchAll('SELECT sp.*, pm.name AS method FROM supplier_payments sp JOIN payment_methods pm ON pm.id = sp.payment_method_id WHERE sp.supplier_id = ? ORDER BY sp.payment_date DESC LIMIT 20', [$id]),

@@ -38,6 +38,28 @@ final class CustomerService
         )";
     }
 
+    /**
+     * Écritures de tous les clients (identifiés) avec date d'exigibilité : base de la balance âgée.
+     * Colonnes : party_id, entry_date, due_date, kind, ref, debit, credit.
+     */
+    public static function allEntriesSql(): string
+    {
+        return "(
+            SELECT i.customer_id AS party_id, i.issue_date AS entry_date, COALESCE(i.due_date, i.issue_date) AS due_date, 'invoice' AS kind, i.number AS ref, i.total AS debit, 0 AS credit
+              FROM invoices i WHERE i.status <> 'draft' AND i.customer_id IS NOT NULL
+            UNION ALL
+            SELECT s.customer_id, DATE(s.sale_date), DATE(s.sale_date), 'sale', s.number, s.total - s.refunded_amount, 0
+              FROM sales s WHERE s.customer_id IS NOT NULL AND s.status IN ('completed','partially_refunded','refunded') AND s.invoice_id IS NULL
+            UNION ALL
+            SELECT p.customer_id, DATE(p.payment_date), DATE(p.payment_date), IF(p.direction = 'refund', 'refund', 'payment'), p.number,
+                   IF(p.direction = 'refund', p.amount, 0), IF(p.direction = 'refund', 0, p.amount)
+              FROM payments p WHERE p.customer_id IS NOT NULL AND p.status = 'valid'
+            UNION ALL
+            SELECT c.customer_id, c.issue_date, c.issue_date, 'credit_note', c.number, 0, c.total
+              FROM credit_notes c WHERE c.customer_id IS NOT NULL AND c.status IN ('validated','applied','refunded')
+        )";
+    }
+
     private static function params(int $customerId): array
     {
         return ['c1' => $customerId, 'c2' => $customerId, 'c3' => $customerId, 'c4' => $customerId];

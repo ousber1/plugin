@@ -25,6 +25,24 @@ abstract class Controller
         Response::redirect(url($route, $query));
     }
 
+    /**
+     * Page imprimable (gabarit « print ») ou, avec ?format=pdf, PDF téléchargé (gabarit « pdf », dompdf).
+     */
+    protected function printable(string $view, array $data, string $filename, string $orientation = 'portrait'): void
+    {
+        if (Request::string('format') === 'pdf') {
+            $html = View::render($view, $data + ['forPdf' => true, 'landscape' => $orientation === 'landscape'], 'pdf');
+            $pdf = \App\Services\DocumentRenderer::pdfFromHtml($html, $orientation);
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '-', $filename) . '.pdf"');
+            header('Content-Length: ' . strlen($pdf));
+            header('Cache-Control: private, no-store');
+            echo $pdf;
+            exit;
+        }
+        $this->view($view, $data + ['pdfLink' => true], 'print');
+    }
+
     protected function back(string $fallback = ''): never
     {
         $referer = $_SERVER['HTTP_REFERER'] ?? '';

@@ -59,6 +59,7 @@ applique les mêmes migrations sur une nouvelle base. Les scripts sont rejouable
 | `2026_11_26_001_documents_partage_envoi` | `document_shares` (liens de consultation sécurisés : jeton, expiration, révocation, compteur de vues), `document_emails` (journal des envois e-mail / WhatsApp), paramètres `share_link_days`, `default_deposit_percent`, `quotation_intro`, `email_signature` |
 | `2026_12_04_001_remise_a_zero_pos` | permission `system.reset`, paramètres POS `pos_quick_discounts`, `pos_sound` |
 | `2026_12_04_002_images_catalogue` | `products.image_source_url` (image à récupérer après un import CSV) |
+| `2026_12_04_004_finances` | `purchase_invoices.returned_amount` (avoirs de retours imputés), `purchase_invoices.stock_received` (facture directe entrée en stock), notification `expense_recurring` |
 | `2026_12_04_003_production_erp` | `production_orders.materials_deducted_at` (nomenclature déduite une seule fois), notifications `production_new`, `production_ready`, `design_validation` |
 
 ## Règles comptables des documents (Phase 5)
@@ -84,3 +85,28 @@ applique les mêmes migrations sur une nouvelle base. Les scripts sont rejouable
   créent un ordre et la nomenclature n'est plus déduite à la vente (la production s'en charge) : pas de double sortie.
 - **Calculateurs** : `cost_parameters` (par calculateur, valeur, unité, matière liée facultative). Les valeurs par défaut sont 0 ;
   un paramètre à 0 utilisé est signalé. `cost_estimates` conserve entrées, détail et résultats de chaque estimation.
+
+## Règles financières (Phase 7)
+
+- **Chiffre d'affaires HT** (une seule définition, `Analytics::revenueSql()`) : tickets POS non facturés (au prorata des
+  remboursements) + factures validées − avoirs. **Résultat net estimé** = CA HT − coût des ventes − dépenses HT
+  (`amount − tax_amount`). Les achats de matières ne sont pas déduits une seconde fois : ils entrent dans le coût des ventes
+  via le coût unitaire enregistré sur chaque ligne vendue.
+- **Dépenses** : `amount` est le TTC payé, `tax_amount` la TVA récupérable. Un mode de paiement « espèces » exige une caisse
+  ouverte et crée un mouvement `expense` (négatif) ; une modification ou suppression passe un mouvement `adjustment` inverse
+  (jamais de suppression de mouvement de caisse). Suppression logique (`deleted_at`).
+- **Dépenses récurrentes** : `next_date` avance selon la fréquence (pas de débordement de mois ; une échéance en fin de mois
+  reste en fin de mois). Création automatique seulement si `auto_create` et mode hors espèces ; sinon notification.
+- **Achats** : la réception d'une ligne de commande appelle `StockService::move(…, 'purchase', coût HT)` → coût moyen pondéré ;
+  une ligne libre ne se réceptionne pas. Un écart de prix crée une ligne `supplier_material_prices`.
+- **Dette fournisseur** = Σ factures non annulées − Σ règlements valides − Σ retours validés (`PurchaseService::BALANCE_SQL`).
+  **Reste d'une facture** = `total − paid_amount − returned_amount` ; `paid_amount` est recalculé depuis `supplier_payments`.
+- Un règlement global est réparti en un bon par facture (plus anciennes d'abord) ; le reliquat est un acompte
+  (`purchase_invoice_id` NULL). Une facture réglée, retournée ou entrée en stock n'est plus modifiable ; une facture directe
+  annulée contre-passe son entrée en stock.
+- **Retour fournisseur** validé : mouvement `supplier_return` (sortie au coût moyen) et avoir imputé sur la facture liée
+  dans la limite de son reste dû.
+- **Balance âgée** (`DebtService`) : règlements et avoirs imputés FIFO sur les pièces les plus anciennes ; retard calculé par
+  rapport à l'échéance de chaque pièce (date du ticket pour le POS).
+- **TVA** : collectée = TVA des tickets et factures − TVA des avoirs ; déductible = TVA des factures fournisseurs + TVA
+  récupérable des dépenses (régime des débits).

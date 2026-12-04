@@ -118,7 +118,15 @@
   // Confirmation avant action sensible : <form data-confirm="Supprimer ce client ?">
   document.addEventListener('submit', function (e) {
     var msg = e.target.getAttribute && e.target.getAttribute('data-confirm');
-    if (msg && !window.confirm(msg)) { e.preventDefault(); }
+    if (msg && !window.confirm(msg)) { e.preventDefault(); return; }
+    // Saisie obligatoire avant envoi : <form data-prompt="Motif :" data-prompt-field="reason">
+    var ask = e.target.getAttribute && e.target.getAttribute('data-prompt');
+    if (ask) {
+      var answer = window.prompt(ask, '');
+      if (answer === null || !answer.trim()) { e.preventDefault(); return; }
+      var field = e.target.querySelector('[name="' + e.target.getAttribute('data-prompt-field') + '"]');
+      if (field) { field.value = answer.trim(); }
+    }
   });
 })();
 

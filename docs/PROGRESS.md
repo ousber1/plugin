@@ -42,7 +42,7 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - ✅ Stock : état et valorisation, alertes stock faible (notification), entrées / sorties / pertes / ajustements tracés,
   journal des mouvements filtrable et exportable, inventaires physiques avec validation des écarts
 - ✅ Recherche globale (Ctrl+K) : clients, catalogue, packs, matières, fournisseurs, documents par numéro
-- ⏭ Commandes, factures, paiements et retours fournisseurs : saisie en Phase 7 (les fiches les affichent déjà)
+- ✅ Commandes, factures, paiements et retours fournisseurs : saisie livrée en Phase 7
 - ⏭ Transferts entre emplacements : un seul emplacement pour l'instant (le schéma est prêt)
 - ⏭ Bon de sortie et relevé en PDF : Phase 5 (le relevé est déjà imprimable / enregistrable en PDF par le navigateur)
 
@@ -87,7 +87,7 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - ✅ Lien de consultation sécurisé (jeton 160 bits, expiration, révocable) : le client consulte et télécharge le PDF
   sans compte et **accepte le devis en ligne** (nom, date, IP enregistrés, notification)
 - ✅ Mises à jour du schéma automatiques (migrations) pour les installations existantes
-- ⏭ Relevé de compte client en PDF : imprimable / enregistrable en PDF par le navigateur ; PDF dédié en Phase 7 (finances)
+- ✅ Relevé de compte client en PDF : téléchargement PDF dédié livré en Phase 7
 
 ## Complément — Remise à zéro et options du POS ✅
 - ✅ *Administration › Remise à zéro* (et bouton dans *Paramètres*) : remet à zéro, au choix,
@@ -138,8 +138,42 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
   l'ordre de production lié avance automatiquement (design → validation → production)
 - ✅ Rapport des consommations (par matière, par machine, détail)
 
-## Phase 7 — Finances 🟡
-- 🟡 Dépenses · Caisse · Dettes clients/fournisseurs · Analyse de marge · Rapports
+## Phase 7 — Finances ✅
+- ✅ **Dépenses** (DEP-AAAA-NNNNN) : date, catégorie, montant TTC + TVA récupérable (ou saisie HT + taux), mode de paiement,
+  fournisseur, machine, référence, **justificatif** (PDF / image, stockage privé) ; ajout / modification / suppression selon
+  les permissions ; un paiement en **espèces sort de la caisse ouverte** (modification et suppression contre-passées)
+- ✅ Vues jour / mois / année / période, filtres (catégorie, mode, fournisseur, recherche), répartition par catégorie, export CSV
+- ✅ **Catégories** de dépenses (Loyer, Électricité, Internet, Salaires, Transport, Matières, Maintenance, Marketing…) :
+  ajout, renommage, couleur, désactivation
+- ✅ **Dépenses récurrentes** (hebdomadaire, mensuelle, trimestrielle, annuelle ; date de fin) : création **automatique** à
+  l'échéance (rattrapage des échéances manquées, fin de mois conservée) ou **rappel** (notification) pour saisie manuelle ;
+  les paiements en espèces restent toujours manuels (caisse ouverte requise)
+- ✅ **Analyse des dépenses** : 12 mois par catégorie (graphique empilé + tableau, évolution vs année précédente),
+  détail journalier du mois, top fournisseurs, dépenses par machine
+- ✅ **Achats fournisseurs** : bons de commande (ACH) avec lignes matière / produit / ligne libre, dernier prix fournisseur
+  proposé, pré-remplissage « réapprovisionnement » (matières sous le minimum), bon imprimable / PDF ; statuts brouillon,
+  envoyée, reçue partiellement, reçue, annulée
+- ✅ **Réceptions** partielles ou totales : entrée en stock au coût d'achat HT, **coût moyen pondéré** mis à jour,
+  **historique des prix** fournisseur alimenté (comparaison des prix)
+- ✅ **Factures fournisseurs** (FF) : depuis la commande ou directes (option d'entrée en stock), n° de facture fournisseur
+  (doublon refusé), échéance (délai du fournisseur par défaut), scan joint, statut payée / partielle / non payée, annulation
+- ✅ **Règlements fournisseurs** (PF) : sur une facture ou **global** (imputé sur les factures les plus anciennes, reliquat en
+  acompte) ; espèces → sortie de caisse ; annulation motivée (réintégration en caisse)
+- ✅ **Retours fournisseurs** (RF) : brouillon puis validation → sortie de stock et **avoir** imputé sur la facture liée
+  (le surplus reste au crédit du fournisseur)
+- ✅ **Relevé fournisseur** (impression / PDF) et fiche fournisseur avec dette exacte, actions d'achat et règlement global
+- ✅ **Dettes** : balance âgée clients et fournisseurs (non échu, 1–30, 31–60, 61–90, + 90 jours) à une date donnée,
+  pièces ouvertes, relance WhatsApp, relevé, encaissement / règlement ; impression, PDF, CSV ;
+  alertes d'échéance fournisseur
+- ✅ **Relevé client en PDF** (téléchargement)
+- ✅ **Centre des rapports** (16 rapports) : ventes par période / produit / catégorie / client / opérateur, encaissements,
+  factures impayées, **résultat net estimé** mensuel et annuel, **analyse des marges** (produit, catégorie, client),
+  dépenses, **synthèse TVA** (collectée − déductible, par mois et trimestre), sessions de caisse, achats (fournisseur /
+  matière avec écarts de prix), valorisation du stock, production, machines
+- ✅ Filtres : période, client, produit, catégorie, machine, mode de paiement, statut de facture, opérateur ;
+  exports **CSV (Excel)**, **impression** et **PDF** (dompdf, paysage pour les tableaux larges)
+- ✅ Caisse (ouverture, clôture, dépôts, retraits, rapprochement, historique) : livrée en Phase 4, désormais alimentée par
+  les dépenses et règlements fournisseurs en espèces
 
 ## Phase 8 — Avancé 🟡
 - 🟡 Notifications · Analyses · Sauvegardes/restauration · Journal d'audit · Exports

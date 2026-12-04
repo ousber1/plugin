@@ -21,19 +21,21 @@ final class Analytics
 {
     /**
      * Sous-requête : une ligne par document de vente.
-     * Colonnes : doc_date (DATE), revenue_ht, cost, customer_id, source, doc_id
+     * Colonnes : doc_date (DATE), revenue_ht, cost, customer_id, source, doc_id, tax, user_id, number
      */
     public static function revenueSql(): string
     {
+        $f = "(CASE WHEN s.total > 0 THEN GREATEST(0, 1 - s.refunded_amount / s.total) ELSE 1 END)";
         return "(
             SELECT DATE(s.sale_date) AS doc_date,
-                   (s.total - s.tax_total) * (CASE WHEN s.total > 0 THEN GREATEST(0, 1 - s.refunded_amount / s.total) ELSE 1 END) AS revenue_ht,
-                   s.cost_total * (CASE WHEN s.total > 0 THEN GREATEST(0, 1 - s.refunded_amount / s.total) ELSE 1 END) AS cost,
-                   s.customer_id, 'sale' AS source, s.id AS doc_id
+                   (s.total - s.tax_total) * {$f} AS revenue_ht,
+                   s.cost_total * {$f} AS cost,
+                   s.customer_id, 'sale' AS source, s.id AS doc_id,
+                   s.tax_total * {$f} AS tax, s.user_id, s.number
               FROM sales s
              WHERE s.status IN ('completed','partially_refunded','refunded') AND s.invoice_id IS NULL
             UNION ALL
-            SELECT i.issue_date, i.total - i.tax_total, i.cost_total, i.customer_id, 'invoice', i.id
+            SELECT i.issue_date, i.total - i.tax_total, i.cost_total, i.customer_id, 'invoice', i.id, i.tax_total, i.user_id, i.number
               FROM invoices i
              WHERE i.status <> 'draft'
             UNION ALL
@@ -41,7 +43,7 @@ final class Analytics
                    -(SELECT COALESCE(SUM(cni.quantity * COALESCE(ii.unit_cost, 0)), 0)
                        FROM credit_note_items cni LEFT JOIN invoice_items ii ON ii.id = cni.invoice_item_id
                       WHERE cni.credit_note_id = c.id),
-                   c.customer_id, 'credit_note', c.id
+                   c.customer_id, 'credit_note', c.id, -c.tax_total, c.user_id, c.number
               FROM credit_notes c
              WHERE c.status IN ('validated','applied','refunded')
         )";
@@ -49,7 +51,7 @@ final class Analytics
 
     /**
      * Sous-requête des lignes vendues (POS non facturé + factures validées − lignes d'avoirs).
-     * Colonnes : doc_date, product_id, description, quantity, revenue_ht, cost
+     * Colonnes : doc_date, product_id, description, quantity, revenue_ht, cost, customer_id, user_id
      */
     public static function soldLinesSql(): string
     {
@@ -57,15 +59,15 @@ final class Analytics
             SELECT DATE(s.sale_date) AS doc_date, si.product_id, si.description,
                    (si.quantity - si.returned_quantity) AS quantity,
                    si.line_subtotal * (CASE WHEN si.quantity > 0 THEN (si.quantity - si.returned_quantity) / si.quantity ELSE 0 END) AS revenue_ht,
-                   si.unit_cost * (si.quantity - si.returned_quantity) AS cost
+                   si.unit_cost * (si.quantity - si.returned_quantity) AS cost, s.customer_id, s.user_id
               FROM sale_items si JOIN sales s ON s.id = si.sale_id
              WHERE s.status IN ('completed','partially_refunded','refunded') AND s.invoice_id IS NULL
             UNION ALL
-            SELECT i.issue_date, ii.product_id, ii.description, ii.quantity, ii.line_subtotal, ii.unit_cost * ii.quantity
+            SELECT i.issue_date, ii.product_id, ii.description, ii.quantity, ii.line_subtotal, ii.unit_cost * ii.quantity, i.customer_id, i.user_id
               FROM invoice_items ii JOIN invoices i ON i.id = ii.invoice_id
              WHERE i.status <> 'draft'
             UNION ALL
-            SELECT c.issue_date, cni.product_id, cni.description, -cni.quantity, -cni.line_subtotal, -cni.quantity * COALESCE(ii.unit_cost, 0)
+            SELECT c.issue_date, cni.product_id, cni.description, -cni.quantity, -cni.line_subtotal, -cni.quantity * COALESCE(ii.unit_cost, 0), c.customer_id, c.user_id
               FROM credit_note_items cni JOIN credit_notes c ON c.id = cni.credit_note_id
               LEFT JOIN invoice_items ii ON ii.id = cni.invoice_item_id
              WHERE c.status IN ('validated','applied','refunded')

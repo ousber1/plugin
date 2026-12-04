@@ -19,6 +19,10 @@ use App\Controllers\SettingsController;
 use App\Controllers\SystemController;
 use App\Controllers\UserController;
 use App\Controllers\CashController;
+use App\Controllers\DebtController;
+use App\Controllers\ExpenseController;
+use App\Controllers\PurchaseController;
+use App\Controllers\ReportController;
 use App\Controllers\CategoryController;
 use App\Controllers\CustomerController;
 use App\Controllers\MaterialController;
@@ -133,6 +137,7 @@ $router->get('suppliers/lookup',                   [SupplierController::class, '
 $router->get('suppliers/export',                   [SupplierController::class, 'export'],      ['auth', 'can:suppliers.view']);
 $router->get('suppliers/create',                   [SupplierController::class, 'create'],      ['auth', 'can:suppliers.create']);
 $router->post('suppliers',                         [SupplierController::class, 'store'],       ['auth', 'can:suppliers.create']);
+$router->get('suppliers/{id}/statement',           [PurchaseController::class, 'statement'],   ['auth', 'can:purchases.view']);
 $router->get('suppliers/{id}',                     [SupplierController::class, 'show'],        ['auth', 'can:suppliers.view']);
 $router->get('suppliers/{id}/edit',                [SupplierController::class, 'edit'],        ['auth', 'can:suppliers.edit']);
 $router->post('suppliers/{id}',                    [SupplierController::class, 'update'],      ['auth', 'can:suppliers.edit']);
@@ -360,3 +365,57 @@ $router->post('design/{id}/revisions',  [DesignController::class, 'revision'], [
 $router->post('design/{id}/feedback',   [DesignController::class, 'feedback'], ['auth', 'can:design.manage']);
 $router->post('design/{id}/files',      [DesignController::class, 'upload'],   ['auth', 'can:design.manage']);
 $router->post('design/{id}/delete',     [DesignController::class, 'delete'],   ['auth', 'can:design.manage']);
+
+// Dépenses
+$router->get('expenses',                          [ExpenseController::class, 'index'],          ['auth', 'can:expenses.view']);
+$router->get('expenses/export',                   [ExpenseController::class, 'export'],         ['auth', 'can:reports.export']);
+$router->get('expenses/create',                   [ExpenseController::class, 'create'],         ['auth', 'can:expenses.create']);
+$router->post('expenses',                         [ExpenseController::class, 'store'],          ['auth', 'can:expenses.create']);
+$router->get('expenses/analytics',                [ExpenseController::class, 'analytics'],      ['auth', 'can:expenses.view']);
+$router->get('expenses/categories',               [ExpenseController::class, 'categories'],     ['auth', 'can:expenses.edit']);
+$router->post('expenses/categories',              [ExpenseController::class, 'saveCategory'],   ['auth', 'can:expenses.edit']);
+$router->get('expenses/recurring',                [ExpenseController::class, 'recurring'],      ['auth', 'can:expenses.view']);
+$router->post('expenses/recurring',               [ExpenseController::class, 'saveRecurring'],  ['auth', 'can:expenses.edit']);
+$router->post('expenses/recurring/{id}/generate', [ExpenseController::class, 'generate'],       ['auth', 'can:expenses.create']);
+$router->post('expenses/recurring/{id}/delete',   [ExpenseController::class, 'deleteRecurring'],['auth', 'can:expenses.edit']);
+$router->get('expenses/{id}/edit',                [ExpenseController::class, 'edit'],           ['auth', 'can:expenses.edit']);
+$router->get('expenses/{id}/attachment',          [ExpenseController::class, 'attachment'],     ['auth', 'can:expenses.view']);
+$router->post('expenses/{id}',                    [ExpenseController::class, 'update'],         ['auth', 'can:expenses.edit']);
+$router->post('expenses/{id}/delete',             [ExpenseController::class, 'delete'],         ['auth', 'can:expenses.delete']);
+
+// Achats fournisseurs
+$router->get('purchases',                         [PurchaseController::class, 'index'],          ['auth', 'can:purchases.view']);
+$router->get('purchases/price',                   [PurchaseController::class, 'price'],          ['auth', 'can:purchases.view']);
+$router->get('purchases/create',                  [PurchaseController::class, 'create'],         ['auth', 'can:purchases.manage']);
+$router->post('purchases',                        [PurchaseController::class, 'store'],          ['auth', 'can:purchases.manage']);
+$router->get('purchases/invoices',                [PurchaseController::class, 'invoices'],       ['auth', 'can:purchases.view']);
+$router->get('purchases/invoices/export',         [PurchaseController::class, 'exportInvoices'], ['auth', 'can:reports.export']);
+$router->get('purchases/invoices/create',         [PurchaseController::class, 'createInvoice'],  ['auth', 'can:purchases.manage']);
+$router->post('purchases/invoices',               [PurchaseController::class, 'storeInvoice'],   ['auth', 'can:purchases.manage']);
+$router->get('purchases/invoices/{id}',           [PurchaseController::class, 'showInvoice'],    ['auth', 'can:purchases.view']);
+$router->get('purchases/invoices/{id}/edit',      [PurchaseController::class, 'editInvoice'],    ['auth', 'can:purchases.manage']);
+$router->get('purchases/invoices/{id}/attachment',[PurchaseController::class, 'attachment'],     ['auth', 'can:purchases.view']);
+$router->post('purchases/invoices/{id}',          [PurchaseController::class, 'updateInvoice'],  ['auth', 'can:purchases.manage']);
+$router->post('purchases/invoices/{id}/cancel',   [PurchaseController::class, 'cancelInvoice'],  ['auth', 'can:purchases.manage']);
+$router->get('purchases/payments',                [PurchaseController::class, 'payments'],       ['auth', 'can:purchases.view']);
+$router->post('purchases/payments',               [PurchaseController::class, 'pay'],            ['auth', 'can:purchases.pay']);
+$router->post('purchases/payments/{id}/cancel',   [PurchaseController::class, 'cancelPayment'],  ['auth', 'can:purchases.pay']);
+$router->get('purchases/returns',                 [PurchaseController::class, 'returns'],        ['auth', 'can:purchases.view']);
+$router->get('purchases/returns/create',          [PurchaseController::class, 'createReturn'],   ['auth', 'can:purchases.manage']);
+$router->post('purchases/returns',                [PurchaseController::class, 'storeReturn'],    ['auth', 'can:purchases.manage']);
+$router->get('purchases/returns/{id}',            [PurchaseController::class, 'showReturn'],     ['auth', 'can:purchases.view']);
+$router->post('purchases/returns/{id}/validate',  [PurchaseController::class, 'validateReturn'], ['auth', 'can:purchases.manage']);
+$router->post('purchases/returns/{id}/cancel',    [PurchaseController::class, 'cancelReturn'],   ['auth', 'can:purchases.manage']);
+$router->get('purchases/{id}',                    [PurchaseController::class, 'show'],           ['auth', 'can:purchases.view']);
+$router->get('purchases/{id}/edit',               [PurchaseController::class, 'edit'],           ['auth', 'can:purchases.manage']);
+$router->get('purchases/{id}/print',              [PurchaseController::class, 'print'],          ['auth', 'can:purchases.view']);
+$router->post('purchases/{id}',                   [PurchaseController::class, 'update'],         ['auth', 'can:purchases.manage']);
+$router->post('purchases/{id}/status',            [PurchaseController::class, 'status'],         ['auth', 'can:purchases.manage']);
+$router->post('purchases/{id}/receive',           [PurchaseController::class, 'receive'],        ['auth', 'can:purchases.manage']);
+$router->post('purchases/{id}/invoice',           [PurchaseController::class, 'toInvoice'],      ['auth', 'can:purchases.manage']);
+
+// Dettes et rapports
+$router->get('debts/customers',  [DebtController::class, 'customers'], ['auth', 'can:customers.view']);
+$router->get('debts/suppliers',  [DebtController::class, 'suppliers'], ['auth', 'can:purchases.view']);
+$router->get('reports',          [ReportController::class, 'index'],   ['auth', 'can:reports.view']);
+$router->get('reports/{slug}',   [ReportController::class, 'show'],    ['auth', 'can:reports.view']);

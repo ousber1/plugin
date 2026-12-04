@@ -33,6 +33,7 @@ $logo = (string) setting('business_logo', '');
 <body>
   <div class="toolbar no-print">
     <button class="btn btn-dark btn-sm" onclick="window.print()"><i class="bi bi-printer"></i> Imprimer / Enregistrer en PDF</button>
+    <?php if (!empty($pdfLink)): ?><a class="btn btn-outline-dark btn-sm" href="<?= e(url(\App\Core\Request::route(), current_query(['format' => 'pdf']))) ?>"><i class="bi bi-file-earmark-pdf"></i> Télécharger le PDF</a><?php endif; ?>
     <button class="btn btn-outline-secondary btn-sm" onclick="history.back()">Retour</button>
   </div>
   <div class="sheet">
