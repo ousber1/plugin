@@ -35,10 +35,22 @@ $cfg = [
       <button class="pos-chip active" data-cat="quick"><i class="bi bi-lightning-charge"></i> Rapides</button>
       <button class="pos-chip" data-cat=""><i class="bi bi-grid"></i> Tout</button>
       <?php if ($hasPacks): ?><button class="pos-chip" data-cat="packs"><i class="bi bi-boxes"></i> Packs</button><?php endif; ?>
-      <?php foreach ($categories as $c): ?>
-        <button class="pos-chip" data-cat="<?= (int) $c['id'] ?>" style="--chip:<?= e($c['color']) ?>"><?php if ($c['icon']): ?><i class="bi <?= e($c['icon']) ?>"></i> <?php endif; ?><?= e($c['name']) ?></button>
+      <?php
+      // Catégories principales en puces ; les sous-catégories s'affichent sous la catégorie choisie
+      $ids = array_column($categories, 'id');
+      $children = [];
+      foreach ($categories as $c) {
+          if ($c['parent_id'] && in_array($c['parent_id'], $ids, false)) { $children[(int) $c['parent_id']][] = $c; }
+      }
+      foreach ($categories as $c): if ($c['parent_id'] && in_array($c['parent_id'], $ids, false)) { continue; } ?>
+        <button class="pos-chip" data-cat="<?= (int) $c['id'] ?>" style="--chip:<?= e($c['color']) ?>"><?php if ($c['icon']): ?><i class="bi <?= e($c['icon']) ?>"></i> <?php endif; ?><?= e($c['name']) ?><?php if (!empty($children[(int) $c['id']])): ?> <i class="bi bi-chevron-down small opacity-50"></i><?php endif; ?></button>
       <?php endforeach; ?>
     </div>
+    <?php foreach ($children as $pid => $list): ?>
+      <div class="pos-chips pos-subchips d-none" data-parent="<?= (int) $pid ?>">
+        <?php foreach ($list as $c): ?><button class="pos-chip pos-subchip" data-cat="<?= (int) $c['id'] ?>"><?= e($c['name']) ?></button><?php endforeach; ?>
+      </div>
+    <?php endforeach; ?>
     <div class="pos-grid" id="posGrid" aria-live="polite"></div>
   </section>
 

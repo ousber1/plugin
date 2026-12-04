@@ -134,3 +134,5 @@
 .pos-grid.list .pos-card-stock { white-space: nowrap; }
 .pos-grid.list .pos-card-tag { position: static; }
 .pos-report-table td:last-child { text-align: right; white-space: nowrap; }
+.pos-subchips { padding-top: 0; margin-top: -.35rem; }
+.pos-subchip { font-size: .8rem; padding: .2rem .7rem; }

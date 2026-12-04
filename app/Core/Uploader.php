@@ -133,6 +133,60 @@ final class Uploader
         return $file;
     }
 
+    /**
+     * Télécharge une image distante (catalogue fournisseur) et l'enregistre comme image publique.
+     * Protections : HTTPS uniquement, hôte public (pas d'adresse interne), taille et type réels contrôlés, ré-encodage GD.
+     */
+    public static function publicImageFromUrl(string $url, string $folder, int $maxKb = 3072, int $maxSide = 900): string
+    {
+        $parts = parse_url($url);
+        if (!$parts || ($parts['scheme'] ?? '') !== 'https' || empty($parts['host'])) {
+            throw new \RuntimeException('Adresse d\'image invalide (HTTPS requis).');
+        }
+        $ip = gethostbyname($parts['host']);
+        if (!filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_NO_PRIV_RANGE | FILTER_FLAG_NO_RES_RANGE)) {
+            throw new \RuntimeException('Hôte d\'image non autorisé.');
+        }
+        if (!function_exists('curl_init')) {
+            throw new \RuntimeException('Extension PHP cURL indisponible sur l\'hébergement.');
+        }
+        $tmp = tempnam(sys_get_temp_dir(), 'hocimg');
+        $fh = fopen($tmp, 'wb');
+        $max = $maxKb * 1024;
+        $ch = curl_init($url);
+        curl_setopt_array($ch, [
+            CURLOPT_FILE => $fh, CURLOPT_FOLLOWLOCATION => false, CURLOPT_TIMEOUT => 20, CURLOPT_CONNECTTIMEOUT => 8,
+            CURLOPT_PROTOCOLS => CURLPROTO_HTTPS, CURLOPT_USERAGENT => 'Mozilla/5.0 (HO CREATIVE catalogue)',
+            CURLOPT_RESOLVE => [$parts['host'] . ':' . ($parts['port'] ?? 443) . ':' . $ip],
+            CURLOPT_NOPROGRESS => false,
+            CURLOPT_PROGRESSFUNCTION => static fn($c, $dlTotal, $dl) => ($dlTotal > $max || $dl > $max) ? 1 : 0,
+        ]);
+        $ok = curl_exec($ch);
+        $code = (int) curl_getinfo($ch, CURLINFO_RESPONSE_CODE);
+        curl_close($ch);
+        fclose($fh);
+        try {
+            if (!$ok || $code !== 200 || filesize($tmp) === 0) {
+                throw new \RuntimeException('Téléchargement impossible (HTTP ' . $code . ').');
+            }
+            $mime = (string) (new \finfo(FILEINFO_MIME_TYPE))->file($tmp);
+            if (!isset(self::IMAGE_TYPES[$mime])) {
+                throw new \RuntimeException('Format d\'image non pris en charge (' . $mime . ').');
+            }
+            $folder = self::safeFolder($folder);
+            $dir = BASE_PATH . '/assets/uploads/' . $folder;
+            self::ensureDir($dir);
+            $name = bin2hex(random_bytes(12)) . '.' . self::IMAGE_TYPES[$mime];
+            if (!self::reencode($tmp, $mime, $dir . '/' . $name, $maxSide) && !copy($tmp, $dir . '/' . $name)) {
+                throw new \RuntimeException('Impossible d\'enregistrer l\'image.');
+            }
+            @chmod($dir . '/' . $name, 0644);
+            return 'uploads/' . $folder . '/' . $name;
+        } finally {
+            @unlink($tmp);
+        }
+    }
+
     private static function reencode(string $source, string $mime, string $target, int $maxSide): bool
     {
         if (!extension_loaded('gd')) {

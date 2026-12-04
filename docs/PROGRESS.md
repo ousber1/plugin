@@ -101,6 +101,11 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - ✅ POS — boutons de remise rapide (configurables), duplication de ligne, multiplicateur `3*code`,
   raccourcis F3 / F4 / F6 / F7 / F8 / F10 / Ctrl+P, bip sonore à l'ajout
 
+- ✅ Import CSV enrichi : catégories créées automatiquement (avec « Catégorie parente »), colonne « Image URL »
+  et récupération des photos par lots (bouton « Récupérer les images », compatible hébergement mutualisé)
+- ✅ POS : catégories principales en puces, sous-catégories affichées sous la catégorie choisie
+- ✅ Catalogue SupplyTech (2 089 articles dont 1 418 déclinaisons, 165 catégories) fourni en CSV prêt à importer
+
 ## Phase 6 — ERP impression 🟡
 - 🟡 Calculateurs (bâche, vinyle, DTF, sublimation, laser, Konica Minolta) · Coûts machines · Production (Kanban, calendrier) · Design · Consommation matières · Maintenance
 

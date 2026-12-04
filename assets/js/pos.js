@@ -133,8 +133,19 @@
   $('posChips').addEventListener('click', function (e) {
     var c = e.target.closest('.pos-chip'); if (!c) { return; }
     document.querySelectorAll('.pos-chip').forEach(function (x) { x.classList.toggle('active', x === c); });
+    // Sous-catégories de la catégorie choisie
+    document.querySelectorAll('.pos-subchips').forEach(function (row) { row.classList.toggle('d-none', row.dataset.parent !== c.dataset.cat); });
     currentCat = c.dataset.cat; search.value = '';
     loadProducts('', currentCat);
+  });
+  document.querySelectorAll('.pos-subchips').forEach(function (row) {
+    row.addEventListener('click', function (e) {
+      var c = e.target.closest('.pos-subchip'); if (!c) { return; }
+      var on = !c.classList.contains('active');
+      row.querySelectorAll('.pos-subchip').forEach(function (x) { x.classList.toggle('active', on && x === c); });
+      currentCat = on ? c.dataset.cat : row.dataset.parent; search.value = '';
+      loadProducts('', currentCat);
+    });
   });
 
   /** « 3*code » : multiplicateur de quantité devant la recherche. */

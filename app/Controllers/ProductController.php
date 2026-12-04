@@ -441,6 +441,7 @@ final class ProductController extends Controller
             'min_selling_price' => 'Prix minimum', 'price_2' => 'Prix professionnel', 'price_3' => 'Prix gros', 'price_4' => 'Prix contrat',
             'tax_rate' => 'TVA', 'barcode' => 'Code-barres', 'track_stock' => 'Suivi stock', 'stock_quantity' => 'Stock',
             'min_stock' => 'Stock minimum', 'description' => 'Description', 'is_active' => 'Actif',
+            'parent_category' => 'Catégorie parente', 'image_source_url' => 'Image URL',
         ];
     }
 
@@ -448,11 +449,12 @@ final class ProductController extends Controller
     {
         [$where, $params] = $this->where($this->filters());
         $rows = $this->db->fetchAll(
-            "SELECT p.*, c.name AS category_name, u.code AS unit_code, t.rate AS tax_rate,
+            "SELECT p.*, c.name AS category_name, pc.name AS parent_category, u.code AS unit_code, t.rate AS tax_rate,
                     (SELECT price FROM product_prices WHERE product_id = p.id AND price_list_id = 2 AND min_quantity = 1) AS price_2,
                     (SELECT price FROM product_prices WHERE product_id = p.id AND price_list_id = 3 AND min_quantity = 1) AS price_3,
                     (SELECT price FROM product_prices WHERE product_id = p.id AND price_list_id = 4 AND min_quantity = 1) AS price_4
-               FROM products p LEFT JOIN categories c ON c.id = p.category_id JOIN units u ON u.id = p.unit_id LEFT JOIN taxes t ON t.id = p.tax_id
+               FROM products p LEFT JOIN categories c ON c.id = p.category_id LEFT JOIN categories pc ON pc.id = c.parent_id
+               JOIN units u ON u.id = p.unit_id LEFT JOIN taxes t ON t.id = p.tax_id
               WHERE {$where} ORDER BY p.code",
             $params
         );
@@ -483,9 +485,65 @@ final class ProductController extends Controller
         ]]);
     }
 
+    private function categorySlug(string $name): string
+    {
+        $base = trim((string) preg_replace('/[^a-z0-9]+/', '-', strtolower(iconv('UTF-8', 'ASCII//TRANSLIT//IGNORE', $name) ?: 'categorie')), '-') ?: 'categorie';
+        $base = substr($base, 0, 100);
+        $slug = $base;
+        $i = 2;
+        while ((int) $this->db->fetchColumn('SELECT COUNT(*) FROM categories WHERE slug = ?', [$slug]) > 0) {
+            $slug = $base . '-' . $i++;
+        }
+        return $slug;
+    }
+
+    /** Couleur stable dérivée du nom (puces du POS). */
+    private static function categoryColor(string $name): string
+    {
+        $palette = ['#0d6efd', '#6f42c1', '#d63384', '#dc3545', '#fd7e14', '#198754', '#20c997', '#0dcaf0', '#6610f2', '#ff3d00', '#495057', '#b8860b'];
+        return $palette[crc32(mb_strtolower($name)) % count($palette)];
+    }
+
+    /**
+     * Récupère par lots les images des articles importés (colonne « Image URL »).
+     * Appelé en boucle par la page d'import : chaque appel traite quelques images
+     * pour rester sous la limite d'exécution des hébergements mutualisés.
+     */
+    public function fetchImages(): void
+    {
+        @set_time_limit(60);
+        $rows = $this->db->fetchAll(
+            "SELECT id, image_source_url FROM products WHERE deleted_at IS NULL AND (image IS NULL OR image = '') AND image_source_url IS NOT NULL ORDER BY id LIMIT 8"
+        );
+        $done = $failed = 0;
+        $last = null;
+        $started = microtime(true);
+        foreach ($rows as $r) {
+            if (microtime(true) - $started > 20) {
+                break;
+            }
+            try {
+                $path = Uploader::publicImageFromUrl((string) $r['image_source_url'], 'products');
+                $this->db->update('products', ['image' => $path, 'image_source_url' => null], 'id = :id', ['id' => $r['id']]);
+                $done++;
+            } catch (\Throwable $e) {
+                // Échec : on n'essaie plus cette image (le lien reste visible dans le journal)
+                $this->db->update('products', ['image_source_url' => null], 'id = :id', ['id' => $r['id']]);
+                $failed++;
+                $last = $e->getMessage();
+            }
+        }
+        $remaining = (int) $this->db->fetchColumn("SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND (image IS NULL OR image = '') AND image_source_url IS NOT NULL");
+        if ($done || $failed) {
+            AuditLog::log('import_images', 'products', null, null, "Images catalogue : {$done} récupérée(s), {$failed} échec(s)" . ($last ? ' — ' . $last : ''));
+        }
+        Response::json(['success' => true, 'done' => $done, 'failed' => $failed, 'remaining' => $remaining, 'error' => $last]);
+    }
+
     public function importForm(): void
     {
         $this->view('products/import', ['title' => 'Importer le catalogue', 'report' => Session::get('_import_report'),
+            'pendingImages' => (int) $this->db->fetchColumn("SELECT COUNT(*) FROM products WHERE deleted_at IS NULL AND (image IS NULL OR image = '') AND image_source_url IS NOT NULL"),
             'breadcrumbs' => [['Catalogue', 'products'], ['Importer', null]]]);
         Session::forget('_import_report');
     }
@@ -513,6 +571,29 @@ final class ProductController extends Controller
         foreach ($this->db->fetchAll('SELECT id, name FROM categories WHERE deleted_at IS NULL') as $c) {
             $maps['categories'][Csv::normalize($c['name'])] = (int) $c['id'];
         }
+        $newCategories = 0;
+        /** Catégorie existante (par nom) ou créée à la volée, avec sa catégorie parente éventuelle. */
+        $category = function (string $name, string $parent) use (&$maps, &$newCategories): ?int {
+            $name = mb_substr(trim(html_entity_decode($name, ENT_QUOTES | ENT_HTML5, 'UTF-8')), 0, 100);
+            $parent = mb_substr(trim(html_entity_decode($parent, ENT_QUOTES | ENT_HTML5, 'UTF-8')), 0, 100);
+            if ($name === '') {
+                return null;
+            }
+            $key = Csv::normalize($name);
+            if (isset($maps['categories'][$key])) {
+                return $maps['categories'][$key];
+            }
+            $parentId = $parent !== '' && Csv::normalize($parent) !== $key ? ($maps['categories'][Csv::normalize($parent)] ?? null) : null;
+            if ($parent !== '' && $parentId === null && Csv::normalize($parent) !== $key) {
+                $parentId = $this->db->insert('categories', ['name' => $parent, 'slug' => $this->categorySlug($parent), 'type' => 'both', 'color' => self::categoryColor($parent)]);
+                $maps['categories'][Csv::normalize($parent)] = $parentId;
+                $newCategories++;
+            }
+            $id = $this->db->insert('categories', ['name' => $name, 'slug' => $this->categorySlug($name), 'parent_id' => $parentId, 'type' => 'both',
+                'color' => self::categoryColor($parent !== '' ? $parent : $name)]);
+            $newCategories++;
+            return $maps['categories'][$key] = $id;
+        };
         foreach ($this->db->fetchAll('SELECT id, code, name, symbol FROM units') as $u) {
             foreach ([$u['code'], $u['name'], $u['symbol']] as $k) {
                 $maps['units'][Csv::normalize($k)] = (int) $u['id'];
@@ -544,7 +625,7 @@ final class ProductController extends Controller
             $taxRate = Csv::number($r['tva'] ?? '');
             $data = [
                 'name' => $name, 'name_fr' => mb_substr($r['nom_fr'] ?? '', 0, 190) ?: null, 'product_type' => $type,
-                'category_id' => $maps['categories'][Csv::normalize($r['categorie'] ?? '')] ?? null,
+                'category_id' => $category($r['categorie'] ?? '', $r['categorie_parente'] ?? ''),
                 'unit_id' => $maps['units'][Csv::normalize($r['unite'] ?? '')] ?? $defaultUnit,
                 'purchase_price' => round($purchase, 4), 'estimated_cost' => round($cost, 4),
                 'selling_price' => round($selling, 2), 'min_selling_price' => round(min($min, $selling ?: $min), 2),
@@ -563,7 +644,11 @@ final class ProductController extends Controller
             }
             try {
                 $this->db->transaction(function () use ($code, $data, $r, &$created, &$updated): void {
-                    $existing = $code !== '' ? $this->db->fetch('SELECT id, track_stock, stock_quantity FROM products WHERE code = ? AND deleted_at IS NULL', [$code]) : null;
+                    $existing = $code !== '' ? $this->db->fetch('SELECT id, track_stock, stock_quantity, image FROM products WHERE code = ? AND deleted_at IS NULL', [$code]) : null;
+                    $imageUrl = trim($r['image_url'] ?? '');
+                    if ($imageUrl !== '' && preg_match('~^https://[^\s"<>]{4,490}$~i', $imageUrl) && empty($existing['image'])) {
+                        $data['image_source_url'] = $imageUrl;
+                    }
                     if ($existing) {
                         if (!$data['track_stock'] && (float) $existing['stock_quantity'] != 0.0) {
                             $data['track_stock'] = 1;
@@ -592,8 +677,11 @@ final class ProductController extends Controller
                 $errors[] = "Ligne {$line} : " . ($e instanceof \DomainException ? $e->getMessage() : 'enregistrement impossible (code ou code-barres en double ?).');
             }
         }
-        AuditLog::log('import', 'products', null, null, "Import CSV catalogue : {$created} créé(s), {$updated} mis à jour, " . count($errors) . ' erreur(s)');
+        AuditLog::log('import', 'products', null, null, "Import CSV catalogue : {$created} créé(s), {$updated} mis à jour, {$newCategories} catégorie(s) créée(s), " . count($errors) . ' erreur(s)');
         Session::set('_import_report', ['created' => $created, 'updated' => $updated, 'errors' => array_slice($errors, 0, 100), 'error_count' => count($errors)]);
+        if ($newCategories) {
+            Session::flash('info', $newCategories . ' catégorie(s) créée(s) automatiquement.');
+        }
         $this->redirect('products/import');
     }
 

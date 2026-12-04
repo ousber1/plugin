@@ -29,6 +29,7 @@
 | Génération PDF | dompdf sans accès réseau (`isRemoteEnabled = false`), sans PHP (`isPhpEnabled = false`), `chroot` limité ; images intégrées en data URI ; dossier `vendor/` interdit au web | `DocumentRenderer.php`, `.htaccess` |
 | Intégrité financière | Numérotation sous verrou `SELECT … FOR UPDATE` dans la transaction du document : pas de doublon ni de trou ; documents validés verrouillés (`is_locked`) | `DocumentNumber.php` |
 | Remise à zéro | Permission `system.reset` (administrateur), confirmation écrite + mot de passe re-vérifié, sauvegarde SQL préalable obligatoire (annulation si elle échoue), dépendances calculées depuis les clés étrangères, tables de référence protégées, journalisation (y compris les refus) | `ResetService.php`, `SystemController.php` |
+| Images importées par URL | HTTPS uniquement, hôte résolu vers une IP publique (pas d'adresse interne / SSRF), connexion épinglée sur l'IP vérifiée, sans redirection, taille limitée (3 Mo), type réel contrôlé (finfo) et ré-encodage GD | `Uploader::publicImageFromUrl()` |
 
 ## Rôles par défaut
 

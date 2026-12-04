@@ -26,7 +26,7 @@ final class PosController extends Controller
             'title'      => 'Point de vente',
             'session'    => CashService::openSession(),
             'categories' => $this->db->fetchAll(
-                'SELECT c.id, c.name, c.color, c.icon FROM categories c
+                'SELECT c.id, c.parent_id, c.name, c.color, c.icon FROM categories c
                   WHERE c.deleted_at IS NULL AND c.is_active = 1
                     AND EXISTS (SELECT 1 FROM products p LEFT JOIN categories pc ON pc.id = p.category_id
                                  WHERE p.deleted_at IS NULL AND p.is_active = 1 AND (p.category_id = c.id OR pc.parent_id = c.id))
