@@ -37,18 +37,29 @@ final class SystemController extends Controller
     public function resetRun(): void
     {
         $groups = array_map('strval', (array) Request::post('groups', []));
-        if (strtoupper(trim(Request::string('confirm_text'))) !== 'REMISE A ZERO') {
-            $this->fail('Confirmation incorrecte : tapez exactement REMISE A ZERO.', 'system/reset');
+        if (!$groups) {
+            $this->fail('Cochez au moins une catégorie de données à remettre à zéro.', 'system/reset');
+        }
+        // Accents, casse et espaces ignorés : « Remise à zéro » est accepté
+        $typed = strtr(mb_strtoupper(trim(preg_replace('/\s+/u', ' ', Request::string('confirm_text')) ?? ''), 'UTF-8'),
+            ['À' => 'A', 'Â' => 'A', 'Ä' => 'A', 'É' => 'E', 'È' => 'E', 'Ê' => 'E', 'Ë' => 'E']);
+        if ($typed !== 'REMISE A ZERO') {
+            $this->fail('Confirmation incorrecte : tapez REMISE A ZERO.', 'system/reset');
         }
         $hash = (string) $this->db->fetchColumn('SELECT password_hash FROM users WHERE id = ?', [\App\Core\Auth::id()]);
         if (!password_verify((string) Request::post('password', ''), $hash)) {
             \App\Core\AuditLog::log('data_reset_denied', 'system', null, null, 'Remise à zéro refusée : mot de passe incorrect');
             $this->fail('Mot de passe incorrect : aucune donnée n\'a été supprimée.', 'system/reset');
         }
+        @set_time_limit(300);
         try {
             $r = ResetService::run($groups, Request::post('reset_numbering') === '1');
         } catch (\DomainException $e) {
             $this->fail($e->getMessage(), 'system/reset');
+        } catch (\Throwable $e) {
+            // Erreur technique (droits MySQL, dossier non inscriptible…) : message réel affiché et journalisé, rien n'est validé
+            \App\Core\Logger::error('Remise à zéro échouée : ' . $e->getMessage());
+            $this->fail('La remise à zéro a échoué et aucune donnée n\'a été supprimée : ' . $e->getMessage(), 'system/reset');
         }
         Session::flash('success', 'Remise à zéro effectuée : ' . number_format(array_sum($r['tables']), 0, ',', ' ')
             . ' ligne(s) supprimée(s) ou remise(s) à 0. Sauvegarde : storage/backups/' . $r['backup']);
