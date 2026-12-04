@@ -187,6 +187,7 @@ final class ShopController extends Controller
             'breadcrumbs' => [[__('nav.home'), '/'], [__('universe.gift_title'), '/personalized-gifts'], [$title, null]],
             'landing' => 'gift',
             'activeTag' => $tag,
+            'occasionState' => $type === 'occasion' ? \App\Services\Catalog\Occasions::forSlug($slug) : null,
         ], [$filterKey => $slug]);
     }
 }

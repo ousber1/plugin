@@ -11,6 +11,10 @@ $sections = [
     'admin.nav_sales' => [
         ['admin.orders.index', 'bi-receipt', 'admin.nav_orders', 'orders.view', false, 'orders.manage'],
         ['admin.customers.index', 'bi-people', 'admin.nav_customers', 'customers.view', false, 'customers.manage'],
+        ['admin.support.index', 'bi-life-preserver', 'admin.nav_support', 'support.manage'],
+        ['admin.whatsapp.index', 'bi-whatsapp', 'admin.nav_whatsapp', 'orders.view'],
+        ['admin.b2b.accounts', 'bi-briefcase', 'admin.nav_b2b', 'customers.manage'],
+        ['admin.b2b.quotes', 'bi-envelope-paper', 'admin.nav_quote_requests', 'quotations.manage'],
         ['admin.quotations.index', 'bi-file-earmark-text', 'admin.nav_quotations', 'quotations.view', false, 'quotations.manage'],
         ['admin.invoices.index', 'bi-file-earmark-check', 'admin.nav_invoices', 'invoices.view', false, 'invoices.manage'],
         ['admin.payments.index', 'bi-cash-coin', 'admin.nav_payments', 'payments.view', false, 'payments.manage'],
@@ -39,6 +43,8 @@ $sections = [
     'admin.nav_marketing' => [
         ['admin.coupons.index', 'bi-ticket-perforated', 'admin.nav_coupons', 'coupons.manage'],
         ['admin.marketing.promotions', 'bi-lightning-charge', 'admin.nav_promotions', 'marketing.manage'],
+        ['admin.packs', 'bi-boxes', 'admin.nav_packs', 'marketing.manage'],
+        ['admin.occasions', 'bi-calendar-heart', 'admin.nav_occasions', 'marketing.manage'],
         ['admin.marketing.gift_cards', 'bi-gift', 'admin.nav_gift_cards', 'marketing.manage'],
         ['admin.marketing.carts', 'bi-cart-x', 'admin.nav_carts', 'marketing.manage'],
         ['admin.marketing.loyalty', 'bi-stars', 'admin.nav_loyalty', 'marketing.manage'],

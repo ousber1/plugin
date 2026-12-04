@@ -7,6 +7,7 @@
 <body class="d-flex flex-column min-vh-100 <?= e(\App\Core\App::instance()->isInstalled() ? \App\Services\Theme::bodyClass() : '') ?><?= !empty($pagePreview) ? ' pb-preview' : '' ?>">
     <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main"><?= e(__('common.skip_to_content')) ?></a>
     <?= $this->insert('partials/storefront_header') ?>
+    <?php if (empty($pagePreview)): ?><?= $this->insert('storefront/partials/occasion_strip') ?><?php endif; ?>
     <?= $this->insert('partials/alerts') ?>
     <main id="main" class="flex-grow-1">
         <?= $this->section('content') ?>

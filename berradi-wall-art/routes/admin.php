@@ -275,6 +275,16 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/marketing/carts/{id}/remind', [$mk, 'cartRemind'])->middleware('throttle:60,10')->name('marketing.carts.remind');
             $router->get('/marketing/loyalty', [$mk, 'loyalty'])->name('marketing.loyalty');
             $router->post('/marketing/loyalty', [$mk, 'loyaltySave'])->name('marketing.loyalty.save');
+            // v2.3 packs & upsells, occasions & seasons
+            $pk = \App\Controllers\Admin\PackController::class;
+            $router->get('/marketing/packs', [$pk, 'index'])->name('packs');
+            $router->post('/marketing/packs', [$pk, 'save'])->name('packs.store');
+            $router->post('/marketing/packs/settings', [$pk, 'settings'])->name('packs.settings');
+            $router->post('/marketing/packs/{id}', [$pk, 'save'])->name('packs.update');
+            $router->post('/marketing/packs/{id}/delete', [$pk, 'delete'])->name('packs.destroy');
+            $oc = \App\Controllers\Admin\OccasionController::class;
+            $router->get('/marketing/occasions', [$oc, 'index'])->name('occasions');
+            $router->post('/marketing/occasions', [$oc, 'save'])->name('occasions.save');
             $router->post('/customers/{id}/points', [$mk, 'customerPoints'])->name('customers.points');
         });
         $router->group(['middleware' => ['can:reviews.manage']], function ($router): void {

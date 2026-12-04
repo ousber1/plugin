@@ -104,5 +104,43 @@
             sidebar?.classList.remove('open');
             backdrop.classList.remove('show');
         });
+    
+        // v2.3 "Souvent achetés ensemble": total of the ticked products
+        document.querySelectorAll('[data-fbt]').forEach(function (form) {
+            const out = form.querySelector('[data-fbt-total]');
+            const btn = form.querySelector('[data-fbt-btn]');
+            const tpl = out ? (out.getAttribute('data-locale-money') || '0,00') : '';
+            const fmt = function (c) {
+                const int = Math.floor(c / 100).toString().replace(/\B(?=(\d{3})+(?!\d))/g, '\u202F');
+                return tpl.replace('0,00', int + ',' + String(c % 100).padStart(2, '0'));
+            };
+            const update = function () {
+                let sum = 0, n = 0;
+                form.querySelectorAll('input[type=checkbox][data-cents]').forEach(function (cb) {
+                    if (cb.checked) { sum += parseInt(cb.getAttribute('data-cents'), 10) || 0; n++; }
+                });
+                if (out) out.textContent = fmt(sum);
+                if (btn) btn.disabled = n === 0;
+            };
+            form.addEventListener('change', update);
+            update();
+        });
+
+        // v2.3 occasion countdowns (deadline to order)
+        const counters = document.querySelectorAll('[data-countdown]');
+        if (counters.length) {
+            const tick = function () {
+                counters.forEach(function (el) {
+                    const end = new Date(el.getAttribute('data-countdown')).getTime();
+                    let s = Math.max(0, Math.floor((end - Date.now()) / 1000));
+                    const d = Math.floor(s / 86400); s -= d * 86400;
+                    const h = Math.floor(s / 3600); s -= h * 3600;
+                    const m = Math.floor(s / 60);
+                    el.textContent = (d > 0 ? d + el.getAttribute('data-d') + ' ' : '') + String(h).padStart(2, '0') + el.getAttribute('data-h') + ' ' + String(m).padStart(2, '0') + el.getAttribute('data-m');
+                });
+            };
+            tick();
+            setInterval(tick, 30000);
+        }
     });
 })();

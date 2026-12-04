@@ -8,6 +8,8 @@ $ship = $totals['shipping'];
         <?php foreach ($totals['discounts'] as $dl): ?>
             <div class="is-discount"><dt><?= e(match ($dl['kind']) {
                 'promotion' => __('promo.line', ['name' => $dl['label']]),
+                'bundle' => __('packs.line', ['name' => $dl['label']]),
+                'business' => __('b2b.line', ['pct' => $dl['label']]),
                 'coupon' => __('cart.discount') . ' (' . $dl['label'] . ')',
                 'referral' => __('loyalty.referral_line'),
                 'points' => __('loyalty.points_line', ['n' => $dl['label']]),

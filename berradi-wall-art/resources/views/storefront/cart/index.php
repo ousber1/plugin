@@ -45,6 +45,7 @@
                             </div>
                         <?php endforeach; ?>
                     </div>
+                    <?= $this->insert('storefront/partials/upsell_cart', ['upsell' => $upsell ?? []]) ?>
                     <a class="btn-link-bwa d-inline-block mt-4" href="<?= e(route('shop.index')) ?>"><i class="bi bi-arrow-<?= is_rtl() ? 'right' : 'left' ?> me-1"></i><?= e(__('cart.continue')) ?></a>
                 </div>
                 <div class="col-lg-4">

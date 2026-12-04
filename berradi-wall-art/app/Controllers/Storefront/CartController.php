@@ -30,6 +30,7 @@ final class CartController extends Controller
             'totals' => $totals,
             'city' => $city,
             'cities' => ShippingService::cities(),
+            'upsell' => \App\Services\Marketing\Bundles::cartSuggestions(array_values(array_filter($lines, fn ($l) => $l['available']))),
             'seo' => SeoService::page(__('cart.title'), null, ['noindex' => true]),
         ]);
     }
@@ -76,6 +77,40 @@ final class CartController extends Controller
             return $this->redirectRoute('checkout.index');
         }
         return $this->done($result, __('cart.added'));
+    }
+
+    /**
+     * v2.3 several products in one click: a pack, the "bought together" selection or a cart add-on.
+     * items[] = "productId:variantId" (variant optional); pack = id adds every product of the pack.
+     */
+    public function addMany(): Response
+    {
+        $items = [];
+        $packId = $this->request->int('pack');
+        if ($packId > 0) {
+            foreach (\App\Services\Marketing\Bundles::active() as $b) {
+                if ((int) $b['id'] === $packId) {
+                    foreach ($b['items'] as $it) {
+                        $items[] = ['product_id' => (int) $it['product_id'], 'variant_id' => $it['product_variant_id'] !== null ? (int) $it['product_variant_id'] : null, 'quantity' => (int) $it['quantity']];
+                    }
+                }
+            }
+        } else {
+            $raw = $this->request->input('items', []);
+            foreach (is_array($raw) ? array_slice($raw, 0, \App\Services\Marketing\Bundles::MAX_ITEMS) : [] as $v) {
+                if (is_string($v) && preg_match('/^(\d{1,10})(?::(\d{1,10}))?$/', $v, $m)) {
+                    $items[] = ['product_id' => (int) $m[1], 'variant_id' => isset($m[2]) ? (int) $m[2] : null, 'quantity' => 1];
+                }
+            }
+        }
+        if ($items === []) {
+            return $this->done(['ok' => false, 'error' => __('packs.err_none')], '');
+        }
+        $r = \App\Services\Marketing\Bundles::addMany($items);
+        if ($r['added'] > 0 && $r['errors'] !== []) {
+            $this->flash('warning', implode(' ', array_unique($r['errors'])));
+        }
+        return $this->done($r['added'] > 0 ? ['ok' => true] : ['ok' => false, 'error' => implode(' ', array_unique($r['errors'])) ?: __('cart.unavailable')], __('packs.added', ['n' => $r['added']]));
     }
 
     public function update(string $id): Response

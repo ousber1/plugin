@@ -6,6 +6,8 @@
         <?php foreach ($details as $dl): ?>
             <div class="is-discount"><dt><?= e(match ($dl['kind'] ?? '') {
                 'promotion' => __('promo.line', ['name' => (string) $dl['label']]),
+                'bundle' => __('packs.line', ['name' => (string) $dl['label']]),
+                'business' => __('b2b.line', ['pct' => (string) $dl['label']]),
                 'coupon' => __('cart.discount') . ' (' . $dl['label'] . ')',
                 'referral' => __('loyalty.referral_line'),
                 'points' => __('loyalty.points_line', ['n' => (string) $dl['label']]),

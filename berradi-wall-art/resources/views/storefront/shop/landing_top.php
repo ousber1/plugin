@@ -59,6 +59,10 @@ $recipients = $menu['recipients'];
 </section>
 <?php endif; ?>
 
+<?php if (!empty($occasionState)): ?>
+<section class="landing-occasion"><div class="container"><?= $this->insert('storefront/partials/occasion_hero', ['oc' => $occasionState]) ?></div></section>
+<?php endif; ?>
+
 <?php if ($types !== [] && empty($activeTag)): ?>
 <section class="landing-types">
     <div class="container">

@@ -19,7 +19,7 @@ $query = fn (array $override) => $action . '?' . http_build_query(array_filter(a
     </div>
 </section>
 <?php endif; ?>
-<?php if ($isLanding): ?><?= $this->insert('storefront/shop/landing_top', ['landing' => $landing, 'heading' => $heading, 'intro' => $intro ?? '', 'activeTag' => $activeTag ?? null]) ?><?php endif; ?>
+<?php if ($isLanding): ?><?= $this->insert('storefront/shop/landing_top', ['landing' => $landing, 'heading' => $heading, 'intro' => $intro ?? '', 'activeTag' => $activeTag ?? null, 'occasionState' => $occasionState ?? null]) ?><?php endif; ?>
 
 
 <section class="section-sm pt-4" id="products">

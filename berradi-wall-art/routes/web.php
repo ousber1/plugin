@@ -66,6 +66,7 @@ $router->post('/builder/design/{uuid}/delete', [BuilderController::class, 'delet
 $router->get('/cart', [CartController::class, 'index'])->name('cart.index');
 $router->post('/cart/add', [CartController::class, 'add'])->middleware('throttle:60,1')->name('cart.add');
 $router->post('/cart/item/{id}', [CartController::class, 'update'])->name('cart.update');
+$router->post('/cart/add-many', [CartController::class, 'addMany'])->middleware('throttle:30,1')->name('cart.add_many');
 $router->post('/cart/item/{id}/remove', [CartController::class, 'remove'])->name('cart.remove');
 $router->post('/cart/coupon', [CartController::class, 'coupon'])->middleware('throttle:15,10')->name('cart.coupon');
 $router->get('/cart/recover/{id}/{token}', [\App\Controllers\Storefront\LoyaltyController::class, 'recoverCart'])->middleware('throttle:30,10')->name('cart.recover');

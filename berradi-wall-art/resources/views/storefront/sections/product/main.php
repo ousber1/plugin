@@ -220,6 +220,9 @@
                             <span class="dot"></span>
                             <span data-stock-text><?= e($p['out_of_stock'] ? __('shop.out_of_stock') : ($stockNow === null ? __('pdp.made_to_order', ['days' => $prodDays]) : ($stockNow <= 5 ? __('pdp.stock_low', ['n' => $stockNow]) : __('pdp.in_stock')))) ?></span>
                         </li>
+                        <?php $occ = \App\Services\Catalog\Occasions::forProduct((int) $p['id'], $prodDays); if ($occ !== null && $occ['deadline'] !== null): ?>
+                            <li class="pdp-occasion"><i class="bi bi-<?= e((string) $occ['icon']) ?>"></i><span><?= e(__('occasions.product_line', ['event' => $occ['name'], 'date' => \App\Services\Catalog\Occasions::fmt($occ['deadline'])])) ?></span></li>
+                        <?php endif; ?>
                         <li><i class="bi bi-truck"></i><span><?= e(__('pdp.delivery_estimate')) ?> <strong><?= e(__('pdp.between', ['min' => $fmtDay($dMin), 'max' => $fmtDay($dMax)])) ?></strong></span></li>
                         <?php if ((string) setting('shipping_free_threshold', '') !== ''): ?><li><i class="bi bi-gift"></i><span><?= e(__('product.free_shipping_from', ['amount' => money((string) setting('shipping_free_threshold'))])) ?></span></li><?php endif; ?>
                         <?php if ($whatsapp !== ''): ?><li><i class="bi bi-whatsapp"></i><a href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><?= e(__('pdp.ask_question')) ?></a></li><?php endif; ?>

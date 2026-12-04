@@ -12,7 +12,7 @@ use App\Services\Auth;
  * Order totals, identical for the cart page, the checkout page and order creation.
  *
  *   subtotal  = Σ line totals (current prices)
- *   discount  = best automatic promotion + coupon (re-validated every time) + referral welcome discount + loyalty points,
+ *   discount  = complete product packs + pro account % + best automatic promotion + coupon (re-validated every time) + referral welcome discount + loyalty points,
  *               each on what is left of the goods amount (never below zero)
  *   shipping  = ShippingService (city, threshold on subtotal − discount, free-shipping coupon)
  *   tax (TVA) = on (subtotal − discount + shipping)
@@ -36,6 +36,23 @@ final class CheckoutCalculator
         $discounts = [];
         $left = Money::toCents($subtotal); // goods amount still to discount
         $freeShip = false;
+
+        // 0. v2.3 product packs (complete packs in the cart) and the pro account discount
+        foreach (\App\Services\Marketing\Bundles::discounts($available) as $bd) {
+            $cents = min($left, $bd['cents']);
+            if ($cents > 0) {
+                $discounts[] = ['kind' => 'bundle', 'label' => (string) $bd['bundle']['name'] . ($bd['sets'] > 1 ? ' × ' . $bd['sets'] : ''), 'amount' => Money::fromCents($cents), 'id' => (int) $bd['bundle']['id']];
+                $left -= $cents;
+            }
+        }
+        $pro = \App\Services\Sales\Business::discountPercent($customer);
+        if ($pro > 0 && $left > 0) {
+            $cents = min($left, (int) floor($left * $pro / 100));
+            if ($cents > 0) {
+                $discounts[] = ['kind' => 'business', 'label' => rtrim(rtrim(number_format($pro, 2, '.', ''), '0'), '.'), 'amount' => Money::fromCents($cents)];
+                $left -= $cents;
+            }
+        }
 
         // 1. automatic promotion (best one)
         $promo = \App\Services\Marketing\Promotions::best($available);

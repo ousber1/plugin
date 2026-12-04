@@ -54,4 +54,6 @@ return [
     'roles_manage' => 'Gérer les rôles',
     'logs_view' => 'Voir le journal d’activité',
     'backups_manage' => 'Gérer les sauvegardes',
+    'module_support' => 'Service client',
+    'support_manage' => 'Gérer les demandes clients (retours, échanges, questions)',
 ];
