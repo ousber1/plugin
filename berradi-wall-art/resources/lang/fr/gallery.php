@@ -1,0 +1,26 @@
+<?php
+
+return [
+    'eyebrow' => 'Mur de cadres',
+    'title' => 'Composer mon mur',
+    'intro' => 'Choisissez une composition, placez une œuvre dans chaque cadre et voyez le résultat sur un mur avant de commander.',
+    'layout' => 'Composition',
+    'l_duo' => 'Duo (:n)',
+    'l_trio' => 'Trio (:n)',
+    'l_quintet' => 'Galerie (:n)',
+    'l_septet' => 'Grand mur (:n)',
+    'l_stairs' => 'Escalier (:n)',
+    'how' => 'Touchez un cadre sur le mur, puis choisissez l’œuvre à droite. La taille la plus proche de chaque emplacement est choisie automatiquement.',
+    'choose_spot' => 'Choisissez une œuvre',
+    'pick_for' => 'Œuvre pour le cadre :n',
+    'slot_empty' => 'à choisir',
+    'autofill' => 'Remplir automatiquement',
+    'total' => 'Total indicatif',
+    'total_note' => 'Le prix exact (promotions comprises) est calculé dans le panier.',
+    'add_all' => 'Ajouter le mur au panier',
+    'added' => ':n œuvre(s) ajoutée(s) à votre panier.',
+    'err_item' => 'Une œuvre n’est plus disponible.',
+    'err_empty' => 'Choisissez au moins une œuvre.',
+    'no_art' => 'Les œuvres arrivent bientôt.',
+    'currency_fmt' => 'DH',
+];

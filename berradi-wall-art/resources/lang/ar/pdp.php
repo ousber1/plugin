@@ -1,0 +1,18 @@
+<?php
+
+return [
+    'personalizable' => 'قابل للتخصيص',
+    'enlarge' => 'تكبير الصور',
+    'you_save' => 'توفّر',
+    'buy_now' => 'اشترِ الآن',
+    'in_stock' => 'متوفر، جاهز للتحضير',
+    'stock_low' => 'بقي :n فقط في المخزون',
+    'made_to_order' => 'يُصنع عند الطلب في ورشتنا (:days أيام)',
+    'delivery_estimate' => 'التوصيل المتوقع',
+    'between' => 'بين :min و:max',
+    'ask_question' => 'سؤال حول هذا المنتج؟ راسلنا',
+    'reviews_verified_only' => 'فقط العملاء الذين طلبوا يمكنهم ترك رأي.',
+    'based_on' => 'بناءً على :n رأي',
+    'stars_share' => ':stars نجوم: :pct ٪',
+    'min_order' => 'الحد الأدنى للكمية',
+];
