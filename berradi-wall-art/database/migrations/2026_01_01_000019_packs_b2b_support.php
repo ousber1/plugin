@@ -31,9 +31,9 @@ return [
             PRIMARY KEY (id),
             KEY idx_bi_bundle (bundle_id),
             KEY idx_bi_product (product_id),
-            CONSTRAINT fk_bi_bundle FOREIGN KEY (bundle_id) REFERENCES bundles (id) ON DELETE CASCADE,
-            CONSTRAINT fk_bi_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
-            CONSTRAINT fk_bi_variant FOREIGN KEY (product_variant_id) REFERENCES product_variants (id) ON DELETE CASCADE
+            CONSTRAINT fk_bundleitem_bundle FOREIGN KEY (bundle_id) REFERENCES bundles (id) ON DELETE CASCADE,
+            CONSTRAINT fk_bundleitem_product FOREIGN KEY (product_id) REFERENCES products (id) ON DELETE CASCADE,
+            CONSTRAINT fk_bundleitem_variant FOREIGN KEY (product_variant_id) REFERENCES product_variants (id) ON DELETE CASCADE
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "ALTER TABLE product_tags ADD COLUMN event_date DATE NULL COMMENT 'occasions: date of the next event' AFTER icon,
             ADD COLUMN yearly TINYINT(1) NOT NULL DEFAULT 0 COMMENT 'same day every year' AFTER event_date,
@@ -68,8 +68,8 @@ return [
             PRIMARY KEY (id),
             UNIQUE KEY uq_qr_reference (reference),
             KEY idx_qr_status (status, created_at),
-            CONSTRAINT fk_qr_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL,
-            CONSTRAINT fk_qr_quotation FOREIGN KEY (quotation_id) REFERENCES quotations (id) ON DELETE SET NULL
+            CONSTRAINT fk_quotereq_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE SET NULL,
+            CONSTRAINT fk_quotereq_quotation FOREIGN KEY (quotation_id) REFERENCES quotations (id) ON DELETE SET NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE IF NOT EXISTS support_tickets (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -94,10 +94,10 @@ return [
             KEY idx_st_customer (customer_id, created_at),
             KEY idx_st_status (status, last_message_at),
             KEY idx_st_order (order_id),
-            CONSTRAINT fk_st_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
-            CONSTRAINT fk_st_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL,
-            CONSTRAINT fk_st_item FOREIGN KEY (order_item_id) REFERENCES order_items (id) ON DELETE SET NULL,
-            CONSTRAINT fk_st_user FOREIGN KEY (assigned_to) REFERENCES users (id) ON DELETE SET NULL
+            CONSTRAINT fk_ticket_customer FOREIGN KEY (customer_id) REFERENCES customers (id) ON DELETE CASCADE,
+            CONSTRAINT fk_ticket_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE SET NULL,
+            CONSTRAINT fk_ticket_item FOREIGN KEY (order_item_id) REFERENCES order_items (id) ON DELETE SET NULL,
+            CONSTRAINT fk_ticket_user FOREIGN KEY (assigned_to) REFERENCES users (id) ON DELETE SET NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE IF NOT EXISTS support_messages (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -110,8 +110,8 @@ return [
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             KEY idx_sm_ticket (ticket_id, id),
-            CONSTRAINT fk_sm_ticket FOREIGN KEY (ticket_id) REFERENCES support_tickets (id) ON DELETE CASCADE,
-            CONSTRAINT fk_sm_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+            CONSTRAINT fk_supmsg_ticket FOREIGN KEY (ticket_id) REFERENCES support_tickets (id) ON DELETE CASCADE,
+            CONSTRAINT fk_supmsg_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         "CREATE TABLE IF NOT EXISTS whatsapp_log (
             id INT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -121,8 +121,8 @@ return [
             created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
             PRIMARY KEY (id),
             UNIQUE KEY uq_wa_order_step (order_id, step),
-            CONSTRAINT fk_wa_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
-            CONSTRAINT fk_wa_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
+            CONSTRAINT fk_walog_order FOREIGN KEY (order_id) REFERENCES orders (id) ON DELETE CASCADE,
+            CONSTRAINT fk_walog_user FOREIGN KEY (user_id) REFERENCES users (id) ON DELETE SET NULL
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
     ],
     'down' => [

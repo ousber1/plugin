@@ -281,6 +281,22 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.3: packs, occasions, business customers, support, WhatsApp, speed & SEO, profit ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Pack discount only on complete sets, cheapest units, each unit in one pack, ended packs ignored; line in the totals | ✅ | integration + HTTP |
+| Pack saved in the back office (≥ 2 products), shown on the product page, added in one click, deleted | ✅ | HTTP |
+| Occasion next date (yearly), last day to order, countdown window; strip and occasion page | ✅ | integration + HTTP |
+| Pro discount only when approved, max 50 %, in the totals; request → approval → cart line | ✅ | integration + HTTP |
+| Quote request: ICE checked, reference, staff notification, admin status update | ✅ | integration + HTTP |
+| Support: delivered + window only, personalised not for change of mind / exchange, photo for damage, internal note hidden, photo private | ✅ | integration + HTTP |
+| WhatsApp: Moroccan numbers, message per step, custom and Arabic templates, logged once, opens wa.me | ✅ | integration + HTTP |
+| Profit report (HT − cost − delivery cost) and purchase list; CSV | ✅ | integration + HTTP |
+| Product feed: valid XML, off by default (404), on after setting | ✅ | integration + HTTP |
+| WebP copies served when on (visual check in a browser) | ⚠️ | not tested automatically: only the button and status are |
+| Migration 000019 up / down / up; update from 2.2.0 | ✅ | upgrade test |
+
 ## v2.2: gifts, wall art, workshop ✅
 
 | Item | Status | Verified by |

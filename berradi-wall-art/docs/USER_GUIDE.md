@@ -453,6 +453,36 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
 * **Atelier** : *Visuels clients → Fichier d'impression (300 DPI)* prépare un fichier prêt à imprimer (format du produit
   + fond perdu). *Production → À produire (par lot)* regroupe les pièces par matière / cadre / produit, imprimable.
 
+## 12 undecies. Packs, occasions, entreprises, SAV, WhatsApp, bénéfice (v2.3)
+
+* **Packs** (*Marketing → Packs & suggestions*) : choisissez 2 à 6 produits et une remise. La remise s'applique toute
+  seule dans le panier quand tous les produits du pack y sont. Le pack apparaît sur la fiche de ses produits. Sans
+  pack, la fiche montre « Souvent achetés ensemble ». En bas de la page : jusqu'à 6 **suggestions dans le panier**
+  (cartes, emballages…), ajoutées en un clic.
+* **Occasions & saisons** (*Marketing → Occasions & saisons*) : indiquez la date de chaque fête. Les fêtes
+  religieuses (Ramadan, Aïd) changent chaque année : **mettez leur date à jour chaque année**. Pendant le compte à
+  rebours, la boutique montre un bandeau avec la date limite de commande (date − délai de fabrication − délai de
+  livraison le plus long : vérifiez ces délais dans les réglages de livraison).
+* **Entreprises** : page `/business` (lien dans le pied de page et l'espace client). Les demandes de devis arrivent
+  dans *Ventes → Demandes de devis* ; « Créer le devis » ouvre un devis prérempli (le contact doit avoir un compte
+  client). Les demandes de **compte pro** arrivent dans *Ventes → Comptes pros* : validez avec une remise (50 %
+  maximum), le client reçoit un e-mail et la remise s'applique à ses commandes quand il est connecté.
+* **SAV & retours** (*Ventes → SAV & retours*) : les clients ouvrent une demande depuis leur compte (retour, échange,
+  réimpression, question) avec photos. Répondez dans la conversation ; une **note interne** n'est pas vue par le
+  client. Pour rembourser, créez un avoir depuis la facture ; pour refaire, créez une commande ou une fiche de
+  production. Délai de retour et photo obligatoire : réglages en bas de la liste. Les produits personnalisés ne sont
+  pas repris pour changement d'avis (conforme à vos conditions de vente : vérifiez-les).
+* **WhatsApp** (*Ventes → WhatsApp*) : liste des messages à envoyer selon l'étape de chaque commande. Cliquez sur
+  « Ouvrir WhatsApp », le message est déjà écrit : appuyez sur Envoyer. Les modèles (français / arabe) se modifient
+  en bas de la page. Rien n'est envoyé automatiquement.
+* **Vitesse** : *Maintenance → Optimisation → Créer les copies WebP* crée des photos plus légères (les originaux sont
+  gardés). Relancez si des photos restent à traiter.
+* **Flux produits** : *SEO → Général → Activer le flux produits*, puis donnez l'adresse `/feed/products.xml` à Google
+  Merchant Center.
+* **Rapports** : *Bénéfice par commande* (ventes HT − coût de production − coût de livraison) et *Liste d'achats*
+  (matières sous le stock minimum, quantité conseillée). Pour un bénéfice juste, renseignez le coût des produits et le
+  coût de livraison des expéditions.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

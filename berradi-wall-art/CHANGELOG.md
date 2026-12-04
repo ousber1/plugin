@@ -4,6 +4,75 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.3.0] — 2026-12-04
+
+### Added — sell more
+- **Packs** (Marketing → Packs & suggestions): 2 to 6 products sold together with a discount (%), optional dates.
+  The discount applies automatically in the cart as soon as every product of the pack is in it, even when they
+  were added one by one; each cart unit counts in one pack only and the cheapest matching units are used. The pack
+  is shown on the product pages of its products with "Ajouter le pack" (one click when no product needs a
+  personalisation). The pack discount comes first, before promotions, coupons, referral and points.
+- **Souvent achetés ensemble** on product pages (products often ordered together in the last 12 months, otherwise
+  related products), with check boxes and a live total.
+- **Cart suggestions**: "complete your pack" when a pack is started, plus up to 6 small add-ons you choose
+  (cards, wrapping, accessories) added in one click.
+
+### Added — occasions & seasons
+- **Date of each occasion** (Marketing → Occasions & saisons): Fête des mères, Saint-Valentin, Ramadan, Aïd… with
+  "every year" for fixed dates. Religious holidays move every year: enter their date each year. Saint-Valentin is
+  set to 14 February by the update when it had no date.
+- During the countdown (21 days by default): a **countdown strip** at the top of the shop, a countdown and the
+  **last day to order** on the occasion page, and "commandez avant le …" on the products of the occasion.
+  Last day to order = date − (production days + longest delivery time).
+
+### Added — business customers
+- **Espace entreprises** page (`/business`), **quote request** form (`/business/quote`, reference DQ-…, e-mail
+  confirmation, staff notification) and **bulk order form** (`/business/order`, several products and quantities at
+  once with the price breaks).
+- **Pro accounts**: the customer asks from their account (company, ICE, sector); you approve with a discount
+  (max 50 %) in Ventes → Comptes pros. The discount applies to every order while they are logged in and is shown as
+  a line in the totals and on the order. E-mail on approval / refusal.
+- **Quote requests** list in Ventes → Demandes de devis, with status, internal notes, WhatsApp reply and a button
+  that opens a pre-filled quotation.
+
+### Added — returns & support
+- **SAV & retours** in the customer account: return, exchange, reprint or question, linked to an order line, with
+  up to 3 photos (re-encoded, stored privately, never public). Rules: only delivered orders within the return
+  window (14 days by default); personalised items are not taken back or exchanged for a change of mind, but are
+  remade when damaged or defective; a photo is required for damage / print defects (can be turned off).
+- **Back office** (Ventes → SAV & retours): conversation with the customer, internal notes, status, solution
+  (refund, reprint, exchange, credit), counters, most frequent reasons, settings. The customer gets an e-mail for
+  each visible answer. New permission `support.manage` (given to sales manager and customer support roles).
+- "Un problème avec cette commande ?" card on the customer's order page.
+
+### Added — WhatsApp messages
+- Ready-made **WhatsApp message for each step** (confirmation, production, shipped, delivered, review request) with
+  the customer's name, order number, total, address, carrier, tracking number and link. One click opens WhatsApp
+  with the message filled in; you press "Send". No paid WhatsApp API is used and nothing is sent automatically.
+- **Messages to send** list (Ventes → WhatsApp): orders whose current step has not been messaged yet. Templates in
+  French and Arabic are editable. The WhatsApp menu is also on each order page.
+
+### Added — speed & SEO
+- **WebP copies** of the photos (Maintenance → Optimisation → Créer les copies WebP): a lighter copy is created
+  next to each photo when it is smaller, and served instead; the original is kept. New uploads get their copy
+  automatically once it is on; can be turned off at any time.
+- **Product feed** for Google Merchant Center / Facebook catalogue (`/feed/products.xml`, off by default, SEO →
+  Général).
+- Product structured data now includes delivery details and the return policy (no returns for personalised
+  products).
+- **SEO check of the product** shown in the product form (score and what to complete).
+
+### Added — profit reports
+- **Bénéfice par commande** report: sales excluding tax − production cost (real cost of completed production jobs,
+  otherwise the cost known at order time) − delivery cost paid to the carrier, with the margin %.
+- **Liste d'achats** report: materials at or under their minimum stock, with the consumption of the last 30 days,
+  days of stock left, suggested quantity and estimated amount. Both export to CSV.
+
+### Database
+- Migration `000019_packs_b2b_support`: `bundles`, `bundle_items`, `quote_requests`, `support_tickets`,
+  `support_messages`, `whatsapp_log`; date columns on `product_tags`; business columns on `customers`.
+  Seeder `13_packs_b2b_support`: settings and the Saint-Valentin date.
+
 ## [2.2.0] — 2026-12-03
 
 ### Added — personalised gifts

@@ -3005,4 +3005,176 @@ $t->test('v2.2: gift checkout (wrap, card, no prices, recipient, date), gift sli
     $t->contains('data-mat-block', $g->body);
 });
 
+$t->section('v2.3 packs, occasions, business, support, WhatsApp, SEO, reports');
+$t->test('v2.3: pack created in the back office and added in one click with its discount; occasion countdown; product feed', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $rows = $pdo5->query("SELECT p.id, MIN(v.id) AS vid FROM products p JOIN product_variants v ON v.product_id = p.id AND v.is_active = 1 WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.is_customizable = 0 AND p.min_qty <= 1 AND p.track_stock = 0 AND NOT EXISTS (SELECT 1 FROM product_personalization_fields f WHERE f.product_id = p.id) GROUP BY p.id ORDER BY p.id LIMIT 2")->fetchAll(PDO::FETCH_ASSOC);
+    $t->assert(count($rows) === 2, 'two simple products');
+    $o->get('/admin/marketing/packs');
+    $t->equals(200, $o->status);
+    $o->post('/admin/marketing/packs', ['name' => 'Duo test', 'discount_percent' => '1', 'item' => [$rows[0]['id'] . ':' . $rows[0]['vid'], '', ''], 'qty' => ['1', '1', '1']], '/admin/marketing/packs');
+    $o->follow();
+    $t->contains('au moins 2 produits', $o->body, 'one product refused');
+    $o->post('/admin/marketing/packs', ['name' => 'Duo test', 'discount_percent' => '15', 'is_active' => '1', 'item' => [$rows[0]['id'] . ':' . $rows[0]['vid'], $rows[1]['id'] . ':' . $rows[1]['vid']], 'qty' => ['1', '1']], '/admin/marketing/packs');
+    $bid = (int) $q6("SELECT id FROM bundles WHERE name = 'Duo test'");
+    $t->assert($bid > 0, 'pack saved');
+    $t->equals('2', (string) $q6("SELECT COUNT(*) FROM bundle_items WHERE bundle_id = {$bid}"));
+    $g = new Browser($base);
+    $slug = (string) $q6("SELECT slug FROM products WHERE id = " . (int) $rows[0]['id']);
+    $g->get('/product/' . $slug);
+    $t->contains('pack-card', $g->body, 'pack block on the product page (replaces "bought together")');
+    $t->contains('Duo test', $g->body, 'pack shown on the product page');
+    $g->post('/cart/add-many', ['pack' => (string) $bid], '/product/' . $slug);
+    $t->equals('/cart', parse_url((string) $g->location(), PHP_URL_PATH) ?: '/cart');
+    $g->get('/cart');
+    $t->contains('Pack Duo test', $g->body, 'pack discount in the cart totals');
+    $o->post('/admin/marketing/packs/' . $bid . '/delete', [], '/admin/marketing/packs');
+    $t->equals('0', (string) $q6("SELECT COUNT(*) FROM bundles WHERE id = {$bid}"));
+    // occasions: date in 12 days -> countdown strip everywhere
+    $o->get('/admin/marketing/occasions');
+    $t->equals(200, $o->status);
+    $tag = $pdo5->query("SELECT id, name, slug FROM product_tags WHERE tag_type = 'occasion' AND is_active = 1 ORDER BY id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $date = date('Y-m-d', strtotime('+12 days'));
+    $o->post('/admin/marketing/occasions', ['occasion_banner_enabled' => '1', 'event_date' => [$tag['id'] => $date], 'countdown_days' => [$tag['id'] => '30'], 'intro' => [$tag['id'] => 'Un cadeau pour elle'], 'intro_ar' => [$tag['id'] => '']], '/admin/marketing/occasions');
+    $t->equals($date, (string) $q6("SELECT event_date FROM product_tags WHERE id = " . (int) $tag['id']));
+    $g->get('/');
+    $t->contains('occasion-strip', $g->body, 'countdown strip');
+    $t->contains('data-countdown', $g->body);
+    $g->get('/occasion/' . $tag['slug']);
+    if ($g->status === 200) {
+        $t->contains('occasion-hero', $g->body, 'occasion page countdown');
+    }
+    $o->post('/admin/marketing/occasions', ['event_date' => [$tag['id'] => ''], 'countdown_days' => [$tag['id'] => '30']], '/admin/marketing/occasions');
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'occasion-strip'), 'no date, no strip; banner switch off');
+    // product feed: off = 404, on = XML
+    $g->get('/feed/products.xml');
+    $t->equals(404, $g->status, 'feed off by default');
+    $o->get('/admin/seo');
+    $t->contains('name="product_feed_enabled"', $o->body);
+    $pdo5->exec("UPDATE settings SET setting_value = '1' WHERE setting_key = 'product_feed_enabled'");
+    @unlink(dirname(__DIR__) . '/storage/cache/product-feed.xml');
+    $g->get('/feed/products.xml');
+    if ($g->status === 404) { // the settings cache of the running app
+        $o->post('/admin/optimize', ['action' => 'clear_cache'], '/admin/optimize');
+        $g->get('/feed/products.xml');
+    }
+    $t->equals(200, $g->status, 'feed on');
+    $t->contains('<g:price>', $g->body);
+    $pdo5->exec("UPDATE settings SET setting_value = '0' WHERE setting_key = 'product_feed_enabled'");
+});
+$t->test('v2.3: business page, quote request, pro account request and approval; bulk order form', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $g = new Browser($base);
+    $g->get('/business');
+    $t->equals(200, $g->status);
+    $t->contains('/business/quote', $g->body);
+    $g->get('/business/quote');
+    $t->equals(200, $g->status);
+    $form = ['company_name' => 'Riad Bleu', 'ice' => '12345', 'contact_name' => 'Samir', 'email' => 'samir@riad.test', 'phone' => '0661223344', 'quantity' => '40', 'message' => 'Tableaux pour 12 chambres, format 50x70.'];
+    $g->post('/business/quote', $form, '/business/quote');
+    $g->follow();
+    $t->contains('ICE', $g->body, 'ICE must have 15 digits');
+    $g->post('/business/quote', ['ice' => '001234567000089'] + $form, '/business/quote');
+    $ref = (string) $q6("SELECT reference FROM quote_requests WHERE email = 'samir@riad.test' ORDER BY id DESC LIMIT 1");
+    $t->assert(str_starts_with($ref, 'DQ-'), 'quote request saved');
+    $g->follow();
+    $t->contains($ref, $g->body, 'reference shown');
+    $o->get('/admin/b2b/quotes');
+    $t->contains($ref, $o->body);
+    $qid = (int) $q6("SELECT id FROM quote_requests WHERE reference = '{$ref}'");
+    $o->get('/admin/b2b/quotes/' . $qid);
+    $t->contains('Riad Bleu', $o->body);
+    $o->post('/admin/b2b/quotes/' . $qid, ['status' => 'in_progress', 'admin_notes' => 'Rappeler lundi'], '/admin/b2b/quotes/' . $qid);
+    $t->equals('in_progress', (string) $q6("SELECT status FROM quote_requests WHERE id = {$qid}"));
+    // pro account
+    $c = new Browser($base);
+    $c->post('/account/login', ['email' => 'salma@client.test', 'password' => 'Client2026'], '/account/login');
+    $c->post('/account/business', ['company_name' => 'Salma Events', 'business_sector' => 'events'], '/business');
+    $cid = (int) $q6("SELECT id FROM customers WHERE email = 'salma@client.test'");
+    $t->equals('pending', (string) $q6("SELECT business_status FROM customers WHERE id = {$cid}"));
+    $o->get('/admin/b2b/accounts');
+    $t->contains('Salma Events', $o->body);
+    $o->post('/admin/b2b/accounts/' . $cid, ['business_status' => 'approved', 'business_discount' => '10'], '/admin/b2b/accounts');
+    $t->equals('approved', (string) $q6("SELECT business_status FROM customers WHERE id = {$cid}"));
+    $c->get('/business');
+    $t->contains('Compte professionnel actif', $c->body);
+    $c->get('/business/order');
+    $t->equals(200, $c->status);
+    $line = $pdo5->query("SELECT p.id, MIN(v.id) AS vid FROM products p JOIN product_variants v ON v.product_id = p.id AND v.is_active = 1 WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.is_customizable = 0 AND p.track_stock = 0 AND NOT EXISTS (SELECT 1 FROM product_personalization_fields f WHERE f.product_id = p.id) GROUP BY p.id ORDER BY p.id LIMIT 1")->fetch(PDO::FETCH_ASSOC);
+    $c->post('/business/order', ['line' => [$line['id'] . ':' . $line['vid']], 'qty' => ['12']], '/business/order');
+    $c->get('/cart');
+    $t->contains('Remise professionnelle (10 %)', $c->body, 'pro discount in the cart');
+    $o->post('/admin/b2b/accounts/' . $cid, ['business_status' => 'rejected', 'business_discount' => '0'], '/admin/b2b/accounts');
+});
+$t->test('v2.3: customer support request with photo, staff answer and internal note; WhatsApp page; profit report', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $c = new Browser($base);
+    $c->post('/account/login', ['email' => 'salma@client.test', 'password' => 'Client2026'], '/account/login');
+    $c->get('/account/support');
+    $t->equals(200, $c->status);
+    $c->get('/account/support/new?type=question');
+    $t->contains('data-support-form', $c->body);
+    $c->post('/account/support', ['type' => 'question', 'subject' => 'Délai de livraison', 'message' => 'Bonjour, quand arrivera ma commande ?'], '/account/support/new');
+    $ref = (string) $q6("SELECT t.reference FROM support_tickets t JOIN customers c ON c.id = t.customer_id WHERE c.email = 'salma@client.test' ORDER BY t.id DESC LIMIT 1");
+    $t->assert(str_starts_with($ref, 'SAV-'), 'request opened');
+    $tid = (int) $q6("SELECT id FROM support_tickets WHERE reference = '{$ref}'");
+    $o->get('/admin/support');
+    $t->contains($ref, $o->body);
+    $o->post('/admin/support/' . $tid, ['message' => 'Vérifier avec le transporteur', 'internal' => '1', 'status' => 'in_progress'], '/admin/support/' . $tid);
+    $o->post('/admin/support/' . $tid, ['message' => 'Votre colis arrive jeudi.', 'status' => 'waiting_customer'], '/admin/support/' . $tid);
+    $c->get('/account/support/' . $ref);
+    $t->equals(200, $c->status);
+    $t->contains('Votre colis arrive jeudi.', $c->body);
+    $t->assert(!str_contains($c->body, 'Vérifier avec le transporteur'), 'internal note hidden from the customer');
+    $c->post('/account/support/' . $ref, ['message' => 'Merci beaucoup !'], '/account/support/' . $ref);
+    $t->equals('open', (string) $q6("SELECT status FROM support_tickets WHERE id = {$tid}"), 'customer answer re-opens');
+    $other = new Browser($base);
+    $other->get('/account/support/' . $ref);
+    $t->equals('/account/login', $other->location(), 'login required');
+    // a damage claim on a delivered order needs a photo; with a photo it is accepted and the photo stays private
+    $oid = (int) $q6("SELECT o.id FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.email = 'salma@client.test' ORDER BY o.id DESC LIMIT 1");
+    if ($oid > 0) {
+        $pdo5->exec("UPDATE orders SET status = 'delivered', delivered_at = NOW() WHERE id = {$oid}");
+        $item = (int) $q6("SELECT id FROM order_items WHERE order_id = {$oid} AND (product_type IS NULL OR product_type <> 'service') ORDER BY id LIMIT 1");
+        $claim = ['type' => 'reprint', 'order_item_id' => (string) $item, 'reason' => 'damaged', 'message' => 'Le cadre est arrivé cassé dans un coin.'];
+        $c->post('/account/support', $claim, '/account/support/new');
+        $c->follow();
+        $t->contains('photo', $c->body, 'photo required');
+        $img = imagecreatetruecolor(400, 300);
+        ob_start();
+        imagejpeg($img, null, 80);
+        $tmpJpg = sys_get_temp_dir() . '/bwa_claim_' . bin2hex(random_bytes(3)) . '.jpg';
+        file_put_contents($tmpJpg, (string) ob_get_clean());
+        $c->post('/account/support', $claim, '/account/support/new', ['photo_1' => [$tmpJpg, 'image/jpeg', 'casse.jpg']]);
+        @unlink($tmpJpg);
+        $ref2 = (string) $q6("SELECT reference FROM support_tickets WHERE order_item_id = {$item} ORDER BY id DESC LIMIT 1");
+        $t->assert(str_starts_with($ref2, 'SAV-'), 'claim with photo accepted');
+        $photos = json_decode((string) $q6("SELECT m.photos FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id WHERE t.reference = '{$ref2}' ORDER BY m.id LIMIT 1"), true);
+        $t->assert(is_array($photos) && count($photos) === 1, 'photo stored');
+        $g = new Browser($base);
+        $g->get('/storage/support/' . $photos[0]);
+        $t->assert($g->status === 403 || $g->status === 404, 'photo not public');
+        $mid = (int) $q6("SELECT m.id FROM support_messages m JOIN support_tickets t ON t.id = m.ticket_id WHERE t.reference = '{$ref2}' ORDER BY m.id LIMIT 1");
+        $c->get('/account/support/' . $ref2 . '/photo/' . $mid . '/0');
+        $t->equals(200, $c->status, 'owner sees the photo');
+    }
+    // WhatsApp
+    $o->get('/admin/whatsapp');
+    $t->equals(200, $o->status);
+    $t->contains('{name}', $o->body, 'templates with placeholders');
+    $wo = (int) $q6("SELECT id FROM orders WHERE customer_phone <> '' AND status NOT IN ('cancelled','returned') ORDER BY id DESC LIMIT 1");
+    $o->get('/admin/orders/' . $wo);
+    $t->contains('wa-menu', $o->body);
+    $o->post('/admin/whatsapp/' . $wo . '/confirm', [], '/admin/orders/' . $wo);
+    $t->contains('https://wa.me/212', (string) ($o->headers['location'] ?? ''), 'opens WhatsApp');
+    $t->equals('1', (string) $q6("SELECT COUNT(*) FROM whatsapp_log WHERE order_id = {$wo} AND step = 'confirm'"));
+    // reports
+    $o->get('/admin/reports?report=profit&from=' . date('Y-m-01') . '&to=' . date('Y-m-d'));
+    $t->equals(200, $o->status);
+    $t->contains('Bénéfice', $o->body);
+    $o->get('/admin/reports?report=purchase_list');
+    $t->equals(200, $o->status);
+    $t->contains('Quantité conseillée', $o->body);
+    $o->get('/admin/optimize');
+    $t->contains('make_webp', $o->body);
+});
+
 exit($t->finish());

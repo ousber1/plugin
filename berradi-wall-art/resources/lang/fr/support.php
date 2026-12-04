@@ -59,7 +59,7 @@ return [
     'err_order' => 'Choisissez une commande livrée dans le délai de retour.',
     'err_item' => 'Choisissez le produit concerné.',
     'err_reason' => 'Choisissez un motif.',
-    'err_subject' => 'Indiquez un sujet (5 à 150 caractères).',
+    'err_subject' => 'Indiquez un sujet (200 caractères maximum).',
     'err_message' => 'Écrivez un message d’au moins 10 caractères.',
     'err_personalised' => 'Un produit personnalisé ne peut pas être retourné ou échangé pour changement d’avis.',
     'err_photo' => 'Ajoutez au moins une photo du problème.',
