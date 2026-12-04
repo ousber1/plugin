@@ -29,3 +29,6 @@
 /storage/reviews/*
 !/storage/reviews/.gitkeep
 !/storage/reviews/.htaccess
+/storage/support/*
+!/storage/support/.gitkeep
+!/storage/support/.htaccess
