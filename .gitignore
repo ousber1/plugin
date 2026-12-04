@@ -17,3 +17,6 @@ Thumbs.db
 /node_modules/
 /assets/uploads/*/*
 !/assets/uploads/**/.gitkeep
+
+# Archives de livraison
+/ho-creative-*.zip
