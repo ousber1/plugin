@@ -241,6 +241,10 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         // ---------------------------------------------------------------- shipping & marketing
         $router->group(['middleware' => ['can:shipping.manage']], function ($router): void {
             $router->get('/shipping', [ShippingController::class, 'index'])->name('shipping.index');
+            // v2.8 YouCan Ship account and choices
+            $router->get('/shipping/youcan-ship', [\App\Controllers\Admin\YouCanShipController::class, 'index'])->name('youcan_ship');
+            $router->post('/shipping/youcan-ship', [\App\Controllers\Admin\YouCanShipController::class, 'save'])->name('youcan_ship.save');
+            $router->post('/shipping/youcan-ship/connect', [\App\Controllers\Admin\YouCanShipController::class, 'connect'])->middleware('throttle:10,1,session')->name('youcan_ship.connect');
             $router->post('/shipping/zones', [ShippingController::class, 'saveZone'])->name('shipping.zones.store');
             $router->post('/shipping/zones/{id}', [ShippingController::class, 'saveZone'])->name('shipping.zones.update');
             $router->post('/shipping/rates', [ShippingController::class, 'saveRate'])->name('shipping.rates.store');
@@ -419,6 +423,8 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         $router->post('/orders/{id}/payments', [OrderController::class, 'payment'])->middleware('can:payments.manage')->name('orders.payment');
         $router->group(['middleware' => ['can:shipments.manage']], function ($router): void {
             $router->post('/orders/{id}/shipments', [OrderController::class, 'shipment'])->name('orders.shipment');
+            $router->post('/orders/{id}/youcan-ship', [\App\Controllers\Admin\YouCanShipController::class, 'createForOrder'])->middleware('throttle:20,1,session')->name('orders.youcan_ship');
+            $router->post('/shipments/{id}/youcan-ship-sync', [\App\Controllers\Admin\YouCanShipController::class, 'sync'])->middleware('throttle:30,1,session')->name('shipments.youcan_sync');
             $router->post('/orders/{id}/shipments/{shipmentId}', [OrderController::class, 'shipmentStatus'])->name('orders.shipment.status');
         });
 

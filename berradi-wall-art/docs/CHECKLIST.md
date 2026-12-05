@@ -281,6 +281,16 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.8: YouCan Pay, YouCan Ship ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| YouCan Pay: tokenize request (centimes, MAD, order, IP, return URLs), hosted form URL (sandbox / live), keys checked per mode, encrypted | ✅ | integration + HTTP (local API stand-in) |
+| YouCan Pay: signed webhook (bad signature, altered body, live/sandbox mismatch refused), return checked with the API, recorded once | ✅ | integration + HTTP |
+| YouCan Ship: login / token renewal, choices loaded, parcel body (COD / prepaid, city), one parcel per order, errors explained | ✅ | integration + HTTP |
+| YouCan Ship: status followed forward only, order shipped then delivered, cron sync | ✅ | integration + HTTP |
+| Real YouCan accounts (live API answers) | ⚠️ to check on your accounts | the API shapes follow YouCan's documentation and SDK; first test in sandbox / with one parcel |
+
 ## v2.7: recent purchases settings, offline sales, live chat ✅
 
 | Item | Status | Verified by |

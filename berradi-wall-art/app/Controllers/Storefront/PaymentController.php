@@ -35,10 +35,17 @@ final class PaymentController extends Controller
         }
         CheckoutController::trackPurchase($order, OrderService::items((int) $order['id']));
         $gateway = PaymentRegistry::gateway((string) $method['provider']);
-        $form = $gateway->start($order, $token);
-        $host = (string) preg_replace('#^(https://[^/]+).*$#', '$1', $form['action']);
-        Csp::allow('form-action', $host);
-        ActivityLogger::log('payment.redirected', 'order', (int) $order['id'], (string) $order['order_number'], ['provider' => $gateway->code(), 'amount' => $form['fields']['amount'] ?? null]);
+        try {
+            $form = $gateway->start($order, $token);
+        } catch (\App\Services\Payments\PaymentGatewayException $e) {
+            $this->flash('danger', $e->getMessage());
+            return $this->redirect($trackUrl);
+        }
+        if (str_starts_with($form['action'], 'https://')) {
+            // providers are always reached over https (the automated tests use a local http stand-in)
+            Csp::allow('form-action', (string) preg_replace('#^(https://[^/]+).*$#', '$1', $form['action']));
+        }
+        ActivityLogger::log('payment.redirected', 'order', (int) $order['id'], (string) $order['order_number'], ['provider' => $gateway->code(), 'amount' => $form['amount'] ?? $form['fields']['amount'] ?? null]);
         return $this->view('storefront/checkout/pay', [
             'order' => $order,
             'method' => $method,
@@ -53,6 +60,16 @@ final class PaymentController extends Controller
         $order = OrderService::findForTracking($number, null, $token);
         if ($order === null || !PaymentRegistry::hasIntegration($provider) || !in_array($result, ['ok', 'fail'], true)) {
             throw new HttpException(404);
+        }
+        // v2.8 providers with an API (YouCan Pay): ask the provider server-to-server whether this transaction is paid
+        $gateway = PaymentRegistry::gateway($provider);
+        if ($result === 'ok' && $gateway instanceof \App\Services\Payments\ConfirmsOnReturn) {
+            $check = $gateway->confirmReturn($this->request, $order);
+            if ($check !== null && $check['verified'] && ($check['order_number'] ?? '') === (string) $order['order_number']) {
+                \App\Services\Payments\PaymentService::applyGatewayResult($provider, $check);
+            } elseif ($check !== null) {
+                \App\Core\Logger::warning('Payment return not confirmed', ['provider' => $provider, 'order' => $order['order_number'], 'reason' => $check['error'] ?? 'other order']);
+            }
         }
         // 303: the bank POSTs here; the browser continues with a plain GET on the tracking page
         return Response::redirect(route('order.track.token', ['number' => $order['order_number'], 'token' => $token]) . '?payment=' . $result, 303);

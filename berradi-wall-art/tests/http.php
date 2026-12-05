@@ -79,6 +79,30 @@ final class Browser
         return $this;
     }
 
+    /** POST a raw body (signed provider webhooks). @param list<string> $headers */
+    public function raw(string $path, string $body, array $headers = []): self
+    {
+        $ch = curl_init($this->base . $path);
+        curl_setopt_array($ch, [
+            CURLOPT_RETURNTRANSFER => true, CURLOPT_HEADER => true, CURLOPT_COOKIEJAR => $this->jar, CURLOPT_COOKIEFILE => $this->jar,
+            CURLOPT_POST => true, CURLOPT_POSTFIELDS => $body, CURLOPT_USERAGENT => 'BWA-HTTP-Tests', CURLOPT_TIMEOUT => 60,
+            CURLOPT_HTTPHEADER => array_merge(['Content-Type: application/json'], $headers),
+        ]);
+        $raw = (string) curl_exec($ch);
+        $this->status = (int) curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        $hsize = (int) curl_getinfo($ch, CURLINFO_HEADER_SIZE);
+        curl_close($ch);
+        $this->headers = [];
+        foreach (explode("\r\n", substr($raw, 0, $hsize)) as $line) {
+            if (str_contains($line, ':')) {
+                [$k, $v] = explode(':', $line, 2);
+                $this->headers[strtolower(trim($k))] = trim($v);
+            }
+        }
+        $this->body = substr($raw, $hsize);
+        return $this;
+    }
+
     /** @return array<string,mixed> */
     public function data(): array
     {
@@ -3479,6 +3503,133 @@ $t->test('v2.7 live chat: settings, visitor bubble, conversation by cookie, cont
     $t->assert(!str_contains($g->body, 'data-chat '), 'switched off');
     $g->json('/chat/state', ['after' => 0]);
     $t->equals(404, $g->status, 'endpoints closed when the chat is off');
+});
+
+$t->section('v2.8 YouCan Pay and YouCan Ship (against a local stand-in of their APIs)');
+$mock = (string) getenv('BWA_MOCK_URL');
+$ycpKey = 'pri_sandbox_e2e' . str_repeat('k', 20);
+$t->test('v2.8 YouCan Pay: keys checked per mode, hosted payment form, payment confirmed with YouCan Pay, signed webhook once', function (TestRunner $t) use ($o, $base, $q6, $p8, $mock, $ycpKey): void {
+    if ($mock === '') {
+        $t->assert(false, 'run through tests/e2e.sh (needs the API stand-in)');
+        return;
+    }
+    $id = (int) $q6("SELECT id FROM payment_methods WHERE code = 'youcanpay'");
+    $t->assert($id > 0, 'YouCan Pay method added by the update');
+    $o->get('/admin/payment-methods');
+    $t->contains('Carte bancaire (YouCan Pay)', $o->body);
+    $t->contains('/webhooks/payments/youcanpay', $o->body, 'webhook address shown');
+    $form = ['name' => 'Carte bancaire (YouCan Pay)', 'sort_order' => '5', 'is_active' => '1', 'cfg_private_key' => $ycpKey, 'cfg_public_key' => 'pub_sandbox_e2e' . str_repeat('p', 20)];
+    $o->post('/admin/payment-methods/' . $id, $form, '/admin/payment-methods');
+    $o->follow();
+    $t->contains('En mode test, utilisez les clés pri_sandbox_', $o->body, 'sandbox key refused in live mode');
+    $t->equals(0, (int) $q6("SELECT is_active FROM payment_methods WHERE id = {$id}"));
+    $o->post('/admin/payment-methods/' . $id, $form + ['test_mode' => '1'], '/admin/payment-methods');
+    $t->equals(1, (int) $q6("SELECT is_active FROM payment_methods WHERE id = {$id}"));
+    $t->assert(!str_contains((string) $q6("SELECT config FROM payment_methods WHERE id = {$id}"), 'pri_sandbox'), 'key encrypted at rest');
+    $o->get('/admin/payment-methods');
+    $t->assert(!str_contains($o->body, $ycpKey), 'private key never shown again');
+
+    $g = new Browser($base);
+    $pid = (string) $q6("SELECT id FROM products WHERE slug = '{$p8}'");
+    $g->post('/cart/add', ['product_id' => $pid, 'variant_id' => (string) $q6("SELECT id FROM product_variants WHERE product_id = {$pid} AND is_active = 1 ORDER BY price LIMIT 1"), 'quantity' => '1'], '/product/' . $p8);
+    $g->get('/checkout');
+    $t->contains('value="youcanpay"', $g->body);
+    $g->post('/checkout', ['full_name' => 'Nadia Paiement', 'phone' => '0677001122', 'email' => 'nadia@client.test', 'country' => 'MA', 'city' => 'Rabat', 'address' => '3 rue Oued Fès, Agdal', 'payment_method' => 'youcanpay', 'accept_terms' => '1'], '/checkout');
+    $t->assert(preg_match('#^/checkout/pay/(BWA-\d{4}-\d+)/([a-f0-9]{48})$#', $g->location(), $m) === 1, 'payment page: ' . $g->location());
+    [$_, $number, $token] = $m;
+    $g->get($g->location());
+    $t->equals(200, $g->status);
+    $t->contains('method="get" action="' . $mock . '/sandbox/payment-form/tok_e2e_', $g->body, 'sent to the YouCan Pay form');
+    $t->contains('name="lang" value="fr"', $g->body);
+    $sent = json_decode((string) file_get_contents($mock . '/__state'), true)['tokenize'] ?? [];
+    $total = (string) $q6("SELECT grand_total FROM orders WHERE order_number = '{$number}'");
+    $t->equals((string) (int) round((float) $total * 100), (string) ($sent['amount'] ?? ''), 'amount in centimes');
+    $t->equals('MAD', $sent['currency'] ?? '');
+    $t->equals($number, $sent['order_id'] ?? '');
+    $t->contains('/payment-return/youcanpay/ok/' . $number . '/' . $token, (string) ($sent['success_url'] ?? ''));
+    $oid = (int) $q6("SELECT id FROM orders WHERE order_number = '{$number}'");
+    // forged / unsigned webhook
+    $hook = new Browser($base);
+    $evt = (string) json_encode(['id' => 'evt-1', 'event_name' => 'transaction.paid', 'sandbox' => true, 'payload' => ['transaction' => ['id' => 'tx-e2e-1', 'order_id' => $number, 'amount' => $sent['amount'], 'currency' => 'MAD', 'status' => 1]]]);
+    $hook->raw('/webhooks/payments/youcanpay', $evt, ['X-YouCanPay-Signature: ' . hash_hmac('sha256', $evt, 'pri_sandbox_wrong')]);
+    $t->equals(400, $hook->status, 'bad signature refused');
+    $t->equals(0, (int) $q6("SELECT COUNT(*) FROM payments WHERE order_id = {$oid}"));
+    // back from YouCan Pay: the transaction is checked with YouCan Pay before anything is recorded
+    $back = new Browser($base);
+    $back->get('/payment-return/youcanpay/ok/' . $number . '/' . $token . '?transaction_id=tx-e2e-1');
+    $t->equals(303, $back->status);
+    $t->equals('paid', (string) $q6("SELECT payment_status FROM orders WHERE id = {$oid}"), 'confirmed by YouCan Pay');
+    $t->equals('youcanpay:tx-e2e-1', (string) $q6("SELECT provider_transaction_id FROM payments WHERE order_id = {$oid}"));
+    $back->get($back->location());
+    $t->contains('Votre paiement est confirmé', $back->body);
+    // the signed webhook for the same transaction arrives afterwards: acknowledged, not counted twice
+    $hook->raw('/webhooks/payments/youcanpay', $evt, ['X-YouCanPay-Signature: ' . hash_hmac('sha256', $evt, $ycpKey)]);
+    $t->equals(200, $hook->status);
+    $t->equals('OK', trim($hook->body));
+    $t->equals(1, (int) $q6("SELECT COUNT(*) FROM payments WHERE order_id = {$oid}"), 'recorded once');
+    $t->assert((int) $q6("SELECT COUNT(*) FROM notifications WHERE event = 'payment.received' AND related_id = {$oid}") > 0, 'team alerted');
+    $o->post('/admin/payment-methods/' . $id, ['name' => 'Carte bancaire (YouCan Pay)', 'sort_order' => '5', 'test_mode' => '1'], '/admin/payment-methods');
+});
+$t->test('v2.8 YouCan Ship: account, connection test, choices, parcel from the order (cash on delivery), status followed', function (TestRunner $t) use ($o, $base, $q6, $pdo5, $mock): void {
+    if ($mock === '') {
+        $t->assert(false, 'run through tests/e2e.sh (needs the API stand-in)');
+        return;
+    }
+    $o->get('/admin/shipping');
+    $t->contains('/admin/shipping/youcan-ship', $o->body, 'linked from Livraison');
+    $o->get('/admin/shipping/youcan-ship');
+    $t->equals(200, $o->status);
+    $t->contains('Réglages YouCan Ship', $o->body);
+    $o->post('/admin/shipping/youcan-ship', ['ycship_email' => 'atelier@exemple.ma', 'ycship_password' => 'Faux-mot', 'ycship_collect_type' => '1'], '/admin/shipping/youcan-ship');
+    $o->post('/admin/shipping/youcan-ship/connect', [], '/admin/shipping/youcan-ship');
+    $o->follow();
+    $t->contains('YouCan Ship refuse la connexion', $o->body, 'wrong password explained');
+    $o->post('/admin/shipping/youcan-ship', ['ycship_email' => 'atelier@exemple.ma', 'ycship_password' => 'Ship2026!', 'ycship_collect_type' => '1', 'ycship_enabled' => '1'], '/admin/shipping/youcan-ship');
+    $o->follow();
+    $t->contains('testez la connexion puis choisissez', $o->body, 'cannot be turned on before the choices');
+    $t->assert(!str_contains($o->body, 'Ship2026!'), 'password never shown');
+    $t->assert(!str_contains((string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'ycship_password'"), 'Ship2026'), 'password encrypted');
+    $o->post('/admin/shipping/youcan-ship/connect', [], '/admin/shipping/youcan-ship');
+    $o->follow();
+    $t->contains('Connexion réussie : 1 adresse(s) de ramassage, 1 société(s) de livraison, 3 villes', $o->body);
+    $t->contains('Livraison Express', $o->body);
+    $o->post('/admin/shipping/youcan-ship', ['ycship_email' => 'atelier@exemple.ma', 'ycship_collect_type' => '1', 'ycship_pickup_address_id' => '999', 'ycship_company_id' => '4'], '/admin/shipping/youcan-ship');
+    $o->follow();
+    $t->contains('Choix inconnu', $o->body, 'only addresses from the account');
+    $o->post('/admin/shipping/youcan-ship', ['ycship_email' => 'atelier@exemple.ma', 'ycship_collect_type' => '1', 'ycship_pickup_address_id' => '31', 'ycship_company_id' => '4', 'ycship_note' => 'Fragile : tableau', 'ycship_enabled' => '1'], '/admin/shipping/youcan-ship');
+    $t->equals('1', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'ycship_enabled'"));
+
+    $oid = (int) $q6("SELECT id FROM orders WHERE status NOT IN ('cancelled', 'returned', 'delivered') AND payment_status = 'unpaid' AND shipping_address IS NOT NULL AND shipping_address <> '' ORDER BY id DESC LIMIT 1");
+    $pdo5->exec("DELETE FROM shipments WHERE order_id = {$oid}");
+    $pdo5->exec("UPDATE orders SET status = 'ready_for_shipping', shipping_city = 'rabat' WHERE id = {$oid}");
+    $due = (string) $q6("SELECT balance_due FROM orders WHERE id = {$oid}");
+    $o->get('/admin/orders/' . $oid);
+    $t->contains('Expédier avec YouCan Ship', $o->body);
+    $t->contains('value="Rabat"', $o->body, 'city matched with the YouCan Ship list');
+    $o->post('/admin/orders/' . $oid . '/youcan-ship', ['ycship_city' => 'Rabat', 'ycship_note' => 'Fragile : tableau'], '/admin/orders/' . $oid);
+    $o->follow();
+    $t->contains('Colis créé chez YouCan Ship', $o->body);
+    $pkg = json_decode((string) file_get_contents($mock . '/__state'), true)['package'] ?? [];
+    $t->equals(1, (int) ($pkg['payment_method'] ?? 0), 'cash on delivery');
+    $t->equals($due, (string) ($pkg['collect_money'] ?? ''), 'amount to collect = balance due');
+    $t->equals(['31', '4', 'Rabat'], [(string) ($pkg['pickup_address_id'] ?? ''), (string) ($pkg['shipping_company_id'] ?? ''), (string) ($pkg['customer_city'] ?? '')]);
+    $sid = (int) $q6("SELECT id FROM shipments WHERE order_id = {$oid} AND provider = 'youcan_ship'");
+    $t->assert($sid > 0, 'shipment recorded');
+    $t->equals('7001', (string) $q6("SELECT provider_ref FROM shipments WHERE id = {$sid}"));
+    $t->assert(!str_contains($o->body, 'Expédier avec YouCan Ship'), 'one parcel per order');
+    file_get_contents($mock . '/__set?delivery_status=3');
+    $o->post('/admin/shipments/' . $sid . '/youcan-ship-sync', [], '/admin/orders/' . $oid);
+    $o->follow();
+    $t->contains('Statut mis à jour', $o->body);
+    $t->equals('shipped', (string) $q6("SELECT status FROM orders WHERE id = {$oid}"), 'picked up: order shipped');
+    file_get_contents($mock . '/__set?delivery_status=4');
+    $o->post('/admin/shipments/' . $sid . '/youcan-ship-sync', ['back' => 'list'], '/admin/shipping/youcan-ship');
+    $t->equals('/admin/shipping/youcan-ship', $o->location());
+    $t->equals('delivered', (string) $q6("SELECT status FROM orders WHERE id = {$oid}"), 'delivered');
+    $o->get('/admin/shipping/youcan-ship');
+    $t->contains('Livré', $o->body);
+    $o->post('/admin/shipping/youcan-ship', ['ycship_email' => 'atelier@exemple.ma', 'ycship_collect_type' => '1', 'ycship_pickup_address_id' => '31', 'ycship_company_id' => '4'], '/admin/shipping/youcan-ship');
+    $t->equals('0', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'ycship_enabled'"), 'switched off');
 });
 
 exit($t->finish());

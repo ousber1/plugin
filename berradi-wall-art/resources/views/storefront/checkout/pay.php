@@ -8,9 +8,9 @@
                 <p class="text-muted-bwa mb-4"><?= e(__('payment.redirect_text', ['bank' => (string) $method['name']])) ?></p>
                 <dl class="row small text-start mx-auto mb-4" style="max-width:360px">
                     <dt class="col-6 fw-normal text-muted-bwa"><?= e(__('payment.order')) ?></dt><dd class="col-6 text-end fw-semibold" dir="ltr"><?= e((string) $order['order_number']) ?></dd>
-                    <dt class="col-6 fw-normal text-muted-bwa"><?= e(__('payment.amount')) ?></dt><dd class="col-6 text-end fw-semibold"><?= e(money((string) $form['fields']['amount'])) ?></dd>
+                    <dt class="col-6 fw-normal text-muted-bwa"><?= e(__('payment.amount')) ?></dt><dd class="col-6 text-end fw-semibold"><?= e(money((string) ($form['amount'] ?? $form['fields']['amount']))) ?></dd>
                 </dl>
-                <form method="post" action="<?= e($form['action']) ?>" data-autopost>
+                <form method="<?= ($form['method'] ?? 'post') === 'get' ? 'get' : 'post' ?>" action="<?= e($form['action']) ?>" data-autopost>
                     <?php foreach ($form['fields'] as $name => $value): ?>
                         <input type="hidden" name="<?= e($name) ?>" value="<?= e($value) ?>">
                     <?php endforeach; ?>

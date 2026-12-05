@@ -74,4 +74,8 @@ return [
     'exclude_custom' => 'Ne pas proposer si le panier contient un article personnalisé (photo, texte, création sur mesure)',
     'has_rules' => 'Règles actives',
     'list_changed' => 'Les moyens de paiement proposés ont changé pour cette ville.',
+    'ycp_private_key' => 'Clé privée YouCan Pay (pri_…)',
+    'ycp_public_key' => 'Clé publique YouCan Pay (pub_…)',
+    'youcanpay_steps' => 'YouCan Pay : créez votre compte sur youcanpay.com, copiez les clés depuis Paramètres → Clés API (clés pri_sandbox_ / pub_sandbox_ en mode test, clés live sinon), ajoutez l’adresse ci-dessus comme webhook (événement transaction.paid), testez avec la carte 4242 4242 4242 4242, puis désactivez le mode test avec vos clés live.',
+    'err_ycp_mode' => 'En mode test, utilisez les clés pri_sandbox_ ; en mode réel, les clés live (pri_ sans sandbox).',
 ];

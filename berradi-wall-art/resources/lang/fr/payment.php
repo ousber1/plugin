@@ -13,4 +13,5 @@ return [
     'back_paid' => 'Merci ! Votre paiement est confirmé par la banque.',
     'back_pending' => 'Merci ! La banque nous confirme votre paiement : cette page sera à jour dans quelques instants.',
     'back_failed' => 'Le paiement n’a pas abouti et rien n’a été débité. Vous pouvez réessayer ou nous contacter.',
+    'gateway_down' => 'Le service de paiement ne répond pas pour le moment. Réessayez dans quelques minutes ou choisissez un autre moyen de paiement en nous contactant.',
 ];

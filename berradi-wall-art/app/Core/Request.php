@@ -219,6 +219,12 @@ final class Request
         return strtolower((string) ($this->server['HTTP_X_FORWARDED_PROTO'] ?? '')) === 'https';
     }
 
+    /** Raw request body (signed webhooks are checked on the exact bytes received). */
+    public function rawBody(): string
+    {
+        return $this->rawBody ?? (string) file_get_contents('php://input');
+    }
+
     public function ip(): string
     {
         $ip = (string) ($this->server['REMOTE_ADDR'] ?? '0.0.0.0');

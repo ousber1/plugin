@@ -550,6 +550,28 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 sexdecies. YouCan Pay et YouCan Ship (v2.8)
+
+> Après la mise à jour des fichiers, lancez *Maintenance → Mise à jour* (ou `php bin/console migrate`).
+
+**YouCan Pay — Finance → Moyens de paiement → Carte bancaire (YouCan Pay)**
+1. Dans votre compte youcanpay.com, copiez la clé privée et la clé publique (Paramètres → Clés API).
+2. Pour tester : cochez « Mode test » et collez les clés **pri_sandbox_ / pub_sandbox_**. Ajoutez dans YouCan Pay le
+   webhook affiché sur la fiche (adresse `…/webhooks/payments/youcanpay`, événement `transaction.paid`).
+3. Activez, passez une commande et payez avec la carte de test 4242 4242 4242 4242 (date future, CVV au choix).
+4. Pour vendre : décochez « Mode test » et collez vos clés **live** (pri_… sans « sandbox »).
+* La commande n'est marquée payée que lorsque YouCan Pay le confirme. Les remboursements se font depuis YouCan Pay ;
+  enregistrez-les ensuite dans la commande (*Paiements → Remboursement*).
+
+**YouCan Ship — Livraison → YouCan Ship**
+1. Créez votre compte vendeur sur ship.youcan.shop et une adresse de ramassage.
+2. Saisissez l'e-mail et le mot de passe du compte, enregistrez, puis **Tester la connexion et charger les listes**.
+3. Choisissez l'adresse de ramassage et la société de livraison, puis cochez « Activer sur les commandes ».
+4. Sur une commande « Prête à expédier », bloc *Expédition* : vérifiez la ville (liste YouCan Ship) et cliquez sur
+   **Créer le colis YouCan Ship**. Le montant à encaisser est le reste à payer (rien si la commande est payée).
+5. Imprimez l'étiquette dans votre tableau de bord YouCan Ship. Le statut se met à jour tout seul (tâche cron) ou avec
+   « Actualiser le statut » ; la commande passe à « Expédiée » puis « Livrée » d'elle-même.
+
 ## 13. Moyens de paiement et paiement par carte (CMI)
 
 Menu **Finance → Moyens de paiement** (Super Admin et Administrator).

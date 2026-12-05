@@ -140,6 +140,11 @@ $cod = $method !== null && $method['code'] === 'cod';
                             </div>
                             <span class="badge-status <?= status_class($s['status']) ?>"><?= e(__('orders.ship_' . $s['status'])) ?></span>
                         </div>
+                        <?php if (($s['provider'] ?? null) === \App\Services\Shipping\YouCanShip::PROVIDER): ?>
+                            <div class="small mt-2 d-flex flex-wrap align-items-center gap-2"><span class="text-muted-bwa"><i class="bi bi-box-seam me-1"></i>YouCan Ship : <?= e(\App\Services\Shipping\YouCanShip::statusLabel($s['provider_status'])) ?><?= $s['provider_synced_at'] ? ' · ' . e(format_date((string) $s['provider_synced_at'], true)) : '' ?></span>
+                                <?php if (can('shipments.manage') && !in_array($s['status'], ['delivered', 'returned', 'failed'], true)): ?><form method="post" action="<?= e(route('admin.shipments.youcan_sync', ['id' => $s['id']])) ?>"><?= csrf_field() ?><button class="btn btn-sm btn-link p-0" type="submit"><i class="bi bi-arrow-repeat me-1"></i><?= e(__('ycship.sync')) ?></button></form><?php endif; ?>
+                            </div>
+                        <?php endif; ?>
                         <?php if (can('shipments.manage') && !in_array($s['status'], ['delivered', 'returned'], true)): ?>
                             <form method="post" action="<?= e(route('admin.orders.shipment.status', ['id' => $o['id'], 'shipmentId' => $s['id']])) ?>" class="d-flex flex-wrap gap-2 align-items-center mt-2">
                                 <?= csrf_field() ?>
@@ -152,6 +157,26 @@ $cod = $method !== null && $method['code'] === 'cod';
                         <?php endif; ?>
                     </div>
                 <?php endforeach; ?>
+                <?php if ($canShip && \App\Services\Shipping\YouCanShip::enabled() && !in_array(\App\Services\Shipping\YouCanShip::PROVIDER, array_map(fn ($x) => in_array($x['status'], ['failed', 'returned'], true) ? null : ($x['provider'] ?? null), $shipments), true)):
+                    $ycCity = \App\Services\Shipping\YouCanShip::matchCity((string) $o['shipping_city']); $ycCities = \App\Services\Shipping\YouCanShip::cached('cities'); ?>
+                    <form method="post" action="<?= e(route('admin.orders.youcan_ship', ['id' => $o['id']])) ?>" class="border rounded p-3 mb-3 bg-light-subtle" novalidate>
+                        <?= csrf_field() ?>
+                        <h3 class="h6 fw-semibold"><i class="bi bi-box-seam me-1 text-gold"></i><?= e(__('ycship.send_title')) ?></h3>
+                        <p class="small text-muted-bwa mb-2"><?= e(\App\Helpers\Money::toCents((string) $o['balance_due']) > 0 ? __('ycship.send_cod', ['amount' => money($o['balance_due'])]) : __('ycship.send_prepaid')) ?></p>
+                        <div class="row g-2">
+                            <div class="col-md-5"><label class="form-label small" for="yc-city"><?= e(__('ycship.city')) ?></label>
+                                <?php if ($ycCities !== []): ?>
+                                    <input class="form-control form-control-sm" id="yc-city" name="ycship_city" list="yc-cities" value="<?= e($ycCity ?? (string) $o['shipping_city']) ?>" required><datalist id="yc-cities"><?php foreach ($ycCities as $c): ?><option value="<?= e((string) $c['name']) ?>"><?php endforeach; ?></datalist>
+                                    <?php if ($ycCity === null): ?><div class="form-text text-warning"><i class="bi bi-exclamation-triangle me-1"></i><?= e(__('ycship.city_unknown')) ?></div><?php endif; ?>
+                                <?php else: ?>
+                                    <input class="form-control form-control-sm" id="yc-city" name="ycship_city" value="<?= e((string) $o['shipping_city']) ?>" required>
+                                <?php endif; ?>
+                            </div>
+                            <div class="col-md-7"><label class="form-label small" for="yc-note"><?= e(__('ycship.note')) ?></label><input class="form-control form-control-sm" id="yc-note" name="ycship_note" maxlength="150" value="<?= e((string) setting('ycship_note', '')) ?>"></div>
+                        </div>
+                        <button class="btn btn-bwa btn-sm mt-2" type="submit"><i class="bi bi-send me-1"></i><?= e(__('ycship.send')) ?></button>
+                    </form>
+                <?php endif; ?>
                 <?php if ($canShip): ?>
                     <form method="post" action="<?= e(route('admin.orders.shipment', ['id' => $o['id']])) ?>" novalidate>
                         <?= csrf_field() ?>

@@ -153,8 +153,8 @@ $ta = fn ($n, $v, $extra = '') => '<textarea class="form-control form-control-sm
                             <label class="form-check form-switch mb-0"><input class="form-check-input" type="checkbox" role="switch" name="test_mode" value="1" <?= (int) $m['test_mode'] ? 'checked' : '' ?>><span class="form-check-label small"><?= e(__('payment_methods.test_mode')) ?></span></label>
                         </div>
                         <div class="col-12 small text-muted-bwa">
-                            <?= e(__('payment_methods.callback_hint')) ?> <code dir="ltr" class="user-select-all"><?= e($callbackUrl) ?></code><br>
-                            <?= e(__('payment_methods.cmi_steps')) ?>
+                            <?= e(__('payment_methods.callback_hint')) ?> <code dir="ltr" class="user-select-all"><?= e(absolute_url('webhooks/payments/' . (string) $m['provider'])) ?></code><br>
+                            <?= e(__('payment_methods.' . (string) $m['provider'] . '_steps')) ?>
                         </div>
                     </div>
                 </fieldset>

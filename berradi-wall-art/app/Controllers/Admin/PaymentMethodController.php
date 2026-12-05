@@ -24,7 +24,7 @@ use App\Services\TranslationService;
 final class PaymentMethodController extends Controller
 {
     /** Methods the system relies on (seeded): can be switched off, never deleted. */
-    private const CORE = ['cod', 'bank_transfer', 'manual', 'cmi', 'paypal'];
+    private const CORE = ['cod', 'bank_transfer', 'manual', 'cmi', 'youcanpay', 'paypal'];
     /** v2.5 charge or discount of a method (stored as fee_type + fee_is_discount). */
     public const ADJUST = ['none', 'fee_fixed', 'fee_percent', 'discount_fixed', 'discount_percent'];
 
@@ -180,7 +180,9 @@ final class PaymentMethodController extends Controller
                 }
                 $values['config'] = PaymentRegistry::encryptConfig($config);
                 if ($active && !(new $class($config, (bool) $values['test_mode']))->isConfigured()) {
-                    throw new ValidationException(['is_active' => __('payment_methods.err_not_configured')], $this->request->all());
+                    $mismatch = $row['provider'] === 'youcanpay' && ($config['private_key'] ?? '') !== ''
+                        && str_starts_with((string) $config['private_key'], 'pri_sandbox_') !== (bool) $values['test_mode'];
+                    throw new ValidationException(['is_active' => __($mismatch ? 'payment_methods.err_ycp_mode' : 'payment_methods.err_not_configured')], $this->request->all());
                 }
             }
         }

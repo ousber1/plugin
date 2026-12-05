@@ -57,6 +57,48 @@ final class PaymentService
         });
     }
 
+    /**
+     * Apply a VERIFIED gateway result (webhook or provider API check): records an approved payment once
+     * (idempotent on the provider transaction id) and tells the team. Returns recorded | duplicate | declined |
+     * unknown_order | bad_amount.
+     *
+     * @param array<string,mixed> $result see PaymentGatewayInterface::verifyCallback()
+     */
+    public static function applyGatewayResult(string $provider, array $result): string
+    {
+        $db = Database::instance();
+        $order = $db->fetch('SELECT id, order_number, grand_total, balance_due, payment_method_id, status FROM orders WHERE order_number = ?', [(string) ($result['order_number'] ?? '')]);
+        if ($order === null) {
+            \App\Core\Logger::warning('Payment result for an unknown order', ['provider' => $provider, 'oid' => $result['order_number'] ?? '']);
+            return 'unknown_order';
+        }
+        if (empty($result['approved'])) {
+            ActivityLogger::log('payment.declined', 'order', (int) $order['id'], (string) $order['order_number'], ['provider' => $provider,
+                'code' => $result['raw']['ProcReturnCode'] ?? ($result['raw']['status'] ?? null), 'message' => $result['raw']['ErrMsg'] ?? ($result['raw']['event'] ?? null)]);
+            return 'declined';
+        }
+        $amount = (string) ($result['amount'] ?? '0');
+        if (Money::toCents($amount) <= 0 || (string) ($result['transaction_id'] ?? '') === '') {
+            return 'bad_amount';
+        }
+        $methodId = (int) $db->value('SELECT id FROM payment_methods WHERE provider = ?', [$provider]);
+        $existing = $db->value('SELECT id FROM payments WHERE provider_transaction_id = ?', [(string) $result['transaction_id']]);
+        self::recordConfirmed((int) $order['id'], $amount, $methodId ?: (int) $order['payment_method_id'], (string) $result['transaction_id'], (string) ($result['raw']['AuthCode'] ?? '') ?: null, $result['raw'] ?? null);
+        if ($existing !== null) {
+            return 'duplicate';
+        }
+        $unexpected = Money::compare($amount, (string) $order['balance_due']) !== 0 || in_array($order['status'], ['cancelled', 'returned'], true);
+        \App\Services\Notifications\StaffNotifier::notify(
+            $unexpected ? 'payment.check' : 'payment.received',
+            'payments.view',
+            __($unexpected ? 'notifications.card_payment_check' : 'notifications.card_payment', ['number' => $order['order_number'], 'amount' => money($amount)]),
+            'orders/' . (int) $order['id'],
+            'order',
+            (int) $order['id']
+        );
+        return 'recorded';
+    }
+
     /** Recompute amount_paid / balance_due / payment_status from confirmed payments and refunds. */
     public static function syncOrder(Database $db, int $orderId): void
     {

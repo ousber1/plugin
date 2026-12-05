@@ -4,6 +4,32 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.8.0] — 2026-12-05
+
+> **Update required:** run *Maintenance → Update* (or `php bin/console migrate`). It applies migration
+> `2026_01_01_000022_youcan_ship` (YouCan Ship columns on `shipments`) and adds the inactive payment method
+> "Carte bancaire (YouCan Pay)".
+
+### Added — YouCan Pay card payments (*Finance → Moyens de paiement*)
+- Hosted YouCan Pay payment form (card data never touches the site): the order is tokenized server-to-server with the
+  private key (amount in centimes, MAD, order number, customer IP, return URLs), then the customer is sent to the
+  YouCan Pay form in French or Arabic.
+- The payment is recorded only when YouCan Pay confirms it: signed webhook `transaction.paid`
+  (`X-YouCanPay-Signature`, HMAC-SHA256 with the private key), or, on the return page, a server-to-server check of the
+  transaction with the private key. Retries are recorded once; other amounts or currencies are flagged to the team.
+- Test mode uses the sandbox (`pri_sandbox_` keys); live mode refuses sandbox keys and vice versa. Keys are encrypted
+  and never shown again. Refunds are made from the YouCan Pay dashboard.
+
+### Added — YouCan Ship delivery (*Livraison → YouCan Ship*)
+- Connect the YouCan Ship seller account (e-mail + password, stored encrypted), test the connection and load your
+  pickup addresses, delivery companies (with their prices) and cities.
+- On an order "ready for shipping": **Créer le colis YouCan Ship** sends the parcel (customer, phone, address, city
+  matched with the YouCan Ship list, package value, cash to collect = balance due, or prepaid when already paid,
+  note) and records the shipment with its YouCan Ship number and delivery price.
+- Status followed automatically by the cron (every 30 minutes per parcel) or with "Actualiser le statut": picked up →
+  order shipped, delivered → order delivered, cash return → returned, canceled → failed; never moves backwards.
+- Labels are printed from the YouCan Ship dashboard (their API has no label endpoint).
+
 ## [2.7.0] — 2026-12-04
 
 > **Update required:** run *Maintenance → Update* (or `php bin/console migrate`) to apply migration

@@ -3245,6 +3245,180 @@ $t->test('live chat: visitor conversation, contact rules, team replies, unread c
     $t->equals(false, $C::staffOnline());
 });
 
+$t->section('v2.8 YouCan Pay and YouCan Ship');
+$t->test('YouCan Pay: keys per mode, tokenize request, hosted form URL, signed webhook, API check on return, recorded once', function (TestRunner $t) use ($db): void {
+    $G = \App\Services\Payments\YouCanPayGateway::class;
+    $H = \App\Services\Http\HttpClient::class;
+    $key = 'pri_sandbox_' . str_repeat('a1', 12);
+    $gw = new $G(['private_key' => $key, 'public_key' => 'pub_sandbox_' . str_repeat('b2', 12)], true);
+    $t->assert($gw->isConfigured(), 'sandbox key in test mode');
+    $t->assert(!(new $G(['private_key' => $key], false))->isConfigured(), 'sandbox key refused in live mode');
+    $t->assert(!(new $G(['private_key' => 'pri_' . str_repeat('c3', 12)], true))->isConfigured(), 'live key refused in test mode');
+    $t->assert((new $G(['private_key' => 'pri_' . str_repeat('c3', 12)], false))->isConfigured());
+    $t->equals('https://youcanpay.com/sandbox/api/tokenize', $gw->apiUrl('tokenize'));
+    $t->equals('https://youcanpay.com/api/transactions/x', (new $G(['private_key' => 'pri_' . str_repeat('c3', 12)], false))->apiUrl('transactions/x'));
+    $t->equals('tok_1', $G::tokenId(['token' => ['id' => 'tok_1']]));
+    $t->equals('cp500014337', $G::tokenId(['token' => 'cp500014337', 'transaction_id' => 'x']));
+    $t->equals(null, $G::tokenId(['token' => ['id' => '<script>']]));
+    $t->equals(45000, $G::amountCents(['amount' => '450.00', 'currency' => 'MAD']));
+    $t->equals(45000, $G::amountCents('450.00'));
+    $t->equals(45000, $G::amountCents(45000, 45000), 'minor units');
+    $t->equals(45000, $G::amountCents('450', 45000), 'whole dirhams matching the order');
+    $t->equals(450, $G::amountCents('450', 99900), 'otherwise minor units, as sent');
+    $t->assert($G::isPaid(1) && $G::isPaid('paid') && !$G::isPaid('pending') && !$G::isPaid(0));
+
+    $o = $db->fetch("SELECT * FROM orders WHERE status NOT IN ('cancelled', 'returned') ORDER BY id DESC LIMIT 1");
+    $db->query("UPDATE orders SET balance_due = '450.00', grand_total = '450.00', amount_paid = '0.00', payment_status = 'unpaid' WHERE id = ?", [(int) $o['id']]);
+    $db->query('DELETE FROM payments WHERE order_id = ?', [(int) $o['id']]);
+    $o = $db->fetch('SELECT * FROM orders WHERE id = ?', [(int) $o['id']]);
+    $sent = [];
+    $H::fake(function (string $m, string $url, array $h, ?array $body) use (&$sent): array {
+        $sent[] = [$m, $url, $body];
+        return ['status' => 200, 'json' => ['transaction_id' => 'tx-1', 'token' => ['id' => 'tok_ABC123']], 'body' => ''];
+    });
+    \App\Core\Request::setCurrent(new \App\Core\Request([], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/', 'REMOTE_ADDR' => '41.92.1.2']));
+    $form = $gw->start($o, 'tok' . str_repeat('9', 40));
+    $t->equals('POST', $sent[0][0]);
+    $t->equals('https://youcanpay.com/sandbox/api/tokenize', $sent[0][1]);
+    $t->equals('45000', $sent[0][2]['amount'], 'amount in centimes');
+    $t->equals('MAD', $sent[0][2]['currency']);
+    $t->equals((string) $o['order_number'], $sent[0][2]['order_id']);
+    $t->equals('41.92.1.2', $sent[0][2]['customer_ip']);
+    $t->equals($key, $sent[0][2]['pri_key']);
+    $t->contains('payment-return/youcanpay/ok/' . $o['order_number'], (string) $sent[0][2]['success_url']);
+    $t->contains('payment-return/youcanpay/fail/', (string) $sent[0][2]['error_url']);
+    $t->equals('https://youcanpay.com/sandbox/payment-form/tok_ABC123', $form['action'], 'hosted payment form');
+    $t->equals('get', $form['method']);
+    $t->equals(['lang' => 'fr'], $form['fields']);
+    $H::fake(fn () => ['status' => 422, 'json' => ['success' => false, 'message' => 'invalid'], 'body' => '']);
+    $t->throws(fn () => $gw->start($o, 'x'), \App\Services\Payments\PaymentGatewayException::class, 'refused tokenize: nothing to pay, no crash');
+
+    $payload = ['id' => 'evt-1', 'event_name' => 'transaction.paid', 'sandbox' => true, 'payload' => ['transaction' => ['id' => 'tx-777', 'order_id' => $o['order_number'], 'amount' => '45000', 'currency' => 'MAD', 'status' => 1]]];
+    $raw = (string) json_encode($payload);
+    $hook = fn (string $body, string $sig) => new \App\Core\Request([], (array) json_decode($body, true), ['REQUEST_METHOD' => 'POST', 'REQUEST_URI' => '/webhooks/payments/youcanpay', 'CONTENT_TYPE' => 'application/json', 'HTTP_X_YOUCANPAY_SIGNATURE' => $sig], [], [], $body);
+    $ok = $gw->verifyCallback($hook($raw, hash_hmac('sha256', $raw, $key)));
+    $t->assert($ok['verified'] && $ok['approved'], 'signed paid webhook');
+    $t->equals('450.00', $ok['amount']);
+    $t->equals('youcanpay:tx-777', $ok['transaction_id']);
+    $t->assert(!$gw->verifyCallback($hook($raw, hash_hmac('sha256', $raw, 'pri_sandbox_other')))['verified'], 'signed with another key');
+    $t->assert(!$gw->verifyCallback($hook(str_replace('45000', '100', $raw), hash_hmac('sha256', $raw, $key)))['verified'], 'body changed after signing');
+    $live = $payload; $live['sandbox'] = false; $liveRaw = (string) json_encode($live);
+    $t->assert(!$gw->verifyCallback($hook($liveRaw, hash_hmac('sha256', $liveRaw, $key)))['verified'], 'live event on a test setup');
+    $refund = $payload; $refund['event_name'] = 'transaction.refunded'; $rr = (string) json_encode($refund);
+    $r = $gw->verifyCallback($hook($rr, hash_hmac('sha256', $rr, $key)));
+    $t->assert($r['verified'] && !$r['approved'], 'other events acknowledged, nothing recorded');
+
+    $P = \App\Services\Payments\PaymentService::class;
+    $t->equals('recorded', $P::applyGatewayResult('youcanpay', $ok));
+    $t->equals('duplicate', $P::applyGatewayResult('youcanpay', $ok), 'webhook retry');
+    $t->equals('paid', (string) $db->value('SELECT payment_status FROM orders WHERE id = ?', [(int) $o['id']]));
+    $t->equals(1, (int) $db->value("SELECT COUNT(*) FROM payments WHERE order_id = ? AND provider_transaction_id = 'youcanpay:tx-777'", [(int) $o['id']]));
+
+    // return page: the transaction is fetched from YouCan Pay with the private key
+    $db->query('DELETE FROM payments WHERE order_id = ?', [(int) $o['id']]);
+    \App\Services\Payments\PaymentService::syncOrder($db, (int) $o['id']);
+    $calls = [];
+    $H::fake(function (string $m, string $url) use (&$calls, $o): array {
+        $calls[] = $url;
+        return ['status' => 200, 'json' => ['id' => 'tx-888', 'order_id' => $o['order_number'], 'status' => 1, 'amount' => '450.00', 'currency' => 'MAD', 'base_currency' => null, 'base_amount' => null, 'created_at' => date('c')], 'body' => ''];
+    });
+    $back = fn (array $q) => new \App\Core\Request($q, [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/payment-return/youcanpay/ok']);
+    $t->equals(null, $gw->confirmReturn($back([]), $o), 'no transaction id: wait for the webhook');
+    $c = $gw->confirmReturn($back(['transaction_id' => 'tx-888']), $o);
+    $t->contains('/sandbox/api/transactions/tx-888?pri_key=', $calls[0]);
+    $t->assert($c['verified'] && $c['approved']);
+    $t->equals('450.00', $c['amount']);
+    $t->assert(!$gw->confirmReturn($back(['transaction_id' => 'tx-other']), $o)['verified'], 'the answer must be about the asked transaction');
+    $H::fake(fn () => ['status' => 200, 'json' => ['id' => 'tx-889', 'order_id' => $o['order_number'], 'status' => 'pending', 'amount' => '450.00', 'currency' => 'MAD', 'created_at' => date('c')], 'body' => '']);
+    $t->assert(!$gw->confirmReturn($back(['transaction_id' => 'tx-889']), $o)['approved'], 'pending is not paid');
+    $H::fake(fn () => ['status' => 200, 'json' => ['id' => 'tx-890', 'order_id' => $o['order_number'], 'status' => 1, 'amount' => '45.00', 'currency' => 'EUR', 'base_amount' => null, 'base_currency' => 'EUR', 'created_at' => date('c')], 'body' => '']);
+    $t->assert(!$gw->confirmReturn($back(['transaction_id' => 'tx-890']), $o)['verified'], 'only dirhams');
+    $H::fake(null);
+    \App\Core\Request::setCurrent(null);
+});
+$t->test('YouCan Ship: login once, choices loaded, parcel created (COD / prepaid), status followed forward, errors explained', function (TestRunner $t) use ($db): void {
+    $Y = \App\Services\Shipping\YouCanShip::class;
+    $S = \App\Services\SettingsService::class;
+    $H = \App\Services\Http\HttpClient::class;
+    $S::set('ycship_email', 'atelier@exemple.ma', 'youcan_ship', 'string');
+    $S::set('ycship_password', \App\Services\Crypt::encrypt('Mot2Passe!'), 'youcan_ship', 'string');
+    $S::set('ycship_token', '', 'youcan_ship', 'string');
+    $t->assert($Y::configured());
+    $log = [];
+    $status = 3;
+    $H::fake(function (string $m, string $url, array $h, ?array $body) use (&$log, &$status): array {
+        $path = substr($url, strlen('https://ship.youcan.shop/api/'));
+        $log[] = [$m, $path, $h['Authorization'] ?? '', $body];
+        return match (true) {
+            $path === 'auth/login' => ($body['password'] ?? '') === 'Mot2Passe!' ? ['status' => 200, 'json' => ['token' => 'jwt-1', 'as' => 'seller'], 'body' => ''] : ['status' => 401, 'json' => ['message' => 'Unauthorized'], 'body' => ''],
+            $path === 'addresses' => ['status' => 200, 'json' => ['data' => [['id' => 11, 'full_name' => 'Atelier', 'address' => '12 rue X', 'city' => 'Casablanca']]], 'body' => ''],
+            $path === 'shipping-companies' => ['status' => 200, 'json' => ['data' => [['id' => 5, 'name' => 'Express', 'shipping_price' => '35.00', 'return_price' => '15.00', 'is_enabled' => true]]], 'body' => ''],
+            $path === 'cities' => ['status' => 200, 'json' => ['data' => [['id' => '1', 'name' => 'Casablanca', 'zip_code' => '20000'], ['id' => '2', 'name' => 'Fès', 'zip_code' => '30000']]], 'body' => ''],
+            $m === 'POST' && $path === 'packages' => ['status' => 404, 'json' => ['message' => 'Not found'], 'body' => ''],
+            $m === 'POST' && $path === 'package' => ['status' => 201, 'json' => ['data' => ['id' => 9001, 'delivery_status' => 1, 'delivery_price' => '35.00']], 'body' => ''],
+            str_starts_with($path, 'packages/9001') => ['status' => 200, 'json' => ['data' => ['id' => 9001, 'delivery_status' => $status]], 'body' => ''],
+            default => ['status' => 500, 'json' => null, 'body' => ''],
+        };
+    });
+    $n = $Y::connect();
+    $t->equals(['addresses' => 1, 'companies' => 1, 'cities' => 2], $n);
+    $t->equals('Fès', $Y::matchCity('fes'), 'city matched without accents / case');
+    $t->equals(null, $Y::matchCity('Atlantis'));
+    $t->equals('Bearer jwt-1', $log[1][2], 'token sent');
+    $t->equals(1, count(array_filter($log, fn ($l) => $l[1] === 'auth/login')), 'logged in once');
+    $t->equals(['first' => 'Salma', 'last' => 'El Idrissi'], $Y::splitName('Salma  El Idrissi'));
+    $t->equals(['first' => 'Salma', 'last' => 'Salma'], $Y::splitName('Salma'));
+
+    $o = $db->fetch("SELECT * FROM orders WHERE status NOT IN ('cancelled', 'returned') ORDER BY id DESC LIMIT 1");
+    $db->query('DELETE FROM shipments WHERE order_id = ?', [(int) $o['id']]);
+    $db->query('DELETE FROM payments WHERE order_id = ?', [(int) $o['id']]);
+    $db->query("UPDATE orders SET status = 'ready_for_shipping', grand_total = '450.00', balance_due = '450.00', amount_paid = '0.00', payment_status = 'unpaid', customer_name = 'Salma El Idrissi', customer_phone = '0612345678', shipping_address = '5 avenue Hassan II', shipping_city = 'Fes' WHERE id = ?", [(int) $o['id']]);
+    $t->throws(fn () => $Y::createForOrder((int) $o['id'], 'Fès', '', 1), \App\Services\Http\HttpException::class, 'pickup address and company needed');
+    $S::set('ycship_pickup_address_id', '11', 'youcan_ship', 'string');
+    $S::set('ycship_company_id', '5', 'youcan_ship', 'string');
+    $S::set('ycship_note', 'Fragile', 'youcan_ship', 'string');
+    $sid = $Y::createForOrder((int) $o['id'], 'Fès', '', 1);
+    $post = array_values(array_filter($log, fn ($l) => $l[1] === 'package'))[0][3];
+    $t->equals(1, $post['payment_method'], 'cash on delivery');
+    $t->equals('450.00', $post['collect_money']);
+    $t->equals('450.00', $post['package_value']);
+    $t->equals(['11', '5', 'Fès', 'Salma', 'El Idrissi', '0612345678', (string) $o['order_number']], [$post['pickup_address_id'], $post['shipping_company_id'], $post['customer_city'], $post['customer_first_name'], $post['customer_last_name'], $post['customer_phone'], $post['ref']]);
+    $t->contains('Fragile', (string) $post['seller_note']);
+    $s = $db->fetch('SELECT * FROM shipments WHERE id = ?', [$sid]);
+    $t->equals(['youcan_ship', '9001', 'pending', 'pending', '450.00', '35.00'], [$s['provider'], $s['provider_ref'], $s['provider_status'], $s['status'], (string) $s['cod_amount'], (string) $s['shipping_cost']]);
+    $t->throws(fn () => $Y::createForOrder((int) $o['id'], 'Fès', '', 1), \App\Services\Http\HttpException::class, 'one parcel per order');
+
+    $t->equals('picked_up', $Y::sync($sid), 'picked up by the carrier');
+    $t->equals('shipped', (string) $db->value('SELECT status FROM orders WHERE id = ?', [(int) $o['id']]), 'order shipped');
+    $status = 1;
+    $t->equals(null, $Y::sync($sid), 'never moves backwards');
+    $status = 4;
+    $t->equals('delivered', $Y::sync($sid));
+    $t->equals('delivered', (string) $db->value('SELECT status FROM orders WHERE id = ?', [(int) $o['id']]), 'order delivered');
+    $t->equals('delivered', (string) $db->value('SELECT provider_status FROM shipments WHERE id = ?', [$sid]));
+
+    // prepaid order: nothing to collect
+    $db->query("UPDATE orders SET balance_due = '0.00' WHERE id = ?", [(int) $o['id']]);
+    $body = $Y::packageBody($db->fetch('SELECT * FROM orders WHERE id = ?', [(int) $o['id']]), 'Fès');
+    $t->equals([2, '0.00'], [$body['payment_method'], $body['collect_money']], 'prepaid');
+
+    // expired token: one new login, then the call goes through
+    $S::set('ycship_token_at', (string) (time() - 4000), 'youcan_ship', 'string');
+    $log = [];
+    $Y::call('GET', 'cities');
+    $t->equals('auth/login', $log[0][1], 'token renewed');
+    // validation errors are shown to the team
+    $t->equals(__('ycship.err_api', ['status' => 422, 'message' => 'Invalid (customer_phone : required)']), $Y::error(['status' => 422, 'json' => ['message' => 'Invalid', 'errors' => ['customer_phone' => ['required']]], 'body' => '']));
+    $S::set('ycship_password', \App\Services\Crypt::encrypt('faux'), 'youcan_ship', 'string');
+    $S::set('ycship_token', '', 'youcan_ship', 'string');
+    $t->throws(fn () => $Y::connect(), \App\Services\Http\HttpException::class, 'wrong password explained');
+    $t->assert(!str_contains((string) $db->value("SELECT setting_value FROM settings WHERE setting_key = 'ycship_password'"), 'faux'), 'password stored encrypted');
+    $H::fake(null);
+    foreach (['ycship_email', 'ycship_password', 'ycship_token', 'ycship_pickup_address_id', 'ycship_company_id', 'ycship_note'] as $k) {
+        $S::set($k, '', 'youcan_ship', 'string');
+    }
+});
+
 $demo->remove();
 
 exit($t->finish());

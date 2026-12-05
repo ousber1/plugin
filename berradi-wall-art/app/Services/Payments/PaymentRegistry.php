@@ -19,6 +19,7 @@ final class PaymentRegistry
     /** @var array<string,class-string<PaymentGatewayInterface>> provider code => gateway class */
     private const GATEWAYS = [
         'cmi' => CmiGateway::class,
+        'youcanpay' => YouCanPayGateway::class,
     ];
 
     /** Providers that exist as rows but have no integration (reason shown in the back office). */

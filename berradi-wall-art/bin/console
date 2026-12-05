@@ -110,6 +110,8 @@ try {
             $retention['seo_404'] = \App\Services\Seo\RedirectService::purge(180);
             // server-side conversions (Meta Conversions API), only queued with the visitor's marketing consent
             $capi = \App\Services\Tracking\TrackingService::sendQueued(50);
+            // v2.8 YouCan Ship: follow the open parcels
+            $ycship = \App\Services\Shipping\YouCanShip::syncOpen(40);
             try {
                 $backup = \App\Services\System\BackupService::daily();
             } catch (\Throwable $e) {
@@ -123,7 +125,7 @@ try {
             $reminders = \App\Services\Marketing\MarketingMailer::dueReminders();
             $birthdays = \App\Services\Marketing\MarketingMailer::birthdays();
             \App\Services\SettingsService::set('last_cron_run', date('Y-m-d H:i:s'), 'general', 'string');
-            $out("cron: {$reminders} cart reminders, {$birthdays} birthday coupons, {$pruned} login attempts, {$tokens} reset tokens, {$sessions} stale sessions, {$photos} expired customer photos removed, {$mails} queued e-mails sent, {$abandoned} carts marked abandoned, {$expired} quotations expired, {$alerts} team alerts, {$capi} server conversions sent, retention " . json_encode($retention) . ($backup ? ", backup {$backup}" : '') . '.');
+            $out("cron: {$reminders} cart reminders, {$birthdays} birthday coupons, {$pruned} login attempts, {$tokens} reset tokens, {$sessions} stale sessions, {$photos} expired customer photos removed, {$mails} queued e-mails sent, {$abandoned} carts marked abandoned, {$expired} quotations expired, {$alerts} team alerts, {$capi} server conversions sent, {$ycship} YouCan Ship parcels updated, retention " . json_encode($retention) . ($backup ? ", backup {$backup}" : '') . '.');
             break;
         case 'demo:install':
             $counts = (new \App\Services\Demo\DemoCatalog(Database::instance(), $app->publicPath(), $app->basePath()))->install();
