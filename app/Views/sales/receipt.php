@@ -25,6 +25,11 @@ $name = \App\Controllers\SaleController::customerName($sale);
   table { width: 100%; border-collapse: collapse; } td { vertical-align: top; padding: .2mm 0; }
   .item td { padding-top: 1mm; }
   .muted { color: #333; font-size: .92em; }
+<?php if ((int) $width === 80): ?>
+  /* Ticket 80 mm : tout le texte en gras, noir pur (meilleure lisibilité sur imprimante thermique) */
+  .ticket, .ticket * { font-weight: bold !important; }
+  .ticket .muted { color: #000; }
+<?php endif; ?>
   .toolbar { text-align: center; margin: 10px; font-family: system-ui, sans-serif; }
   .toolbar button, .toolbar a { padding: 6px 12px; margin: 0 3px; border-radius: 6px; border: 1px solid #999; background: #fff; color: #000; text-decoration: none; font-size: 13px; cursor: pointer; }
   @media print { body { background: #fff; } .ticket { margin: 0; } .toolbar { display: none; } }
