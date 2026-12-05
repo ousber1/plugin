@@ -22,6 +22,7 @@ $logo = (string) setting('business_logo', '');
   <?php endif; ?>
   <nav class="ms-auto d-flex align-items-center gap-1">
     <?php if (can('pos.access')): ?><a class="btn btn-sm btn-link text-reset" href="<?= e(url('sales')) ?>"><i class="bi bi-receipt"></i><span class="d-none d-lg-inline"> Ventes</span></a><?php endif; ?>
+    <?php if (can('pos.drawer') && setting('drawer_mode', 'serial') !== 'none'): ?><button class="btn btn-sm btn-outline-dark" type="button" data-drawer-open data-drawer-reason="Ouverture manuelle (POS)" title="Ouvrir le tiroir-caisse (F12)"><i class="bi bi-inbox"></i><span class="d-none d-lg-inline"> Ouvrir le tiroir</span></button><?php endif; ?>
     <?php if (can('cash.view')): ?><a class="btn btn-sm btn-link text-reset" href="<?= e(url('cash')) ?>"><i class="bi bi-cash-stack"></i><span class="d-none d-lg-inline"> Caisse</span></a><?php endif; ?>
     <button class="btn btn-sm btn-link text-reset" id="hocTheme" type="button" aria-label="Thème" data-url="<?= e(url('profile/theme')) ?>"><i class="bi bi-moon-stars"></i></button>
     <span class="hoc-avatar ms-1" title="<?= e($user['full_name'] ?? '') ?>"><?= e(mb_strtoupper(mb_substr((string) ($user['full_name'] ?? '?'), 0, 2))) ?></span>
@@ -33,5 +34,6 @@ $logo = (string) setting('business_logo', '');
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script src="<?= e(asset('js/app.js')) ?>"></script>
 <script src="<?= e(asset('js/pos.js')) ?>"></script>
+<?php if (can('pos.drawer') && setting('drawer_mode', 'serial') !== 'none') { \App\Core\View::partial('drawer'); } ?>
 </body>
 </html>

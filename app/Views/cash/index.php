@@ -2,9 +2,10 @@
 $types = \App\Controllers\CashController::MOVEMENT_TYPES; ?>
 <div class="hoc-page-head">
   <div><h1 class="h3 fw-bold mb-1">Caisse</h1><p class="text-body-secondary mb-0"><?= $session ? 'Session ' . e($session['number']) . ' ouverte le ' . e(format_date($session['opened_at'], true)) . ' par ' . e($session['opened_by_name'] ?? '') : 'Aucune session ouverte.' ?></p></div>
-  <div class="d-flex gap-2">
+  <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-secondary" href="<?= e(url('cash/sessions')) ?>"><i class="bi bi-clock-history"></i> Historique</a>
     <?php if ($session): ?><a class="btn btn-outline-secondary" href="<?= e(url('cash/sessions/' . $session['id'])) ?>" target="_blank"><i class="bi bi-printer"></i> Rapport X</a><?php endif; ?>
+    <?php if (can('pos.drawer') && setting('drawer_mode', 'serial') !== 'none'): ?><button class="btn btn-outline-dark" type="button" data-drawer-open data-drawer-reason="Ouverture manuelle (page Caisse)"><i class="bi bi-inbox"></i> Ouvrir le tiroir</button><?php endif; ?>
     <?php if (can('pos.access')): ?><a class="btn btn-accent" href="<?= e(url('pos')) ?>"><i class="bi bi-cart3"></i> Point de vente</a><?php endif; ?>
   </div>
 </div>

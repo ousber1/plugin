@@ -53,6 +53,37 @@ $genericTabs = ['business', 'currency', 'documents', 'pos', 'stock', 'pdf', 'app
         <form method="post" action="<?= e(url('settings/mail-test')) ?>" id="mailTestForm"><?= csrf_field() ?></form>
         <p class="small text-body-secondary mt-2">L'e-mail de test est envoyé à votre adresse (<?= e(auth_user()['email']) ?>). Enregistrez d'abord vos modifications.</p>
       <?php endif; ?>
+      <?php if ($tab === 'pos'): $dm = (string) setting('drawer_mode', 'serial'); ?>
+        <div class="card mt-3" id="drawerSetup">
+          <div class="card-header fw-semibold"><i class="bi bi-inbox"></i> Tiroir-caisse — test et association</div>
+          <div class="card-body">
+            <?php if ($dm === 'none'): ?>
+              <p class="mb-0 text-body-secondary">L'ouverture du tiroir est désactivée. Choisissez un mode ci-dessus puis enregistrez.</p>
+            <?php elseif (!can('pos.drawer')): ?>
+              <p class="mb-0 text-body-secondary">Votre rôle n'a pas la permission « Ouvrir le tiroir-caisse sans vente ».</p>
+            <?php else: ?>
+              <div class="d-flex flex-wrap gap-2 mb-3">
+                <button type="button" class="btn btn-dark" data-drawer-open data-drawer-reason="Test depuis les paramètres"><i class="bi bi-inbox"></i> Tester l'ouverture</button>
+                <?php if ($dm !== 'print'): ?><button type="button" class="btn btn-outline-secondary" data-drawer-forget><i class="bi bi-usb-plug"></i> Changer d'imprimante</button><?php endif; ?>
+              </div>
+              <ol class="small text-body-secondary mb-0 ps-3">
+                <?php if ($dm === 'serial'): ?>
+                  <li>Branchez le tiroir sur la prise <strong>RJ11 « DK / Cash drawer »</strong> de l'imprimante ticket, et l'imprimante en USB.</li>
+                  <li>Utilisez <strong>Google Chrome</strong> ou <strong>Microsoft Edge</strong> sur ordinateur. L'imprimante doit apparaître comme un <strong>port COM</strong> (pilote « USB Virtual COM » fourni par le fabricant : Xprinter, Epson TM Virtual Port, etc.).</li>
+                  <li>Cliquez sur « Tester l'ouverture » et choisissez l'imprimante dans la liste : le navigateur s'en souviendra sur ce poste.</li>
+                <?php elseif ($dm === 'usb'): ?>
+                  <li>Mode WebUSB (Chrome / Edge) : adapté à Linux, ChromeOS et Android. Sous Windows, l'imprimante est généralement réservée par son pilote : préférez le mode « USB / série » ou « pilote d'impression ».</li>
+                  <li>Cliquez sur « Tester l'ouverture » et choisissez l'imprimante : le navigateur s'en souviendra sur ce poste.</li>
+                <?php else: ?>
+                  <li>Dans les propriétés de l'imprimante ticket (Windows › Imprimantes › Préférences), activez l'option <strong>« Cash drawer : open before / after printing »</strong>.</li>
+                  <li>Un ticket vide est envoyé à l'imprimante à chaque ouverture. Pour éviter la fenêtre d'impression, lancez Chrome avec l'option <code>--kiosk-printing</code>.</li>
+                <?php endif; ?>
+                <li>Chaque ouverture manuelle est enregistrée dans le journal d'activité (utilisateur, heure, session de caisse).</li>
+              </ol>
+            <?php endif; ?>
+          </div>
+        </div>
+      <?php endif; ?>
     <?php endif; ?>
 
     <?php if ($tab === 'currency'): ?>

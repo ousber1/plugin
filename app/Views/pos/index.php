@@ -210,6 +210,7 @@ $cfg = [
         <button type="button" class="pos-opt" data-opt="deposit"><i class="bi bi-box-arrow-in-down text-success"></i><span>Entrée d'espèces</span><small>Apport, fond complémentaire</small></button>
         <button type="button" class="pos-opt" data-opt="withdrawal"><i class="bi bi-box-arrow-up text-danger"></i><span>Sortie d'espèces</span><small>Achat urgent, dépôt banque</small></button>
       <?php endif; ?>
+      <?php if ($perms['drawer']): ?><button type="button" class="pos-opt" data-drawer-open data-drawer-reason="Ouverture manuelle (POS)"><i class="bi bi-inbox text-primary"></i><span>Ouvrir le tiroir-caisse</span><small>Sans vente (monnaie, contrôle) · F12</small></button><?php endif; ?>
       <button type="button" class="pos-opt" data-opt="report"><i class="bi bi-clipboard-data"></i><span>Rapport X</span><small>Situation de la caisse sans clôture</small></button>
       <?php if ($perms['quote']): ?><button type="button" class="pos-opt" data-opt="quote"><i class="bi bi-file-earmark-text"></i><span>Panier → devis</span><small>Enregistrer le panier en devis client</small></button><?php endif; ?>
       <button type="button" class="pos-opt" data-opt="discount"><i class="bi bi-percent"></i><span>Remise sur tout le panier</span><small>Appliquer un % à chaque ligne</small></button>
@@ -266,6 +267,7 @@ $cfg = [
     <tr><td><kbd>F8</kbd></td><td>Options de la caisse</td></tr>
     <tr><td><kbd>F9</kbd></td><td>Encaisser</td></tr>
     <tr><td><kbd>F10</kbd></td><td>Dernières ventes</td></tr>
+    <?php if ($perms['drawer']): ?><tr><td><kbd>F12</kbd></td><td>Ouvrir le tiroir-caisse</td></tr><?php endif; ?>
     <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Réimprimer le dernier ticket</td></tr>
     <tr><td><kbd>Entrée</kbd></td><td>Nouvelle vente (après validation)</td></tr>
   </table></div>

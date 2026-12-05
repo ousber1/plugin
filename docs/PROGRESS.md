@@ -181,3 +181,9 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 ## Phase 9 — Tests ⬜
 ## Phase 10 — Déploiement 🟡
 - 🟡 Guide d'installation de base ([INSTALLATION.md](INSTALLATION.md)) ; guide complet à venir
+
+## Ajout — Tiroir-caisse ✅
+- Bouton « Ouvrir le tiroir » : barre du POS, options de la caisse (F12), page Caisse, test dans Paramètres › Point de vente
+- Commande ESC/POS `ESC p` envoyée à l'imprimante ticket (prise RJ11 « DK ») : modes USB/série (Web Serial, Chrome/Edge), WebUSB, ou pilote d'impression (ticket vide)
+- Ouverture automatique après une vente en espèces (paramétrable), broche 2/5 et vitesse configurables, association de l'imprimante mémorisée par le navigateur
+- Permission `pos.drawer` et journalisation de chaque ouverture manuelle (migration 005)

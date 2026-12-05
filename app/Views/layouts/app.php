@@ -204,5 +204,6 @@ $breadcrumbs ??= ($current !== '' && ($title ?? '') !== '') ? [[$title, null]] :
 <?php if (!empty($scripts)): foreach ((array) $scripts as $src): ?>
 <script src="<?= e($src) ?>"></script>
 <?php endforeach; endif; ?>
+<?php if (can('pos.drawer') && setting('drawer_mode', 'serial') !== 'none') { \App\Core\View::partial('drawer'); } ?>
 </body>
 </html>

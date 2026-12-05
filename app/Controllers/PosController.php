@@ -47,6 +47,7 @@ final class PosController extends Controller
                 'quickDiscounts' => array_values(array_filter(array_map(static fn($v) => (float) str_replace(',', '.', trim($v)),
                     explode(',', (string) Settings::get('pos_quick_discounts', '5,10,15,20'))), static fn($v) => $v > 0 && $v <= 100)),
                 'sound'          => (bool) Settings::get('pos_sound', true),
+                'drawerAuto'     => (bool) Settings::get('drawer_auto_cash', true) && Settings::get('drawer_mode', 'serial') !== 'none',
                 'defaultTax'     => (float) ($this->db->fetchColumn('SELECT rate FROM taxes WHERE id = ?', [(int) Settings::get('default_tax_id', 1)]) ?? 20),
             ],
             'perms' => [
@@ -61,6 +62,7 @@ final class PosController extends Controller
                 'quote'      => can('quotations.create'),
                 'cashView'   => can('cash.view'),
                 'refund'     => can('pos.refund'),
+                'drawer'     => can('pos.drawer') && Settings::get('drawer_mode', 'serial') !== 'none',
             ],
         ], 'pos');
     }
@@ -318,6 +320,16 @@ final class PosController extends Controller
     }
 
     /** Entrée ou sortie d'espèces depuis le POS. */
+    /** Journalise une ouverture du tiroir-caisse (la commande est envoyée par le navigateur). */
+    public function drawer(): void
+    {
+        $reason = mb_substr(trim((string) Request::post('reason', '')), 0, 200);
+        $session = CashService::openSession();
+        \App\Core\AuditLog::log('drawer_open', 'cash', $session ? 'cash_session' : null, $session ? (int) $session['id'] : null,
+            'Ouverture du tiroir-caisse' . ($reason !== '' ? ' — ' . $reason : '') . ($session ? ' (session ' . $session['number'] . ')' : ' (aucune session ouverte)'));
+        Response::json(['success' => true]);
+    }
+
     public function cashMovement(): void
     {
         if (!can('cash.movements')) {

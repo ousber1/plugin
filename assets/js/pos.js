@@ -509,6 +509,9 @@
         clearCart();
         bs('doneModal').show();
         if (prefs.autoPrint) { printReceipt(CFG.config.receiptWidth); }
+        if (CFG.config.drawerAuto && window.HOC.drawer && p.payments.some(function (x) { var m = CFG.methods.find(function (mm) { return mm.id === x.method_id; }); return m && m.cash; })) {
+          HOC.drawer.open({ auto: true, log: false, silent: true }); // vente déjà tracée
+        }
         loadProducts('', currentCat); // stocks à jour
       })
       .catch(function (err) {
@@ -730,6 +733,7 @@
     if (e.key === 'F6') { e.preventDefault(); if (free) { $('posSuspend').click(); } }
     if (e.key === 'F7') { e.preventDefault(); if (free) { $('posDrafts').click(); } }
     if (e.key === 'F8') { e.preventDefault(); if (free) { bs('optionsModal').show(); } }
+    if (e.key === 'F12' && CFG.perms.drawer && window.HOC.drawer) { e.preventDefault(); HOC.drawer.open({ reason: 'Ouverture manuelle (POS, F12)' }); }
     if (e.key === 'F10') { e.preventDefault(); if (free) { openRecent(); } }
     if ((e.ctrlKey || e.metaKey) && (e.key === 'p' || e.key === 'P') && free) { e.preventDefault(); printReceipt(CFG.config.receiptWidth); }
     if (e.key === 'Enter' && $('doneModal').classList.contains('show')) { e.preventDefault(); closeDone(); }
