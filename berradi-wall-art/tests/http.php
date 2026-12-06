@@ -3632,4 +3632,168 @@ $t->test('v2.8 YouCan Ship: account, connection test, choices, parcel from the o
     $t->equals('0', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'ycship_enabled'"), 'switched off');
 });
 
+$t->section('v2.9 website admin bar, new blocks, new widgets, new themes');
+$t->test('v2.9 admin bar: only for logged-in staff, edit links for the page shown, theme preview applied from the site, safe return', function (TestRunner $t) use ($o, $base, $q6, $pdo5, $simpleProduct): void {
+    // earlier widget tests saved the widget page without this (new) switch
+    $pdo5->exec("DELETE FROM settings WHERE setting_key = 'widget_admin_bar'");
+    $g = new Browser($base);
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'data-adminbar'), 'visitors never see the bar');
+    $t->assert(!str_contains($g->body, 'has-adminbar'), 'no body offset for visitors');
+    $o->get('/');
+    $t->contains('data-adminbar', $o->body, 'staff see the bar');
+    $t->contains('has-adminbar', $o->body);
+    $t->contains('Modifier la page d&apos;accueil', $o->body);
+    $t->contains('href="/admin/appearance/theme"', $o->body, 'theme link');
+    $t->contains('href="/admin/appearance/widgets"', $o->body, 'widgets link');
+    $t->contains('data-ab-seo', $o->body, 'page analysis');
+    $t->contains('href="/admin/seo?tab=pages#page-' . md5('/') . '"', $o->body, 'SEO of this page');
+    $t->contains('action="/admin/logout"', $o->body, 'logout form');
+    $t->contains('?theme_preview=pop', $o->body, 'new themes in the switcher');
+    $slug = $simpleProduct();
+    $t->assert($slug !== '', 'a product to open');
+    $o->get('/product/' . $slug);
+    $pid = (int) $q6("SELECT id FROM products WHERE slug = '" . addslashes($slug) . "'");
+    $t->contains('href="/admin/products/' . $pid . '/edit"', $o->body, 'edit this product');
+    $t->contains('Modifier ce produit', $o->body);
+    $cat = (string) $q6('SELECT slug FROM categories WHERE is_active = 1 ORDER BY id LIMIT 1');
+    if ($cat !== '') {
+        $o->get('/shop/category/' . $cat);
+        $t->contains('Modifier cette catégorie', $o->body, 'edit this category');
+    }
+    // theme preview on the live page, then applied
+    $o->get('/shop?theme_preview=riad');
+    $t->contains('theme-riad', $o->body);
+    $t->contains('tex-zellige', $o->body, 'texture class');
+    $t->contains('ttl-ornament', $o->body, 'title style class');
+    $t->contains('ab-preview-banner', $o->body, 'preview banner');
+    $t->contains('name="back" value="/shop"', $o->body);
+    $g->get('/shop?theme_preview=riad');
+    $t->assert(!str_contains($g->body, 'theme-riad'), 'visitors cannot preview');
+    $o->post('/admin/appearance/theme/apply', ['preset' => 'riad', 'back' => '/shop'], '/shop?theme_preview=riad');
+    $t->equals('/shop', $o->location(), 'back to the page');
+    $t->equals('riad', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'theme_preset'"));
+    $g->get('/');
+    $t->contains('theme-riad', $g->body, 'applied for visitors');
+    $o->post('/admin/appearance/theme/apply', ['preset' => 'classic', 'back' => '//evil.example/x'], '/');
+    $t->assert(!str_contains((string) $o->location(), 'evil.example'), 'no redirect to another site');
+    $o->post('/admin/appearance/theme/apply', ['preset' => 'nope', 'back' => '/'], '/');
+    $t->equals('classic', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'theme_preset'"), 'unknown preset ignored');
+    $g->post('/admin/appearance/theme/apply', ['preset' => 'pop', 'back' => '/'], '/');
+    $t->equals('classic', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'theme_preset'"), 'visitors cannot apply a theme');
+});
+$t->test('v2.9 blocks: twelve new blocks published on a landing page, real data only (articles, shop details, live coupon)', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $o->post('/admin/pages', ['kind' => 'landing', 'title' => 'Blocs v29', 'slug' => 'blocs-v29', 'starter' => 'blank'], '/admin/pages/new?kind=landing');
+    $edit = (string) $o->location();
+    $id = (int) preg_replace('#\D#', '', $edit);
+    $t->assert($id > 0, 'page created');
+    $o->get($edit);
+    preg_match('#<script type="application/json" id="pb-config">(.*?)</script>#s', $o->body, $m);
+    $cfg = json_decode($m[1] ?? '{}', true);
+    foreach (['steps', 'blog_posts', 'trust_badges', 'team', 'image_cards', 'divider', 'video_hero', 'flip_cards', 'parallax', 'store_info', 'progress', 'coupon'] as $type) {
+        $t->assert(isset($cfg['blocks']['types'][$type]), "block {$type} offered in the editor");
+    }
+    $pdo5->exec("DELETE FROM coupons WHERE code IN ('BLOC29', 'FINI29')");
+    $pdo5->exec("INSERT INTO coupons (code, discount_type, discount_value, is_active, used_count) VALUES ('BLOC29', 'percent', 15, 1, 0)");
+    $pdo5->exec("INSERT INTO coupons (code, discount_type, discount_value, is_active, used_count, ends_at) VALUES ('FINI29', 'percent', 15, 1, 0, '2020-01-01 00:00:00')");
+    $L = fn (string $fr) => ['fr' => $fr, 'ar' => ''];
+    $sections = [
+        ['id' => 'v29steps01', 'type' => 'steps', 'data' => ['look' => 'circles']],
+        ['id' => 'v29blog001', 'type' => 'blog_posts', 'data' => ['count' => 3]],
+        ['id' => 'v29trust01', 'type' => 'trust_badges', 'data' => ['look' => 'pills']],
+        ['id' => 'v29team001', 'type' => 'team', 'data' => ['items' => [['name' => 'Samira', 'role' => $L('Graveuse'), 'text' => $L('')]]]],
+        ['id' => 'v29cards01', 'type' => 'image_cards', 'data' => ['look' => 'framed', 'items' => [['title' => $L('Toiles'), 'text' => $L('Grand format'), 'button' => $L('Voir'), 'url' => '/wall-art']]]],
+        ['id' => 'v29divid01', 'type' => 'divider', 'data' => ['look' => 'wave', 'color' => '#ff0000']],
+        ['id' => 'v29video01', 'type' => 'video_hero', 'data' => ['title' => $L('Atelier en vidéo'), 'video_url' => 'https://evil.example/x.mp4']],
+        ['id' => 'v29flip001', 'type' => 'flip_cards', 'data' => []],
+        ['id' => 'v29paral01', 'type' => 'parallax', 'data' => ['title' => $L('Parallaxe test')]],
+        ['id' => 'v29store01', 'type' => 'store_info', 'data' => ['show_map' => true]],
+        ['id' => 'v29progr01', 'type' => 'progress', 'data' => ['items' => [['label' => $L('Commandes livrées à temps'), 'value' => 150]]]],
+        ['id' => 'v29coupo01', 'type' => 'coupon', 'data' => ['code' => 'bloc29']],
+        ['id' => 'v29coupo02', 'type' => 'coupon', 'data' => ['code' => 'FINI29', 'title' => $L('Coupon expiré visible ?')]],
+    ];
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => $sections]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false, 'published');
+    $g = new Browser($base);
+    $g->get('/p/blocs-v29');
+    $t->equals(200, $g->status);
+    $t->contains('pb-steps is-circles', $g->body, 'steps');
+    $t->contains('Comment ça marche', $g->body, 'steps default title');
+    $t->contains('pb-badges is-pills', $g->body, 'trust badges');
+    $t->contains('Samira', $g->body, 'team member');
+    $t->contains('pb-member-initial', $g->body, 'initial when no photo');
+    $t->contains('pb-icards', $g->body);
+    $t->contains('href="/wall-art"', $g->body, 'card link');
+    $t->contains('pb-divider is-wave', $g->body);
+    $t->contains('--pb-div:#ff0000', $g->body, 'divider colour');
+    $t->contains('Atelier en vidéo', $g->body);
+    $t->assert(!str_contains($g->body, 'evil.example'), 'outside video address refused');
+    $t->contains('pb-flip', $g->body, 'flip cards with their defaults');
+    $t->contains('Parallaxe test', $g->body);
+    $t->contains('aria-valuenow="100"', $g->body, 'progress capped at 100 %');
+    $t->contains('data-pb-copy="BLOC29"', $g->body, 'live coupon shown (code normalised)');
+    $t->contains('-15 %', $g->body);
+    $t->assert(!str_contains($g->body, 'FINI29') && !str_contains($g->body, 'Coupon expiré visible'), 'expired coupon hidden');
+    $posts = (int) $q6("SELECT COUNT(*) FROM posts WHERE status = 'published' AND published_at <= NOW()");
+    $t->assert($posts > 0 ? str_contains($g->body, 'pb-posts') : !str_contains($g->body, 'pb-posts'), 'articles block follows the real articles (' . $posts . ')');
+    $address = trim((string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'company_address'"));
+    if ($address !== '') {
+        $t->contains('pb-store', $g->body, 'shop details from the settings');
+    }
+    $o->get('/p/blocs-v29');
+    $t->contains('Modifier cette page', $o->body, 'admin bar: edit this builder page');
+    $t->contains('href="/admin/pages/' . $id . '/edit"', $o->body);
+    $o->post('/admin/pages/' . $id . '/unpublish', [], '/admin/pages');
+});
+$t->test('v2.9 widgets: admin bar switch, accessibility menu, newsletter bar, smart header, image protection', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->get('/admin/appearance/widgets');
+    foreach (['Barre d’administration sur le site', 'Menu accessibilité', 'Barre newsletter', 'En-tête intelligent', 'Protection des images'] as $label) {
+        $t->contains($label, $o->body, $label);
+    }
+    $on = array_fill_keys(['back_to_top', 'accessibility', 'newsletter_bar', 'smart_header', 'image_protect'], '1') + ['whatsapp_side' => 'end'];
+    $o->post('/admin/appearance/widgets', $on + ['newsletter_text' => 'Rejoignez le club de l’atelier', 'hours_days' => ['1']], '/admin/appearance/widgets');
+    $o->follow();
+    $t->contains('Rejoignez le club de l’atelier', $o->body, 'text saved');
+    $o->get('/');
+    $t->assert(!str_contains($o->body, 'data-adminbar'), 'admin bar switched off');
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('data-a11y-panel', $g->body, 'accessibility menu');
+    $t->contains('data-nl-bar', $g->body, 'newsletter bar');
+    $t->contains('Rejoignez le club de l’atelier', $g->body);
+    $t->contains('name="consent"', $g->body, 'consent required');
+    $t->contains('smart-header', $g->body);
+    $t->contains('img-protect', $g->body);
+    $g->get('/cart');
+    $t->assert(!str_contains($g->body, 'data-nl-bar'), 'no newsletter bar on the basket');
+    $o->post('/admin/appearance/widgets', array_fill_keys(['back_to_top', 'admin_bar', 'whatsapp', 'recently_viewed', 'trust_payments', 'free_shipping_bar', 'share', 'sticky_cart', 'reading_progress'], '1') + ['whatsapp_side' => 'end', 'hours_days' => ['1']], '/admin/appearance/widgets');
+    $o->get('/');
+    $t->contains('data-adminbar', $o->body, 'admin bar back');
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'data-nl-bar') && !str_contains($g->body, 'smart-header'), 'widgets off again');
+});
+$t->test('v2.9 themes: 21 presets in the back office, new style options validated and applied', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->get('/admin/appearance/theme');
+    foreach (['Corporate', 'Prestige', 'Scandinave', 'Studio', 'Riad', 'Pop', 'Coucher de soleil', 'Océan', 'Kraft', 'Néo'] as $name) {
+        $t->contains($name, $o->body, $name);
+    }
+    $t->contains('name="texture"', $o->body);
+    $t->contains('name="titles"', $o->body);
+    $o->post('/admin/appearance/theme', ['preset' => 'modern', 'texture' => 'dots', 'titles' => 'marker', 'hover' => 'tilt', 'buttons' => 'soft', 'fonts' => 'syne_inter', 'font_ar' => 'readex'], '/admin/appearance/theme');
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('theme-modern', $g->body);
+    $t->contains('tex-dots', $g->body);
+    $t->contains('ttl-marker', $g->body);
+    $t->contains('hover-tilt', $g->body);
+    $t->contains('btn-soft', $g->body);
+    $t->contains('family=Syne', $g->body, 'new font loaded');
+    $t->contains('Readex+Pro', $g->body, 'new Arabic font');
+    $o->post('/admin/appearance/theme', ['preset' => 'modern', 'texture' => 'stripes'], '/admin/appearance/theme');
+    $t->equals('dots', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'theme_texture'"), 'unknown texture refused');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1'], '/admin/appearance/theme');
+    $g->get('/');
+    $t->contains('tex-none', $g->body);
+});
+
 exit($t->finish());

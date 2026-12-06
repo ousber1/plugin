@@ -358,6 +358,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/appearance/hero', [$ap, 'saveHero'])->name('appearance.hero.save');
             $router->get('/appearance/theme', [$ap, 'theme'])->name('appearance.theme');
             $router->post('/appearance/theme', [$ap, 'saveTheme'])->name('appearance.theme.save');
+            $router->post('/appearance/theme/apply', [$ap, 'applyTheme'])->name('appearance.theme.apply');
             $router->get('/appearance/widgets', [$ap, 'widgets'])->name('appearance.widgets');
             $router->post('/appearance/widgets', [$ap, 'saveWidgets'])->name('appearance.widgets.save');
         });

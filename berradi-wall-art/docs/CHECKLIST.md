@@ -281,6 +281,19 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v2.9: website admin bar, new blocks, widgets, themes ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Admin bar only for logged-in staff (never visitors, never in the builder preview), links follow permissions, off switch | ✅ | integration + HTTP |
+| Edit links for the page shown: home, product, category, builder page; SEO of this page; logout form | ✅ | HTTP |
+| Theme preview from the bar, apply (staff only, unknown preset ignored, no redirect to another site) | ✅ | HTTP |
+| "Analyse this page" panel: score and checks computed in the browser | ✅ | Playwright (score shown) |
+| 12 new blocks: sanitized (percent capped, unsafe colour / video address refused), rendered FR/AR, real data only (articles, shop details, live coupon; expired coupon and empty team hidden) | ✅ | integration + HTTP + Playwright |
+| 5 new widgets saved and applied (accessibility menu, newsletter bar with consent, smart header, image protection) | ✅ | integration + HTTP |
+| 21 themes: complete, readable contrast, allowed fonts; texture / title / hover / button options validated and applied | ✅ | integration + HTTP |
+| Desktop 1440 px and phone 390 px without horizontal scroll or console errors | ✅ | Playwright |
+
 ## v2.8: YouCan Pay, YouCan Ship ✅
 
 | Item | Status | Verified by |

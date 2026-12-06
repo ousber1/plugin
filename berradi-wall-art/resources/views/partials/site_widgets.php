@@ -54,6 +54,24 @@ $withChat = $chat ? ' has-chat' : '';
         <button type="button" class="st-close" data-st-close aria-label="<?= e(__('widgets.close')) ?>"><i class="bi bi-x"></i></button>
     </div>
 <?php endif; ?>
+<?php if (!$preview && Widgets::on('newsletter_bar') && app()->router()->has('newsletter.subscribe') && !preg_match('#^/(cart|checkout|account|customer)#', $path)): ?>
+    <div class="nl-bar" data-nl-bar hidden>
+        <div class="container nl-bar-inner">
+            <p class="nl-bar-text"><i class="bi bi-envelope-heart me-2"></i><strong><?= e(trim((string) setting(locale() === 'ar' ? 'widget_newsletter_text_ar' : 'widget_newsletter_text', '')) ?: __('widgets.nl_default')) ?></strong></p>
+            <form method="post" action="<?= e(route('newsletter.subscribe')) ?>" class="nl-bar-form newsletter-form" data-newsletter novalidate>
+                <?= csrf_field() ?>
+                <input type="hidden" name="source" value="newsletter_bar">
+                <div class="input-group input-group-sm">
+                    <input type="email" name="email" class="form-control" placeholder="<?= e(__('newsletter.placeholder')) ?>" required autocomplete="email" aria-label="<?= e(__('auth.email')) ?>">
+                    <button class="btn btn-gold" type="submit"><?= e(__('newsletter.subscribe')) ?></button>
+                </div>
+                <label class="form-check small mt-1 mb-0"><input class="form-check-input" type="checkbox" name="consent" value="1" required> <span class="form-check-label"><?= e(__('newsletter.consent')) ?></span></label>
+                <div class="newsletter-feedback small" data-feedback role="status"></div>
+            </form>
+            <button type="button" class="nl-bar-close" data-nl-close aria-label="<?= e(__('widgets.close')) ?>"><i class="bi bi-x-lg"></i></button>
+        </div>
+    </div>
+<?php endif; ?>
 <?php if (!$preview && Widgets::on('cart_reminder')): ?>
     <span hidden data-cart-reminder="<?= e(__('widgets.cart_reminder')) ?>"></span>
 <?php endif; ?>

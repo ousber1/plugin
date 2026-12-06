@@ -436,6 +436,128 @@ final class Blocks
             ], 'style' => ['bg' => 'cream', 'align' => 'center']],
         ];
 
+        // ---------------- v2.9 blocks
+        $defs += [
+            'steps' => ['group' => 'marketing', 'icon' => 'bi-list-ol', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Comment ça marche', 'كيف يعمل')]),
+                $f('subtitle', 'textarea', ['t' => true, 'max' => 400]),
+                $f('look', 'select', ['options' => ['line', 'cards', 'circles'], 'default' => 'line']),
+                $f('items', 'items', ['max' => 6, 'fields' => [
+                    $f('icon', 'icon', ['default' => 'check2-circle']),
+                    $f('title', 'text', ['t' => true, 'max' => 120]),
+                    $f('text', 'textarea', ['t' => true, 'max' => 300]),
+                ], 'default' => [
+                    ['icon' => 'image', 'title' => $T('Choisissez', 'اختر'), 'text' => $T('Le produit et sa taille.', 'المنتج ومقاسه.')],
+                    ['icon' => 'camera', 'title' => $T('Personnalisez', 'خصّص'), 'text' => $T('Ajoutez votre photo ou votre texte.', 'أضف صورتك أو نصك.')],
+                    ['icon' => 'printer', 'title' => $T('Nous fabriquons', 'نصنع'), 'text' => $T('Dans notre atelier, avec soin.', 'في ورشتنا بعناية.')],
+                    ['icon' => 'truck', 'title' => $T('Vous recevez', 'تستلم'), 'text' => $T('Livraison partout au Maroc.', 'توصيل لكل المغرب.')],
+                ]]),
+            ], 'style' => ['align' => 'center']],
+            'blog_posts' => ['group' => 'site', 'icon' => 'bi-journal-richtext', 'ctx' => $pages, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Conseils et inspiration', 'نصائح وإلهام')]),
+                $f('count', 'range', ['min' => 1, 'max' => 9, 'step' => 1, 'default' => 3]),
+                $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Tous les articles', 'كل المقالات')]),
+            ]],
+            'trust_badges' => ['group' => 'marketing', 'icon' => 'bi-patch-check', 'ctx' => $any, 'fields' => [
+                $f('look', 'select', ['options' => ['strip', 'pills', 'boxed'], 'default' => 'strip']),
+                $f('items', 'items', ['max' => 6, 'fields' => [
+                    $f('icon', 'icon', ['default' => 'shield-check']),
+                    $f('title', 'text', ['t' => true, 'max' => 80]),
+                    $f('text', 'text', ['t' => true, 'max' => 120]),
+                ], 'default' => [
+                    ['icon' => 'cash-coin', 'title' => $T('Paiement à la livraison', 'الدفع عند الاستلام'), 'text' => $T('', '')],
+                    ['icon' => 'truck', 'title' => $T('Livraison au Maroc', 'التوصيل في المغرب'), 'text' => $T('', '')],
+                    ['icon' => 'brush', 'title' => $T('Fabriqué dans notre atelier', 'مصنوع في ورشتنا'), 'text' => $T('', '')],
+                ]]),
+            ], 'style' => ['pt' => 's', 'pb' => 's']],
+            'team' => ['group' => 'marketing', 'icon' => 'bi-people', 'ctx' => $pages, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('L’équipe de l’atelier', 'فريق الورشة')]),
+                $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '4']),
+                $f('items', 'items', ['max' => 12, 'fields' => [
+                    $f('image', 'image'),
+                    $f('name', 'text', ['max' => 100]),
+                    $f('role', 'text', ['t' => true, 'max' => 100]),
+                    $f('text', 'textarea', ['t' => true, 'max' => 300]),
+                ]]),
+            ], 'style' => ['align' => 'center']],
+            'image_cards' => ['group' => 'media', 'icon' => 'bi-postcard', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '3']),
+                $f('look', 'select', ['options' => ['below', 'overlay', 'framed'], 'default' => 'below']),
+                $f('ratio', 'select', ['options' => ['1x1', '4x3', '3x4', '16x9'], 'default' => '4x3']),
+                $f('items', 'items', ['max' => 12, 'fields' => [
+                    $f('image', 'image'),
+                    $f('title', 'text', ['t' => true, 'max' => 120]),
+                    $f('text', 'textarea', ['t' => true, 'max' => 300]),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                ]]),
+            ]],
+            'divider' => ['group' => 'layout', 'icon' => 'bi-distribute-vertical', 'ctx' => $any, 'fields' => [
+                $f('look', 'select', ['options' => ['line', 'dots', 'wave', 'zigzag', 'icon', 'fade'], 'default' => 'line']),
+                $f('icon', 'icon', ['default' => 'stars']),
+                $f('color', 'color'),
+                $f('size', 'select', ['options' => ['s', 'm', 'l'], 'default' => 'm']),
+            ], 'style' => ['pt' => 's', 'pb' => 's', 'align' => 'center']],
+            'video_hero' => ['group' => 'media', 'icon' => 'bi-camera-reels', 'ctx' => $pages, 'fields' => [
+                $f('video_url', 'url', ['help' => 'video_file']),
+                $f('poster', 'image'),
+                $f('eyebrow', 'text', ['t' => true, 'max' => 80]),
+                $f('title', 'text', ['t' => true, 'max' => 160, 'default' => $T('Votre titre sur une vidéo', 'عنوانك على فيديو')]),
+                $f('subtitle', 'textarea', ['t' => true, 'max' => 300]),
+                $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Découvrir', 'اكتشف')]),
+                $f('url', 'url', ['default' => '/shop']),
+                $f('height', 'select', ['options' => ['s', 'm', 'l', 'screen'], 'default' => 'l']),
+                $f('overlay', 'range', ['min' => 0, 'max' => 90, 'step' => 5, 'default' => 40]),
+            ], 'style' => ['width' => 'full', 'pt' => '0', 'pb' => '0', 'text' => 'light', 'align' => 'center']],
+            'flip_cards' => ['group' => 'marketing', 'icon' => 'bi-front', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '3']),
+                $f('items', 'items', ['max' => 12, 'fields' => [
+                    $f('image', 'image'),
+                    $f('icon', 'icon', ['default' => 'gift']),
+                    $f('title', 'text', ['t' => true, 'max' => 100]),
+                    $f('text', 'textarea', ['t' => true, 'max' => 300]),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                ], 'default' => [
+                    ['icon' => 'heart', 'title' => $T('Pour elle', 'لها'), 'text' => $T('Bijoux gravés, coussins photo, cadres…', 'مجوهرات منقوشة، وسائد بالصور، إطارات…'), 'button' => $T('Voir', 'شاهد'), 'url' => '/personalized-gifts'],
+                    ['icon' => 'briefcase', 'title' => $T('Pour lui', 'له'), 'text' => $T('Porte-clés, mugs, plaques gravées…', 'ميداليات، أكواب، لوحات منقوشة…'), 'button' => $T('Voir', 'شاهد'), 'url' => '/personalized-gifts'],
+                    ['icon' => 'house-heart', 'title' => $T('Pour la maison', 'للمنزل'), 'text' => $T('Tableaux, toiles et déco murale.', 'لوحات وديكور جداري.'), 'button' => $T('Voir', 'شاهد'), 'url' => '/wall-art'],
+                ]]),
+            ], 'style' => ['align' => 'center']],
+            'parallax' => ['group' => 'media', 'icon' => 'bi-layers', 'ctx' => $pages, 'fields' => [
+                $f('image', 'image'),
+                $f('title', 'text', ['t' => true, 'max' => 160, 'default' => $T('Une image qui reste en place pendant le défilement', 'صورة ثابتة أثناء التمرير')]),
+                $f('text', 'textarea', ['t' => true, 'max' => 300]),
+                $f('button', 'text', ['t' => true, 'max' => 60]),
+                $f('url', 'url'),
+                $f('height', 'select', ['options' => ['s', 'm', 'l'], 'default' => 'm']),
+                $f('overlay', 'range', ['min' => 0, 'max' => 90, 'step' => 5, 'default' => 40]),
+            ], 'style' => ['width' => 'full', 'pt' => '0', 'pb' => '0', 'text' => 'light', 'align' => 'center']],
+            'store_info' => ['group' => 'site', 'icon' => 'bi-shop', 'ctx' => $pages, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Nous trouver', 'تجدنا هنا')]),
+                $f('text', 'textarea', ['t' => true, 'max' => 400]),
+                $f('show_hours', 'toggle', ['default' => true]),
+                $f('show_map', 'toggle', ['default' => true]),
+                $f('show_social', 'toggle', ['default' => true]),
+            ]],
+            'progress' => ['group' => 'marketing', 'icon' => 'bi-bar-chart-steps', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('text', 'textarea', ['t' => true, 'max' => 400]),
+                $f('items', 'items', ['max' => 8, 'fields' => [
+                    $f('label', 'text', ['t' => true, 'max' => 100]),
+                    $f('value', 'range', ['min' => 0, 'max' => 100, 'step' => 1, 'default' => 80]),
+                ]]),
+            ], 'style' => ['width' => 'narrow']],
+            'coupon' => ['group' => 'marketing', 'icon' => 'bi-ticket-perforated', 'ctx' => $any, 'fields' => [
+                $f('code', 'text', ['max' => 40, 'help' => 'coupon_code']),
+                $f('title', 'text', ['t' => true, 'max' => 160, 'default' => $T('Votre code de réduction', 'رمز التخفيض الخاص بك')]),
+                $f('text', 'textarea', ['t' => true, 'max' => 300]),
+                $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Copier le code', 'نسخ الرمز')]),
+            ], 'style' => ['align' => 'center', 'width' => 'narrow']],
+        ];
+
         // ---------------- native sections (the existing, data-driven parts of the site)
         $home = ['hero' => 'bi-stars', 'trust' => 'bi-shield-check', 'universes' => 'bi-diagram-3', 'gifts' => 'bi-gift',
             'custom' => 'bi-camera', 'collections' => 'bi-collection', 'best' => 'bi-trophy', 'offers' => 'bi-percent',

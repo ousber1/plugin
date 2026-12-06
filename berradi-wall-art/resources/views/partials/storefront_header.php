@@ -42,6 +42,23 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
             <?php if ($phone !== ''): ?>
                 <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone)) ?>"><i class="bi bi-telephone me-1"></i><span dir="ltr"><?= e($phone) ?></span></a>
             <?php endif; ?>
+            <?php if ($installed && \App\Services\Marketing\Widgets::on('accessibility')): ?>
+                <div class="dropdown a11y-menu">
+                    <button type="button" class="a11y-btn" data-bs-toggle="dropdown" aria-expanded="false" title="<?= e(__('widgets.a11y')) ?>"><i class="bi bi-universal-access-circle"></i><span class="visually-hidden"><?= e(__('widgets.a11y')) ?></span></button>
+                    <div class="dropdown-menu dropdown-menu-end a11y-panel" data-a11y-panel>
+                        <strong class="d-block small mb-2"><?= e(__('widgets.a11y')) ?></strong>
+                        <div class="a11y-size" role="group" aria-label="<?= e(__('widgets.a11y_size')) ?>">
+                            <button type="button" data-a11y="smaller" aria-label="<?= e(__('widgets.a11y_smaller')) ?>">A−</button>
+                            <span data-a11y-size>100 %</span>
+                            <button type="button" data-a11y="bigger" aria-label="<?= e(__('widgets.a11y_bigger')) ?>">A+</button>
+                        </div>
+                        <?php foreach (['contrast' => 'bi-circle-half', 'links' => 'bi-link-45deg', 'still' => 'bi-pause-circle', 'readable' => 'bi-fonts'] as $k => $icon): ?>
+                            <button type="button" class="a11y-opt" data-a11y="<?= $k ?>" aria-pressed="false"><i class="bi <?= $icon ?>"></i><?= e(__('widgets.a11y_' . $k)) ?></button>
+                        <?php endforeach; ?>
+                        <button type="button" class="a11y-reset" data-a11y="reset"><i class="bi bi-arrow-counterclockwise me-1"></i><?= e(__('widgets.a11y_reset')) ?></button>
+                    </div>
+                </div>
+            <?php endif; ?>
             <span class="lang-switch">
                 <a href="<?= e(route('locale.switch', ['locale' => 'fr'])) ?>" class="<?= locale() === 'fr' ? 'active' : '' ?>">FR</a>
                 <a href="<?= e(route('locale.switch', ['locale' => 'ar'])) ?>" class="<?= locale() === 'ar' ? 'active' : '' ?>">ع</a>

@@ -550,6 +550,38 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 septdecies. Barre d'administration sur le site, nouveaux blocs, widgets et thèmes (v2.9)
+
+> Aucune migration : copiez simplement les nouveaux fichiers.
+
+**Barre d'administration (comme WordPress)**
+1. Connectez-vous à l'administration puis ouvrez le site (bouton « Voir la boutique ») : une barre sombre apparaît en
+   haut. Vos visiteurs et clients ne la voient jamais.
+2. **Modifier la page d'accueil** ouvre l'éditeur de pages sur l'accueil. Sur une fiche produit, un article, une
+   collection, une catégorie ou une page de l'éditeur, le bouton bleu devient « Modifier ce produit / cette page… ».
+3. **Personnaliser** : thème et styles, éditeur de pages, widgets, bannière d'accueil, pop-ups, réglages.
+4. **Thèmes** : cliquez un thème pour le voir sur la page affichée. Un bandeau bleu propose **Appliquer ce thème**
+   (vos personnalisations de couleurs sont remises à zéro, comme dans l'aperçu) ou **Quitter l'aperçu**.
+5. **Optimiser → Analyser cette page** : un panneau note la page sur 100 (titre, méta-description, titre H1, textes
+   alternatifs des images, URL canonique, image de partage, indexation, nombre de mots, chargement différé, liens
+   internes, temps de chargement). Corrigez le titre et la description dans la fiche ou dans *SEO → Pages*.
+6. L'icône « œil barré » masque la barre dans votre navigateur ; le petit rond en haut la fait revenir. Pour la
+   désactiver pour toute l'équipe : *Apparence → Widgets → Barre d'administration sur le site*.
+
+**12 nouveaux blocs dans l'éditeur de pages** : Étapes, Derniers articles du blog, Badges de confiance, Équipe,
+Cartes image, Séparateur décoratif, Bannière vidéo (MP4 envoyé dans la médiathèque), Cartes retournables, Image
+parallaxe, Infos boutique (reprend l'adresse, le téléphone, l'e-mail et les horaires des réglages), Barres de
+progression, Code promo à copier (indiquez le code d'un coupon actif : le bloc disparaît tout seul quand le coupon
+expire). Les blocs vides (équipe sans personne, blog sans article) ne s'affichent pas.
+
+**5 nouveaux widgets** (*Apparence → Widgets*) : barre d'administration, menu accessibilité (bouton dans la barre du
+haut), barre newsletter (avec texte FR/AR et case de consentement), en-tête intelligent, protection des images.
+
+**10 nouveaux thèmes** (*Apparence → Thème*) : Corporate, Prestige, Scandinave, Studio, Riad (professionnels) et Pop,
+Coucher de soleil, Océan, Kraft, Néo (créatifs). Nouvelles options dans « Structure des pages » : texture du fond
+(dont un motif zellige), style des titres de section, effet 3D ou halo au survol des produits ; et dans
+« Personnaliser » : boutons « arrondi doux », 6 polices latines et 3 polices arabes supplémentaires.
+
 ## 12 sexdecies. YouCan Pay et YouCan Ship (v2.8)
 
 > Après la mise à jour des fichiers, lancez *Maintenance → Mise à jour* (ou `php bin/console migrate`).

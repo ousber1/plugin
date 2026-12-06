@@ -5,7 +5,9 @@ use App\Services\Marketing\Widgets;
 $icons = ['back_to_top' => 'bi-arrow-up-circle', 'sticky_cart' => 'bi-phone', 'whatsapp' => 'bi-whatsapp', 'social_float' => 'bi-instagram',
     'recently_viewed' => 'bi-clock-history', 'trust_payments' => 'bi-shield-check', 'free_shipping_bar' => 'bi-truck', 'share' => 'bi-share',
     'countdown' => 'bi-hourglass-split', 'recent_sales' => 'bi-bag-check', 'coupon_tab' => 'bi-ticket-perforated', 'store_hours' => 'bi-clock',
-    'call_button' => 'bi-telephone', 'cart_reminder' => 'bi-window-stack', 'reading_progress' => 'bi-bar-chart-steps'];
+    'call_button' => 'bi-telephone', 'cart_reminder' => 'bi-window-stack', 'reading_progress' => 'bi-bar-chart-steps',
+    'admin_bar' => 'bi-window-dock', 'accessibility' => 'bi-universal-access-circle', 'newsletter_bar' => 'bi-envelope-heart',
+    'smart_header' => 'bi-arrows-collapse-vertical', 'image_protect' => 'bi-shield-lock'];
 $dt = (string) old('countdown_end', str_replace(' ', 'T', (string) setting('widget_countdown_end', '')));
 $days = \App\Services\Marketing\Widgets::openDays();
 $oldDays = old('hours_days');
@@ -129,6 +131,18 @@ if (is_array($oldDays)) {
                                 <label class="btn btn-sm btn-outline-bwa" for="hd-<?= $dn ?>"><?= e(__('widgets.day_' . $dn)) ?></label>
                             <?php endforeach; ?>
                         </div></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="admin-card h-100" id="w-newsletter"><div class="card-body">
+                <h3 class="h6 mb-1"><i class="bi bi-envelope-heart me-1"></i><?= e(__('appearance.w_newsletter_bar')) ?></h3>
+                <p class="small text-muted-bwa"><?= e(__('appearance.newsletter_bar_help')) ?></p>
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small" for="nl-text"><?= e(__('appearance.newsletter_text')) ?> (FR)</label>
+                        <input class="form-control form-control-sm" id="nl-text" name="newsletter_text" maxlength="120" value="<?= e((string) old('newsletter_text', (string) setting('widget_newsletter_text', ''))) ?>" placeholder="<?= e(__('widgets.nl_default')) ?>"></div>
+                    <div class="col-md-6"><label class="form-label small" for="nl-text-ar"><?= e(__('appearance.newsletter_text')) ?> (AR)</label>
+                        <input class="form-control form-control-sm" id="nl-text-ar" name="newsletter_text_ar" maxlength="120" dir="rtl" value="<?= e((string) old('newsletter_text_ar', (string) setting('widget_newsletter_text_ar', ''))) ?>"></div>
                 </div>
             </div></div>
         </div>

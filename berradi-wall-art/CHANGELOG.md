@@ -4,6 +4,46 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [2.9.0] — 2026-12-06
+
+> No database change: no migration to run. Copy the new files and empty the browser cache if styles look old.
+
+### Added — website admin bar (like WordPress)
+- When a team member is logged in to the back office, a dark bar appears at the top of the website (visitors and
+  customers never see it). Every link follows the member's permissions.
+- **Modifier la page d'accueil** on the home page; on other pages **Modifier ce produit / cet article / cette
+  collection / cette catégorie / cette page** opens the right editor.
+- **Personnaliser**: theme and styles, page builder, widgets, home banner, pop-ups, settings.
+- **Thèmes**: preview any theme on the page you are looking at; a banner then offers **Appliquer ce thème** (applied
+  as designed, back to the same page) or **Quitter l'aperçu**.
+- **Optimiser → Analyser cette page**: checks run in your browser on the page as shown (title and meta-description
+  length, one H1, images without alt text, canonical URL, sharing image, noindex, word count, lazy images, internal
+  links, load time, page size) with a score out of 100; links to the SEO of this page, the site SEO audit and the
+  speed page.
+- **Nouveau** (product, page, article, order), pending orders and unread chats counters, profile and logout.
+- The bar can be hidden in your browser (eye icon) and switched off in *Apparence → Widgets*.
+
+### Added — 12 page-builder blocks
+Steps (line / cards / circles), latest blog articles (real published articles), trust badges (strip / pills /
+boxes), team (hidden until you add a person), image cards (text below / over / framed), decorative divider (line,
+dots, wave, zigzag, icon, gradient), video banner (uploaded MP4, silent loop, pause button, paused for visitors who
+prefer less motion), flip cards, parallax image, shop details (address, phone, WhatsApp, e-mail, opening hours, map
+on click, networks — taken from the settings), progress bars, promo code to copy (shown only while the coupon is
+active and public).
+
+### Added — 5 site widgets (*Apparence → Widgets*)
+Website admin bar (on by default), accessibility menu (text size, stronger contrast, underlined links, no
+animations, more readable font — remembered in the visitor's browser), newsletter bar (after 35 % of scrolling, with
+consent, not on basket / checkout, own FR/AR text), smart header (hides when scrolling down), image protection
+(discourages right-click and drag; a screenshot remains possible).
+
+### Added — 10 themes and new style options (*Apparence → Thème*)
+- Professional: Corporate, Prestige, Scandinave, Studio, Riad. Creative: Pop, Coucher de soleil, Océan, Kraft, Néo
+  (21 themes in total, all checked for text contrast).
+- New options: background texture (paper, grain, dots, grid, zellige), section title style (underline, side bar,
+  highlighter, ornament), product hover (3D tilt, glow), "soft" buttons, 6 new font pairs (Fraunces, Space Grotesk,
+  Syne, Marcellus, Outfit, Bodoni Moda) and 3 Arabic fonts (Readex Pro, Changa, Amiri).
+
 ## [2.8.0] — 2026-12-05
 
 > **Update required:** run *Maintenance → Update* (or `php bin/console migrate`). It applies migration

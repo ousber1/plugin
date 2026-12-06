@@ -195,6 +195,28 @@ final class AppearanceController extends Controller
         return $this->redirectRoute('admin.appearance.theme');
     }
 
+    /**
+     * v2.9: apply a preset from the website admin bar (after previewing it on the live page). The preset is
+     * applied as designed (customisations are reset, as in the preview); the staff member goes back to the page.
+     */
+    public function applyTheme(): Response
+    {
+        $preset = Theme::validKey($this->request->str('preset'));
+        if ($preset === null) {
+            $this->flash('danger', __('appearance.err_value'));
+            return $this->redirectRoute('admin.appearance.theme');
+        }
+        SettingsService::set('theme_preset', $preset, 'theme', 'string');
+        foreach (Theme::CUSTOM as $k) {
+            SettingsService::set('theme_' . $k, '', 'theme', 'string');
+        }
+        Theme::forget();
+        ActivityLogger::log('theme.update', null, null, $preset);
+        $this->flash('success', __('appearance.theme_saved'));
+        $back = $this->request->str('back');
+        return $this->redirect(preg_match('#^/(?![/\\\\])[^\s]*$#', $back) ? url(ltrim($back, '/')) : url('/'));
+    }
+
     // ------------------------------------------------------------------ widgets
 
     public function widgets(): Response
@@ -226,6 +248,8 @@ final class AppearanceController extends Controller
             'coupon_code' => 'nullable|max:40',
             'coupon_text' => 'nullable|max:80',
             'coupon_text_ar' => 'nullable|max:80',
+            'newsletter_text' => 'nullable|max:120',
+            'newsletter_text_ar' => 'nullable|max:120',
             'hours_open' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'hours_close' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
         ], ['countdown_link' => __('appearance.countdown_link'), 'hours_open' => __('appearance.hours_open'), 'hours_close' => __('appearance.hours_close')]);
@@ -262,7 +286,7 @@ final class AppearanceController extends Controller
         SettingsService::set('widget_whatsapp_label_ar', (string) ($d['whatsapp_label_ar'] ?? ''), 'widgets', 'string');
         SettingsService::set('social_youtube', (string) ($d['social_youtube'] ?? ''), 'company', 'string');
         SettingsService::set('social_pinterest', (string) ($d['social_pinterest'] ?? ''), 'company', 'string');
-        foreach (['countdown_text', 'countdown_text_ar', 'countdown_link', 'coupon_text', 'coupon_text_ar'] as $k) {
+        foreach (['countdown_text', 'countdown_text_ar', 'countdown_link', 'coupon_text', 'coupon_text_ar', 'newsletter_text', 'newsletter_text_ar'] as $k) {
             SettingsService::set('widget_' . $k, trim((string) ($d[$k] ?? '')), 'widgets', 'string');
         }
         SettingsService::set('widget_countdown_end', str_replace('T', ' ', $end), 'widgets', 'string');

@@ -28,6 +28,12 @@ final class Widgets
         'call_button' => false,
         'cart_reminder' => false,
         'reading_progress' => true,
+        // v2.9
+        'admin_bar' => true,
+        'accessibility' => false,
+        'newsletter_bar' => false,
+        'smart_header' => false,
+        'image_protect' => false,
     ];
 
     /** Days of the week (ISO-8601: 1 = Monday … 7 = Sunday). */
@@ -42,6 +48,19 @@ final class Widgets
         }
         $v = setting('widget_' . $key, null);
         return $v === null || $v === '' ? self::TOGGLES[$key] : in_array($v, [true, 1, '1', 'true'], true);
+    }
+
+    /** v2.9: body classes of the widgets that change the whole page (sticky header, image protection). */
+    public static function bodyClass(): string
+    {
+        $c = [];
+        if (self::on('smart_header')) {
+            $c[] = 'smart-header';
+        }
+        if (self::on('image_protect')) {
+            $c[] = 'img-protect';
+        }
+        return $c === [] ? '' : ' ' . implode(' ', $c);
     }
 
     public static function whatsappSide(): string
@@ -141,9 +160,9 @@ final class Widgets
      *
      * @return array{code:string,label:string,text:string,min:string,ends:string}|null
      */
-    public static function coupon(): ?array
+    public static function coupon(?string $code = null): ?array
     {
-        $code = strtoupper(trim((string) setting('widget_coupon_code', '')));
+        $code = strtoupper(trim($code ?? (string) setting('widget_coupon_code', '')));
         if ($code === '') {
             return null;
         }

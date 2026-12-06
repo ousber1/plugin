@@ -4,7 +4,9 @@
     <?= $this->insert('partials/head', ['seo' => $seo ?? null, 'title' => $title ?? '', 'metaDescription' => $metaDescription ?? null, 'noindex' => $noindex ?? false, 'storefront' => true]) ?>
     <?= $this->section('head') ?>
 </head>
-<body class="d-flex flex-column min-vh-100 <?= e(\App\Core\App::instance()->isInstalled() ? \App\Services\Theme::bodyClass() : '') ?><?= !empty($pagePreview) ? ' pb-preview' : '' ?>">
+<?php $adminBar = \App\Services\AdminBar::visible($__data ?? []); ?>
+<body class="d-flex flex-column min-vh-100 <?= e(\App\Core\App::instance()->isInstalled() ? \App\Services\Theme::bodyClass() : '') ?><?= !empty($pagePreview) ? ' pb-preview' : '' ?><?= $adminBar ? ' has-adminbar' : '' ?><?= \App\Core\App::instance()->isInstalled() && empty($pagePreview) ? e(\App\Services\Marketing\Widgets::bodyClass()) : '' ?>">
+    <?php if ($adminBar): ?><?= $this->insert('partials/admin_bar', ['vars' => $__data]) ?><?php endif; ?>
     <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main"><?= e(__('common.skip_to_content')) ?></a>
     <?= $this->insert('partials/storefront_header') ?>
     <?php if (empty($pagePreview)): ?><?= $this->insert('storefront/partials/occasion_strip') ?><?php endif; ?>

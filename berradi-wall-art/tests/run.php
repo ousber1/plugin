@@ -3419,6 +3419,67 @@ $t->test('YouCan Ship: login once, choices loaded, parcel created (COD / prepaid
     }
 });
 
+$t->section('v2.9 website admin bar, new blocks, widgets and themes');
+$t->test('v2.9: admin bar hidden without staff login, new blocks sanitized and rendered, widget switches, theme style options', function (TestRunner $t) use ($db): void {
+    $t->equals(false, \App\Services\AdminBar::visible([]), 'no staff session: no bar');
+    $t->equals(false, \App\Services\AdminBar::visible(['pagePreview' => true]), 'never in the builder preview');
+    $L = \App\Services\PageBuilder\Layout::class;
+    $B = \App\Services\PageBuilder\Blocks::class;
+    $new = ['steps', 'blog_posts', 'trust_badges', 'team', 'image_cards', 'divider', 'video_hero', 'flip_cards', 'parallax', 'store_info', 'progress', 'coupon'];
+    foreach ($new as $type) {
+        $t->assert($B::get($type) !== null && is_file(base_path('resources/views/blocks/' . $type . '.php')), "{$type}: definition and view");
+        $t->assert(\App\Core\Translator::has('pb.block_' . $type), "{$type}: label");
+    }
+    $t->assert(!$B::allowed('blog_posts', 'product') && $B::allowed('steps', 'product'), 'contexts respected');
+    $clean = $L::sanitize(['sections' => [
+        ['id' => 'v29a', 'type' => 'progress', 'data' => ['items' => [['label' => ['fr' => 'A', 'ar' => ''], 'value' => 400]]]],
+        ['id' => 'v29b', 'type' => 'divider', 'data' => ['color' => 'red;background:url(x)', 'look' => 'laser']],
+        ['id' => 'v29c', 'type' => 'video_hero', 'data' => ['video_url' => 'javascript:alert(1)']],
+        ['id' => 'v29d', 'type' => 'trust_badges', 'data' => ['items' => [['icon' => 'not-an-icon', 'title' => ['fr' => 'X', 'ar' => '']]]]],
+    ]], 'landing');
+    $d = array_column($clean['sections'], 'data', 'type');
+    $t->equals(100, $d['progress']['items'][0]['value'], 'percentage capped');
+    $t->equals(['', 'line'], [$d['divider']['color'], $d['divider']['look']], 'unsafe colour and unknown style refused');
+    $t->equals('', $d['video_hero']['video_url'], 'unsafe address refused');
+    $t->equals('shield-check', $d['trust_badges']['items'][0]['icon'], 'unknown icon replaced');
+    // coupon block: only a live public coupon
+    $db->query("DELETE FROM coupons WHERE code IN ('V29LIVE', 'V29OLD')");
+    $db->query("INSERT INTO coupons (code, discount_type, discount_value, is_active, used_count) VALUES ('V29LIVE', 'fixed', 50, 1, 0)");
+    $db->query("INSERT INTO coupons (code, discount_type, discount_value, is_active, used_count) VALUES ('V29OLD', 'fixed', 50, 0, 0)");
+    $t->assert(\App\Services\Marketing\Widgets::coupon('v29live') !== null, 'live coupon found (any case)');
+    $t->equals(null, \App\Services\Marketing\Widgets::coupon('V29OLD'), 'inactive coupon hidden');
+    $html = \App\Core\View::make('pagebuilder/render', ['layout' => $L::sanitize(['sections' => [
+        ['id' => 'v29e', 'type' => 'coupon', 'data' => ['code' => 'V29LIVE']],
+        ['id' => 'v29f', 'type' => 'coupon', 'data' => ['code' => 'V29OLD']],
+        ['id' => 'v29g', 'type' => 'team', 'data' => []],
+    ]], 'landing'), 'context' => 'landing', 'preview' => false]);
+    $t->contains('data-pb-copy="V29LIVE"', $html);
+    $t->assert(!str_contains($html, 'V29OLD'), 'inactive coupon not rendered');
+    $t->assert(!str_contains($html, 'pb-team'), 'empty team block hidden (no invented people)');
+    $db->query("DELETE FROM coupons WHERE code IN ('V29LIVE', 'V29OLD')");
+    // widgets
+    $W = \App\Services\Marketing\Widgets::class;
+    $S = \App\Services\SettingsService::class;
+    foreach (['admin_bar' => true, 'accessibility' => false, 'newsletter_bar' => false, 'smart_header' => false, 'image_protect' => false] as $k => $def) {
+        $t->equals($def, $W::TOGGLES[$k], "{$k} default");
+    }
+    $S::set('widget_smart_header', true, 'widgets', 'bool');
+    $S::set('widget_image_protect', true, 'widgets', 'bool');
+    $t->equals(' smart-header img-protect', $W::bodyClass());
+    $S::set('widget_smart_header', false, 'widgets', 'bool');
+    $S::set('widget_image_protect', false, 'widgets', 'bool');
+    $t->equals('', $W::bodyClass());
+    // themes
+    $T = \App\Services\Theme::class;
+    $t->assert(count($T::PRESETS) >= 21, 'presets: ' . count($T::PRESETS));
+    $t->assert($T::validValue('texture', 'zellige') && !$T::validValue('texture', 'stripes'), 'texture validated');
+    $t->assert($T::validValue('titles', 'marker') && !$T::validValue('titles', 'blink'), 'title style validated');
+    $t->assert($T::validValue('hover', 'tilt') && $T::validValue('buttons', 'soft') && $T::validValue('fonts', 'bodoni_figtree') && $T::validValue('font_ar', 'amiri'), 'new options');
+    $url = $T::fontsUrl($T::PRESETS['prestige'] + ['key' => 'prestige']);
+    $t->contains('Bodoni+Moda', $url);
+    $t->contains('Amiri', $url);
+});
+
 $demo->remove();
 
 exit($t->finish());
