@@ -39,6 +39,9 @@ $accentContrast = Theme::contrast($current['accent'], $current['bg']);
                                     <span><?= e(__('appearance.lo_header_' . $t['header'])) ?></span>
                                     <span><?= e(__('appearance.lo_card_' . $t['card'])) ?></span>
                                     <span><?= e(__('appearance.lo_product_' . $t['product'])) ?></span>
+                                    <span class="is-home"><i class="bi bi-house"></i> <?= e(__('appearance.lo_home_' . $t['home'])) ?></span>
+                                    <span><i class="bi bi-image"></i> <?= e(__('appearance.lo_hero_' . $t['hero'])) ?></span>
+                                    <span><?= e(__('appearance.lo_footer_layout_' . $t['footer_layout'])) ?></span>
                                 </span>
                             </span>
                             <a class="tc-preview-link" href="<?= e(url('/') . '?theme_preview=' . $key) ?>" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i><?= e(__('appearance.preview')) ?></a>
@@ -46,6 +49,29 @@ $accentContrast = Theme::contrast($current['accent'], $current['bg']);
                         </label>
                     </div>
                 <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+
+    <div class="admin-card mb-4">
+        <div class="card-body">
+            <h2 class="h6 mb-1"><i class="bi bi-house-gear me-1"></i><?= e(__('appearance.structure_title')) ?></h2>
+            <p class="small text-muted-bwa"><?= e(__('appearance.structure_help')) ?></p>
+            <div class="row g-3 align-items-end">
+                <div class="col-md-6">
+                    <label class="form-label small" for="th-home-source"><?= e(__('appearance.home_source')) ?></label>
+                    <select class="form-select form-select-sm" id="th-home-source" name="home_source">
+                        <?php foreach (['auto', 'theme'] as $hs): ?><option value="<?= $hs ?>" <?= (string) old('home_source', (string) setting('home_source', 'auto')) === $hs ? 'selected' : '' ?>><?= e(__('appearance.home_source_' . $hs)) ?></option><?php endforeach; ?>
+                    </select>
+                    <div class="form-text"><?= e(__('appearance.home_source_help')) ?></div>
+                </div>
+                <div class="col-md-6">
+                    <div class="form-check form-switch mb-2">
+                        <input class="form-check-input" type="checkbox" role="switch" id="th-hero-follow" name="hero_follow" value="1" <?= \App\Services\ThemeHomes::heroFollowsTheme() ? 'checked' : '' ?>>
+                        <label class="form-check-label small" for="th-hero-follow"><?= e(__('appearance.hero_follow')) ?></label>
+                    </div>
+                    <div class="form-text"><?= e(__('appearance.hero_follow_help')) ?></div>
+                </div>
             </div>
         </div>
     </div>

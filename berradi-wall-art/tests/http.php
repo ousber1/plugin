@@ -2491,7 +2491,7 @@ $t->test('structural themes: header, cards, product layout, accordion details, f
     $o->post('/admin/appearance/theme', ['preset' => 'artisan'], '/admin/appearance/theme');
     $g = new Browser($base);
     $g->get('/product/' . $slug);
-    foreach (['hdr-classic', 'card-marketplace', 'pdp-thumbs_left', 'layout-thumbs_left'] as $c) {
+    foreach (['hdr-bold', 'card-marketplace', 'pdp-thumbs_left', 'layout-thumbs_left'] as $c) {
         $t->contains($c, $g->body);
     }
     $t->contains('pdp-accordion', $g->body, 'artisan: details beside the buy button');
@@ -3794,6 +3794,147 @@ $t->test('v2.9 themes: 21 presets in the back office, new style options validate
     $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1'], '/admin/appearance/theme');
     $g->get('/');
     $t->contains('tex-none', $g->body);
+});
+
+$t->section('v3.0 structural themes, new blocks, new widgets');
+$t->test('v3.0 themes: each theme changes the home page, hero, header, cards and footer; preview, apply, keep my home page', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $pdo5->exec("UPDATE pages SET is_published = 0 WHERE kind = 'home'");
+    $o->post('/admin/appearance/theme/apply', ['preset' => 'classic', 'back' => '/'], '/');
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('data-home-design="store"', $g->body, 'classic: full store home page');
+    $o->get('/?theme_preview=galerie');
+    $t->contains('data-home-design="gallery"', $o->body, 'preview: gallery home page');
+    $t->contains('hdr-split', $o->body, 'one-row header');
+    $t->contains('card-framed', $o->body, 'framed product cards');
+    $t->contains('hs-wall', $o->body, 'hero of the theme');
+    $o->get('/?theme_preview=pop');
+    $t->contains('data-home-design="gifts"', $o->body, 'pop: gift shop home page');
+    $t->contains('hdr-boxed', $o->body);
+    $t->contains('card-polaroid', $o->body);
+    $t->contains('ftr-big', $o->body);
+    $t->contains('hs-gifts', $o->body);
+    $t->contains('Appliquer ce thème', $o->body);
+    $o->get('/?theme_preview=modern');
+    $t->contains('data-home-design="modern"', $o->body);
+    $t->contains('hs-mosaic', $o->body);
+    $g->get('/?theme_preview=galerie');
+    $t->contains('data-home-design="store"', $g->body, 'visitors still see the live theme');
+    // apply the whole theme
+    $o->post('/admin/appearance/theme/apply', ['preset' => 'galerie', 'back' => '/'], '/?theme_preview=galerie');
+    $g->get('/');
+    $t->contains('data-home-design="gallery"', $g->body, 'applied: gallery home page for visitors');
+    $t->contains('hdr-split', $g->body);
+    $t->equals('theme', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'hero_style'"), 'hero follows the theme');
+    // a published home page of the owner: kept with "keep my home page"
+    $o->post('/admin/pages', ['kind' => 'home', 'title' => 'Mon accueil', 'starter' => 'home'], '/admin/pages/new?kind=home');
+    $id = (int) $q6("SELECT id FROM pages WHERE kind = 'home' ORDER BY id DESC LIMIT 1");
+    $t->assert($id > 0, 'home page exists');
+    $o->get('/admin/pages/' . $id . '/edit');
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => [
+        ['id' => 'v30home01', 'type' => 'heading', 'data' => ['title' => ['fr' => 'Accueil du propriétaire', 'ar' => '']]],
+    ]]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false, 'owner home published');
+    $o->get('/?theme_preview=luxe');
+    $t->contains('Appliquer sans changer ma page d', $o->body, 'keep-home choice offered');
+    $o->post('/admin/appearance/theme/apply', ['preset' => 'luxe', 'back' => '/', 'home' => 'keep'], '/?theme_preview=luxe');
+    $g->get('/');
+    $t->contains('Accueil du propriétaire', $g->body, 'owner home page kept');
+    $t->contains('theme-luxe', $g->body, 'theme applied');
+    $o->post('/admin/appearance/theme/apply', ['preset' => 'luxe', 'back' => '/'], '/?theme_preview=luxe');
+    $g->get('/');
+    $t->contains('data-home-design="luxe"', $g->body, 'full apply shows the theme home page');
+    $t->assert(!str_contains($g->body, 'Accueil du propriétaire'), 'owner page not shown');
+    $t->equals(1, (int) $q6("SELECT is_published FROM pages WHERE id = " . $id), 'owner page kept in the builder');
+    // theme page options
+    $o->get('/admin/appearance/theme');
+    $t->contains('name="home_source"', $o->body);
+    $t->contains('name="hero_follow"', $o->body);
+    foreach (['name="menu"', 'name="sections"', 'name="home"', 'name="hero"', 'name="hero_tone"', 'name="width"'] as $f) {
+        $t->contains($f, $o->body, $f);
+    }
+    $t->contains('Galerie d’art', $o->body, 'home design shown on theme cards');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'home_source' => 'auto', 'hero_follow' => '1', 'home' => 'magazine', 'header' => 'bold', 'card' => 'gallery', 'menu' => 'pill', 'sections' => 'cards', 'footer_layout' => 'big', 'width' => 'wide'], '/admin/appearance/theme');
+    $g->get('/');
+    $t->contains('Accueil du propriétaire', $g->body, '"auto": published owner home page');
+    foreach (['hdr-bold', 'card-gallery', 'menu-pill', 'sec-cards', 'ftr-big', 'width-wide'] as $c) {
+        $t->contains($c, $g->body, $c);
+    }
+    $pdo5->exec("UPDATE pages SET is_published = 0 WHERE kind = 'home'");
+    $g->get('/');
+    $t->contains('data-home-design="magazine"', $g->body, 'home design chosen on its own');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1', 'hero_follow' => '1', 'home_source' => 'auto'], '/admin/appearance/theme');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'home' => 'disco'], '/admin/appearance/theme');
+    $t->equals('', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'theme_home'"), 'unknown home design refused');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1', 'hero_follow' => '1', 'home_source' => 'auto'], '/admin/appearance/theme');
+    // hero page: "follow the theme"
+    $o->get('/admin/appearance/hero');
+    $t->contains('value="theme"', $o->body, 'hero can follow the theme');
+});
+$t->test('v3.0 blocks: eight new blocks published on a landing page', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->post('/admin/pages', ['kind' => 'landing', 'title' => 'Blocs v30', 'slug' => 'blocs-v30', 'starter' => 'blank'], '/admin/pages/new?kind=landing');
+    $id = (int) preg_replace('#\D#', '', (string) $o->location());
+    $t->assert($id > 0, 'page created');
+    $o->get('/admin/pages/' . $id . '/edit');
+    preg_match('#<script type="application/json" id="pb-config">(.*?)</script>#s', $o->body, $m);
+    $cfg = json_decode($m[1] ?? '{}', true);
+    foreach (['announcement', 'split_banner', 'product_slider', 'big_marquee', 'photo_wall', 'budget_links', 'category_grid', 'feature_rows'] as $type) {
+        $t->assert(isset($cfg['blocks']['types'][$type]), "block {$type} offered in the editor");
+    }
+    $L = fn (string $fr) => ['fr' => $fr, 'ar' => ''];
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => [
+        ['id' => 'v30ann001', 'type' => 'announcement', 'data' => ['text' => $L('Atelier ouvert samedi'), 'button' => $L('Contact'), 'url' => '/contact', 'look' => 'dark']],
+        ['id' => 'v30split01', 'type' => 'split_banner', 'data' => []],
+        ['id' => 'v30slide01', 'type' => 'product_slider', 'data' => ['source' => 'new', 'count' => 6]],
+        ['id' => 'v30bigmq01', 'type' => 'big_marquee', 'data' => ['outline' => true]],
+        ['id' => 'v30photo01', 'type' => 'photo_wall', 'data' => ['title' => $L('Mur vide visible ?')]],
+        ['id' => 'v30budge01', 'type' => 'budget_links', 'data' => ['budgets' => '150, 300']],
+        ['id' => 'v30catgr01', 'type' => 'category_grid', 'data' => ['look' => 'list']],
+        ['id' => 'v30rows001', 'type' => 'feature_rows', 'data' => ['items' => [['image' => '', 'eyebrow' => $L(''), 'title' => $L('Notre histoire'), 'text' => $L('Un atelier familial.'), 'button' => $L(''), 'url' => '']]]],
+    ]]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false, 'published');
+    $g = new Browser($base);
+    $g->get('/p/blocs-v30');
+    $t->equals(200, $g->status);
+    $t->contains('pb-announce is-dark', $g->body);
+    $t->contains('Atelier ouvert samedi', $g->body);
+    $t->contains('pb-splitban', $g->body, 'split banners with their defaults');
+    $t->contains('href="/wall-art"', $g->body);
+    $hasNew = (int) $q6('SELECT COUNT(*) FROM products WHERE is_active = 1 AND deleted_at IS NULL AND is_new = 1') > 0;
+    $t->assert($hasNew ? str_contains($g->body, 'data-pslider') : !str_contains($g->body, 'data-pslider'), 'slider follows the real products');
+    $t->contains('pb-bigmq', $g->body);
+    $t->contains('is-outline', $g->body);
+    $t->assert(!str_contains($g->body, 'Mur vide visible'), 'photo wall without photos hidden');
+    $t->contains('/shop?max=150', $g->body, 'budget links to the shop');
+    $t->contains('/shop?min=150&amp;max=300', $g->body);
+    $t->contains('/shop?min=300', $g->body);
+    $t->contains('Notre histoire', $g->body);
+    $t->contains('pb-frow no-image', $g->body);
+    $g->get('/shop?max=150');
+    $t->equals(200, $g->status, 'budget link works');
+    $o->post('/admin/pages/' . $id . '/unpublish', [], '/admin/pages');
+});
+$t->test('v3.0 widgets: mobile bar, scroll reveal, floating basket, seasonal decoration', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->get('/admin/appearance/widgets');
+    foreach (['Barre de navigation mobile', 'Apparition au défilement', 'Panier flottant', 'Décor saisonnier', 'Croissants de lune'] as $label) {
+        $t->contains($label, $o->body, $label);
+    }
+    $on = array_fill_keys(['back_to_top', 'mobile_bar', 'scroll_reveal', 'floating_cart', 'seasonal'], '1') + ['whatsapp_side' => 'end', 'seasonal_effect' => 'moons', 'hours_days' => ['1']];
+    $o->post('/admin/appearance/widgets', $on, '/admin/appearance/widgets');
+    $t->equals('moons', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'widget_seasonal_effect'"));
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('class="mobile-bar"', $g->body, 'mobile bar');
+    $t->contains('has-mobilebar', $g->body);
+    $t->contains('scroll-reveal', $g->body);
+    $t->contains('data-floating-cart', $g->body, 'floating basket');
+    $t->contains('seasonal-fx fx-moons', $g->body, 'seasonal decoration');
+    $g->get('/cart');
+    $t->assert(!str_contains($g->body, 'class="mobile-bar"') && !str_contains($g->body, 'data-floating-cart'), 'not on the basket page');
+    $o->post('/admin/appearance/widgets', ['whatsapp_side' => 'end', 'seasonal_effect' => 'fireworks', 'back_to_top' => '1', 'hours_days' => ['1']], '/admin/appearance/widgets');
+    $t->equals('snow', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'widget_seasonal_effect'"), 'unknown decoration refused');
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'seasonal-fx') && !str_contains($g->body, 'class="mobile-bar"'), 'switched off');
 });
 
 exit($t->finish());

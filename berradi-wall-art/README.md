@@ -36,6 +36,7 @@ No Node, Docker, Redis, queue workers or SSH required — a cron job every 15 mi
 | More widgets (v2.6) | Countdown bar, recent purchases from real orders (no names), coupon tab, opening hours, call button, basket reminder in the tab title, blog reading progress |
 | Recent purchases & live chat (v2.7) | "Achats récents" settings page with real offline sales (WhatsApp, shop, phone…), self-hosted live chat with a team inbox |
 | Website admin bar, more blocks, widgets & themes (v2.9) | WordPress-like bar for the team on the website (edit this page / home, theme preview & apply, page SEO analysis), 12 new page-builder blocks, 5 widgets, 21 themes with textures and title styles |
+| Real structural themes, more blocks & widgets (v3.0) | Each theme has its own home page, hero, header, product cards, footer, menu and section style (8 home designs); theme home until you publish yours; 8 new blocks, 4 widgets, more structure options |
 | YouCan Pay & YouCan Ship (v2.8) | Card payments on the YouCan Pay hosted form (signed webhook, server-side check), parcels created and followed with YouCan Ship from the order page |
 | Orders | Status workflow with history and customer e-mails, phone/WhatsApp orders, shipments with tracking and cash on delivery, offline payments and refunds, printable work order |
 | Artwork | Review of customer photos (DPI, crop, original), single-use proof links for the customer, print-ready files |

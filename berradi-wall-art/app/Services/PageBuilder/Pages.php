@@ -44,7 +44,11 @@ final class Pages
         if (!array_key_exists('home', self::$cache)) {
             self::$cache['home'] = self::safe(function (): ?array {
                 $row = Database::instance()->fetch("SELECT layout_published FROM pages WHERE kind = 'home' AND is_published = 1 ORDER BY id LIMIT 1");
-                return $row ? Layout::decode($row['layout_published']) : null;
+                $published = $row ? Layout::decode($row['layout_published']) : null;
+                // v3.0: the active theme's own home page, until the owner publishes theirs (or when chosen)
+                return \App\Services\ThemeHomes::useTheme($published !== null)
+                    ? \App\Services\ThemeHomes::layout(\App\Services\ThemeHomes::currentDesign())
+                    : $published;
             }, null);
         }
         return self::$cache['home'];
@@ -301,7 +305,17 @@ final class Pages
      */
     public static function starter(string $name): array
     {
-        if ($name === 'home' || $name === 'product') {
+        if ($name === 'home') {
+            // v3.0: a new home page starts from the active theme's home page (fresh section ids)
+            $l = \App\Services\ThemeHomes::layout(\App\Services\ThemeHomes::currentDesign());
+            unset($l['theme']);
+            foreach ($l['sections'] as &$s) {
+                $s['id'] = Layout::newId();
+            }
+            unset($s);
+            return $l;
+        }
+        if ($name === 'product') {
             return Layout::defaults($name);
         }
         $sec = function (string $type, array $data = [], array $style = []): array {

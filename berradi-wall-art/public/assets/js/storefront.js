@@ -1338,3 +1338,43 @@
         document.addEventListener('dragstart', guard);
     }
 })();
+
+// v3.0: product slider arrows, scroll reveal, floating basket
+(function () {
+    'use strict';
+    document.querySelectorAll('[data-pslider]').forEach(function (s) {
+        var track = s.querySelector('[data-pslider-track]');
+        if (!track) { return; }
+        var rtl = document.documentElement.dir === 'rtl';
+        var step = function (dir) {
+            var item = track.firstElementChild;
+            var w = item ? item.getBoundingClientRect().width + 20 : track.clientWidth;
+            track.scrollBy({ left: dir * w * (rtl ? -1 : 1), behavior: 'smooth' });
+        };
+        var prev = s.querySelector('[data-pslider-prev]');
+        var next = s.querySelector('[data-pslider-next]');
+        if (prev) { prev.addEventListener('click', function () { step(-1); }); }
+        if (next) { next.addEventListener('click', function () { step(1); }); }
+    });
+
+    if (document.body.classList.contains('scroll-reveal') && 'IntersectionObserver' in window
+        && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+        var targets = document.querySelectorAll('.theme-home > .pb-block:not(:first-child), main .section');
+        var io = new IntersectionObserver(function (entries) {
+            entries.forEach(function (en) {
+                if (en.isIntersecting) { en.target.classList.add('sr-in'); io.unobserve(en.target); }
+            });
+        }, { rootMargin: '0px 0px -8% 0px' });
+        targets.forEach(function (t) {
+            if (t.getBoundingClientRect().top < window.innerHeight) { t.classList.add('sr-in'); } else { io.observe(t); }
+        });
+        document.documentElement.classList.add('sr-ready');
+    }
+
+    var fc = document.querySelector('[data-floating-cart]');
+    if (fc) {
+        var onScroll = function () { fc.hidden = window.scrollY < 600; };
+        window.addEventListener('scroll', onScroll, { passive: true });
+        onScroll();
+    }
+})();

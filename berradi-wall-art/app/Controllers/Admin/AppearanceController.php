@@ -39,7 +39,8 @@ final class AppearanceController extends Controller
         \App\Services\Csp::allowSelf('frame-src'); // the live preview is the home page of this site
         return $this->view('admin/appearance/hero', [
             'title' => __('hero.admin_title'),
-            'saved' => \App\Services\HeroStudio::style(),
+            'saved' => \App\Services\ThemeHomes::heroFollowsTheme() ? 'theme' : \App\Services\HeroStudio::style(),
+            'themeHero' => (string) (Theme::current()['hero'] ?? 'classic'),
             'values' => $values,
             'products' => $products,
             'categories' => \App\Services\CatalogService::categories(false),
@@ -51,7 +52,7 @@ final class AppearanceController extends Controller
     {
         $H = \App\Services\HeroStudio::class;
         $rules = [
-            'hero_style' => 'required|in:' . implode(',', $H::STYLES),
+            'hero_style' => 'required|in:theme,' . implode(',', $H::STYLES),
             'hero_source' => 'required|in:' . implode(',', $H::SOURCES),
             'hero_tone' => 'required|in:' . implode(',', $H::TONES),
             'hero_height' => 'required|in:' . implode(',', $H::HEIGHTS),
@@ -189,6 +190,14 @@ final class AppearanceController extends Controller
         foreach ($values as $k => $v) {
             SettingsService::set($k, $v, 'theme', 'string');
         }
+        // v3.0: home page and hero of the theme
+        SettingsService::set('home_source', $this->request->str('home_source') === 'theme' ? 'theme' : 'auto', 'theme', 'string');
+        $heroFollows = \App\Services\ThemeHomes::heroFollowsTheme();
+        if ($this->request->bool('hero_follow') && !$heroFollows) {
+            SettingsService::set('hero_style', 'theme', 'hero', 'string');
+        } elseif (!$this->request->bool('hero_follow') && $heroFollows) {
+            SettingsService::set('hero_style', (string) (Theme::current()['hero'] ?? 'classic'), 'hero', 'string'); // keep the design shown now
+        }
         Theme::forget();
         ActivityLogger::log('theme.update', null, null, $preset);
         $this->flash('success', __('appearance.theme_saved'));
@@ -210,6 +219,9 @@ final class AppearanceController extends Controller
         foreach (Theme::CUSTOM as $k) {
             SettingsService::set('theme_' . $k, '', 'theme', 'string');
         }
+        // v3.0: the whole theme as previewed (its hero, and its home page unless "keep my home page" is chosen)
+        SettingsService::set('hero_style', 'theme', 'hero', 'string');
+        SettingsService::set('home_source', $this->request->str('home') === 'keep' ? 'auto' : 'theme', 'theme', 'string');
         Theme::forget();
         ActivityLogger::log('theme.update', null, null, $preset);
         $this->flash('success', __('appearance.theme_saved'));
@@ -280,6 +292,8 @@ final class AppearanceController extends Controller
         foreach (array_keys(Widgets::TOGGLES) as $k) {
             SettingsService::set('widget_' . $k, $this->request->bool($k), 'widgets', 'bool');
         }
+        $fx = $this->request->str('seasonal_effect', 'snow');
+        SettingsService::set('widget_seasonal_effect', in_array($fx, Widgets::SEASONAL, true) ? $fx : 'snow', 'widgets', 'string');
         $side = $this->request->str('whatsapp_side', 'end');
         SettingsService::set('widget_whatsapp_side', in_array($side, Widgets::WHATSAPP_SIDES, true) ? $side : 'end', 'widgets', 'string');
         SettingsService::set('widget_whatsapp_label', (string) ($d['whatsapp_label'] ?? ''), 'widgets', 'string');

@@ -1920,7 +1920,7 @@ $t->test('pages: home once, draft → publish → revision → restore; product 
     $L = \App\Services\PageBuilder\Layout::class;
     $db->query('DELETE FROM pages');
     $P::forget();
-    $t->equals(null, $P::homeLayout(), 'no published home → default sections');
+    $t->equals('store', $P::homeLayout()['theme'] ?? null, 'no published home → the theme\'s home page (v3.0)');
     $home = $P::create(['kind' => 'home', 'title' => 'Accueil'], 'blank', null);
     $t->throws(fn () => $P::create(['kind' => 'home', 'title' => 'Encore'], 'blank', null), \DomainException::class);
     $page = $P::find($home);
@@ -1928,7 +1928,8 @@ $t->test('pages: home once, draft → publish → revision → restore; product 
     $t->equals(15, count($layout['sections']), 'home starts with the 15 site sections');
     $layout['sections'][] = $L::newSection('cta');
     $P::saveDraft($page, $layout, null);
-    $t->equals(null, $P::homeLayout(), 'a draft is not online');
+    $P::forget();
+    $t->equals('store', $P::homeLayout()['theme'] ?? null, 'a draft is not online');
     $P::publish($P::find($home), null, 'v1');
     $P::forget();
     $t->equals(16, count($P::homeLayout()['sections']), 'published');
@@ -2113,7 +2114,7 @@ $t->test('themes change the structure: every preset has valid layouts, body clas
     \App\Services\SettingsService::set('theme_header', 'sideways', 'theme', 'string');
     $T::forget();
     $cls = $T::bodyClass();
-    foreach (['theme-luxe', 'hdr-centered', 'card-overlay', 'pdp-thumbs_left', 'ftr-centered', 'space-airy'] as $c) {
+    foreach (['theme-luxe', 'hdr-centered', 'card-overlay', 'pdp-thumbs_left', 'ftr-split', 'space-airy'] as $c) {
         $t->contains($c, $cls);
     }
     foreach (['theme_preset', 'theme_product', 'theme_header'] as $k) {
@@ -3478,6 +3479,119 @@ $t->test('v2.9: admin bar hidden without staff login, new blocks sanitized and r
     $url = $T::fontsUrl($T::PRESETS['prestige'] + ['key' => 'prestige']);
     $t->contains('Bodoni+Moda', $url);
     $t->contains('Amiri', $url);
+});
+
+$t->section('v3.0 structural themes, new blocks, widgets and options');
+$t->test('v3.0: every theme has its own home page, hero, header, cards and footer; theme home vs published home; new blocks; widgets', function (TestRunner $t) use ($db): void {
+    $T = \App\Services\Theme::class;
+    $H = \App\Services\ThemeHomes::class;
+    $P = \App\Services\PageBuilder\Pages::class;
+    $L = \App\Services\PageBuilder\Layout::class;
+    $B = \App\Services\PageBuilder\Blocks::class;
+    $S = \App\Services\SettingsService::class;
+    $signatures = [];
+    foreach ($T::PRESETS as $key => $p) {
+        foreach (['home', 'hero', 'hero_tone', 'menu', 'sections', 'width', 'header', 'card', 'footer_layout'] as $k) {
+            $t->assert(isset($p[$k]) && $T::validValue($k, $p[$k]), "{$key}: {$k} valid");
+        }
+        $signatures[$key] = implode('|', [$p['home'], $p['hero'], $p['header'], $p['card'], $p['footer_layout'], $p['menu'], $p['sections']]);
+    }
+    $t->equals(count($T::PRESETS), count(array_unique($signatures)), 'no two themes share the same structure');
+    $t->assert(count(array_unique(array_column($T::PRESETS, 'home'))) === count($H::DESIGNS), 'every home design is used by a theme');
+    foreach ($H::DESIGNS as $design) {
+        $layout = $H::layout($design);
+        $t->assert(count($layout['sections']) >= 8, "{$design}: complete home page");
+        $t->equals('home_hero', $layout['sections'][0]['type'], "{$design}: starts with the hero");
+        foreach ($layout['sections'] as $sec) {
+            $t->assert($B::allowed($sec['type'], 'home'), "{$design}: {$sec['type']} allowed on the home page");
+        }
+        $clean = $L::sanitize($layout, 'home');
+        $t->equals(count($layout['sections']), count($clean['sections']), "{$design}: valid for the page builder");
+        $html = \App\Core\View::make('pagebuilder/render', ['layout' => $layout, 'context' => 'home', 'preview' => false]);
+        $t->contains('pb-t-home_hero', $html, "{$design}: rendered");
+    }
+    $t->equals(count($H::spec('store')), count($L::defaults('home')['sections']), 'classic keeps the original home page');
+    // theme home until a home page is published, or always when chosen
+    $db->query('DELETE FROM pages');
+    $S::set('theme_preset', 'galerie', 'theme', 'string');
+    $S::set('home_source', 'auto', 'theme', 'string');
+    $T::forget();
+    $P::forget();
+    $t->equals('gallery', $P::homeLayout()['theme'] ?? null, 'gallery theme → gallery home page');
+    $t->equals('wall', $T::current()['hero'], 'gallery theme hero');
+    $S::set('hero_style', 'theme', 'hero', 'string');
+    $t->equals('wall', \App\Services\HeroStudio::style(), 'hero follows the theme');
+    $t->equals('custom', \App\Services\HeroStudio::config()['tone'], 'hero colours from the theme');
+    $S::set('hero_style', 'editorial', 'hero', 'string');
+    $t->equals('editorial', \App\Services\HeroStudio::style(), 'hero chosen by the owner wins');
+    $S::set('hero_style', 'theme', 'hero', 'string');
+    $home = $P::create(['kind' => 'home', 'title' => 'Accueil'], 'blank', null);
+    $draft = $P::draftLayout($P::find($home));
+    $t->equals(count($H::spec('gallery')), count($draft['sections']), 'a new home page starts from the theme home page');
+    $draft['sections'] = array_slice($draft['sections'], 0, 2);
+    $P::saveDraft($P::find($home), $draft, null);
+    $P::publish($P::find($home), null);
+    $P::forget();
+    $t->equals(2, count($P::homeLayout()['sections']), 'published home page wins in "auto"');
+    $S::set('home_source', 'theme', 'theme', 'string');
+    $P::forget();
+    $t->equals('gallery', $P::homeLayout()['theme'] ?? null, '"always the theme" shows the theme home page');
+    $S::set('home_source', 'auto', 'theme', 'string');
+    $S::set('theme_preset', 'classic', 'theme', 'string');
+    $S::set('theme_home', 'calm', 'theme', 'string');
+    $db->query('DELETE FROM pages');
+    $T::forget();
+    $P::forget();
+    $t->equals('calm', $P::homeLayout()['theme'] ?? null, 'home design can be changed on its own');
+    $S::set('theme_home', '', 'theme', 'string');
+    $T::forget();
+    $P::forget();
+    $t->assert(str_contains($T::bodyClass(), 'menu-plain') && str_contains($T::bodyClass(), 'sec-flat') && str_contains($T::bodyClass(), 'width-normal'), 'structure body classes');
+    $soft = $H::heroBg($T::PRESETS['minimal'] + ['key' => 'minimal']);
+    $t->assert($T::luminance($soft) > .7, 'soft hero is light');
+    $t->equals($T::PRESETS['luxe']['primary'], $H::heroBg($T::PRESETS['luxe'] + ['key' => 'luxe']), 'primary hero');
+    // new blocks
+    $new = ['announcement', 'split_banner', 'product_slider', 'big_marquee', 'photo_wall', 'budget_links', 'category_grid', 'feature_rows'];
+    foreach ($new as $type) {
+        $t->assert($B::get($type) !== null && is_file(base_path('resources/views/blocks/' . $type . '.php')), "{$type}: definition and view");
+        $t->assert(\App\Core\Translator::has('pb.block_' . $type), "{$type}: label");
+    }
+    $clean = $L::sanitize(['sections' => [
+        ['id' => 'v30a', 'type' => 'announcement', 'data' => ['look' => 'blink', 'url' => 'javascript:alert(1)', 'icon' => 'nope']],
+        ['id' => 'v30b', 'type' => 'product_slider', 'data' => ['count' => 99, 'source' => 'all']],
+        ['id' => 'v30c', 'type' => 'photo_wall', 'data' => ['columns' => '9', 'items' => [['image' => '../../etc/passwd', 'url' => '']]]],
+    ]], 'landing');
+    $d = array_column($clean['sections'], 'data', 'type');
+    $t->equals(['accent', '', 'truck'], [$d['announcement']['look'], $d['announcement']['url'], $d['announcement']['icon']], 'unknown style, unsafe link and icon refused');
+    $t->equals([16, 'new'], [$d['product_slider']['count'], $d['product_slider']['source']], 'count capped, unknown source refused');
+    $t->equals(['6', ''], [$d['photo_wall']['columns'], $d['photo_wall']['items'][0]['image'] ?? ''], 'unsafe image refused');
+    $html = \App\Core\View::make('pagebuilder/render', ['layout' => $L::sanitize(['sections' => [
+        ['id' => 'v30d', 'type' => 'budget_links', 'data' => ['budgets' => '200, 100']],
+        ['id' => 'v30e', 'type' => 'photo_wall', 'data' => []],
+        ['id' => 'v30f', 'type' => 'feature_rows', 'data' => []],
+        ['id' => 'v30g', 'type' => 'announcement', 'data' => ['text' => ['fr' => 'Promo atelier', 'ar' => '']]],
+        ['id' => 'v30h', 'type' => 'big_marquee', 'data' => []],
+    ]], 'landing'), 'context' => 'landing', 'preview' => false]);
+    $t->contains('max=100', $html, 'budget links sorted');
+    $t->contains('min=100&amp;max=200', $html);
+    $t->contains('min=200', $html);
+    $t->assert(!str_contains($html, 'pb-photowall') && !str_contains($html, 'pb-frows'), 'empty photo wall and rows hidden');
+    $t->contains('Promo atelier', $html);
+    $t->contains('pb-bigmq', $html);
+    // widgets
+    $W = \App\Services\Marketing\Widgets::class;
+    foreach (['mobile_bar', 'scroll_reveal', 'floating_cart', 'seasonal'] as $k) {
+        $t->equals(false, $W::TOGGLES[$k], "{$k} off by default");
+    }
+    $S::set('widget_mobile_bar', true, 'widgets', 'bool');
+    $S::set('widget_scroll_reveal', true, 'widgets', 'bool');
+    $t->equals(' has-mobilebar scroll-reveal', $W::bodyClass());
+    $S::set('widget_mobile_bar', false, 'widgets', 'bool');
+    $S::set('widget_scroll_reveal', false, 'widgets', 'bool');
+    $S::set('widget_seasonal_effect', 'fireworks', 'widgets', 'string');
+    $t->equals('snow', $W::seasonal(), 'unknown decoration → snow');
+    $S::set('widget_seasonal_effect', 'moons', 'widgets', 'string');
+    $t->equals('moons', $W::seasonal());
 });
 
 $demo->remove();

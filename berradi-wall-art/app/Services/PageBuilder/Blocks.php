@@ -558,6 +558,82 @@ final class Blocks
             ], 'style' => ['align' => 'center', 'width' => 'narrow']],
         ];
 
+        // ---------------- v3.0 blocks
+        $defs += [
+            'announcement' => ['group' => 'marketing', 'icon' => 'bi-megaphone', 'ctx' => $any, 'fields' => [
+                $f('look', 'select', ['options' => ['accent', 'dark', 'outline', 'soft'], 'default' => 'accent']),
+                $f('icon', 'icon', ['default' => 'truck']),
+                $f('text', 'text', ['t' => true, 'max' => 200, 'default' => $T('Livraison partout au Maroc — paiement à la livraison', 'توصيل لكل المغرب — الدفع عند الاستلام')]),
+                $f('button', 'text', ['t' => true, 'max' => 60]),
+                $f('url', 'url'),
+            ], 'style' => ['pt' => 's', 'pb' => 's']],
+            'split_banner' => ['group' => 'media', 'icon' => 'bi-layout-split', 'ctx' => $any, 'fields' => [
+                $f('height', 'select', ['options' => ['s', 'm', 'l'], 'default' => 'm']),
+                $f('items', 'items', ['max' => 3, 'fields' => [
+                    $f('image', 'image'),
+                    $f('eyebrow', 'text', ['t' => true, 'max' => 80]),
+                    $f('title', 'text', ['t' => true, 'max' => 120]),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                ], 'default' => [
+                    ['eyebrow' => $T('Déco murale', 'ديكور جداري'), 'title' => $T('Tableaux et toiles', 'لوحات وقماش'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/wall-art'],
+                    ['eyebrow' => $T('Idées cadeaux', 'أفكار هدايا'), 'title' => $T('Cadeaux personnalisés', 'هدايا مخصصة'), 'button' => $T('Découvrir', 'اكتشف'), 'url' => '/personalized-gifts'],
+                ]]),
+            ]],
+            'product_slider' => ['group' => 'shop', 'icon' => 'bi-arrow-left-right', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('À ne pas manquer', 'لا تفوّت')]),
+                $f('source', 'select', ['options' => ['best_seller', 'new', 'promo', 'family', 'category'], 'default' => 'new']),
+                $f('family', 'select', ['options' => ['wall', 'gift', 'laser'], 'default' => 'gift']),
+                $f('category_id', 'category'),
+                $f('count', 'range', ['min' => 4, 'max' => 16, 'step' => 1, 'default' => 10]),
+            ]],
+            'big_marquee' => ['group' => 'layout', 'icon' => 'bi-fonts', 'ctx' => $any, 'fields' => [
+                $f('speed', 'select', ['options' => ['slow', 'normal', 'fast'], 'default' => 'slow']),
+                $f('outline', 'toggle', ['default' => false]),
+                $f('items', 'items', ['max' => 8, 'fields' => [
+                    $f('text', 'text', ['t' => true, 'max' => 60]),
+                ], 'default' => [
+                    ['text' => $T('Tableaux', 'لوحات')], ['text' => $T('Cadeaux personnalisés', 'هدايا مخصصة')], ['text' => $T('Gravure laser', 'نقش بالليزر')],
+                ]]),
+            ], 'style' => ['pt' => 's', 'pb' => 's', 'width' => 'full']],
+            'photo_wall' => ['group' => 'media', 'icon' => 'bi-grid-3x3', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('subtitle', 'text', ['t' => true, 'max' => 200]),
+                $f('button', 'text', ['t' => true, 'max' => 60]),
+                $f('url', 'url'),
+                $f('columns', 'select', ['options' => ['3', '4', '6'], 'default' => '6']),
+                $f('gap', 'toggle', ['default' => false]),
+                $f('items', 'items', ['max' => 12, 'fields' => [
+                    $f('image', 'image'),
+                    $f('url', 'url'),
+                ]]),
+            ], 'style' => ['align' => 'center']],
+            'budget_links' => ['group' => 'shop', 'icon' => 'bi-cash-stack', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Cadeaux par budget', 'هدايا حسب الميزانية')]),
+                $f('budgets', 'text', ['max' => 60, 'help' => 'budgets', 'default' => '100, 200, 400']),
+                $f('look', 'select', ['options' => ['cards', 'pills'], 'default' => 'cards']),
+            ], 'style' => ['align' => 'center']],
+            'category_grid' => ['group' => 'shop', 'icon' => 'bi-grid-1x2', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Acheter par catégorie', 'تسوق حسب الفئة')]),
+                $f('family', 'select', ['options' => ['all', 'wall', 'gift', 'laser'], 'default' => 'all']),
+                $f('look', 'select', ['options' => ['cards', 'overlay', 'list'], 'default' => 'overlay']),
+                $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '3']),
+                $f('count', 'range', ['min' => 2, 'max' => 12, 'step' => 1, 'default' => 6]),
+                $f('show_count', 'toggle', ['default' => true]),
+            ]],
+            'feature_rows' => ['group' => 'media', 'icon' => 'bi-distribute-horizontal', 'ctx' => $any, 'fields' => [
+                $f('start', 'select', ['options' => ['start', 'end'], 'default' => 'start']),
+                $f('items', 'items', ['max' => 6, 'fields' => [
+                    $f('image', 'image'),
+                    $f('eyebrow', 'text', ['t' => true, 'max' => 80]),
+                    $f('title', 'text', ['t' => true, 'max' => 160]),
+                    $f('text', 'textarea', ['t' => true, 'max' => 600]),
+                    $f('button', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                ]]),
+            ]],
+        ];
+
         // ---------------- native sections (the existing, data-driven parts of the site)
         $home = ['hero' => 'bi-stars', 'trust' => 'bi-shield-check', 'universes' => 'bi-diagram-3', 'gifts' => 'bi-gift',
             'custom' => 'bi-camera', 'collections' => 'bi-collection', 'best' => 'bi-trophy', 'offers' => 'bi-percent',

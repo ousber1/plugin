@@ -95,4 +95,6 @@ return [
     'err_picked' => 'Choisissez au moins un produit.',
     'err_category' => 'Choisissez une catégorie.',
     'err_bg' => 'Choisissez la couleur de fond.',
+    'style_theme' => 'Suivre le thème',
+    'style_theme_text' => 'Le design et les couleurs du hero changent avec le thème choisi',
 ];

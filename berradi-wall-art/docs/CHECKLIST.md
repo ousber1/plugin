@@ -281,6 +281,19 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.0: structural themes, new blocks, widgets ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 21 themes, each with its own home design, hero, header, cards, footer, menu and section style (no two identical) | ✅ | integration |
+| 8 home designs valid for the page builder and rendered with real data; Classique keeps the original home page | ✅ | integration |
+| Theme home until a home page is published / always the theme; owner page kept; builder starts from the theme home | ✅ | integration + HTTP |
+| Preview (staff only), apply whole theme or keep my home page, hero follows the theme or the owner's choice | ✅ | HTTP |
+| New structure options validated (unknown values refused) and applied as body classes | ✅ | integration + HTTP |
+| 8 new blocks: sanitized (unsafe link / image refused, counts capped), rendered, empty ones hidden, budget links filter the shop | ✅ | integration + HTTP |
+| 4 new widgets saved and shown (not on basket / checkout), unknown decoration refused | ✅ | integration + HTTP |
+| Desktop 1440 px (10 themes), phone 390 px and Arabic RTL without horizontal scroll or console errors | ✅ | Playwright |
+
 ## v2.9: website admin bar, new blocks, widgets, themes ✅
 
 | Item | Status | Verified by |

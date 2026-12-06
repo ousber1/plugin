@@ -27,7 +27,15 @@ final class HeroStudio
         if ($preview !== '' && in_array($preview, self::STYLES, true) && Auth::user() !== null) {
             return $preview;
         }
-        $s = (string) setting('hero_style', 'classic');
+        if ($preview === 'theme' && Auth::user() !== null) {
+            $s = (string) (Theme::current()['hero'] ?? 'classic');
+            return in_array($s, self::STYLES, true) ? $s : 'classic';
+        }
+        if (ThemeHomes::heroFollowsTheme()) {
+            $s = (string) (Theme::current()['hero'] ?? 'classic'); // v3.0: the hero designed by the theme
+            return in_array($s, self::STYLES, true) ? $s : 'classic';
+        }
+        $s = (string) setting('hero_style', 'theme');
         return in_array($s, self::STYLES, true) ? $s : 'classic';
     }
 
@@ -52,6 +60,7 @@ final class HeroStudio
         $router = app()->router();
         $create = $router->has('builder.index') ? route('builder.index') : route('shop.index');
         $tone = (string) setting('hero_tone', 'dark');
+        $themeColours = ThemeHomes::heroFollowsTheme(); // v3.0: the theme also gives the hero its colours
         $height = (string) setting('hero_height', 'normal');
         $points = array_values(array_filter(array_map('trim', preg_split('/\R/u', $t('points', __('hero.default_points'))) ?: [])));
         return [
@@ -64,9 +73,9 @@ final class HeroStudio
             'btn2_label' => $t('btn2_label', __('home.cta_shop')),
             'btn2_url' => self::safeUrl((string) setting('hero_btn2_url', '')) ?: route('shop.index'),
             'points' => array_slice($points, 0, 3),
-            'tone' => in_array($tone, self::TONES, true) ? $tone : 'dark',
-            'bg' => self::color((string) setting('hero_bg', '')) ?? '#1b1916',
-            'accent' => self::color((string) setting('hero_accent', '')),
+            'tone' => $themeColours ? 'custom' : (in_array($tone, self::TONES, true) ? $tone : 'dark'),
+            'bg' => $themeColours ? ThemeHomes::heroBg() : (self::color((string) setting('hero_bg', '')) ?? '#1b1916'),
+            'accent' => $themeColours ? ThemeHomes::heroAccent() : self::color((string) setting('hero_accent', '')),
             'height' => in_array($height, self::HEIGHTS, true) ? $height : 'normal',
             'align' => setting('hero_align', 'start') === 'center' ? 'center' : 'start',
             'image' => (string) setting('hero_image', ''),

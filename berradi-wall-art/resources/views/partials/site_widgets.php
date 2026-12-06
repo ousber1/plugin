@@ -30,6 +30,27 @@ $withChat = $chat ? ' has-chat' : '';
         <?php foreach ($socials as $n => $u): ?><a href="<?= e($u) ?>" target="_blank" rel="noopener" aria-label="<?= e(ucfirst($n)) ?>"><i class="bi bi-<?= e($n) ?>"></i></a><?php endforeach; ?>
     </nav>
 <?php endif; ?>
+<?php
+// v3.0: mobile bottom bar, floating basket, seasonal decoration
+$r = app()->router();
+$isCheckout = (bool) preg_match('#^/(checkout|cart)#', $path);
+?>
+<?php if (!$preview && Widgets::on('mobile_bar') && !$isCheckout): $mbCart = $r->has('cart.index') ? \App\Services\Sales\CartService::count() : 0; ?>
+    <nav class="mobile-bar" aria-label="<?= e(__('widgets.mobile_bar')) ?>">
+        <a href="<?= e(route('home')) ?>" class="<?= $path === '/' ? 'is-active' : '' ?>"><i class="bi bi-house"></i><span><?= e(__('nav.home')) ?></span></a>
+        <?php if ($r->has('shop.index')): ?><a href="<?= e(route('shop.index')) ?>" class="<?= str_starts_with($path, '/shop') ? 'is-active' : '' ?>"><i class="bi bi-grid"></i><span><?= e(__('nav.shop')) ?></span></a><?php endif; ?>
+        <?php if ($r->has('wishlist.index')): ?><a href="<?= e(route('wishlist.index')) ?>"><i class="bi bi-heart"></i><span><?= e(__('wish.short')) ?></span></a><?php endif; ?>
+        <?php if ($r->has('cart.index')): ?><a href="<?= e(route('cart.index')) ?>"><i class="bi bi-basket"></i><span><?= e(__('nav.cart')) ?></span><b class="mb-count<?= $mbCart > 0 ? '' : ' d-none' ?>" data-cart-count-mirror><?= $mbCart ?></b></a><?php endif; ?>
+        <?php if ($wa !== ''): ?><a href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp"></i><span>WhatsApp</span></a>
+        <?php elseif ($r->has('customer.login')): ?><a href="<?= e(auth_customer() ? route('customer.account') : route('customer.login')) ?>"><i class="bi bi-person"></i><span><?= e(__('nav.account')) ?></span></a><?php endif; ?>
+    </nav>
+<?php endif; ?>
+<?php if (!$preview && Widgets::on('floating_cart') && !$isCheckout && $r->has('cart.index')): $fcCart = \App\Services\Sales\CartService::count(); ?>
+    <a class="floating-cart side-<?= e(Widgets::whatsappSide()) ?>" href="<?= e(route('cart.index')) ?>" data-floating-cart hidden aria-label="<?= e(__('nav.cart')) ?>"><i class="bi bi-basket2-fill"></i><b class="<?= $fcCart > 0 ? '' : 'd-none' ?>" data-cart-count-mirror><?= $fcCart ?></b></a>
+<?php endif; ?>
+<?php if (!$preview && Widgets::on('seasonal')): $fx = Widgets::seasonal(); $glyph = ['snow' => '❄', 'hearts' => '♥', 'stars' => '★', 'confetti' => '■', 'moons' => '☾'][$fx]; ?>
+    <div class="seasonal-fx fx-<?= e($fx) ?>" aria-hidden="true"><?php for ($i = 1; $i <= 16; $i++): ?><span class="fx-<?= $i ?>"><?= $glyph ?></span><?php endfor; ?></div>
+<?php endif; ?>
 <?php if (Widgets::on('back_to_top')): ?>
     <button type="button" class="back-to-top side-<?= e(Widgets::whatsappSide() === 'end' ? 'start' : 'end') ?>" data-back-to-top aria-label="<?= e(__('widgets.back_to_top')) ?>" hidden><i class="bi bi-arrow-up"></i></button>
 <?php endif; ?>

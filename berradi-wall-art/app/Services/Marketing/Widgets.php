@@ -34,7 +34,15 @@ final class Widgets
         'newsletter_bar' => false,
         'smart_header' => false,
         'image_protect' => false,
+        // v3.0
+        'mobile_bar' => false,
+        'scroll_reveal' => false,
+        'floating_cart' => false,
+        'seasonal' => false,
     ];
+
+    /** v3.0: seasonal decorations (light animated shapes over the page). */
+    public const SEASONAL = ['snow', 'hearts', 'stars', 'confetti', 'moons'];
 
     /** Days of the week (ISO-8601: 1 = Monday … 7 = Sunday). */
     public const DAYS = [1, 2, 3, 4, 5, 6, 7];
@@ -60,7 +68,20 @@ final class Widgets
         if (self::on('image_protect')) {
             $c[] = 'img-protect';
         }
+        if (self::on('mobile_bar')) {
+            $c[] = 'has-mobilebar';
+        }
+        if (self::on('scroll_reveal')) {
+            $c[] = 'scroll-reveal';
+        }
         return $c === [] ? '' : ' ' . implode(' ', $c);
+    }
+
+    /** v3.0: seasonal decoration chosen in Apparence → Widgets. */
+    public static function seasonal(): string
+    {
+        $v = (string) setting('widget_seasonal_effect', 'snow');
+        return in_array($v, self::SEASONAL, true) ? $v : 'snow';
     }
 
     public static function whatsappSide(): string

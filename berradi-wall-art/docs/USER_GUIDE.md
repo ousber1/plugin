@@ -550,6 +550,37 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 octodecies. Vrais thèmes, nouveaux blocs et widgets (v3.0)
+
+> Aucune migration : copiez simplement les nouveaux fichiers.
+
+**Un thème change maintenant tout le site**
+1. *Apparence → Thème* : chaque thème a sa propre **page d'accueil** (sections et ordre), son **hero**, son
+   **en-tête**, ses **cartes produit**, son **pied de page**, son **style de menu** et l'aspect de ses sections. Les
+   pastilles sous chaque thème indiquent sa page d'accueil, son hero et son pied de page ; « Aperçu » l'ouvre sur le
+   site.
+2. Depuis le site (barre d'administration → **Thèmes**), cliquez un thème pour le voir en vrai, puis **Appliquer ce
+   thème** (thème + sa page d'accueil + son hero) ou **Appliquer sans changer ma page d'accueil** si vous avez déjà
+   publié votre propre accueil.
+3. **Structure du thème** : « Page d'accueil affichée » = celle du thème tant que vous n'avez pas publié la vôtre
+   dans l'éditeur, ou toujours celle du thème. Votre page de l'éditeur n'est jamais supprimée. « Le hero suit le
+   thème » : décochez pour garder le hero réglé dans *Apparence → Hero d'accueil* (vos textes et images restent
+   utilisés dans tous les cas).
+4. **Mise en page** : vous pouvez aussi changer chaque élément séparément — en-tête (une ligne, minimal avec bouton
+   menu, flottant arrondi, bandeau coloré…), cartes produit (polaroid, cadre de tableau, galerie…), pied de page
+   (grand avec bandeau contact, marque mise en avant…), style du menu, sections de l'accueil, page d'accueil du
+   thème (boutique complète, marketplace, galerie d'art, magazine, luxe, moderne, boutique cadeaux, épuré), hero,
+   couleurs du hero et largeur du site.
+5. Une nouvelle page d'accueil créée dans l'éditeur démarre avec les sections du thème actif : modifiez-la, puis
+   publiez-la.
+
+**8 nouveaux blocs** : Bandeau d'annonce, Bannières côte à côte, Carrousel de produits, Grand texte défilant, Mur de
+photos (Instagram), Acheter par budget (liens vers la boutique filtrée par prix), Grille de catégories (avec le
+nombre réel de produits), Rangées image + texte. Les blocs sans contenu ne s'affichent pas.
+
+**4 nouveaux widgets** (*Apparence → Widgets*) : barre de navigation mobile, apparition au défilement, panier
+flottant, décor saisonnier (choisissez flocons, cœurs, étoiles, confettis ou croissants de lune pour le Ramadan).
+
 ## 12 septdecies. Barre d'administration sur le site, nouveaux blocs, widgets et thèmes (v2.9)
 
 > Aucune migration : copiez simplement les nouveaux fichiers.

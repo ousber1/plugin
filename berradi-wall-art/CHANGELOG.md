@@ -4,6 +4,40 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.0.0] — 2026-12-06
+
+> No database change: no migration to run. Copy the new files and empty the browser cache if styles look old.
+
+### Changed — real themes, not just colours
+- Every theme is now a complete design of the site: its own **home page** (which sections, in which order),
+  its own **hero**, **header**, **product cards**, **footer**, **menu style**, **section look** and **site width**.
+  Switching theme visibly changes the structure of the whole site, not only its colours and fonts.
+- 8 home page designs: full store (Classique, unchanged), marketplace, art gallery, magazine / workshop, luxury,
+  modern, gift shop, calm. Each section uses the real catalogue and hides itself when empty.
+- The theme's home page is shown until you publish your own home page in the page builder (*Page d'accueil
+  affichée: celle du thème, jusqu'à ce que je publie la mienne*), or always (*Toujours celle du thème*). Your own
+  page is never deleted. A new home page in the builder starts from the active theme's home page.
+- The hero can follow the theme (*Le hero suit le thème*, design and colours); your hero texts and images are always
+  used. The hero page has a new first choice: **Suivre le thème**.
+- The admin bar theme switcher shows each theme's home design and header; the preview banner offers **Appliquer ce
+  thème** (theme + its home page + its hero) or **Appliquer sans changer ma page d'accueil**.
+- New structure options in *Apparence → Thème* (each one can also be set on its own): header **one row** (logo,
+  menu, icons), **minimal** (menu in a button), **floating rounded**, **bold band**; product cards **polaroid**,
+  **picture frame**, **gallery** (text over the photo); footers **big with contact band** and **brand panel**; menu
+  style (background, animated underline, pills, spaced capitals); home sections (flat, alternating backgrounds,
+  rounded cards, separated by a line); home page design; hero design; hero colours (dark, soft, accent); site width
+  (normal, wide). The main hero button text adapts to the accent for readability.
+
+### Added — 8 page-builder blocks
+Announcement strip, side-by-side banners, product slider (arrows / swipe, real products), large scrolling text,
+photo wall (e.g. your Instagram posts; hidden without photos), shop by budget (links to the shop filtered by price),
+category grid (real categories with their product count; cards, overlay or list), image + text rows that alternate.
+
+### Added — 4 widgets
+Mobile bottom navigation bar (home, shop, wishlist, basket, WhatsApp), sections appearing on scroll (off for visitors
+who prefer less motion), floating basket button, seasonal decoration (snow, hearts, stars, confetti or crescent
+moons; does not block clicks).
+
 ## [2.9.0] — 2026-12-06
 
 > No database change: no migration to run. Copy the new files and empty the browser cache if styles look old.

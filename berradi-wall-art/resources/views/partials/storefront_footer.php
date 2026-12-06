@@ -7,6 +7,19 @@ $wa = whatsapp_link(null, __('common.whatsapp_greeting'));
 $socials = \App\Core\App::instance()->isInstalled() ? \App\Services\Marketing\Widgets::socials() : [];
 ?>
 <footer class="site-footer pt-5 mt-auto">
+    <?php if (\App\Core\App::instance()->isInstalled() && (\App\Services\Theme::current()['footer_layout'] ?? '') === 'big' && ($wa !== '' || $phone !== '' || $email !== '')): ?>
+        <div class="container footer-cta-band">
+            <div>
+                <span class="eyebrow"><?= e(__('appearance.footer_cta_eyebrow')) ?></span>
+                <p class="footer-cta-title"><?= e(__('appearance.footer_cta_title')) ?></p>
+            </div>
+            <div class="footer-cta-actions">
+                <?php if ($wa !== ''): ?><a class="btn btn-gold" href="<?= e($wa) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i>WhatsApp</a><?php endif; ?>
+                <?php if ($phone !== ''): ?><a class="btn btn-outline-light" href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone)) ?>" dir="ltr"><i class="bi bi-telephone me-1"></i><?= e($phone) ?></a><?php endif; ?>
+                <?php if ($wa === '' && $phone === '' && $email !== ''): ?><a class="btn btn-outline-light" href="mailto:<?= e($email) ?>"><i class="bi bi-envelope me-1"></i><?= e($email) ?></a><?php endif; ?>
+            </div>
+        </div>
+    <?php endif; ?>
     <div class="container py-4">
         <div class="row g-4 g-lg-5">
             <div class="col-lg-4">

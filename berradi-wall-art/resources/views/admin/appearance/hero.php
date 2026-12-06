@@ -30,13 +30,13 @@ $fields = [
                 <a class="btn btn-sm btn-outline-secondary" href="<?= e(route('home')) ?>" target="_blank" rel="noopener"><i class="bi bi-box-arrow-up-right me-1"></i><?= e(__('hero.open_home')) ?></a>
             </div>
             <div class="hsx-grid">
-                <?php foreach (HeroStudio::STYLES as $s): ?>
-                    <label class="hsx-card<?= $saved === $s ? ' is-current' : '' ?>">
+                <?php foreach (array_merge(['theme'], HeroStudio::STYLES) as $s): ?>
+                    <label class="hsx-card<?= $s === 'theme' ? ' hsx-card-theme' : '' ?><?= $saved === $s ? ' is-current' : '' ?>">
                         <input type="radio" name="hero_style" value="<?= e($s) ?>" <?= $style === $s ? 'checked' : '' ?> data-hero-style>
                         <span class="hsx-thumb hsx-<?= e($s) ?>" aria-hidden="true"><i></i><i></i><i></i><i></i><b></b><b></b></span>
                         <span class="hsx-meta">
                             <strong><?= e(__('hero.style_' . $s)) ?><?php if ($saved === $s): ?> <span class="badge-status is-success ms-1"><?= e(__('hero.online')) ?></span><?php endif; ?></strong>
-                            <small><?= e(__('hero.style_' . $s . '_text')) ?></small>
+                            <small><?= e(__('hero.style_' . $s . '_text')) ?><?php if ($s === 'theme'): ?> (<?= e(__('hero.style_' . ($themeHero ?? 'classic'))) ?>)<?php endif; ?></small>
                         </span>
                     </label>
                 <?php endforeach; ?>
@@ -185,4 +185,4 @@ $fields = [
         <button class="btn btn-bwa" type="submit"><i class="bi bi-check2 me-1"></i><?= e(__('hero.save')) ?></button>
     </div>
 </form>
-<script type="application/json" data-hero-names><?= json_encode(array_combine(HeroStudio::STYLES, array_map(fn ($s) => __('hero.style_' . $s), HeroStudio::STYLES)), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>
+<script type="application/json" data-hero-names><?= json_encode(array_combine(array_merge(['theme'], HeroStudio::STYLES), array_map(fn ($s) => __('hero.style_' . $s), array_merge(['theme'], HeroStudio::STYLES))), JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP) ?></script>

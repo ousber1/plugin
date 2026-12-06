@@ -35,7 +35,7 @@ $link = fn (array $l) => '<li><a class="dropdown-item" href="' . e($l['url']) . 
                     <?php foreach ($ab['themes'] as $key): $t = \App\Services\Theme::PRESETS[$key]; ?>
                         <li><a class="dropdown-item<?= $key === $ab['theme'] ? ' active' : '' ?>" href="<?= e(url(ltrim($path, '/'), ['theme_preview' => $key])) ?>">
                             <span class="ab-swatch" aria-hidden="true"><i style="background:<?= e($t['bg']) ?>"></i><i style="background:<?= e($t['primary']) ?>"></i><i style="background:<?= e($t['accent']) ?>"></i></span>
-                            <?= e(__('appearance.preset_' . $key)) ?>
+                            <span class="ab-theme-name"><?= e(__('appearance.preset_' . $key)) ?><small><?= e(__('appearance.lo_home_' . $t['home'])) ?> · <?= e(__('appearance.lo_header_' . $t['header'])) ?></small></span>
                         </a></li>
                     <?php endforeach; ?>
                 </ul>
@@ -88,6 +88,9 @@ $link = fn (array $l) => '<li><a class="dropdown-item" href="' . e($l['url']) . 
             <input type="hidden" name="preset" value="<?= e($ab['previewing']) ?>">
             <input type="hidden" name="back" value="<?= e($path) ?>">
             <button class="btn btn-sm btn-light" type="submit"><i class="bi bi-check2 me-1"></i><?= e(__('adminbar.apply_theme')) ?></button>
+            <?php if (\App\Services\AdminBar::homePublished()): ?>
+                <button class="btn btn-sm btn-outline-light" type="submit" name="home" value="keep" title="<?= e(__('adminbar.keep_home_help')) ?>"><?= e(__('adminbar.keep_home')) ?></button>
+            <?php endif; ?>
         </form>
         <a class="btn btn-sm btn-outline-light" href="<?= e(url(ltrim($path, '/'))) ?>"><?= e(__('adminbar.exit_preview')) ?></a>
     </div>

@@ -64,4 +64,5 @@ return [
     'a11y_readable' => 'Police plus lisible',
     'a11y_reset' => 'Réinitialiser',
     'nl_default' => 'Recevez nos nouveautés et offres exclusives',
+    'mobile_bar' => 'Navigation rapide',
 ];

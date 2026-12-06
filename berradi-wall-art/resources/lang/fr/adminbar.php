@@ -60,4 +60,6 @@ return [
     'seo_note' => "Analyse faite dans votre navigateur sur la page telle qu'elle s'affiche. Le titre et la description se modifient dans la fiche (produit, article, page) ou dans SEO → Pages.",
     'setting' => "Barre d'administration sur le site",
     'setting_help' => "Quand vous êtes connecté à l'administration, une barre en haut du site permet de modifier la page affichée, la page d'accueil, le thème et d'analyser le SEO. Les visiteurs ne la voient jamais.",
+    'keep_home' => 'Appliquer sans changer ma page d’accueil',
+    'keep_home_help' => 'Applique les couleurs, l’en-tête, les cartes et le hero du thème, mais garde votre page d’accueil de l’éditeur.',
 ];

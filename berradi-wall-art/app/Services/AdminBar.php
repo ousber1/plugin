@@ -64,6 +64,12 @@ final class AdminBar
         return $id > 0 ? $id : null;
     }
 
+    /** v3.0: has the owner published their own home page in the page builder? */
+    public static function homePublished(): bool
+    {
+        return self::safe(fn () => (int) Database::instance()->value("SELECT COUNT(*) FROM pages WHERE kind = 'home' AND is_published = 1") > 0, false);
+    }
+
     /**
      * Groups of links for the bar, filtered by permission.
      *
