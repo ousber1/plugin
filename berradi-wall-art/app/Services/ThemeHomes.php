@@ -97,7 +97,7 @@ final class ThemeHomes
             'gifts' => [
                 ['home_hero'],
                 ['budget_links', [], ['pt' => 'l']],
-                ['gift_finder'],
+                ['gift_finder', ['title' => $T('Le cadeau idéal en 3 clics', 'الهدية المثالية في 3 نقرات')]],
                 ['home_gifts'],
                 ['home_offers'],
                 ['home_custom'],
