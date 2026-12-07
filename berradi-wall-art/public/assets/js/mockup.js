@@ -42,6 +42,20 @@
     const gloss = '<linearGradient id="@gloss" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".45"/><stop offset=".45" stop-color="#fff" stop-opacity="0"/></linearGradient>';
     const onPhoto = { fill: '#fff', stroke: 'rgba(0,0,0,.55)' };
 
+    // a hanging bathrobe (front), centred on cx, top at y
+    const robeSvg = function (cx, y, k, color) {
+        const dark = 'rgba(0,0,0,.10)';
+        const darker = 'rgba(0,0,0,.2)';
+        return '<g transform="translate(' + (cx - 200 * k) + ' ' + (y - 40 * k) + ') scale(' + k + ')">' +
+            '<path d="M178 24 a 22 22 0 0 1 44 0" fill="none" stroke="#8f949b" stroke-width="3"/><path d="M146 52 L200 34 L254 52" fill="none" stroke="#a9824f" stroke-width="5"/>' +
+            '<path d="M150 54 L130 64 L100 186 L128 198 L146 120 Z M250 54 L270 64 L300 186 L272 198 L254 120 Z" fill="' + color + '"/><path d="M150 54 L130 64 L100 186 L128 198 L146 120 Z M250 54 L270 64 L300 186 L272 198 L254 120 Z" fill="' + dark + '"/>' +
+            '<path d="M150 52 L250 52 L272 282 L128 282 Z" fill="' + color + '" stroke="rgba(0,0,0,.08)"/>' +
+            '<path d="M181 50 L219 50 L200 104 Z" fill="' + darker + '"/><path d="M232 48 L218 48 L196 150 L184 140 Z" fill="' + dark + '"/><path d="M168 48 L182 48 L210 186 L196 192 Z" fill="' + color + '" stroke="rgba(0,0,0,.14)"/>' +
+            '<path d="M210 186 L216 282" stroke="' + darker + '" stroke-width="1.5"/><path d="M138 186 L262 186 L263 198 L137 198 Z" fill="' + dark + '"/><ellipse cx="212" cy="192" rx="8" ry="7" fill="' + darker + '"/>' +
+            '<path d="M207 196 L215 196 L210 250 L203 248 Z M214 196 L221 196 L232 244 L225 246 Z" fill="' + dark + '"/>' +
+            '<rect x="152" y="212" width="36" height="34" rx="3" fill="none" stroke="' + darker + '"/><rect x="214" y="212" width="36" height="34" rx="3" fill="none" stroke="' + darker + '"/></g>';
+    };
+
     const SHAPES = {
         mug: function () {
             return {
@@ -241,6 +255,41 @@
                 text: [{ x: 198, y: 200, size: 13, max: 112, fill: '#1b1b1b' }, { x: 198, y: 214, size: 8, max: 112, fill: '#555' }],
             };
         },
+        // v3.4 embroidered bathrobes & towels: the name is "embroidered" in the thread colour chosen in the form
+        robe: function (v) {
+            return {
+                defs: '',
+                bg: '<rect x="0" y="0" width="400" height="300" fill="#f1ebe2"/><rect x="0" y="270" width="400" height="30" fill="#e2d6c4"/>' + robeSvg(200, 34, 1, v.cloth),
+                areas: [],
+                over: '',
+                text: [{ x: 236, y: 132, size: 17, max: 62, fill: v.thread, script: true, stroke: 'rgba(0,0,0,.18)', strokeWidth: 0.5 }],
+            };
+        },
+        robe2: function (v) {
+            return {
+                defs: '',
+                bg: '<rect x="0" y="0" width="400" height="300" fill="#f1ebe2"/><rect x="0" y="270" width="400" height="30" fill="#e2d6c4"/><rect x="20" y="32" width="360" height="3" fill="#9a9ea5"/>' + robeSvg(115, 44, 0.78, v.cloth) + robeSvg(285, 44, 0.78, v.cloth) +
+                    '<path d="M200 150 c -6 -9 -18 -3 -10 6 l10 9 l10 -9 c 8 -9 -4 -15 -10 -6 z" fill="' + v.thread + '"/>',
+                areas: [],
+                over: '',
+                text: [{ x: 143, y: 129, size: 14, max: 50, fill: v.thread, script: true }, { x: 313, y: 129, size: 14, max: 50, fill: v.thread, script: true }],
+            };
+        },
+        towel: function (v) {
+            const t = function (x, y, w, h, c) {
+                return '<rect x="' + x + '" y="' + y + '" width="' + w + '" height="' + h + '" rx="9" fill="' + c + '" stroke="rgba(0,0,0,.08)"/><rect x="' + x + '" y="' + (y + h * 0.62) + '" width="' + w + '" height="' + (h * 0.15) + '" fill="rgba(0,0,0,.08)"/>';
+            };
+            return {
+                defs: '',
+                bg: '<rect x="0" y="0" width="400" height="300" fill="#e9eeea"/><rect x="70" y="246" width="260" height="10" rx="3" fill="#b08d62"/>' + t(80, 196, 240, 50, v.cloth) + t(98, 150, 204, 46, v.cloth) + t(118, 104, 164, 46, v.cloth),
+                areas: [],
+                over: '',
+                text: [{ x: 200, y: 131, size: 20, max: 140, fill: v.thread, script: true }],
+            };
+        },
+        lamp_heart: function (v) {
+            return SHAPES.lamp(Object.assign({}, v, { heart: true }));
+        },
         canvas: function () {
             return {
                 bg: '<rect x="0" y="0" width="400" height="300" fill="#ece6dc"/><rect x="0" y="262" width="400" height="38" fill="#d9cfbf"/><rect x="110" y="34" width="190" height="210" fill="rgba(0,0,0,.14)"/><rect x="296" y="30" width="8" height="208" fill="#9b9488"/>',
@@ -253,6 +302,8 @@
 
     // ---------------------------------------------------------------- reading the form
     const NEON = { rose: '#ff4fa3', pink: '#ff4fa3', bleu: '#4fc3ff', blue: '#4fc3ff', blanc: '#fff4e0', white: '#fff4e0', vert: '#4dff88', green: '#4dff88', rouge: '#ff4040', red: '#ff4040', jaune: '#ffe34d', yellow: '#ffe34d', violet: '#b06bff', purple: '#b06bff', orange: '#ff9d3d' };
+    const THREAD = { or: '#c9a14a', argent: '#aab1ba', blanc: '#ffffff', noir: '#1e1e22', marine: '#233257', rose: '#e07a9a', bordeaux: '#7b1e34' };
+    const CLOTH = { blanc: '#f6f3ee', gris: '#c9cbd0', beige: '#dccbb0', sauge: '#b5c4ae', marine: '#2e3b5b', 'bleu ciel': '#a9cfea', rose: '#f2c1cc', 'rose poudré': '#ebc3c3', champagne: '#e9d5b0' };
     const variant = function () {
         const parts = [];
         document.querySelectorAll('[data-product-form] input[type=radio]:checked').forEach(function (r) { parts.push((r.getAttribute('data-name') || '') + ' ' + r.value); });
@@ -263,7 +314,17 @@
             const v = sel.value.toLowerCase();
             Object.keys(NEON).forEach(function (k) { if (v.indexOf(k) !== -1) color = NEON[k]; });
         }
-        return { heart: /c(œ|oe)ur|heart|قلب/.test(t), round: /\brond|round|دائر/.test(t), wide: /xxl/.test(t), glossy: /brillant|gloss|rigide/.test(t), color: color };
+        // v3.4 embroidery thread (select "color") and fabric colour (variant radios / "towel_color" select)
+        let thread = '#c9a14a';
+        if (sel && sel.value) {
+            const first = sel.value.toLowerCase().split(/[\s(]/)[0];
+            if (THREAD[first]) thread = THREAD[first];
+        }
+        let cloth = '#f6f3ee';
+        const towelSel = document.querySelector('[data-perso-field] select[name$="[towel_color]"]');
+        const clothText = (t + ' ' + (towelSel ? towelSel.value.toLowerCase() : ''));
+        Object.keys(CLOTH).forEach(function (k) { if (clothText.indexOf(k) !== -1) cloth = CLOTH[k]; });
+        return { heart: /c(œ|oe)ur|heart|قلب/.test(t), round: /\brond|round|دائر/.test(t), wide: /xxl/.test(t), glossy: /brillant|gloss|rigide/.test(t), color: color, thread: thread, cloth: cloth };
     };
     const line = function (n) {
         const field = document.querySelector('[data-mockup-line="' + n + '"]');

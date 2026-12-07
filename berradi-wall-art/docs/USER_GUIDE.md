@@ -550,6 +550,27 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 duovicies. Peignoirs brodés et lampes LED personnalisées (v3.4)
+
+**Produits → Créer depuis un modèle** : deux nouveaux groupes, *Peignoirs & linge brodé* et *Lampes & veilleuses
+LED personnalisées* (12 produits).
+
+1. **Tout installer d'un coup** : dans la carte du haut, choisissez *Linge brodé & lampes LED (12)* puis
+   **Installer**. Ou créez les produits un par un avec le bouton de chaque carte.
+2. Chaque produit est créé **masqué**, complet : textes FR / AR, points forts, tailles / couleurs / socles,
+   champs de personnalisation (prénoms, couleur du fil, photo, date…), prix dégressifs, « Pour qui ? » et
+   occasions, **2 ou 3 illustrations** et une **vidéo de présentation** de 6 secondes dans la galerie.
+3. **Vérifiez les prix** : ce sont des prix conseillés pour le Maroc (peignoir à capuche 399 DH, coffret couple
+   799 DH, peignoir enfant 249 DH, veilleuse photo 229 DH, lampe lune 299 DH…). Ajustez-les selon vos coûts
+   (onglet *Prix* et *Variantes*), puis activez le produit.
+4. **Photos et vidéos** : les illustrations et les vidéos fournies sont des dessins de présentation, pas des
+   photos. Dès que vous avez photographié ou filmé vos propres produits, ajoutez vos photos (onglet *Images*) et
+   votre vidéo MP4 ou un lien YouTube (onglet *Vidéos*), puis supprimez les illustrations si vous le souhaitez.
+   N'utilisez pas les photos ou vidéos d'autres boutiques (Etsy, Instagram…) : elles appartiennent à leurs
+   auteurs.
+5. Sur la page produit, le client voit son prénom brodé en direct sur le peignoir (dans la couleur de fil choisie)
+   ou sur les serviettes, et sa photo sur la lampe.
+
 ## 12 unvicies. Confirmation des commandes, numéros bloqués et confort des clients (v3.3)
 
 > **Mise à jour de la base obligatoire** : *Système → Maintenance* → **Mettre à jour maintenant** (migration 024).

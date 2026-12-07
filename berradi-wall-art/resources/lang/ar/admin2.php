@@ -123,4 +123,8 @@ return [
     'webp_on' => 'نسخ WebP مفعّلة.',
     'webp_turn_off' => 'تعطيل',
     'webp_unsupported' => 'الخادم لا يستطيع إنشاء صور WebP (إضافة GD بدون WebP). اطلب من مزوّد الاستضافة تفعيل WebP في GD.',
+    'mk_robe' => 'برنس مطرز',
+    'mk_robe2' => 'برنسان (للزوجين)',
+    'mk_towel' => 'مناشف مطرزة',
+    'mk_lamp_heart' => 'مصباح LED قلب',
 ];

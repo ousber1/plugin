@@ -3948,6 +3948,94 @@ $t->test('v3.3: risk signals from real history, confirmation calls move the work
     }
 });
 
+$t->section('v3.4 embroidered linen & LED lamps pack: templates, pictures, videos, preview');
+$t->test('pack: 12 consistent templates with FR/AR texts, suggested DH prices, pictures and a clip each', function (TestRunner $t) use ($db): void {
+    $H = \App\Services\Catalog\HomeGiftCatalog::class;
+    $tpl = $H::templates();
+    $t->equals(12, count($tpl), 'twelve products');
+    $t->equals(array_keys($tpl), $H::keys(), 'every template is in a group, in order');
+    $all = \App\Services\Catalog\ProductTemplates::all();
+    $skus = array_column($all, 'sku');
+    $t->equals(count($skus), count(array_unique($skus)), 'no duplicate SKU in the whole library');
+    foreach ($tpl as $key => $x) {
+        $t->assert(isset($all[$key]), $key . ' in the library');
+        $t->equals($x['family'], \App\Services\Catalog\ProductFamily::of($x['type']), $key . ' family matches type');
+        $t->assert(in_array($x['category'], array_column($H::CATEGORIES, 0), true), $key . ' category of the pack');
+        $t->assert(isset($H::TAGS[$key]), $key . ' tagged');
+        $t->assert((float) $x['price'] >= 150 && (float) $x['price'] <= 900, $key . ' suggested price in a sensible DH range');
+        foreach ($x['variants'] as $v) {
+            $t->assert(preg_match('/^\d+\.\d{2}$/', $v[2]) === 1 && (float) $v[2] > 0, $key . ' variant price');
+        }
+        $t->assert(count($x['title']) === 2 && $x['title'][1] !== '' && count($x['desc']) === 2 && count($x['highlights']) === 2, $key . ' FR + AR texts');
+        $t->assert(count($x['art']) >= 2, $key . ' at least two pictures');
+        $t->assert(in_array($x['video'][0], \App\Services\Catalog\TemplateArt::SCENES, true), $key . ' clip scene');
+        $file = $H::videoFile($key);
+        $t->assert($file !== null && file_get_contents($file, false, null, 4, 4) === 'ftyp', $key . ' presentation clip shipped (MP4)');
+        $t->assert(\App\Services\Catalog\ProductMedia::validContainer((string) $file, 'mp4'), $key . ' clip passes the upload check');
+    }
+    $t->equals(12, count(\App\Services\Catalog\PhotoGiftShop::keys('bath_led')), 'one-click scope');
+    $t->assert(in_array('bath_led', \App\Services\Catalog\PhotoGiftShop::SCOPES, true));
+});
+$t->test('pictures: every scene draws, animates and crops without error', function (TestRunner $t): void {
+    foreach (\App\Services\Catalog\TemplateArt::SCENES as $scene) {
+        $a = (new \App\Services\Catalog\TemplateArt(200, 1))->scene($scene, ['text' => 'Lina', 'cycle' => true], .4);
+        $img = $a->image(1.8, .6, .4);
+        $t->equals([200, 200], [imagesx($img), imagesy($img)], $scene);
+        // not a blank picture: some contrast
+        $c1 = imagecolorat($img, 10, 10);
+        $c2 = imagecolorat($img, 100, 100);
+        $t->assert($c1 !== $c2, $scene . ' has content');
+    }
+    $t->throws(fn () => (new \App\Services\Catalog\TemplateArt(100, 1))->scene('nope'), \InvalidArgumentException::class);
+    $frames = iterator_to_array(\App\Services\Catalog\TemplateMedia::frames(\App\Services\Catalog\HomeGiftCatalog::templates()['led_name_night'], 120, 4, 1.0), false);
+    $t->equals(4, count($frames), 'clip frames for the console tool');
+});
+$t->test('creating a pack product: hidden, pictures drawn, clip attached, highlights FR/AR, preview shape', function (TestRunner $t) use ($db): void {
+    $T = \App\Services\Catalog\ProductTemplates::class;
+    foreach (['led_name_night' => 'neon', 'robe_couple_set' => 'robe2', 'robe_hooded_terry' => 'robe', 'towel_set_embroidered' => 'towel', 'led_heart_her' => 'lamp_heart'] as $key => $shape) {
+        $tpl = $T::all()[$key];
+        $id = $T::create($key);
+        $p = $db->fetch('SELECT * FROM products WHERE id = ?', [$id]);
+        $t->equals(0, (int) $p['is_active'], $key . ' hidden');
+        $t->equals($tpl['highlights'][0], (string) $p['highlights'], $key . ' highlights');
+        $t->equals($tpl['highlights'][1], (string) $db->value("SELECT value FROM translations WHERE entity_type = 'product' AND entity_id = ? AND locale = 'ar' AND field = 'highlights'", [$id]), $key . ' Arabic highlights');
+        $imgs = $db->fetchAll('SELECT * FROM product_images WHERE product_id = ? ORDER BY sort_order', [$id]);
+        $t->equals(count($tpl['art']), count($imgs), $key . ' pictures');
+        $t->equals($imgs[0]['path'], (string) $p['main_image'], $key . ' cover of the product cards');
+        $t->assert($imgs[0]['thumb_path'] !== null && is_file(public_path('uploads/' . $imgs[0]['thumb_path'])), $key . ' small copy for lists');
+        foreach ($imgs as $im) {
+            $abs = public_path('uploads/' . $im['path']);
+            $t->assert(is_file($abs) && (getimagesize($abs)['mime'] ?? '') === 'image/jpeg' && getimagesize($abs)[0] === 1000, $key . ' picture file 1000 px');
+        }
+        $vid = $db->fetch('SELECT * FROM product_videos WHERE product_id = ?', [$id]);
+        $t->assert($vid !== null && $vid['kind'] === 'file' && is_file(public_path('uploads/' . $vid['path'])), $key . ' clip copied');
+        $t->equals($imgs[0]['path'], $vid['poster'], $key . ' clip cover = first picture');
+        $t->equals(1, count(\App\Services\Catalog\ProductMedia::videos($id)), $key . ' clip in the gallery');
+        $fields = $db->fetchAll('SELECT field_key, field_type FROM product_personalization_fields WHERE product_id = ? ORDER BY sort_order', [$id]);
+        $t->equals($shape, \App\Services\Catalog\Mockup::of(['sku' => $p['sku'], 'product_type' => $p['product_type'], 'title' => $p['title'], 'personalization' => $fields]), $key . ' live preview');
+        $t->assert((int) $db->value('SELECT COUNT(*) FROM product_tag_map WHERE product_id = ?', [$id]) > 0, $key . ' recipients / occasions');
+        $t->equals((int) $db->value('SELECT id FROM categories WHERE slug = ?', [$tpl['category']]), (int) $p['category_id'], $key . ' category');
+    }
+    foreach (\App\Services\Catalog\HomeGiftCatalog::CATEGORIES as [$slug]) {
+        $cid = (int) $db->value('SELECT id FROM categories WHERE slug = ?', [$slug]);
+        $t->assert($cid > 0 && (string) $db->value("SELECT value FROM translations WHERE entity_type = 'category' AND entity_id = ? AND locale = 'ar' AND field = 'name'", [$cid]) !== '', $slug . ' FR/AR');
+    }
+    // the embroidery thread chosen in the form is validated against the list
+    $rid = (int) $db->value("SELECT id FROM products WHERE sku = 'ROBE-HOODED' AND deleted_at IS NULL ORDER BY id DESC LIMIT 1");
+    $P = \App\Services\Catalog\Personalization::class;
+    $t->throws(fn () => $P::validate($rid, ['name' => 'Yasmine', 'color' => 'Fluo']), \App\Core\ValidationException::class);
+    $ok = $P::validate($rid, ['name' => 'Yasmine', 'color' => 'Or', 'back' => 'Queen']);
+    $t->equals('40.00', $ok['addons'], 'text on the back adds 40 DH');
+    $S = \App\Services\Catalog\PhotoGiftShop::class;
+    $r = $S::install('bath_led', false, null);
+    $t->equals(12, $r['created'] + $r['skipped'], 'one-click pack');
+    $t->assert($r['skipped'] >= 12 - $r['created'] && $r['created'] < 12, 'already created ones are skipped');
+    $t->equals(0, $S::install('bath_led', false, null)['created'], 'idempotent');
+    foreach (['templates.scope_bath_led', 'templates.group_bath', 'templates.group_led', 'templates.media_included', 'admin2.mk_robe', 'admin2.mk_towel', 'admin2.mk_lamp_heart', 'admin2.mk_robe2'] as $k) {
+        $t->assert(\App\Core\Translator::has($k), "label {$k}");
+    }
+});
+
 $demo->remove();
 
 exit($t->finish());

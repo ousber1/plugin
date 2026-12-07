@@ -1,0 +1,98 @@
+<?php
+
+declare(strict_types=1);
+
+namespace App\Services\Catalog;
+
+use App\Core\Database;
+use App\Services\ImageUploadService;
+
+/**
+ * Pictures and presentation video of a product created from a template that has them (v3.4 pack): the
+ * illustrations are drawn on the server (TemplateArt, GD), the short clip is copied from resources/template-media.
+ * Everything lands in public/uploads like the owner's own media, so it can be replaced or deleted from the product.
+ */
+final class TemplateMedia
+{
+    /** @return array{images:int,video:bool} */
+    public static function attach(int $productId, string $key, array $t): array
+    {
+        $db = Database::instance();
+        $images = 0;
+        $first = null;
+        $relDir = 'products/templates/' . date('Y/m');
+        $absDir = public_path('uploads/' . $relDir);
+        try {
+            if (!is_dir($absDir) && !mkdir($absDir, 0755, true) && !is_dir($absDir)) {
+                throw new \RuntimeException('Cannot create ' . $absDir);
+            }
+            $slug = strtolower(preg_replace('/[^A-Za-z0-9]+/', '-', (string) $t['sku']) ?? 'template');
+            foreach ($t['art'] as $i => $a) {
+                [$scene, $opts, $zoom, $fx, $fy] = $a + [2 => 1, 3 => .5, 4 => .5];
+                $name = $slug . '-' . ($i + 1) . '-' . bin2hex(random_bytes(4)) . '.jpg';
+                (new TemplateArt(1000, 2))->scene($scene, $opts)->save($absDir . '/' . $name, (float) $zoom, (float) $fx, (float) $fy);
+                ImageUploadService::webpCopy($absDir . '/' . $name);
+                // small copy for lists, like an uploaded photo
+                $thumb = preg_replace('/\.jpg$/', '_t.jpg', $name);
+                $thumbOk = ImageUploadService::reencode($absDir . '/' . $name, $absDir . '/' . $thumb, 'image/jpeg', 400, 82);
+                $alt = $t['title'][0] . ($i === 0 ? '' : ((float) $zoom > 1 ? ' — détail' : ' — variante'));
+                $db->insert('product_images', ['product_id' => $productId, 'path' => $relDir . '/' . $name, 'thumb_path' => $thumbOk ? $relDir . '/' . $thumb : null, 'alt' => mb_substr($alt, 0, 191), 'sort_order' => $i]);
+                $first ??= $relDir . '/' . $name;
+                $images++;
+            }
+            if ($first !== null) {
+                $db->update('products', ['main_image' => $first], ['id' => $productId]); // cover of the product cards
+            }
+        } catch (\Throwable $e) {
+            // no GD / no font / read-only disk: the product is still created, the owner adds photos himself
+            error_log('Template pictures not drawn for ' . $key . ': ' . $e->getMessage());
+        }
+        $video = false;
+        $clip = HomeGiftCatalog::videoFile($key);
+        if ($clip !== null && !empty($t['video'])) {
+            $vDir = 'products/videos/' . date('Y/m');
+            $vAbs = public_path('uploads/' . $vDir);
+            if ((is_dir($vAbs) || @mkdir($vAbs, 0755, true)) && is_writable($vAbs)) {
+                $name = bin2hex(random_bytes(16)) . '.mp4';
+                if (@copy($clip, $vAbs . '/' . $name)) {
+                    @chmod($vAbs . '/' . $name, 0644);
+                    $db->insert('product_videos', [
+                        'product_id' => $productId, 'kind' => 'file', 'path' => $vDir . '/' . $name, 'url' => null, 'poster' => $first,
+                        'title' => mb_substr((string) ($t['video'][2] ?? $t['title'][0]), 0, 150), 'autoplay' => 1, 'sort_order' => 0,
+                    ]);
+                    $video = true;
+                }
+            }
+        }
+        return ['images' => $images, 'video' => $video];
+    }
+
+    /**
+     * Frames of the presentation clip of a template (used by bin/make-template-media.php with ffmpeg).
+     *
+     * @return \Generator<int,\GdImage>
+     */
+    public static function frames(array $t, int $size = 720, int $fps = 24, float $seconds = 6.0): \Generator
+    {
+        [$scene, $opts, $caption] = $t['video'];
+        $robe = !str_starts_with($scene, 'led_');
+        // zoom towards the detail picture when the template has one (embroidery), else a slow push-in
+        $focus = [.5, .5, $robe ? 1.12 : 1.06];
+        foreach ($t['art'] as $a) {
+            if ((float) ($a[2] ?? 1) > 1) {
+                $focus = [(float) $a[3], (float) $a[4], 1.35];
+            }
+        }
+        $n = (int) round($fps * $seconds);
+        for ($i = 0; $i < $n; $i++) {
+            $p = $i / max(1, $n - 1);
+            $ease = .5 - .5 * cos(M_PI * min(1, $p / .8));
+            $t01 = $robe ? max(0, min(1, ($p - .1) / .5)) : $p;
+            $art = (new TemplateArt($size, 1))->scene($scene, $opts, $t01);
+            $zoom = 1 + ($focus[2] - 1) * $ease;
+            $img = $art->image($zoom, .5 + ($focus[0] - .5) * $ease, .5 + ($focus[1] - .5) * $ease);
+            TemplateArt::caption($img, (string) $caption, max(0, min(1, ($p - .55) / .15)));
+            yield $i => $img;
+        }
+    }
+}

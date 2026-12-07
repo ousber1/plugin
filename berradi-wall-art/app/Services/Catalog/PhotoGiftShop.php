@@ -16,7 +16,7 @@ use App\Services\PageBuilder\Pages;
  */
 final class PhotoGiftShop
 {
-    public const SCOPES = ['priority', 'new', 'all'];
+    public const SCOPES = ['priority', 'new', 'bath_led', 'all'];
 
     /** @return list<string> template keys of a scope */
     public static function keys(string $scope): array
@@ -24,6 +24,7 @@ final class PhotoGiftShop
         return match ($scope) {
             'priority' => PhotoGiftCatalog::PRIORITY,
             'new' => array_merge(...array_values(PhotoGiftCatalog::GROUPS)),
+            'bath_led' => HomeGiftCatalog::keys(), // v3.4 embroidered linen & LED lamps (with pictures and videos)
             default => array_keys(ProductTemplates::all()),
         };
     }
@@ -34,6 +35,8 @@ final class PhotoGiftShop
     public static function install(string $scope, bool $homeDraft, ?int $userId): array
     {
         PhotoGiftCatalog::ensureCategories();
+        HomeGiftCatalog::ensureCategories();
+        @set_time_limit(300); // the v3.4 templates draw their pictures (a fraction of a second each)
         $db = Database::instance();
         $all = ProductTemplates::all();
         $existing = array_column($db->fetchAll('SELECT sku FROM products WHERE deleted_at IS NULL'), 'sku');

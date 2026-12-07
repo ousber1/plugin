@@ -17,6 +17,7 @@ declare(strict_types=1);
  *   php bin/console demo:install       Install the optional demo catalogue (generated artwork)
  *   php bin/console demo:remove        Remove everything the demo catalogue created
  *   php bin/console lint               php -l on every PHP file
+ *   php bin/console templates:videos [key]   (Re)make the presentation clips of the v3.4 templates (needs ffmpeg)
  */
 
 if (PHP_SAPI !== 'cli') {
@@ -135,6 +136,35 @@ try {
         case 'demo:remove':
             $counts = (new \App\Services\Demo\DemoCatalog(Database::instance(), $app->publicPath(), $app->basePath()))->remove();
             $out('Demo catalogue removed: ' . json_encode($counts));
+            break;
+        case 'templates:videos':
+            // development tool: the clips ship in resources/template-media, the shop never needs ffmpeg
+            $ffmpeg = trim((string) shell_exec('command -v ffmpeg'));
+            if ($ffmpeg === '') {
+                throw new RuntimeException('ffmpeg is required for templates:videos');
+            }
+            $all = \App\Services\Catalog\HomeGiftCatalog::templates();
+            $only = $argv[2] ?? null;
+            $dir = $app->basePath('resources/template-media');
+            if (!is_dir($dir)) {
+                mkdir($dir, 0755, true);
+            }
+            foreach ($all as $key => $t) {
+                if (empty($t['video']) || ($only !== null && $only !== $key)) {
+                    continue;
+                }
+                $file = $dir . '/' . $key . '.mp4';
+                $cmd = escapeshellarg($ffmpeg) . ' -y -loglevel error -f image2pipe -framerate 24 -i - -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart -an ' . escapeshellarg($file);
+                $pipe = popen($cmd, 'w');
+                foreach (\App\Services\Catalog\TemplateMedia::frames($t) as $img) {
+                    ob_start();
+                    imagejpeg($img, null, 90);
+                    fwrite($pipe, (string) ob_get_clean());
+                    imagedestroy($img);
+                }
+                pclose($pipe);
+                $out($key . ': ' . round(filesize($file) / 1024) . ' KB');
+            }
             break;
         case 'lint':
             $errors = 0;

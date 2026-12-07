@@ -1,8 +1,10 @@
 <?php
 $this->layout('layouts/admin', ['title' => __('templates.title')]);
+use App\Services\Catalog\HomeGiftCatalog;
 use App\Services\Catalog\PhotoGiftCatalog;
 
 $grouped = array_merge(...array_values(PhotoGiftCatalog::GROUPS));
+$bathLed = HomeGiftCatalog::keys();
 $priority = PhotoGiftCatalog::PRIORITY;
 $created = fn (array $keys) => count(array_filter($keys, fn ($k) => isset($templates[$k]) && \App\Services\Catalog\PhotoGiftShop::inCatalogue($templates[$k]['sku'], $existing)));
 $card = function (string $key, array $t) use ($existing, $priority): string {
@@ -17,6 +19,7 @@ $card = function (string $key, array $t) use ($existing, $priority): string {
                         <span class="badge-status is-muted"><?= e(__('shop.type_' . $t['type'])) ?></span>
                         <?php if (in_array($key, $priority, true)): ?><span class="badge-status is-success"><i class="bi bi-star-fill me-1"></i><?= e(__('templates.priority')) ?></span><?php endif; ?>
                         <?php if ($exists): ?><span class="badge-status"><i class="bi bi-check2 me-1"></i><?= e(__('templates.in_catalogue')) ?></span><?php endif; ?>
+                        <?php if (!empty($t['art'])): ?><span class="badge-status is-info" data-template-media><i class="bi bi-images me-1"></i><?= e(__('templates.media_included', ['n' => count($t['art'])])) ?><?= !empty($t['video']) && HomeGiftCatalog::videoFile($key) !== null ? ' + ' . e(__('templates.video_included')) : '' ?></span><?php endif; ?>
                     </div>
                     <p class="small text-muted-bwa mb-2"><?= e($short) ?></p>
                     <ul class="small mb-3 ps-3">
@@ -41,14 +44,14 @@ $card = function (string $key, array $t) use ($existing, $priority): string {
         <div class="flex-grow-1" style="min-width:260px">
             <h2 class="h5 mb-1"><?= e(__('templates.setup_title')) ?></h2>
             <p class="small text-muted-bwa mb-2"><?= e(__('templates.setup_text')) ?></p>
-            <p class="small mb-0"><strong><?= e(__('templates.setup_counts', ['priority' => $created($priority) . '/' . count($priority), 'new' => $created($grouped) . '/' . count($grouped)])) ?></strong></p>
+            <p class="small mb-0"><strong><?= e(__('templates.setup_counts', ['priority' => $created($priority) . '/' . count($priority), 'new' => $created($grouped) . '/' . count($grouped)])) ?></strong> · <?= e(__('templates.setup_counts_bath', ['n' => $created($bathLed) . '/' . count($bathLed)])) ?></p>
         </div>
     </div>
     <form method="post" action="<?= e(route('admin.products.templates.install')) ?>" class="mt-3" data-once>
         <?= csrf_field() ?>
         <div class="row g-2">
-            <?php foreach (['priority' => count($priority), 'new' => count($grouped), 'all' => count($templates)] as $scope => $n): ?>
-                <div class="col-md-4">
+            <?php foreach (['priority' => count($priority), 'new' => count($grouped), 'bath_led' => count($bathLed), 'all' => count($templates)] as $scope => $n): ?>
+                <div class="col-md-6 col-xl-3">
                     <label class="pb-starter h-100"><input type="radio" name="scope" value="<?= $scope ?>" <?= $scope === 'priority' ? 'checked' : '' ?>><span><strong><?= e(__('templates.scope_' . $scope, ['n' => $n])) ?></strong><small><?= e(__('templates.scope_' . $scope . '_text')) ?></small></span></label>
                 </div>
             <?php endforeach; ?>
@@ -60,6 +63,13 @@ $card = function (string $key, array $t) use ($existing, $priority): string {
 </div></div>
 
 <p class="text-muted-bwa small"><?= e(__('templates.intro')) ?></p>
+<?php foreach (HomeGiftCatalog::GROUPS as $group => $keys): ?>
+    <h2 class="h5 mt-4 mb-1"><i class="bi <?= $group === 'bath' ? 'bi-droplet-half' : 'bi-lamp' ?> text-gold me-2"></i><?= e(__('templates.group_' . $group)) ?> <span class="badge-status is-success ms-1"><?= e(__('templates.new_badge')) ?></span></h2>
+    <p class="small text-muted-bwa mb-3"><?= e(__('templates.group_' . $group . '_text')) ?></p>
+    <div class="row g-3" data-template-group="<?= e($group) ?>">
+        <?php foreach ($keys as $key): if (isset($templates[$key])) echo $card($key, $templates[$key]); endforeach; ?>
+    </div>
+<?php endforeach; ?>
 <?php foreach (PhotoGiftCatalog::GROUPS as $group => $keys): ?>
     <h2 class="h5 mt-4 mb-3"><i class="bi <?= ['photo' => 'bi-camera', 'wall' => 'bi-easel', 'creative' => 'bi-lightbulb', 'occasion' => 'bi-box2-heart'][$group] ?> text-gold me-2"></i><?= e(__('templates.group_' . $group)) ?></h2>
     <div class="row g-3">
@@ -69,6 +79,6 @@ $card = function (string $key, array $t) use ($existing, $priority): string {
 <?php foreach (['gift' => 'bi-gift', 'laser' => 'bi-lightning-charge'] as $family => $icon): ?>
     <h2 class="h5 mt-4 mb-3"><i class="bi <?= $icon ?> text-gold me-2"></i><?= e(__('templates.family_' . $family)) ?></h2>
     <div class="row g-3">
-        <?php foreach ($templates as $key => $t): if ($t['family'] !== $family || in_array($key, $grouped, true)) continue; echo $card($key, $t); endforeach; ?>
+        <?php foreach ($templates as $key => $t): if ($t['family'] !== $family || in_array($key, $grouped, true) || in_array($key, $bathLed, true)) continue; echo $card($key, $t); endforeach; ?>
     </div>
 <?php endforeach; ?>

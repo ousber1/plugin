@@ -51,7 +51,7 @@ final class ProductTemplates
     /** @return array<string,array<string,mixed>> */
     public static function all(): array
     {
-        return self::base() + PhotoGiftCatalog::templates();
+        return self::base() + PhotoGiftCatalog::templates() + HomeGiftCatalog::templates();
     }
 
     /** @return array<string,array<string,mixed>> */
@@ -243,6 +243,7 @@ final class ProductTemplates
         $db = Database::instance();
         return $db->transaction(function (Database $db) use ($t, $key): int {
             PhotoGiftCatalog::ensureCategories();
+            HomeGiftCatalog::ensureCategories();
             $categoryId = $db->value('SELECT id FROM categories WHERE slug = ?', [$t['category']]);
             $o1 = $t['options'][0] ?? null;
             $o2 = $t['options'][1] ?? null;
@@ -257,10 +258,10 @@ final class ProductTemplates
                 'sort_order' => 0, 'seo_title' => null, 'seo_description' => mb_substr($t['short'][0], 0, 160),
                 'option1_name' => $o1[0] ?? null, 'option2_name' => $o2[0] ?? null, 'requires_proof' => !empty($t['proof']) ? 1 : 0,
                 'min_qty' => (int) ($t['min'] ?? 1), 'max_qty' => (int) ($t['max'] ?? 50), 'production_days' => null,
-            ], [
+            ] + (isset($t['highlights']) ? ['highlights' => $t['highlights'][0]] : []), [
                 'title' => $t['title'][1], 'short_description' => $t['short'][1], 'description' => $t['desc'][1],
                 'seo_title' => null, 'seo_description' => mb_substr($t['short'][1], 0, 160), 'option1_name' => $o1[1] ?? null, 'option2_name' => $o2[1] ?? null,
-            ], [], [], []);
+            ] + (isset($t['highlights']) ? ['highlights' => $t['highlights'][1]] : []), [], [], []);
             $product = $db->fetch('SELECT id, sku FROM products WHERE id = ?', [$id]);
             $sort = 0;
             foreach ($t['variants'] as $v) {
@@ -295,8 +296,11 @@ final class ProductTemplates
                     $db->insert('product_components', ['product_id' => $id, 'material_id' => (int) $mid, 'quantity' => number_format((float) $qty, 3, '.', '')]);
                 }
             }
-            [$recipients, $occasions] = self::TAGS[$key] ?? PhotoGiftCatalog::TAGS[$key] ?? [[], []];
+            [$recipients, $occasions] = self::TAGS[$key] ?? PhotoGiftCatalog::TAGS[$key] ?? HomeGiftCatalog::TAGS[$key] ?? [[], []];
             Tags::attachSlugs($id, $recipients, $occasions);
+            if (!empty($t['art'])) {
+                TemplateMedia::attach($id, $key, $t);
+            }
             ActivityLogger::log('product.created_from_template', 'product', $id, $key);
             Personalization::forget();
             return $id;

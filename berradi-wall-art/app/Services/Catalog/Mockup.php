@@ -15,6 +15,7 @@ final class Mockup
     public const SHAPES = [
         'mug', 'bottle', 'tshirt', 'cushion', 'puzzle', 'notebook', 'keychain', 'phone', 'mousepad', 'magnets', 'globe',
         'lamp', 'block', 'music', 'wood', 'cutname', 'neon', 'box', 'poster', 'canvas',
+        'robe', 'robe2', 'towel', 'lamp_heart',
     ];
 
     /** Template SKUs → mock-up (the SKU of a copy, "MUG-PHOTO-2", counts too). */
@@ -27,6 +28,10 @@ final class Mockup
         'MOUSEPAD-PHOTO' => 'mousepad', 'GLOBE-PHOTO' => 'globe', 'MAGNETS-PHOTO' => 'magnets', 'LED-PHOTO-ROUND' => 'lamp',
         'PLAQUE-SPOTIFY' => 'music', 'PLAQUE-WOOD-NAME' => 'wood', 'ACRYL-PHOTO-BLOCK' => 'block', 'NEON-CUSTOM' => 'neon',
         'NAME-3D-DECOR' => 'cutname', 'CANVAS-FAMILY-NAME' => 'canvas', 'CANVAS-WEDDING' => 'canvas',
+        // v3.4 embroidered linen & LED lamps
+        'ROBE-COUPLE' => 'robe2', 'ROBE-HOODED' => 'robe', 'ROBE-KIDS' => 'robe', 'ROBE-SATIN' => 'robe', 'TOWEL-SET' => 'towel',
+        'BOX-SPA' => 'box', 'LED-NIGHT-PHOTO' => 'lamp', 'LED-MOON' => 'lamp', 'LED-HEART-HER' => 'lamp_heart', 'LED-NAME' => 'neon',
+        'LED-LIGHTBOX' => 'block', 'LED-CRYSTAL' => 'block',
     ];
 
     /** Words in the product title → mock-up, for the owner's own products. */
@@ -35,7 +40,7 @@ final class Mockup
         'sweat' => 'tshirt', 'coussin' => 'cushion', 'puzzle' => 'puzzle', 'carnet' => 'notebook', 'cahier' => 'notebook',
         'coque' => 'phone', 'porte-clé' => 'keychain', 'porte-clés' => 'keychain', 'porte-cle' => 'keychain', 'tapis de souris' => 'mousepad',
         'magnet' => 'magnets', 'aimant' => 'magnets', 'boule' => 'globe', 'globe' => 'globe', 'lampe' => 'lamp', 'néon' => 'neon',
-        'neon' => 'neon', 'coffret' => 'box', 'box' => 'box', 'bloc' => 'block', 'acrylique' => 'block',
+        'neon' => 'neon', 'peignoir' => 'robe', 'serviette' => 'towel', 'coffret' => 'box', 'box' => 'box', 'bloc' => 'block', 'acrylique' => 'block',
     ];
 
     /** Text fields never written on the object (technical details for the workshop). */

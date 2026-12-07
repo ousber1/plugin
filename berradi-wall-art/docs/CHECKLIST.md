@@ -281,6 +281,17 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.4: embroidered linen & LED lamps pack ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 12 templates: FR/AR texts and key points, family / category / tags, variant prices, suggested DH prices in range, unique SKUs | ✅ | integration |
+| Every laser piece fits the 40 × 40 cm bed; thread colour validated against the list; back text adds 40 DH | ✅ | integration |
+| Pictures drawn on creation (1000 px JPEG + WebP + 400 px thumbnail), product card cover set; every scene draws and animates | ✅ | integration + HTTP |
+| Presentation clip shipped for each product (valid MP4), copied into the gallery with a cover, served | ✅ | integration + HTTP |
+| One-click "Linge brodé & lampes LED": 12 products created hidden, second click creates nothing | ✅ | integration + HTTP |
+| Product page: pictures, video, key points, fields, live preview (robe, couple, towel, heart lamp, neon), Arabic page | ✅ | HTTP + Playwright |
+
 ## v3.3: cash-on-delivery confirmation, order risk, customer experience ✅
 
 | Item | Status | Verified by |

@@ -4,6 +4,33 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.4.0] — 2026-12-07
+
+> No database update needed. The pack only adds product templates; nothing is created until you click.
+
+### Added — embroidered linen & LED lamps pack (12 product templates)
+- *Produits → Créer depuis un modèle*: two new groups, created one by one or all at once with the new
+  **Linge brodé & lampes LED (12)** choice of the one-click set-up (products already in the catalogue are skipped).
+  - **Peignoirs & linge brodé**: couple set of 2 embroidered bathrobes (one name and one size each, optional date),
+    hooded terry bathrobe (name on the chest, text on the back + 40 DH), kids' hooded bathrobe (2–13 years, hood
+    motif), satin robe for the bride & henna (price breaks for the bridesmaids), embroidered towel set, spa gift box.
+  - **Lampes & veilleuses LED**: engraved photo night-light on a wooden base, 3D moon lamp with photo, heart LED
+    lamp "pour elle", LED first-name night-light, photo light box, 3D engraved crystal with LED base.
+- Each product comes complete and **hidden**: FR / AR title, description and key points, options and variants
+  (sizes, colours, materials, LED base), personalisation fields (names, thread colour from a list, photo, date,
+  message), price breaks, recipients & occasions, and **suggested prices in dirhams for Morocco** (from 219 DH to
+  799 DH) to check against your own costs before activating.
+- **Pictures included**: 2 or 3 original illustrations per product (main view, other colour / LED colour, close-up
+  of the embroidery), drawn by the server when the product is created (GD, no external pictures), with list
+  thumbnails and the product card cover. Replace them with photos of your own production when you have them.
+- **Presentation video included**: a 6-second MP4 clip per product (embroidery written letter by letter, LED
+  colours changing, caption), copied into the product gallery with the first picture as cover. The clips ship in
+  `resources/template-media` (1.4 MB in total); `php bin/console templates:videos` remakes them (needs ffmpeg,
+  development only).
+- **Live preview** on the product page for the new shapes: bathrobe and couple bathrobes (name in the chosen thread
+  colour and on the chosen fabric colour), embroidered towels, heart LED lamp; LED name night-light uses the neon
+  preview. The shapes can also be chosen on any product (*Aperçu en direct*).
+
 ## [3.3.0] — 2026-12-07
 
 > **Database update required**: run *Maintenance → Update* (or `php bin/console migrate`) once after copying the

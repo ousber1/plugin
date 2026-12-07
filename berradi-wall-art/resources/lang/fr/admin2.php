@@ -123,4 +123,8 @@ return [
     'webp_on' => 'Copies WebP actives.',
     'webp_turn_off' => 'Désactiver',
     'webp_unsupported' => 'Le serveur ne sait pas créer d’images WebP (extension GD sans WebP). Demandez à votre hébergeur d’activer WebP dans GD.',
+    'mk_robe' => 'Peignoir brodé',
+    'mk_robe2' => 'Deux peignoirs (couple)',
+    'mk_towel' => 'Serviettes brodées',
+    'mk_lamp_heart' => 'Lampe LED cœur',
 ];

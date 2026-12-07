@@ -4329,4 +4329,52 @@ $t->test('v3.3 customer experience: back-in-stock request, reorder, remember det
     $t->contains('href="/admin/confirmation"', $o->body, 'menu entry');
 });
 
+$t->test('v3.4 linen & LED pack: admin library, one-click install, product page with pictures, clip and live preview', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $o->get('/lang/fr');
+    $o->get('/admin/products/templates');
+    $t->equals(200, $o->status);
+    foreach (['data-template-group="bath"', 'data-template-group="led"', 'Peignoir éponge à capuche brodé', 'Veilleuse LED photo gravée', 'Linge brodé &amp; lampes LED (12)', 'data-template-media', 'value="bath_led"'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $o->post('/admin/products/templates/install', ['scope' => 'bath_led'], '/admin/products/templates');
+    $t->assert(str_contains((string) $o->location(), '/admin/products'), 'back to the products');
+    $skus = "'ROBE-COUPLE','ROBE-HOODED','ROBE-KIDS','ROBE-SATIN','TOWEL-SET','BOX-SPA','LED-NIGHT-PHOTO','LED-MOON','LED-HEART-HER','LED-NAME','LED-LIGHTBOX','LED-CRYSTAL'";
+    $t->equals(12, (int) $q6("SELECT COUNT(DISTINCT sku) FROM products WHERE sku IN ({$skus}) AND deleted_at IS NULL"), 'the 12 products exist');
+    $t->equals(0, (int) $q6("SELECT COUNT(*) FROM products WHERE sku IN ({$skus}) AND is_active = 1"), 'all hidden until checked');
+    $o->post('/admin/products/templates/install', ['scope' => 'bath_led'], '/admin/products/templates');
+    $t->equals(12, (int) $q6("SELECT COUNT(*) FROM products WHERE sku IN ({$skus}) AND deleted_at IS NULL"), 'second click: nothing duplicated');
+    $pid = (int) $q6("SELECT id FROM products WHERE sku = 'ROBE-HOODED' AND deleted_at IS NULL");
+    $t->equals(3, (int) $q6("SELECT COUNT(*) FROM product_images WHERE product_id = {$pid}"), 'three pictures');
+    $t->equals(1, (int) $q6("SELECT COUNT(*) FROM product_videos WHERE product_id = {$pid}"), 'one clip');
+    $pdo5->exec("UPDATE products SET is_active = 1 WHERE id = {$pid}");
+    $slug = (string) $q6("SELECT slug FROM products WHERE id = {$pid}");
+    $shop = new Browser($base);
+    $shop->get('/lang/fr');
+    $shop->get('/shop/category/embroidered-bath');
+    $t->contains('Peignoir éponge à capuche brodé', $shop->body, 'listed in its category');
+    $t->contains('products/templates/', $shop->body, 'card shows the drawn picture');
+    $g = new Browser($base);
+    $g->get('/lang/fr');
+    $g->get('/product/' . $slug);
+    $t->equals(200, $g->status);
+    foreach (['Peignoir éponge à capuche brodé', 'data-mockup="robe"', 'products/templates/', '<video', '.mp4', 'Couleur du fil', 'Prénom brodé', 'Capuche doublée', '399'] as $s) {
+        $t->contains($s, $g->body, 'product page: ' . $s);
+    }
+    preg_match('#/uploads/(products/videos/[0-9/]+[0-9a-f]+\.mp4)#', $g->body, $m);
+    $t->assert(isset($m[1]), 'clip URL on the page');
+    $clip = new Browser($base);
+    $clip->get('/uploads/' . ($m[1] ?? 'x'));
+    $t->equals(200, $clip->status, 'clip served');
+    $t->equals('ftyp', substr($clip->body, 4, 4), 'MP4 file');
+    preg_match('#/uploads/(products/templates/[0-9/]+[a-z0-9-]+\.jpg)#', $g->body, $im);
+    $img = new Browser($base);
+    $img->get('/uploads/' . ($im[1] ?? 'x'));
+    $t->equals(200, $img->status, 'picture served');
+    $g->get('/lang/ar');
+    $g->get('/product/' . $slug);
+    $t->contains('برنس إسفنجي بقلنسوة مطرز', $g->body, 'Arabic title');
+    $t->contains('لون الخيط', $g->body, 'Arabic field label');
+    $pdo5->exec("UPDATE products SET is_active = 0 WHERE id = {$pid}");
+});
+
 exit($t->finish());
