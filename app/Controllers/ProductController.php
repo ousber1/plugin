@@ -105,7 +105,12 @@ final class ProductController extends Controller
                {$from} WHERE {$where} ORDER BY " . self::SORTS[$f['sort']] . " {$f['dir']}, p.id DESC LIMIT {$p->limit()} OFFSET {$p->offset()}",
             $params
         );
+        // Suppression en masse : même filtre, mais actifs ET inactifs (sauf filtre « inactifs » explicite)
+        $deleteFilters = array_merge($f, ['status' => $f['status'] === 'inactive' ? 'inactive' : 'all']);
+        [$dWhere, $dParams] = $this->where($deleteFilters);
+        $deleteCount = can('products.delete') ? (int) $this->db->fetchColumn("SELECT COUNT(*) FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE {$dWhere}", $dParams) : 0;
         $this->view('products/index', [
+            'deleteCount' => $deleteCount, 'deleteFilters' => $deleteFilters,
             'title' => $f['kind'] === 'services' ? 'Services' : ($f['kind'] === 'products' ? 'Produits' : 'Produits & services'),
             'products' => $products, 'p' => $p, 'f' => $f, 'categories' => $this->categories(),
             'counts' => $this->db->fetch(
@@ -397,6 +402,59 @@ final class ProductController extends Controller
         ], 'id = :id', ['id' => $id]);
         AuditLog::log('delete', 'products', 'product', $id, 'Produit supprimé : ' . $p['code'] . ' ' . $p['name']);
         Session::flash('success', 'Produit supprimé du catalogue. Les documents existants ne sont pas modifiés.');
+        $this->redirect('products');
+    }
+
+    /**
+     * Suppression en un clic de tous les produits (ou de ceux du filtre en cours).
+     * Même règle que la suppression unitaire (suppression logique, documents intacts), avec en plus :
+     * stock remis à zéro par un mouvement d'ajustement tracé, et retrait des packs.
+     */
+    public function deleteAll(): void
+    {
+        if (Request::string('confirm_text') !== 'SUPPRIMER') {
+            $this->fail('Tapez SUPPRIMER en majuscules pour confirmer la suppression.', 'products');
+        }
+        $f = $this->filters();
+        [$where, $params] = $this->where($f);
+        $rows = $this->db->fetchAll(
+            "SELECT p.id, p.code, p.track_stock, p.stock_quantity FROM products p LEFT JOIN categories c ON c.id = p.category_id WHERE {$where}",
+            $params
+        );
+        if (!$rows) {
+            $this->fail('Aucun produit à supprimer.', 'products');
+        }
+        $stockZeroed = 0;
+        try {
+            $this->db->transaction(function (\App\Core\Database $db) use ($rows, &$stockZeroed): void {
+                $now = date('Y-m-d H:i:s');
+                foreach ($rows as $r) {
+                    $id = (int) $r['id'];
+                    $qty = round((float) $r['stock_quantity'], 3);
+                    if ((int) $r['track_stock'] === 1 && $qty != 0.0) {
+                        \App\Services\StockService::move('product', $id, -$qty, 'adjustment', null, 'product', $id,
+                            'Suppression de tous les produits', null, true);
+                        $stockZeroed++;
+                    }
+                    // Quantités par emplacement restantes (autres dépôts) et compteur global
+                    $db->query('UPDATE stock_levels SET quantity = 0 WHERE product_id = ?', [$id]);
+                    $db->query('DELETE FROM pack_items WHERE product_id = ?', [$id]);
+                    $suffix = '-DEL' . $id;
+                    $db->update('products', [
+                        'deleted_at' => $now, 'is_active' => 0, 'barcode' => null, 'stock_quantity' => 0,
+                        'code' => mb_substr((string) $r['code'], 0, 40 - strlen($suffix)) . $suffix,
+                    ], 'id = :id', ['id' => $id]);
+                }
+            });
+        } catch (\Throwable $e) {
+            \App\Core\Logger::error('Suppression de tous les produits : ' . $e->getMessage());
+            $this->fail('Suppression impossible : ' . $e->getMessage(), 'products');
+        }
+        $n = count($rows);
+        AuditLog::log('delete_all', 'products', 'product', null, "Suppression en masse : {$n} produit(s)"
+            . ($stockZeroed ? ", stock remis à zéro pour {$stockZeroed}" : '') . '.', null, ['filters' => array_filter($f)]);
+        Session::flash('success', "{$n} produit(s) supprimé(s) du catalogue." . ($stockZeroed ? " Stock remis à zéro pour {$stockZeroed} produit(s)." : '')
+            . ' Les ventes, devis et factures existants ne sont pas modifiés.');
         $this->redirect('products');
     }
 

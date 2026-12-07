@@ -9,6 +9,7 @@ $showCost = can('products.view_cost'); ?>
     <a href="<?= e(url('categories')) ?>" class="btn btn-outline-secondary"><i class="bi bi-tags"></i> Catégories</a>
     <?php if (can('products.import')): ?><a href="<?= e(url('products/import')) ?>" class="btn btn-outline-secondary"><i class="bi bi-upload"></i> Importer</a><?php endif; ?>
     <?php if (can('products.export')): ?><a href="<?= e(url('products/export', current_query())) ?>" class="btn btn-outline-secondary"><i class="bi bi-download"></i> Exporter</a><?php endif; ?>
+    <?php if (can('products.delete') && $deleteCount > 0): ?><button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAllModal"><i class="bi bi-trash3"></i> Tout supprimer</button><?php endif; ?>
     <?php if (can('products.create')): ?>
       <div class="btn-group">
         <a href="<?= e(url('products/create')) ?>" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Nouveau</a>
@@ -63,3 +64,24 @@ $showCost = can('products.view_cost'); ?>
     </tbody></table></div>
   <?php \App\Core\View::partial('pagination', ['p' => $p]); ?>
 </div>
+
+<?php if (can('products.delete') && $deleteCount > 0): $filtered = $deleteFilters['q'] !== '' || $deleteFilters['kind'] !== '' || $deleteFilters['type'] !== '' || $deleteFilters['category'] > 0 || $deleteFilters['stock'] !== '' || $deleteFilters['status'] === 'inactive'; ?>
+<div class="modal fade" id="deleteAllModal" tabindex="-1" aria-labelledby="deleteAllTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
+  <form method="post" action="<?= e(url('products/delete-all')) ?>"><?= csrf_field() ?>
+    <?php foreach (['q', 'kind', 'type', 'category', 'status', 'stock'] as $k): if ((string) $deleteFilters[$k] !== '' && (string) $deleteFilters[$k] !== '0'): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e((string) $deleteFilters[$k]) ?>"><?php endif; endforeach; ?>
+    <div class="modal-header"><h2 class="modal-title h5 text-danger" id="deleteAllTitle"><i class="bi bi-trash3"></i> Supprimer <?= $filtered ? 'les produits filtrés' : 'tous les produits' ?></h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+    <div class="modal-body">
+      <p class="fs-5 mb-2"><strong><?= (int) $deleteCount ?></strong> produit(s) et service(s) <?= $filtered ? 'correspondant au filtre en cours' : 'du catalogue' ?> vont être supprimés<?= $filtered ? '' : ' (actifs et inactifs)' ?>.</p>
+      <ul class="small text-body-secondary ps-3">
+        <li>Ils disparaissent du catalogue, du point de vente et des recherches.</li>
+        <li>Le stock restant est remis à zéro (mouvement d'ajustement tracé) et ils sont retirés des packs.</li>
+        <li>Les ventes, devis, factures et achats existants ne sont pas modifiés.</li>
+        <li>Les catégories sont conservées.</li>
+      </ul>
+      <label class="form-label" for="confirm_text">Pour confirmer, tapez <strong>SUPPRIMER</strong></label>
+      <input class="form-control" id="confirm_text" name="confirm_text" autocomplete="off" required pattern="SUPPRIMER" placeholder="SUPPRIMER">
+    </div>
+    <div class="modal-footer"><button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Annuler</button><button class="btn btn-danger" id="deleteAllBtn"><i class="bi bi-trash3"></i> Supprimer <?= (int) $deleteCount ?> produit(s)</button></div>
+  </form>
+</div></div></div>
+<?php endif; ?>

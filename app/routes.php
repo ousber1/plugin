@@ -157,6 +157,7 @@ $router->get('products/export',          [ProductController::class, 'export'],  
 $router->get('products/import',          [ProductController::class, 'importForm'], ['auth', 'can:products.import']);
 $router->post('products/import',         [ProductController::class, 'import'],     ['auth', 'can:products.import']);
 $router->get('products/import-template', [ProductController::class, 'template'],   ['auth', 'can:products.import']);
+$router->post('products/delete-all',      [ProductController::class, 'deleteAll'],   ['auth', 'can:products.delete']);
 $router->post('products/fetch-images',    [ProductController::class, 'fetchImages'], ['auth', 'can:products.import']);
 $router->get('products/create',          [ProductController::class, 'create'],     ['auth', 'can:products.create']);
 $router->post('products',                [ProductController::class, 'store'],      ['auth', 'can:products.create']);
