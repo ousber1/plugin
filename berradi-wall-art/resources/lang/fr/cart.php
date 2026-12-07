@@ -47,4 +47,5 @@ return [
     'coupon_personal' => 'Ce code est personnel : connectez-vous avec le compte qui l’a reçu.',
     'code_any' => 'Code promo, carte cadeau ou parrain',
     'code_any_ph' => 'Ex. : BIENVENUE10, BWA-…',
+    'min_order' => 'Commande minimum : :min. Ajoutez encore :missing pour commander.',
 ];

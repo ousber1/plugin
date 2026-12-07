@@ -436,4 +436,13 @@ return [
     'nav_hero' => 'واجهة الرئيسية',
     'nav_social_proof' => 'المشتريات الأخيرة',
     'nav_chat' => 'الدردشة المباشرة',
+    'nav_analytics' => 'تحليل التسويق',
+    'palette_open' => 'بحث سريع',
+    'palette_placeholder' => 'انتقل إلى… صفحة، طلب، منتج، زبون',
+    'palette_pages' => 'الصفحات',
+    'palette_orders' => 'الطلبات',
+    'palette_products' => 'المنتجات',
+    'palette_customers' => 'الزبائن',
+    'palette_empty' => 'لا نتائج',
+    'palette_hint' => '↑↓ للاختيار · Enter للفتح · Esc للإغلاق',
 ];

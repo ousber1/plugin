@@ -123,6 +123,7 @@ final class OrderService
                 'payment_method_id' => (int) $method['id'],
                 'source' => 'storefront',
                 'locale' => Translator::locale(),
+            ] + \App\Services\Marketing\Attribution::forOrder() + [
                 'currency' => (string) setting('currency_code', 'MAD'),
                 'customer_name' => $d['full_name'],
                 'customer_email' => $email,

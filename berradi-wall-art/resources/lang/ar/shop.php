@@ -55,4 +55,8 @@ return [
     'type_gift_other' => 'هدية أخرى',
     'type_laser_engraving' => 'نقش بالليزر',
     'type_laser_cut' => 'قص بالليزر',
+    'suggest_products' => 'المنتجات',
+    'suggest_categories' => 'الفئات',
+    'suggest_all' => 'عرض كل النتائج لـ « :q »',
+    'suggest_none' => 'لا يوجد منتج مطابق.',
 ];

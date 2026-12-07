@@ -550,6 +550,46 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 vicies. Paramètres boutique, analyse marketing (pubs & SEO) et recherche rapide (v3.2)
+
+> **Mise à jour de la base obligatoire** : après avoir copié les fichiers, ouvrez *Système → Maintenance* et cliquez
+> **Mettre à jour maintenant** (migration 023). Rien n’est supprimé.
+
+**Nouveaux paramètres** — *Paramètres → Boutique & commande*
+- **Produits par page** (12 à 60) et **tri par défaut** de la boutique.
+- **Afficher la référence (SKU)** sur la fiche produit.
+- **Montant minimum de commande** : le panier indique ce qu'il manque et la commande reste fermée en dessous.
+- **E-mail obligatoire** pour commander (sinon le téléphone suffit) et **champ « remarques »** affiché ou non.
+- **Message de remerciement** (FR et AR) affiché sur la page de confirmation de commande.
+- Onglet *SEO & maintenance* : votre **message de maintenance** (FR et AR).
+
+**Analyse marketing** — *Marketing → Analyse marketing*
+1. **Campagnes & pubs** : visites, commandes, conversion, chiffre d'affaires, panier moyen, dépense pub, **ROAS**
+   (chiffre d'affaires ÷ dépense) et **coût par commande**, par canal, par source et par campagne, plus les pages
+   d'arrivée qui vendent. Choisissez 7, 30, 90 ou 365 jours ou vos dates ; bouton **Exporter CSV**.
+   Un « — » veut dire que le chiffre ne peut pas être calculé (pas de visite, pas de dépense…) : rien n'est inventé.
+2. **Liens de campagne** : collez l'adresse d'une page, indiquez la source (facebook, instagram, google, tiktok…),
+   le support (`cpc` ou `paid_social` pour une pub payante, `social` pour une publication, `email`…) et le nom de la
+   campagne, puis **Générer le lien** et **Copier**. Utilisez ce lien dans la pub, la publication, l'e-mail ou le
+   QR code : chaque visite et chaque commande seront rattachées à la campagne. Les liens des pubs Google, Meta,
+   TikTok et Microsoft sont aussi reconnus sans balises grâce à leur identifiant de clic.
+3. **Dépenses pub** : saisissez ce que vous avez payé (date, source, campagne, montant). Utilisez la **même source
+   et le même nom de campagne** que dans vos liens pour que le ROAS se calcule.
+4. **Recherches clients** : ce que vos visiteurs cherchent dans la boutique. Les **recherches sans résultat** sont
+   des idées de produits à créer ou de mots à ajouter dans vos descriptions.
+5. **Mots-clés SEO** : pour chaque produit, écrivez la recherche Google visée (en français, puis onglet العربية).
+   Après **Enregistrer**, le score sur 100 et la liste des corrections s'affichent (mot-clé dans le titre Google,
+   la méta-description, l'adresse, le nom, le début de la description, le texte des images, longueur…).
+
+Votre équipe connectée et les robots ne sont jamais comptés. Aucun cookie n'est ajouté et aucune donnée personnelle
+n'est enregistrée pour ces statistiques.
+
+**Expérience plus professionnelle**
+- Sur le site, la **recherche propose des produits** (photo et prix) et des catégories dès 2 lettres ; flèches ↑ ↓
+  puis Entrée pour ouvrir.
+- Dans l'administration, **Ctrl + K** (⌘ K sur Mac, ou la touche **/**) ou le bouton **Recherche rapide** ouvre une
+  recherche : tapez un numéro de commande, un nom de client, un téléphone, un produit ou le nom d'une page.
+
 ## 12 novodecies. 15 pages d'accueil, nouveaux blocs et widgets (v3.1)
 
 > Aucune migration : copiez simplement les nouveaux fichiers.

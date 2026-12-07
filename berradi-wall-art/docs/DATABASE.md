@@ -1,6 +1,6 @@
 # Database schema
 
-MySQL ≥ 5.7 / MariaDB ≥ 10.3 · InnoDB · utf8mb4_unicode_ci · 75 tables (incl. `migrations`) · 123 foreign keys.
+MySQL ≥ 5.7 / MariaDB ≥ 10.3 · InnoDB · utf8mb4_unicode_ci · 97 tables (incl. `migrations`) · 159 foreign keys.
 Source of truth: `database/migrations/*.php`. A single importable file is generated with
 `php bin/console schema:dump` → `database/schema.sql`.
 

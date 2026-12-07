@@ -4071,4 +4071,151 @@ $t->test('v3.1 widgets: language suggestion, page progress, WhatsApp greeting, c
     $pdo5->exec("UPDATE settings SET setting_value = '' WHERE setting_key = 'company_whatsapp'");
 });
 
+$t->test('v3.2 store settings: per page, default sort, SKU, minimum order, e-mail required, notes, thanks message', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->get('/admin/settings/store');
+    $t->equals(200, $o->status);
+    foreach (['name="catalog_per_page"', 'name="catalog_default_sort"', 'name="min_order_amount"', 'name="checkout_require_email"', 'name="order_thanks_message_ar"', 'Boutique &amp; commande'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $base32 = ['catalog_per_page' => '24', 'catalog_default_sort' => 'featured', 'product_show_sku' => '1', 'checkout_notes_enabled' => '1', 'min_order_amount' => '', 'order_thanks_message' => '', 'order_thanks_message_ar' => ''];
+    $o->post('/admin/settings/store', ['catalog_per_page' => '5'] + $base32, '/admin/settings/store');
+    $t->assert((string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'catalog_per_page'") !== '5', 'out of range refused');
+    $o->post('/admin/settings/store', ['catalog_per_page' => '12', 'min_order_amount' => '99999.00', 'checkout_require_email' => '1', 'checkout_notes_enabled' => '0', 'order_thanks_message' => 'Merci v32, on prépare votre tableau avec soin.'] + $base32, '/admin/settings/store');
+    $t->equals('12', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'catalog_per_page'"), 'saved');
+    $g = new Browser($base);
+    $g->get('/shop');
+    $t->assert(substr_count($g->body, 'class="product-card') <= 12, 'at most 12 products per page');
+    $g->get('/product/orbites');
+    preg_match('/name="product_id" value="(\d+)"/', $g->body, $p);
+    preg_match('/name="variant_id" value="(\d+)"/', $g->body, $v);
+    $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1']);
+    $g->get('/cart');
+    $t->contains('Commande minimum', $g->body, 'minimum shown in the cart');
+    $g->get('/checkout');
+    $t->equals('/cart', $g->location(), 'checkout blocked under the minimum');
+    $o->post('/admin/settings/store', ['catalog_per_page' => '12', 'min_order_amount' => '', 'checkout_require_email' => '1', 'checkout_notes_enabled' => '0', 'order_thanks_message' => 'Merci v32, on prépare votre tableau avec soin.'] + $base32, '/admin/settings/store');
+    $g->get('/checkout');
+    $t->equals(200, $g->status, 'checkout open without minimum');
+    $t->assert(!str_contains($g->body, 'name="customer_notes"'), 'notes field hidden');
+    $order = ['full_name' => 'Imane Alaoui', 'phone' => '0661 44 55 66', 'country' => 'MA', 'city' => 'Fès', 'address' => '12 Rue Talaa Kebira', 'payment_method' => 'cod', 'accept_terms' => '1'];
+    $g->post('/checkout', $order, '/checkout');
+    $t->assert(!str_starts_with($g->location(), '/order/confirmation/'), 'e-mail required');
+    $g->post('/checkout', $order + ['email' => 'imane@client.test'], '/checkout');
+    $t->assert(str_starts_with($g->location(), '/order/confirmation/'), 'order placed ' . $g->location());
+    $g->get($g->location());
+    $t->contains('Merci v32, on prépare votre tableau avec soin.', $g->body, 'thanks message');
+    $o->post('/admin/settings/store', $base32, '/admin/settings/store');
+    $t->equals('24', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'catalog_per_page'"));
+});
+$t->test('v3.2 campaigns: UTM visit → order attributed → report, CSV, ad spend, ROAS, link builder', function (TestRunner $t) use ($o, $base, $q6): void {
+    $before = (int) $q6("SELECT COALESCE(SUM(visits), 0) FROM campaign_visits WHERE campaign = 'test_v32'");
+    $g = new Browser($base);
+    $g->get('/?utm_source=Facebook&utm_medium=cpc&utm_campaign=test_v32&fbclid=zz');
+    $g->get('/shop');
+    $g->get('/?utm_source=facebook&utm_medium=cpc&utm_campaign=test_v32');
+    $t->equals($before + 1, (int) $q6("SELECT COALESCE(SUM(visits), 0) FROM campaign_visits WHERE campaign = 'test_v32'"), 'one visit per session and campaign');
+    $o->get('/?utm_source=facebook&utm_medium=cpc&utm_campaign=test_v32');
+    $t->equals($before + 1, (int) $q6("SELECT COALESCE(SUM(visits), 0) FROM campaign_visits WHERE campaign = 'test_v32'"), 'team visits are not counted');
+    $g->get('/product/orbites');
+    preg_match('/name="product_id" value="(\d+)"/', $g->body, $p);
+    preg_match('/name="variant_id" value="(\d+)"/', $g->body, $v);
+    $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1']);
+    $g->post('/checkout', ['full_name' => 'Yassine Idrissi', 'phone' => '0670 10 20 30', 'email' => 'yassine@client.test', 'country' => 'MA', 'city' => 'Marrakech', 'address' => '5 Derb Dabachi', 'payment_method' => 'cod', 'accept_terms' => '1'], '/checkout');
+    $number = substr($g->location(), strlen('/order/confirmation/'));
+    $t->assert($number !== '', 'order placed');
+    $row = $q6("SELECT CONCAT_WS('|', utm_source, utm_medium, utm_campaign, landing_page) FROM orders WHERE order_number = '" . addslashes($number) . "'");
+    $t->equals('facebook|cpc|test_v32|/', (string) $row, 'order keeps its campaign');
+    $o->get('/admin/analytics');
+    $t->equals(200, $o->status);
+    foreach (['Campagnes &amp; pubs', 'Par canal', 'Réseaux sociaux payants', 'test_v32', 'data-analytics-kpis', 'Pages d’arrivée'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $o->get('/admin/analytics?tab=campaigns&export=csv');
+    $t->contains('text/csv', $o->headers['content-type'] ?? '', 'CSV');
+    $t->contains('test_v32', $o->body);
+    // ad spend
+    $o->get('/admin/analytics?tab=spend');
+    $t->contains('name="spend_date"', $o->body);
+    $o->post('/admin/analytics/spend', ['spend_date' => date('Y-m-d', strtotime('+3 days')), 'source' => 'facebook', 'amount' => '50.00'], '/admin/analytics?tab=spend');
+    $t->equals(0, (int) $q6("SELECT COUNT(*) FROM ad_spend WHERE spend_date > CURDATE()"), 'no future spend');
+    $o->post('/admin/analytics/spend', ['spend_date' => date('Y-m-d'), 'source' => 'Facebook', 'campaign' => 'test_v32', 'amount' => '-5', 'notes' => ''], '/admin/analytics?tab=spend');
+    $t->equals(0, (int) $q6("SELECT COUNT(*) FROM ad_spend WHERE campaign = 'test_v32'"), 'negative amount refused');
+    $o->post('/admin/analytics/spend', ['spend_date' => date('Y-m-d'), 'source' => 'Facebook', 'campaign' => 'test_v32', 'amount' => '40.00', 'notes' => 'Boost'], '/admin/analytics?tab=spend');
+    $t->equals('/admin/analytics?tab=spend', $o->location());
+    $id = (int) $q6("SELECT id FROM ad_spend WHERE campaign = 'test_v32' AND source = 'facebook'");
+    $t->assert($id > 0, 'spend saved (source lower-cased)');
+    $o->get('/admin/analytics');
+    $t->contains('×', $o->body, 'ROAS shown once spend exists');
+    $o->get('/admin/analytics?tab=spend');
+    $t->contains('Boost', $o->body);
+    $o->post('/admin/analytics/spend/' . $id . '/delete', [], '/admin/analytics?tab=spend');
+    $t->equals(0, (int) $q6('SELECT COUNT(*) FROM ad_spend WHERE id = ' . $id), 'deleted');
+    // link builder
+    $o->get('/admin/analytics?tab=links&url=' . rawurlencode($base . '/shop') . '&source=Instagram&medium=paid_social&campaign=Ete+2027');
+    $t->contains('utm_source=instagram&amp;utm_medium=paid_social&amp;utm_campaign=ete_2027', $o->body, 'tagged link');
+    $t->contains('Réseaux sociaux payants', $o->body, 'channel preview');
+    $o->get('/admin/analytics?tab=links&url=javascript%3Aalert(1)&source=x');
+    $t->contains('Adresse invalide', $o->body);
+    // access
+    $g2 = new Browser($base);
+    $g2->get('/admin/analytics');
+    $t->assert($g2->status >= 300 && $g2->status < 400 && !str_contains($g2->body, 'test_v32'), 'staff only');
+});
+$t->test('v3.2 search: live suggestions, search terms report (zero results), SEO focus keywords, Ctrl+K palette', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $g = new Browser($base);
+    $g->get('/search/suggest?q=orbi');
+    $t->equals(200, $g->status);
+    $t->contains('application/json', $g->headers['content-type'] ?? '');
+    $d = json_decode($g->body, true);
+    $t->assert(is_array($d) && in_array('Orbites', array_column($d['products'], 'title'), true), 'product suggested');
+    $t->assert(str_contains((string) $d['products'][0]['url'], '/product/') && str_contains((string) $d['products'][0]['price'], 'DH'), 'url and price');
+    $t->contains('/shop?q=orbi', (string) $d['all_url']);
+    $g->get('/search/suggest?q=a');
+    $t->equals([], json_decode($g->body, true)['products'], 'too short');
+    $g->get('/');
+    $t->contains('data-suggest="/search/suggest"', $g->body, 'header search wired');
+    // site search terms
+    $pdo5->exec("DELETE FROM search_terms WHERE term IN ('licorne violette', 'vallee')");
+    $g->get('/shop?q=Licorne+violette');
+    $g->get('/shop?q=licorne+violette');
+    $g->get('/shop?q=licorne+violette&page=2');
+    $t->equals('2|0', (string) $q6("SELECT CONCAT(searches, '|', last_results) FROM search_terms WHERE term = 'licorne violette'"), 'counted twice, page 2 ignored, zero results');
+    $o->get('/shop?q=vallee');
+    $t->equals(false, $q6("SELECT term FROM search_terms WHERE term = 'vallee'"), 'team searches not counted');
+    $o->get('/admin/analytics?tab=search');
+    $t->contains('licorne violette', $o->body);
+    $t->contains('Recherches sans résultat', $o->body);
+    $o->post('/admin/analytics/search/clear', [], '/admin/analytics?tab=search');
+    $t->equals(0, (int) $q6('SELECT COUNT(*) FROM search_terms'), 'history cleared');
+    // keywords
+    $pid = (int) $q6("SELECT id FROM products WHERE slug = 'orbites'");
+    $o->get('/admin/analytics?tab=keywords');
+    $t->contains('name="kw[' . $pid . ']"', $o->body);
+    $o->post('/admin/analytics/keywords', ['lang' => 'fr', 'kw' => [$pid => 'Orbites']], '/admin/analytics?tab=keywords');
+    $t->equals('Orbites', (string) $q6("SELECT keyword FROM seo_keywords WHERE product_id = {$pid} AND locale = 'fr'"));
+    $o->get('/admin/analytics?tab=keywords');
+    $t->contains('value="Orbites"', $o->body);
+    $t->contains('/100</span>', $o->body, 'score shown');
+    $o->post('/admin/analytics/keywords', ['lang' => 'ar', 'kw' => [$pid => 'مدارات']], '/admin/analytics?tab=keywords');
+    $t->equals('/admin/analytics?tab=keywords&lang=ar', $o->location());
+    $o->get('/admin/analytics?tab=keywords&lang=ar');
+    $t->contains('value="مدارات"', $o->body);
+    $pdo5->exec("DELETE FROM seo_keywords WHERE product_id = {$pid}");
+    // palette
+    $o->get('/admin');
+    $t->contains('data-palette-open', $o->body, 'palette button');
+    $t->contains('data-url="/admin/palette"', $o->body);
+    $num = (string) $q6('SELECT order_number FROM orders ORDER BY id DESC LIMIT 1');
+    $o->get('/admin/palette?q=' . rawurlencode($num));
+    $p = json_decode($o->body, true);
+    $t->assert(is_array($p) && str_starts_with((string) ($p['orders'][0]['label'] ?? ''), $num), 'order found by number');
+    $t->contains('/admin/orders/', (string) ($p['orders'][0]['url'] ?? ''));
+    $o->get('/admin/palette?q=Orbi');
+    $t->assert(in_array('Orbites', array_column(json_decode($o->body, true)['products'], 'label'), true), 'product found');
+    $o->get('/admin/palette?q=imane');
+    $t->assert(count(json_decode($o->body, true)['customers']) + count(json_decode($o->body, true)['orders']) > 0, 'customer / order by name');
+    $g->get('/admin/palette?q=' . rawurlencode($num));
+    $t->assert(!str_contains($g->body, $num), 'palette is staff only');
+});
+
 exit($t->finish());

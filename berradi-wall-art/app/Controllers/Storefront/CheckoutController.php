@@ -27,12 +27,33 @@ final class CheckoutController extends Controller
             $this->flash('warning', __('cart.empty'));
             return $this->redirectRoute('cart.index');
         }
+        $short = self::minimumShortfall(CartService::lines($cart));
+        if ($short !== null) {
+            $this->flash('warning', __('cart.min_order', ['min' => money((string) setting('min_order_amount', '0')), 'missing' => money($short)]));
+            return $this->redirectRoute('cart.index');
+        }
         if (Auth::customer() === null && !setting('guest_checkout_enabled', true)) {
             Session::put('url.intended_customer', '/checkout');
             $this->flash('info', __('checkout.login_required'));
             return $this->redirectRoute('customer.login');
         }
         return null;
+    }
+
+    /**
+     * v3.2: amount still missing to reach the minimum order (Paramètres → Boutique & commande), or null.
+     *
+     * @param list<array<string,mixed>> $lines
+     */
+    public static function minimumShortfall(array $lines): ?string
+    {
+        $min = (string) setting('min_order_amount', '');
+        if ($min === '' || \App\Helpers\Money::toCents($min) <= 0) {
+            return null;
+        }
+        $sub = \App\Helpers\Money::add('0', ...array_map(fn ($l) => (string) $l['line_total'], array_values(array_filter($lines, fn ($l) => !empty($l['available'])))));
+        $missing = \App\Helpers\Money::sub($min, $sub);
+        return \App\Helpers\Money::toCents($missing) > 0 ? $missing : null;
     }
 
     public function show(): Response
@@ -133,13 +154,13 @@ final class CheckoutController extends Controller
         $rules = [
             'full_name' => 'required|min:3|max:150',
             'phone' => 'required|phone',
-            'email' => ($guest && $this->request->bool('create_account') ? 'required' : 'nullable') . '|email',
+            'email' => ($guest && ($this->request->bool('create_account') || (bool) setting('checkout_require_email', false)) ? 'required' : 'nullable') . '|email',
             'country' => 'required|in:MA',
             'city' => 'required|min:2|max:100',
             'address' => 'required|min:5|max:255',
             'postal_code' => 'nullable|max:20|regex:/^[0-9A-Za-z -]+$/',
             'delivery_instructions' => 'nullable|max:500',
-            'customer_notes' => 'nullable|max:1000',
+            'customer_notes' => 'nullable|max:1000',  // ignored below when notes are switched off
             'payment_method' => 'required|alpha_dash|max:40',
             'accept_terms' => 'required|in:1,on',
             // v2.2 gift options
@@ -197,7 +218,7 @@ final class CheckoutController extends Controller
                 'address' => (string) $data['address'],
                 'postal_code' => $data['postal_code'] ?? null,
                 'delivery_instructions' => $data['delivery_instructions'] ?? null,
-                'customer_notes' => $data['customer_notes'] ?? null,
+                'customer_notes' => (bool) setting('checkout_notes_enabled', true) ? ($data['customer_notes'] ?? null) : null,
                 'payment_method' => (string) $data['payment_method'],
                 'create_account' => $guest && $this->request->bool('create_account'),
                 'password' => $data['password'] ?? null,

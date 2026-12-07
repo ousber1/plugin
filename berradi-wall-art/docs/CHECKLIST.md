@@ -281,6 +281,23 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.2: more settings, marketing & SEO analytics, professional UX ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| *Boutique & commande* settings saved and validated (per page 12–60, sort, SKU, minimum, e-mail, notes, thank-you, maintenance) | ✅ | integration + HTTP |
+| Minimum order: shortfall on available lines, shown in the cart, checkout closed below it | ✅ | integration + HTTP |
+| E-mail required, notes field hidden, thank-you message on the confirmation page | ✅ | HTTP |
+| Attribution: utm tags, ad click ids, search / social / referral sites, own site ignored, bots and team not counted, one visit per session and campaign | ✅ | integration + HTTP |
+| Order keeps source, medium, campaign and landing page | ✅ | HTTP |
+| Campaign report: channels, sources, campaigns, landing pages, spend joined to the paid row, no figure invented (null), CSV | ✅ | integration + HTTP |
+| Ad spend: future date and negative amount refused, delete; staff only | ✅ | HTTP |
+| Link builder: tags cleaned, query and anchor kept, `javascript:` refused | ✅ | integration + HTTP |
+| Site search: terms normalized, page 2 and team ignored, zero-result terms, clear | ✅ | integration + HTTP |
+| SEO keywords: 11 checks (accents and Arabic diacritics ignored), save / remove FR and AR, score shown | ✅ | integration + HTTP |
+| Live search suggestions (JSON, keyboard) and Ctrl+K palette (orders, products, customers, pages; staff only) | ✅ | HTTP + Playwright |
+| Analytics tabs, settings tab, suggestions and palette at 1360 px without console errors | ✅ | Playwright |
+
 ## v3.1: 15 home pages, new blocks, widgets ✅
 
 | Item | Status | Verified by |

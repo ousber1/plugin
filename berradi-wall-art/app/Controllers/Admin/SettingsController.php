@@ -95,14 +95,31 @@ final class SettingsController extends Controller
                 'mail_from_name' => 'nullable|max:150',
                 'admin_notification_email' => 'nullable|email',
             ],
+            // v3.2
+            'store' => [
+                'catalog_per_page' => 'required|integer|between:12,60',
+                'catalog_default_sort' => 'required|in:featured,newest,price_asc,price_desc,popular,name',
+                'product_show_sku' => 'nullable|boolean',
+                'min_order_amount' => 'nullable|decimal:2|min:0',
+                'checkout_require_email' => 'nullable|boolean',
+                'checkout_notes_enabled' => 'nullable|boolean',
+                'order_thanks_message' => 'nullable|max:500',
+                'order_thanks_message_ar' => 'nullable|max:500',
+            ],
             'seo' => [
                 'maintenance_mode' => 'nullable|boolean',
+                'maintenance_message' => 'nullable|max:300',
+                'maintenance_message_ar' => 'nullable|max:300',
             ],
         ];
     }
 
     /** checkbox fields: absent in POST means false */
-    private const BOOLEANS = ['tax_enabled', 'tax_prices_include_tax', 'guest_checkout_enabled', 'maintenance_mode'];
+    private const BOOLEANS = ['tax_enabled', 'tax_prices_include_tax', 'guest_checkout_enabled', 'maintenance_mode',
+        'product_show_sku', 'checkout_require_email', 'checkout_notes_enabled'];
+
+    /** v3.2: default values shown before the first save of a tab */
+    private const DEFAULTS = ['catalog_per_page' => '24', 'catalog_default_sort' => 'featured', 'product_show_sku' => '1', 'checkout_notes_enabled' => '1'];
 
     public function edit(?string $tab = null): Response
     {
@@ -112,7 +129,7 @@ final class SettingsController extends Controller
         }
         $values = [];
         foreach (array_keys($this->tabs()[$tab]) as $key) {
-            $values[$key] = SettingsService::get($key, '');
+            $values[$key] = SettingsService::get($key, self::DEFAULTS[$key] ?? '');
         }
         $values['company_logo'] = SettingsService::get('company_logo', '');
         $values['seo_og_image'] = SettingsService::get('seo_og_image', '');

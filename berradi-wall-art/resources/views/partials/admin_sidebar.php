@@ -54,6 +54,7 @@ $sections = [
         ['admin.content.index', 'bi-easel', 'admin.nav_content', 'marketing.manage'],
         ['admin.posts.index', 'bi-journal-richtext', 'admin.nav_blog', 'pages.manage'],
         ['admin.newsletter.index', 'bi-envelope-heart', 'admin.nav_newsletter', 'newsletter.manage'],
+        ['admin.analytics', 'bi-bar-chart-line', 'admin.nav_analytics', 'marketing.manage'],
         ['admin.seo.index', 'bi-search', 'admin.nav_seo', 'marketing.manage'],
         ['admin.tracking.index', 'bi-broadcast', 'admin.nav_tracking', 'marketing.manage'],
     ],

@@ -55,4 +55,8 @@ return [
     'type_gift_other' => 'Autre cadeau',
     'type_laser_engraving' => 'Gravure laser',
     'type_laser_cut' => 'Découpe laser',
+    'suggest_products' => 'Produits',
+    'suggest_categories' => 'Catégories',
+    'suggest_all' => 'Voir tous les résultats pour « :q »',
+    'suggest_none' => 'Aucun produit ne correspond.',
 ];

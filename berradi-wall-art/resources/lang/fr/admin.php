@@ -436,4 +436,13 @@ return [
     'nav_hero' => 'Hero d’accueil',
     'nav_social_proof' => 'Achats récents',
     'nav_chat' => 'Chat en direct',
+    'nav_analytics' => 'Analyse marketing',
+    'palette_open' => 'Recherche rapide',
+    'palette_placeholder' => 'Aller à… page, commande, produit, client',
+    'palette_pages' => 'Pages',
+    'palette_orders' => 'Commandes',
+    'palette_products' => 'Produits',
+    'palette_customers' => 'Clients',
+    'palette_empty' => 'Aucun résultat',
+    'palette_hint' => '↑↓ pour choisir · Entrée pour ouvrir · Échap pour fermer',
 ];

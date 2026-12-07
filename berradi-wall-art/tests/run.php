@@ -3699,6 +3699,144 @@ $t->test('v3.1: 15 home pages (7 new), home page preview for staff only, 8 new b
     $t->assert(in_array(route('order.track'), $links, true) && in_array(route('page.faq'), $links, true), 'help button links to real pages');
 });
 
+
+$t->section('v3.2 store settings, marketing analytics, SEO keywords');
+$t->test('v3.2: campaign attribution, channels, campaign report & ROAS, link builder, site search, SEO keywords, store settings', function (TestRunner $t) use ($db): void {
+    $A = \App\Services\Marketing\Attribution::class;
+    $R = \App\Services\Marketing\CampaignReport::class;
+    $S = SettingsService::class;
+    // ---- detection
+    $t->equals(['source' => 'facebook', 'medium' => 'paid_social', 'campaign' => 'ramadan_2027'], $A::detect(['utm_source' => 'Facebook', 'utm_medium' => 'paid_social', 'utm_campaign' => 'Ramadan_2027'], '', 'shop.test'), 'utm tags (lower-cased)');
+    $t->equals('(none)', $A::detect(['utm_source' => 'newsletter'], '', 'shop.test')['medium'], 'source without medium');
+    $t->equals(['source' => 'google', 'medium' => 'cpc', 'campaign' => ''], $A::detect(['gclid' => 'abc'], 'https://www.google.com/', 'shop.test'), 'Google Ads click id wins over referrer');
+    $t->equals('tiktok', $A::detect(['ttclid' => 'x'], '', 'shop.test')['source']);
+    $t->equals(['source' => 'google', 'medium' => 'organic', 'campaign' => ''], $A::detect([], 'https://www.google.co.ma/', 'shop.test'), 'organic search');
+    $t->equals(['source' => 'instagram', 'medium' => 'social', 'campaign' => ''], $A::detect([], 'https://l.instagram.com/?u=x', 'shop.test'), 'social network');
+    $t->equals('twitter', $A::detect([], 'https://t.co/abc', 'shop.test')['source'], 't.co');
+    $t->equals('referral', $A::detect([], 'https://www.boutique-amie.ma/page', 'shop.test')['medium'], 'other site = referral');
+    $t->equals('boutique-amie.ma', $A::detect([], 'https://www.boutique-amie.ma/page', 'shop.test')['source']);
+    $t->equals(null, $A::detect([], 'https://shop.test/cart', 'shop.test:8080'), 'own site is not a source');
+    $t->equals(null, $A::detect([], '', 'shop.test'), 'nothing = no new source');
+    $t->equals('ab cd', $A::detect(['utm_source' => '<ab> "cd"'], '', 'x')['source'], 'tags are cleaned');
+    // ---- channels
+    $t->equals('paid_social', $A::channel('facebook', 'cpc'));
+    $t->equals('paid_social', $A::channel('instagram', 'paid_social'));
+    $t->equals('paid_search', $A::channel('google', 'cpc'));
+    $t->equals('organic_search', $A::channel('google', 'organic'));
+    $t->equals('social', $A::channel('facebook', 'social'));
+    $t->equals('email', $A::channel('newsletter', 'email'));
+    $t->equals('referral', $A::channel('site.ma', 'referral'));
+    $t->equals('direct', $A::channel('(direct)', '(none)'));
+    $t->equals('other', $A::channel('flyer', 'qr'));
+    $t->assert($A::isBot('Mozilla/5.0 (compatible; Googlebot/2.1)') && $A::isBot('') && !$A::isBot('Mozilla/5.0 (Windows NT 10.0) Chrome/120'), 'bots');
+    // ---- forOrder from the session
+    \App\Core\Session::forget($A::SESSION_KEY);
+    $t->equals(['utm_source' => '(direct)', 'utm_medium' => '(none)', 'utm_campaign' => null, 'landing_page' => null], $A::forOrder(), 'no source = direct');
+    \App\Core\Session::put($A::SESSION_KEY, ['source' => 'facebook', 'medium' => 'cpc', 'campaign' => 'promo', 'landing' => '/shop']);
+    $t->equals(['utm_source' => 'facebook', 'utm_medium' => 'cpc', 'utm_campaign' => 'promo', 'landing_page' => '/shop'], $A::forOrder());
+    \App\Core\Session::forget($A::SESSION_KEY);
+    // ---- metrics never guess
+    $m = $R::metrics(['visits' => 0, 'orders' => 0, 'revenue' => '0.00', 'spend' => '0.00']);
+    $t->assert($m['conversion'] === null && $m['aov'] === null && $m['roas'] === null && $m['cpa'] === null && $m['profit'] === null, 'nothing computed from nothing');
+    $m = $R::metrics(['visits' => 200, 'orders' => 4, 'revenue' => '1000.00', 'spend' => '250.00']);
+    $t->equals(2.0, $m['conversion']);
+    $t->equals('250.00', $m['aov']);
+    $t->equals(4.0, $m['roas']);
+    $t->equals('62.50', $m['cpa']);
+    $t->equals('750.00', $m['profit']);
+    // ---- report on real rows (dates in the past so nothing collides with today's demo data)
+    $d = date('Y-m-d', strtotime('-400 days'));
+    $db->query('DELETE FROM campaign_visits WHERE visit_date = ?', [$d]);
+    $db->query('DELETE FROM ad_spend WHERE spend_date = ?', [$d]);
+    $db->query("INSERT INTO campaign_visits (visit_date, source, medium, campaign, visits) VALUES (?, 'facebook', 'cpc', 'test32', 50), (?, 'google', 'organic', '', 30), (?, '(direct)', '(none)', '', 20)", [$d, $d, $d]);
+    $db->insert('ad_spend', ['spend_date' => $d, 'source' => 'facebook', 'campaign' => 'test32', 'amount' => '100.00']);
+    $rep = $R::run($d, $d);
+    $t->equals(100, $rep['total']['visits'], 'visits of the day');
+    $t->equals('100.00', $rep['total']['spend']);
+    $fb = array_values(array_filter($rep['sources'], fn ($r) => $r['source'] === 'facebook'))[0] ?? null;
+    $t->assert($fb !== null && $fb['medium'] === 'cpc' && $fb['spend'] === '100.00' && $fb['visits'] === 50, 'spend joined to the paid row of its source');
+    $t->assert($fb['roas'] !== null && $fb['roas'] == 0.0 && $fb['cpa'] === null, 'ROAS 0 without sale, no cost per order without order');
+    $camp = array_values(array_filter($rep['campaigns'], fn ($r) => $r['campaign'] === 'test32'))[0] ?? null;
+    $t->assert($camp !== null && $camp['visits'] === 50 && $camp['spend'] === '100.00', 'campaign row');
+    $chs = array_column($rep['channels'], 'channel');
+    $t->assert(in_array('paid_social', $chs, true) && in_array('organic_search', $chs, true) && in_array('direct', $chs, true), 'channels');
+    $db->query('DELETE FROM campaign_visits WHERE visit_date = ?', [$d]);
+    $db->query('DELETE FROM ad_spend WHERE spend_date = ?', [$d]);
+    // ---- range
+    $t->equals(['from' => '2026-01-01', 'to' => '2026-01-31'], $R::range(30, '2026-01-01', '2026-01-31'));
+    $t->equals(date('Y-m-d', strtotime('-6 days')), $R::range(7)['from']);
+    $t->equals(date('Y-m-d', strtotime('-29 days')), $R::range(999, '2026-02-01', '2026-01-01')['from'], 'invalid custom range falls back');
+    // ---- link builder
+    $t->equals('https://shop.test/shop?utm_source=facebook&utm_medium=paid_social&utm_campaign=ramadan_2027', $R::buildUrl('https://shop.test/shop', 'Facebook', 'paid_social', 'Ramadan 2027'));
+    $t->equals('https://shop.test/?a=1&utm_source=ig#top', $R::buildUrl('https://shop.test/?a=1#top', 'ig', '', ''), 'keeps query and anchor');
+    $t->equals(null, $R::buildUrl('javascript:alert(1)', 'x', '', ''), 'no javascript: links');
+    $t->equals(null, $R::buildUrl('https://shop.test/', '', 'cpc', 'x'), 'source required');
+    // ---- site search
+    $SS = \App\Services\Seo\SiteSearch::class;
+    $t->equals('cadre photo', $SS::normalize("  Cadre   PHOTO !?$<> "), 'normalized');
+    $SS::record('tableau test32', 3); // no browser = not counted
+    $t->equals(null, $db->value("SELECT term FROM search_terms WHERE term = 'tableau test32'"), 'requests without a browser are not counted');
+    $db->query("INSERT INTO search_terms (term, searches, last_results, last_searched_at) VALUES ('zz test32', 5, 0, NOW()), ('yy test32', 9, 4, NOW())
+        ON DUPLICATE KEY UPDATE searches = VALUES(searches), last_results = VALUES(last_results)");
+    $rep = $SS::report(90);
+    $t->assert(in_array('zz test32', array_column($rep['zero'], 'term'), true) && !in_array('yy test32', array_column($rep['zero'], 'term'), true), 'zero-result terms');
+    $t->assert($rep['total'] >= 14 && $rep['zero_share'] > 0, 'totals');
+    $db->query("DELETE FROM search_terms WHERE term LIKE '% test32'");
+    // ---- SEO keyword analysis
+    $K = \App\Services\Seo\SeoKeywords::class;
+    $body = str_repeat('Un beau tableau toile pour le salon, imprimé au Maroc avec soin. ', 9) . 'Tableau toile panoramique.';
+    $p = ['title' => 'Tableau toile désert', 'slug' => 'tableau-toile-desert', 'seo_title' => 'Tableau toile désert du Sahara – impression premium',
+        'seo_description' => str_pad('Tableau toile du désert marocain, imprimé sur toile coton, prêt à accrocher. Livraison partout au Maroc.', 140, ' Qualité musée.'),
+        'short_description' => 'Tableau toile du désert.', 'description' => $body];
+    $a = $K::analyse($p, 'tableau toile', ['Tableau toile désert au salon']);
+    $t->assert($a['checks']['in_seo_title'] && $a['checks']['title_start'] && $a['checks']['in_meta'] && $a['checks']['in_url'] && $a['checks']['in_h1'] && $a['checks']['in_intro'] && $a['checks']['in_alt'], 'placements found');
+    $t->assert($a['checks']['length'] && $a['words'] >= 100, 'length');
+    $t->assert($a['score'] >= 80, 'good score: ' . $a['score']);
+    $a2 = $K::analyse($p, 'Désert', []);
+    $t->assert($a2['checks']['in_h1'] && !$a2['checks']['in_alt'] && !$a2['checks']['title_start'], 'accents ignored, missing alt reported');
+    $a3 = $K::analyse(['title' => 'لوحة', 'slug' => 'x', 'description' => 'لَوْحَة جميلة'], 'لوحة', [], false);
+    $t->assert($a3['checks']['in_h1'] && $a3['checks']['in_intro'] && $a3['checks']['in_url'], 'Arabic: diacritics ignored, URL not checked');
+    $t->equals(0, $K::analyse($p, '', [])['score'], 'no keyword = no score');
+    $pid = (int) $db->value('SELECT id FROM products WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
+    if ($pid > 0) {
+        $t->equals(1, $K::save([$pid => '  tableau   toile '], 'fr'));
+        $t->equals('tableau toile', $db->value("SELECT keyword FROM seo_keywords WHERE product_id = ? AND locale = 'fr'", [$pid]));
+        $row = array_values(array_filter($K::report('fr'), fn ($r) => $r['id'] === $pid))[0];
+        $t->assert($row['keyword'] === 'tableau toile' && is_int($row['score']), 'report row');
+        $t->equals($pid, $K::report('fr')[0]['id'], 'products with a keyword first');
+        $K::save([$pid => ''], 'fr');
+        $t->equals(null, $db->value("SELECT keyword FROM seo_keywords WHERE product_id = ? AND locale = 'fr'", [$pid]), 'empty removes');
+        $t->equals(0, $K::save([999999 => 'x'], 'fr'), 'unknown product ignored');
+    }
+    // ---- store settings
+    $C = \App\Controllers\Storefront\CheckoutController::class;
+    $S::set('min_order_amount', '', 'store', 'string');
+    $t->equals(null, $C::minimumShortfall([['line_total' => '10.00', 'available' => true]]), 'no minimum');
+    $S::set('min_order_amount', '300.00', 'store', 'string');
+    $t->equals('50.00', $C::minimumShortfall([['line_total' => '200.00', 'available' => true], ['line_total' => '50.00', 'available' => true], ['line_total' => '500.00', 'available' => false]]), 'shortfall on available lines');
+    $t->equals(null, $C::minimumShortfall([['line_total' => '300.00', 'available' => true]]), 'minimum reached');
+    $S::set('min_order_amount', '', 'store', 'string');
+    $S::set('catalog_per_page', 200, 'store', 'int');
+    $t->equals(60, \App\Controllers\Storefront\ShopController::perPage(), 'per page capped');
+    $S::set('catalog_per_page', 24, 'store', 'int');
+    $t->equals(24, \App\Controllers\Storefront\ShopController::perPage());
+    $S::set('catalog_default_sort', 'price_asc', 'store', 'string');
+    $items = \App\Services\CatalogService::listing([], 60, 1)->items;
+    $prices = array_map(fn ($p) => \App\Helpers\Money::toCents((string) $p['display_price']), $items);
+    $sorted = $prices; sort($sorted);
+    $t->equals($sorted, $prices, 'default sort from settings');
+    $S::set('catalog_default_sort', 'featured', 'store', 'string');
+    foreach (['settings.tab_store', 'cart.min_order', 'analytics.title', 'admin.nav_analytics', 'admin.palette_open', 'shop.suggest_all'] as $k) {
+        $t->assert(\App\Core\Translator::has($k), "label {$k}");
+    }
+    foreach (\App\Services\Seo\SeoKeywords::CHECKS as $c) {
+        $t->assert(\App\Core\Translator::has('analytics.chk_' . $c), "check label {$c}");
+    }
+    foreach (\App\Services\Marketing\Attribution::CHANNELS as $c) {
+        $t->assert(\App\Core\Translator::has('analytics.ch_' . $c), "channel label {$c}");
+    }
+});
+
 $demo->remove();
 
 exit($t->finish());

@@ -4,6 +4,45 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.2.0] — 2026-12-07
+
+> **Database update required**: run *Maintenance → Update* (or `php bin/console migrate`) once after copying the
+> files. Migration `023` adds four tables (`campaign_visits`, `ad_spend`, `search_terms`, `seo_keywords`) and four
+> columns on `orders` (`utm_source`, `utm_medium`, `utm_campaign`, `landing_page`). Nothing is removed.
+
+### Added — more settings (*Paramètres → Boutique & commande*)
+- **Products per page** in the shop (12 to 60) and the **default sort** of the shop.
+- **Show the reference (SKU)** on the product page, or hide it.
+- **Minimum order amount**: the cart shows how much is missing and the checkout stays closed below the minimum
+  (calculated on available items, before delivery).
+- **E-mail required to order** (otherwise the phone number is enough) and **order notes field** on or off.
+- **Thank-you message** on the confirmation page, in French and Arabic.
+- *SEO & maintenance* tab: your own **maintenance message** (French and Arabic) on the "shop closed" page.
+
+### Added — *Marketing → Analyse marketing* (ads & SEO tools)
+- **Campaigns & ads**: visits, orders, conversion rate, revenue, average basket, ad spend, **ROAS** and **cost per
+  order** by channel (paid search, paid social, organic search, social, e-mail, referral, direct), by source /
+  medium and by campaign, plus the landing pages that sell. 7 / 30 / 90 / 365 days or your own dates; CSV export.
+  Sources are read from `utm_*` tags, Google / Meta / TikTok / Microsoft click ids and the referring site, counted
+  once per browsing session and source (bots and your team excluded), and copied on the order. No new cookie and no
+  personal data. A figure that cannot be calculated shows "—", never an estimate.
+- **Ad spend**: enter what you paid to Facebook / Instagram, Google, TikTok… per day and campaign; it feeds ROAS and
+  cost per order. Future dates and negative amounts are refused.
+- **Campaign links**: builds a tagged link (`utm_source`, `utm_medium`, `utm_campaign`, `utm_content`, `utm_term`)
+  for your ads, posts, e-mails or QR codes, shows the channel it will count in, with copy and test buttons.
+- **Customer searches**: what visitors type in the shop search (terms only), how often, and the searches that
+  found **nothing**, to know which products or words to add. Your team's searches and bots are not counted.
+- **SEO keywords**: a focus keyword per product in French and Arabic, checked against the real product texts
+  (Google title and its start, meta description, address, product name, beginning and length of the description,
+  keyword density, image alt texts, title and description lengths) with a score out of 100 and the list of fixes.
+
+### Added — professional user experience
+- **Live search suggestions** under the header search box: products with photo and price, matching categories and
+  "see all results"; works with the keyboard (↑ ↓ Enter Esc) and screen readers (combobox / listbox).
+- **Quick search in the back office** (**Ctrl + K**, **⌘ K** or **/**, or the *Recherche rapide* button): jump to any
+  page of the menu, an order (number, name, phone), a product (name, reference) or a customer (name, e-mail,
+  phone). Only what the user is allowed to open is listed.
+
 ## [3.1.0] — 2026-12-07
 
 > No database change: no migration to run. Copy the new files and empty the browser cache if styles look old.

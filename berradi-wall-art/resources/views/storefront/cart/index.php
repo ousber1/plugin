@@ -63,7 +63,9 @@
                             <datalist id="ma-cities"><?php foreach ($cities as $c): ?><option value="<?= e($c) ?>"><?php endforeach; ?></datalist>
                             <div data-totals><?= $this->insert('storefront/partials/totals', ['totals' => $totals]) ?></div>
                             <?php if ($totals['has_unavailable']): ?><div class="alert alert-warning small mt-3 mb-0"><?= e(__('cart.remove_unavailable')) ?></div><?php endif; ?>
-                            <a class="btn btn-bwa btn-lg w-100 mt-4<?= $totals['has_unavailable'] || $totals['item_count'] === 0 ? ' disabled' : '' ?>" href="<?= e(route('checkout.index')) ?>"><?= e(__('cart.checkout')) ?> <i class="bi bi-arrow-<?= is_rtl() ? 'left' : 'right' ?> ms-1"></i></a>
+                            <?php $minShort = \App\Controllers\Storefront\CheckoutController::minimumShortfall($lines); ?>
+                            <?php if ($minShort !== null): ?><div class="alert alert-warning small mt-3 mb-0" role="status"><i class="bi bi-info-circle me-1"></i><?= e(__('cart.min_order', ['min' => money((string) setting('min_order_amount', '0')), 'missing' => money($minShort)])) ?></div><?php endif; ?>
+                            <a class="btn btn-bwa btn-lg w-100 mt-4<?= $totals['has_unavailable'] || $totals['item_count'] === 0 || $minShort !== null ? ' disabled' : '' ?>" href="<?= e(route('checkout.index')) ?>"><?= e(__('cart.checkout')) ?> <i class="bi bi-arrow-<?= is_rtl() ? 'left' : 'right' ?> ms-1"></i></a>
                             <ul class="list-unstyled small text-muted-bwa mt-3 mb-0 d-grid gap-1">
                                 <li><i class="bi bi-cash-coin me-2 text-gold"></i><?= e(__('product.trust_cod')) ?></li>
                                 <li><i class="bi bi-shield-check me-2 text-gold"></i><?= e(__('cart.secure')) ?></li>

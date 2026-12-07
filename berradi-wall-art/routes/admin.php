@@ -54,6 +54,7 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
     $router->group(['middleware' => ['auth.admin']], function ($router): void {
         $router->post('/logout', [AuthController::class, 'logout'])->name('logout');
         $router->get('/', [DashboardController::class, 'index'])->name('dashboard');
+        $router->get('/palette', [\App\Controllers\Admin\PaletteController::class, 'search'])->middleware('throttle:120,1,session')->name('palette');
 
         $router->get('/profile', [ProfileController::class, 'edit'])->name('profile');
         $router->post('/profile', [ProfileController::class, 'update'])->name('profile.update');
@@ -399,6 +400,13 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
             $router->post('/seo/redirects/{id}/delete', [$seo, 'deleteRedirect'])->name('seo.redirects.destroy');
             $router->post('/seo/not-found/clear', [$seo, 'clearNotFound'])->name('seo.not_found.clear');
             $router->post('/seo/not-found/{id}/delete', [$seo, 'clearNotFound'])->name('seo.not_found.destroy');
+            // v3.2 marketing analytics
+            $an = \App\Controllers\Admin\AnalyticsController::class;
+            $router->get('/analytics', [$an, 'index'])->name('analytics');
+            $router->post('/analytics/spend', [$an, 'storeSpend'])->name('analytics.spend.store');
+            $router->post('/analytics/spend/{id}/delete', [$an, 'deleteSpend'])->name('analytics.spend.destroy');
+            $router->post('/analytics/keywords', [$an, 'saveKeywords'])->name('analytics.keywords');
+            $router->post('/analytics/search/clear', [$an, 'clearSearch'])->name('analytics.search.clear');
             $tr = \App\Controllers\Admin\TrackingController::class;
             $router->get('/tracking', [$tr, 'index'])->name('tracking.index');
             $router->post('/tracking', [$tr, 'save'])->name('tracking.save');

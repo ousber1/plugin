@@ -28,11 +28,20 @@ final class ShopController extends Controller
         return $f;
     }
 
+    /** v3.2: products per page (Paramètres → Boutique & commande). */
+    public static function perPage(): int
+    {
+        return max(12, min(60, (int) setting('catalog_per_page', 24)));
+    }
+
     /** @param array<string,mixed> $context */
     private function render(array $context, array $fixed = []): Response
     {
         $filters = array_merge($this->filters(), $fixed);
-        $products = CatalogService::listing($filters, 24);
+        $products = CatalogService::listing($filters, self::perPage());
+        if (($filters['q'] ?? '') !== '' && (int) $this->request->query('page', 1) <= 1) {
+            \App\Services\Seo\SiteSearch::record((string) $filters['q'], $products->total); // v3.2
+        }
         $categories = CatalogService::categories();
         $noindex = count(array_diff_key($filters, array_flip(['category', 'flag', 'family', 'for', 'occasion']))) > 0;
         $seo = SeoService::page(
@@ -52,6 +61,33 @@ final class ShopController extends Controller
             'bounds' => CatalogService::priceBounds(),
             'seo' => $seo,
         ]));
+    }
+
+    /**
+     * v3.2 live search suggestions under the header search box (products with image and price, matching categories).
+     * Read-only JSON, nothing recorded: the search is counted only when the visitor submits it.
+     */
+    public function suggest(): Response
+    {
+        $q = mb_substr(trim($this->request->str('q')), 0, 80);
+        if (mb_strlen($q) < 2) {
+            return $this->json(['q' => $q, 'products' => [], 'categories' => [], 'total' => 0]);
+        }
+        $list = CatalogService::listing(['q' => $q], 6, 1);
+        $products = array_map(fn (array $p) => [
+            'title' => (string) $p['title'],
+            'url' => route('product.show', ['slug' => $p['slug']]),
+            'image' => !empty($p['main_image']) ? upload_url((string) $p['main_image']) : null,
+            'price' => money($p['display_price']),
+            'from' => (bool) $p['from_price'],
+            'was' => $p['on_sale'] ? money($p['compare_price']) : null,
+            'category' => (string) ($p['category_name'] ?? ''),
+        ], $list->items);
+        $needle = mb_strtolower($q);
+        $cats = array_values(array_filter(CatalogService::categories(), fn ($c) => (int) $c['product_count'] > 0 && str_contains(mb_strtolower((string) $c['name']), $needle)));
+        $categories = array_map(fn ($c) => ['name' => (string) $c['name'], 'url' => route('shop.category', ['slug' => $c['slug']]), 'count' => (int) $c['product_count']], array_slice($cats, 0, 3));
+        return $this->json(['q' => $q, 'products' => $products, 'categories' => $categories, 'total' => $list->total,
+            'all_url' => url('/shop', ['q' => $q])], 200)->header('Cache-Control', 'private, max-age=60');
     }
 
     public function index(): Response

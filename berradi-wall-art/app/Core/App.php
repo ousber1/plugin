@@ -37,6 +37,7 @@ final class App
         LocaleMiddleware::class,
         \App\Middleware\MaintenanceMiddleware::class,
         CsrfMiddleware::class,
+        \App\Middleware\AttributionMiddleware::class,
     ];
 
     public function __construct(private string $basePath, ?string $publicPath = null)

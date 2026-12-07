@@ -152,6 +152,12 @@ final class Request
         return $this->query[$key] ?? $default;
     }
 
+    /** @return array<string,mixed> the query string only */
+    public function allQuery(): array
+    {
+        return $this->query;
+    }
+
     /** @return array<string,mixed> */
     public function all(): array
     {

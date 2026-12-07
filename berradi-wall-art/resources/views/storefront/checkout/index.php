@@ -39,7 +39,7 @@ $payNote = trim((string) setting(locale() === 'ar' ? 'payment_checkout_note_ar' 
                             <div class="row">
                                 <div class="col-md-6"><?= $this->insert('partials/field', ['name' => 'full_name', 'label' => __('checkout.full_name'), 'value' => $prefill['full_name'], 'required' => true, 'attrs' => 'autocomplete="name"']) ?></div>
                                 <div class="col-md-6"><?= $this->insert('partials/field', ['name' => 'phone', 'label' => __('auth.phone'), 'type' => 'tel', 'value' => $prefill['phone'], 'required' => true, 'placeholder' => '06 00 00 00 00', 'attrs' => 'autocomplete="tel"', 'help' => __('checkout.phone_help')]) ?></div>
-                                <div class="col-12"><?= $this->insert('partials/field', ['name' => 'email', 'label' => __('auth.email') . ($guest ? ' (' . __('checkout.recommended') . ')' : ''), 'type' => 'email', 'value' => $prefill['email'], 'attrs' => 'autocomplete="email"' . ($guest ? '' : ' readonly'), 'help' => __('checkout.email_help')]) ?></div>
+                                <div class="col-12"><?= $this->insert('partials/field', ['name' => 'email', 'label' => __('auth.email') . ($guest && !(bool) setting('checkout_require_email', false) ? ' (' . __('checkout.recommended') . ')' : ''), 'required' => $guest && (bool) setting('checkout_require_email', false), 'type' => 'email', 'value' => $prefill['email'], 'attrs' => 'autocomplete="email"' . ($guest ? '' : ' readonly'), 'help' => __('checkout.email_help')]) ?></div>
                                 <div class="col-md-4">
                                     <label class="form-label" for="f_country"><?= e(__('checkout.country')) ?></label>
                                     <select class="form-select mb-3" id="f_country" name="country"><option value="MA" selected><?= e(__('checkout.morocco')) ?></option></select>
@@ -128,7 +128,7 @@ $payNote = trim((string) setting(locale() === 'ar' ? 'payment_checkout_note_ar' 
                             </div>
                         </div>
                     </div>
-                    <?= $this->insert('partials/field', ['name' => 'customer_notes', 'label' => __('checkout.notes'), 'type' => 'textarea', 'rows' => 2]) ?>
+                    <?php if ((bool) setting('checkout_notes_enabled', true)): ?><?= $this->insert('partials/field', ['name' => 'customer_notes', 'label' => __('checkout.notes'), 'type' => 'textarea', 'rows' => 2]) ?><?php endif; ?>
                 </div>
 
                 <div class="col-lg-5">

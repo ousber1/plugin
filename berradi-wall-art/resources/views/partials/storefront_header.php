@@ -74,8 +74,8 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
             </button>
             <a class="navbar-brand header-brand" href="<?= e(route('home')) ?>"><?= $this->insert('partials/brand') ?></a>
             <?php if ($router->has('shop.index')): ?>
-                <form class="header-search" method="get" action="<?= e(route('shop.index')) ?>" role="search">
-                    <input type="search" name="q" value="<?= e($q) ?>" placeholder="<?= e(__('gifts.search_placeholder')) ?>" aria-label="<?= e(__('shop.search')) ?>">
+                <form class="header-search" method="get" action="<?= e(route('shop.index')) ?>" role="search"<?php if ($router->has('search.suggest')): ?> data-suggest="<?= e(route('search.suggest')) ?>" data-l-products="<?= e(__('shop.suggest_products')) ?>" data-l-categories="<?= e(__('shop.suggest_categories')) ?>" data-l-all="<?= e(__('shop.suggest_all', ['q' => '%q%'])) ?>" data-l-none="<?= e(__('shop.suggest_none')) ?>" data-l-from="<?= e(__('shop.from')) ?>"<?php endif; ?>>
+                    <input type="search" name="q" value="<?= e($q) ?>" placeholder="<?= e(__('gifts.search_placeholder')) ?>" aria-label="<?= e(__('shop.search')) ?>" autocomplete="off" role="combobox" aria-autocomplete="list" aria-expanded="false" aria-controls="search-suggest">
                     <button type="submit" aria-label="<?= e(__('shop.search')) ?>"><i class="bi bi-search"></i></button>
                 </form>
             <?php endif; ?>

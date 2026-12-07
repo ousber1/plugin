@@ -116,7 +116,7 @@ $query = fn (array $override) => $action . '?' . http_build_query(array_filter(a
                         <?php foreach (array_diff_key($filters, $fixed, ['sort' => 1]) as $k => $v): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e($v) ?>"><?php endforeach; ?>
                         <label for="sort" class="small text-muted-bwa text-nowrap"><?= e(__('shop.sort_by')) ?></label>
                         <select id="sort" name="sort" class="form-select form-select-sm">
-                            <?php foreach ($sortOptions as $k => $label): ?><option value="<?= e($k) ?>" <?= ($filters['sort'] ?? 'featured') === $k ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
+                            <?php foreach ($sortOptions as $k => $label): ?><option value="<?= e($k) ?>" <?= ($filters['sort'] ?? (string) setting('catalog_default_sort', 'featured')) === $k ? 'selected' : '' ?>><?= e($label) ?></option><?php endforeach; ?>
                         </select>
                     </form>
                 </div>

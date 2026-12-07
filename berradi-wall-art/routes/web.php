@@ -32,6 +32,7 @@ $router->get('/lang/{locale}', [LocaleController::class, 'switch'])->name('local
 
 // catalogue
 $router->get('/shop', [ShopController::class, 'index'])->name('shop.index');
+$router->get('/search/suggest', [ShopController::class, 'suggest'])->middleware('throttle:90,1,session')->name('search.suggest');
 $router->get('/shop/category/{slug}', [ShopController::class, 'category'])->name('shop.category');
 $router->get('/best-sellers', [ShopController::class, 'bestSellers'])->name('shop.best_sellers');
 $router->get('/new-arrivals', [ShopController::class, 'newArrivals'])->name('shop.new');

@@ -86,7 +86,8 @@ final class CatalogService
     public static function listing(array $f, int $perPage = 24, ?int $page = null): Paginator
     {
         [$where, $params] = self::filters($f);
-        $sort = in_array($f['sort'] ?? '', self::SORTS, true) ? $f['sort'] : 'featured';
+        $default = (string) setting('catalog_default_sort', 'featured'); // v3.2: Paramètres → Boutique & commande
+        $sort = in_array($f['sort'] ?? '', self::SORTS, true) ? $f['sort'] : (in_array($default, self::SORTS, true) ? $default : 'featured');
         $order = match ($sort) {
             'newest' => 'p.created_at DESC, p.id DESC',
             'price_asc' => 'display_price ASC, p.id DESC',

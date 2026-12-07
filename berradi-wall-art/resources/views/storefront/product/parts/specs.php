@@ -14,6 +14,6 @@
         <?php if ((int) $p['min_qty'] > 1): ?><tr><th><?= e(__('pdp.min_order')) ?></th><td><?= (int) $p['min_qty'] ?></td></tr><?php endif; ?>
     <?php endif; ?>
     <tr><th><?= e(__('product.customizable')) ?></th><td><?= e((int) $p['is_customizable'] === 1 || !empty($p['personalization']) ? __('common.yes') : __('common.no')) ?></td></tr>
-    <tr><th><?= e(__('product.sku')) ?></th><td><?= e($p['sku']) ?></td></tr>
+    <?php if ((bool) setting('product_show_sku', true) && (string) $p['sku'] !== ''): ?><tr><th><?= e(__('product.sku')) ?></th><td><?= e($p['sku']) ?></td></tr><?php endif; ?>
     </tbody>
 </table>

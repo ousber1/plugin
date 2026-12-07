@@ -11,7 +11,12 @@
         <header class="admin-topbar">
             <button class="btn btn-sm btn-outline-bwa d-lg-none" type="button" data-sidebar-toggle aria-label="<?= e(__('nav.menu')) ?>"><i class="bi bi-list"></i></button>
             <h1 class="page-title text-truncate"><?= e($title ?? '') ?></h1>
-            <div class="ms-auto d-flex align-items-center gap-3">
+            <?php if (app()->router()->has('admin.palette')): ?>
+                <button class="btn btn-sm palette-trigger ms-auto" type="button" data-palette-open aria-haspopup="dialog" aria-label="<?= e(__('admin.palette_open')) ?>">
+                    <i class="bi bi-search"></i><span class="d-none d-md-inline"><?= e(__('admin.palette_open')) ?></span><kbd class="d-none d-md-inline">Ctrl K</kbd>
+                </button>
+            <?php endif; ?>
+            <div class="<?= app()->router()->has('admin.palette') ? '' : 'ms-auto ' ?>d-flex align-items-center gap-3">
                 <span class="lang-switch d-none d-sm-inline">
                     <a href="<?= e(route('locale.switch', ['locale' => 'fr'])) ?>" class="<?= locale() === 'fr' ? 'active' : '' ?>">FR</a>
                     <a href="<?= e(route('locale.switch', ['locale' => 'ar'])) ?>" class="<?= locale() === 'ar' ? 'active' : '' ?>">ع</a>
@@ -67,6 +72,16 @@
             <span><?= e(date('d/m/Y H:i')) ?></span>
         </footer>
     </div>
+<?php if (app()->router()->has('admin.palette')): ?>
+<div class="palette" data-palette data-url="<?= e(route('admin.palette')) ?>" data-l-pages="<?= e(__('admin.palette_pages')) ?>" data-l-orders="<?= e(__('admin.palette_orders')) ?>" data-l-products="<?= e(__('admin.palette_products')) ?>" data-l-customers="<?= e(__('admin.palette_customers')) ?>" data-l-empty="<?= e(__('admin.palette_empty')) ?>" hidden>
+    <div class="palette-backdrop" data-palette-close></div>
+    <div class="palette-box" role="dialog" aria-modal="true" aria-label="<?= e(__('admin.palette_open')) ?>">
+        <div class="palette-input"><i class="bi bi-search"></i><input type="text" placeholder="<?= e(__('admin.palette_placeholder')) ?>" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="palette-list" aria-autocomplete="list" data-palette-input><kbd>Esc</kbd></div>
+        <div class="palette-list" id="palette-list" role="listbox" data-palette-list></div>
+        <div class="palette-hint"><?= e(__('admin.palette_hint')) ?></div>
+    </div>
+</div>
+<?php endif; ?>
     <script src="<?= e(asset('vendor/bootstrap/bootstrap.bundle.min.js')) ?>"></script>
     <script src="<?= e(asset('js/app.js')) ?>"></script>
     <script src="<?= e(asset('js/admin.js')) ?>"></script>

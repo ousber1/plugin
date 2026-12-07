@@ -5,6 +5,8 @@
             <i class="bi bi-check-circle text-gold" style="font-size:3.2rem"></i>
             <h1 class="page-title mt-2"><?= e(__('checkout.thanks_title')) ?></h1>
             <p class="page-lead mx-auto"><?= e(__('checkout.thanks_text', ['number' => (string) $order['order_number']])) ?></p>
+            <?php $thanks = trim((string) setting(locale() === 'ar' && trim((string) setting('order_thanks_message_ar', '')) !== '' ? 'order_thanks_message_ar' : 'order_thanks_message', '')); ?>
+            <?php if ($thanks !== ''): ?><p class="order-thanks-note mx-auto" data-thanks-note><?= nl2br(e($thanks)) ?></p><?php endif; ?>
         </div>
         <div class="row g-4">
             <div class="col-lg-7">

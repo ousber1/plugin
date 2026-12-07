@@ -1443,3 +1443,90 @@
         }
     }
 })();
+
+/* v3.2 live search suggestions under the header search box (keyboard: ↑ ↓ Enter Esc) */
+(function () {
+    'use strict';
+    var form = document.querySelector('form.header-search[data-suggest]');
+    if (!form || !window.fetch) return;
+    var input = form.querySelector('input[name="q"]');
+    if (!input) return;
+    var box = document.createElement('div');
+    box.className = 'search-suggest';
+    box.id = 'search-suggest';
+    box.setAttribute('role', 'listbox');
+    box.hidden = true;
+    document.body.appendChild(box);
+    var timer = null, ctrl = null, active = -1, last = '', cache = {};
+
+    function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+    function place() {
+        var r = form.getBoundingClientRect();
+        box.style.top = (r.bottom + 6) + 'px';
+        box.style.left = Math.max(8, r.left) + 'px';
+        box.style.width = Math.min(r.width, window.innerWidth - 16) + 'px';
+    }
+    function options() { return box.querySelectorAll('[role="option"]'); }
+    function close() { box.hidden = true; active = -1; input.setAttribute('aria-expanded', 'false'); input.removeAttribute('aria-activedescendant'); }
+    function open() { place(); box.hidden = false; input.setAttribute('aria-expanded', 'true'); }
+    function highlight(i) {
+        var o = options();
+        if (!o.length) return;
+        active = (i + o.length) % o.length;
+        o.forEach(function (el, k) { el.classList.toggle('is-active', k === active); el.setAttribute('aria-selected', k === active ? 'true' : 'false'); });
+        input.setAttribute('aria-activedescendant', o[active].id);
+        o[active].scrollIntoView({ block: 'nearest' });
+    }
+    function render(d) {
+        var h = '', n = 0;
+        if (d.categories && d.categories.length) {
+            h += '<div class="ss-head">' + esc(form.getAttribute('data-l-categories')) + '</div>';
+            d.categories.forEach(function (c) {
+                h += '<a class="ss-cat" role="option" id="ss-o' + (n++) + '" href="' + esc(c.url) + '"><i class="bi bi-grid"></i><span>' + esc(c.name) + '</span><small>' + c.count + '</small></a>';
+            });
+        }
+        if (d.products && d.products.length) {
+            h += '<div class="ss-head">' + esc(form.getAttribute('data-l-products')) + '</div>';
+            d.products.forEach(function (p) {
+                h += '<a class="ss-item" role="option" id="ss-o' + (n++) + '" href="' + esc(p.url) + '">'
+                    + (p.image ? '<img src="' + esc(p.image) + '" alt="" loading="lazy">' : '<span class="ss-ph">' + esc(p.title.charAt(0)) + '</span>')
+                    + '<span class="ss-text"><span class="ss-title">' + esc(p.title) + '</span>' + (p.category ? '<small>' + esc(p.category) + '</small>' : '') + '</span>'
+                    + '<span class="ss-price">' + (p.from ? '<small>' + esc(form.getAttribute('data-l-from')) + '</small> ' : '') + esc(p.price) + (p.was ? ' <del>' + esc(p.was) + '</del>' : '') + '</span></a>';
+            });
+            h += '<a class="ss-all" role="option" id="ss-o' + (n++) + '" href="' + esc(d.all_url) + '">' + esc(form.getAttribute('data-l-all').replace('%q%', d.q)) + ' (' + d.total + ') <i class="bi bi-arrow-right"></i></a>';
+        } else {
+            h += '<div class="ss-none">' + esc(form.getAttribute('data-l-none')) + '</div>';
+        }
+        box.innerHTML = h;
+        active = -1;
+        open();
+    }
+    function fetchFor(q) {
+        if (cache[q]) { render(cache[q]); return; }
+        if (ctrl && ctrl.abort) ctrl.abort();
+        ctrl = window.AbortController ? new AbortController() : null;
+        fetch(form.getAttribute('data-suggest') + '?q=' + encodeURIComponent(q), { headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }, credentials: 'same-origin', signal: ctrl ? ctrl.signal : undefined })
+            .then(function (r) { return r.ok ? r.json() : null; })
+            .then(function (d) { if (!d) return; cache[q] = d; if (input.value.trim() === q) render(d); })
+            .catch(function () {});
+    }
+    input.addEventListener('input', function () {
+        var q = input.value.trim();
+        clearTimeout(timer);
+        if (q.length < 2) { close(); last = q; return; }
+        if (q === last && !box.hidden) return;
+        last = q;
+        timer = setTimeout(function () { fetchFor(q); }, 180);
+    });
+    input.addEventListener('focus', function () { var q = input.value.trim(); if (q.length >= 2 && cache[q]) render(cache[q]); });
+    input.addEventListener('keydown', function (e) {
+        if (box.hidden) { if (e.key === 'ArrowDown' && input.value.trim().length >= 2) { fetchFor(input.value.trim()); e.preventDefault(); } return; }
+        if (e.key === 'ArrowDown') { highlight(active + 1); e.preventDefault(); }
+        else if (e.key === 'ArrowUp') { highlight(active - 1); e.preventDefault(); }
+        else if (e.key === 'Escape') { close(); }
+        else if (e.key === 'Enter' && active >= 0) { var o = options()[active]; if (o) { e.preventDefault(); window.location.href = o.getAttribute('href'); } }
+    });
+    document.addEventListener('click', function (e) { if (!box.hidden && !box.contains(e.target) && !form.contains(e.target)) close(); });
+    window.addEventListener('resize', function () { if (!box.hidden) place(); });
+    window.addEventListener('scroll', function () { if (!box.hidden) place(); }, { passive: true });
+})();
