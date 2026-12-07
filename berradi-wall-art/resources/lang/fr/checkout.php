@@ -49,4 +49,8 @@ return [
     'email_sent' => 'Une confirmation a été envoyée à :email.',
     'delivery' => 'Livraison',
     'order_number' => 'Commande :number',
+    'remember_details' => 'Mémoriser mes coordonnées sur cet appareil',
+    'remember_help' => 'Gardées seulement dans ce navigateur, pour aller plus vite la prochaine fois.',
+    'remember_filled' => 'Vos coordonnées ont été remplies depuis cet appareil.',
+    'remember_forget' => 'Effacer',
 ];

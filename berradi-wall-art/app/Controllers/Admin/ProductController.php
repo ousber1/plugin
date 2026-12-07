@@ -321,7 +321,8 @@ final class ProductController extends Controller
             \App\Services\Admin\ProductExtras::syncClientInputs((int) $p['id'], $this->clientInputs);
         }
         $this->storeUploadedImages((int) $p['id']);
-        $this->flash('success', trim(__('common.saved') . ' ' . $this->clientNotice((string) $row['product_type'], (int) $row['is_customizable'])));
+        $alerted = \App\Services\Sales\StockAlerts::notifyAvailable((int) $p['id']); // v3.3 back-in-stock e-mails
+        $this->flash('success', trim(__('common.saved') . ' ' . $this->clientNotice((string) $row['product_type'], (int) $row['is_customizable']) . ($alerted > 0 ? ' ' . __('stock.admin_sent', ['n' => $alerted]) : '')));
         return $this->redirect(route('admin.products.edit', ['id' => $p['id']]) . '#' . $this->request->str('tab', 'general'));
     }
 

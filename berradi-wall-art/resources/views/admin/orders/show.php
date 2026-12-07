@@ -297,6 +297,20 @@ $cod = $method !== null && $method['code'] === 'cod';
             <form method="post" action="<?= e(route('admin.production.create_jobs', ['orderId' => $o['id']])) ?>" class="mb-4"><?= csrf_field() ?><button class="btn btn-outline-bwa w-100" type="submit"><i class="bi bi-printer me-1"></i><?= e(__('production.create_jobs')) ?></button></form>
         <?php endif; ?>
 
+        <!-- v3.3 risk & confirmation calls -->
+        <?php if (app()->router()->has('admin.confirmation') && can('orders.manage')):
+            $risk = \App\Services\Sales\OrderRisk::assess($o); $calls = \App\Services\Sales\ConfirmationDesk::calls((int) $o['id']);
+            if ($risk['signals'] !== [] || $calls !== [] || in_array($o['status'], \App\Services\Sales\ConfirmationDesk::OPEN, true)): ?>
+            <div class="admin-card mb-4" id="risk" data-order-risk>
+                <div class="card-header"><h2><?= e(__('confirm.order_card')) ?></h2>
+                    <span class="badge <?= ['low' => 'bg-success-subtle text-success-emphasis', 'medium' => 'bg-warning-subtle text-warning-emphasis', 'high' => 'bg-danger-subtle text-danger-emphasis'][$risk['level']] ?>"><?= e(__('confirm.risk_' . $risk['level'])) ?> · <?= (int) $risk['score'] ?>/100</span></div>
+                <div class="card-body small">
+                    <?php if ($risk['signals'] !== []): ?><ul class="confirm-signals list-unstyled mb-2"><?php foreach ($risk['signals'] as $sg): ?><li class="<?= $sg['points'] < 0 ? 'is-good' : 'is-bad' ?>"><?= e(__('confirm.sig_' . $sg['key'], ['n' => $sg['n'] ?? 0])) ?></li><?php endforeach; ?></ul><?php endif; ?>
+                    <?php foreach ($calls as $c): ?><div class="border-top pt-1 mt-1"><strong><?= e(__('confirm.o_' . $c['outcome'])) ?></strong> · <?= e(format_date((string) $c['created_at'], true)) ?><?= $c['user_name'] ? ' · ' . e((string) $c['user_name']) : '' ?><?php if ($c['note']): ?><br><span class="text-muted-bwa"><?= e((string) $c['note']) ?></span><?php endif; ?></div><?php endforeach; ?>
+                    <?php if (in_array($o['status'], \App\Services\Sales\ConfirmationDesk::OPEN, true)): ?><a class="btn btn-sm btn-outline-bwa mt-2" href="<?= e(route('admin.confirmation')) ?>"><i class="bi bi-telephone-outbound me-1"></i><?= e(__('confirm.open_desk')) ?></a><?php endif; ?>
+                </div>
+            </div>
+        <?php endif; endif; ?>
         <!-- customer & delivery -->
         <div class="admin-card mb-4" id="details">
             <div class="card-header"><h2><?= e(__('orders.customer_delivery')) ?></h2><?php if ($o['customer_id'] && (can('customers.view') || can('customers.manage'))): ?><a class="small" href="<?= e(route('admin.customers.show', ['id' => $o['customer_id']])) ?>"><?= e(__('orders.customer_file', ['n' => $customerOrders])) ?></a><?php endif; ?></div>

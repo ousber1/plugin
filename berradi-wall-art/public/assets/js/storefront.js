@@ -1530,3 +1530,86 @@
     window.addEventListener('resize', function () { if (!box.hidden) place(); });
     window.addEventListener('scroll', function () { if (!box.hidden) place(); }, { passive: true });
 })();
+
+/* v3.3 checkout: Moroccan phone formatting + "remember my details on this device" (opt-in, stays in this browser only) */
+(function () {
+    'use strict';
+    var form = document.querySelector('form[data-checkout]');
+    if (!form) return;
+    var phone = form.querySelector('input[name="phone"]');
+    function fmt(v) {
+        var d = v.replace(/[^\d+]/g, '');
+        var m = d.match(/^(?:\+212|00212|212)?0?([5-7]\d{8})$/);
+        return m ? ('0' + m[1]).replace(/^(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})$/, '$1 $2 $3 $4 $5') : null;
+    }
+    if (phone) {
+        phone.addEventListener('blur', function () {
+            var f = fmt(phone.value);
+            if (f) { phone.value = f; phone.classList.remove('is-warning'); }
+            else if (phone.value.trim() !== '') { phone.classList.add('is-warning'); }
+        });
+    }
+    var box = form.querySelector('[data-remember-box]');
+    if (!box) return;
+    var KEY = 'bwa_checkout_details';
+    var FIELDS = ['full_name', 'phone', 'email', 'city', 'address', 'postal_code'];
+    var cb = box.querySelector('[data-remember-details]');
+    var store = { get: function () { try { return JSON.parse(localStorage.getItem(KEY) || 'null'); } catch (e) { return null; } },
+        set: function (v) { try { localStorage.setItem(KEY, JSON.stringify(v)); } catch (e) {} },
+        del: function () { try { localStorage.removeItem(KEY); } catch (e) {} } };
+    var saved = store.get();
+    if (saved && typeof saved === 'object') {
+        var filled = false;
+        FIELDS.forEach(function (n) {
+            var el = form.querySelector('[name="' + n + '"]');
+            if (el && !el.readOnly && el.value.trim() === '' && typeof saved[n] === 'string' && saved[n] !== '') { el.value = saved[n].slice(0, 255); filled = true; }
+        });
+        cb.checked = true;
+        if (filled) {
+            var note = document.createElement('div');
+            note.className = 'alert alert-info small py-2 d-flex justify-content-between align-items-center gap-2';
+            note.setAttribute('data-remember-note', '');
+            var t = document.createElement('span'); t.textContent = box.getAttribute('data-l-filled');
+            var b = document.createElement('button'); b.type = 'button'; b.className = 'btn btn-link btn-sm p-0'; b.textContent = box.getAttribute('data-l-forget');
+            b.addEventListener('click', function () {
+                store.del(); cb.checked = false;
+                FIELDS.forEach(function (n) { var el = form.querySelector('[name="' + n + '"]'); if (el && !el.readOnly) el.value = ''; });
+                note.remove();
+            });
+            note.appendChild(t); note.appendChild(b);
+            form.insertBefore(note, form.firstElementChild);
+            var city = form.querySelector('[name="city"]');
+            if (city) city.dispatchEvent(new Event('change', { bubbles: true }));
+        }
+    }
+    form.addEventListener('submit', function () {
+        if (cb.checked) {
+            var v = {};
+            FIELDS.forEach(function (n) { var el = form.querySelector('[name="' + n + '"]'); if (el) v[n] = el.value.trim().slice(0, 255); });
+            store.set(v);
+        } else { store.del(); }
+    });
+})();
+
+/* v3.3 back-in-stock form without page reload */
+(function () {
+    'use strict';
+    document.addEventListener('submit', function (e) {
+        var form = e.target.closest('[data-stock-alert]');
+        if (!form || !window.fetch || !window.FormData) return;
+        e.preventDefault();
+        var btn = form.querySelector('button[type="submit"]');
+        if (btn) btn.disabled = true;
+        fetch(form.action, { method: 'POST', body: new FormData(form), headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }, credentials: 'same-origin' })
+            .then(function (r) { return r.json().catch(function () { return { ok: false }; }); })
+            .then(function (d) {
+                var msg = form.querySelector('[data-stock-msg]');
+                if (!msg) { msg = document.createElement('div'); msg.setAttribute('data-stock-msg', ''); msg.setAttribute('role', 'status'); form.appendChild(msg); }
+                msg.className = 'small mt-2 ' + (d.ok ? 'text-success' : 'text-danger');
+                msg.textContent = d.message || '';
+                if (d.ok) { var g = form.querySelector('.input-group'); if (g) g.hidden = true; }
+            })
+            .catch(function () {})
+            .then(function () { if (btn) btn.disabled = false; });
+    });
+})();

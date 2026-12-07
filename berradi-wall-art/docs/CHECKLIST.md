@@ -281,6 +281,19 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.3: cash-on-delivery confirmation, order risk, customer experience ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Risk signals (blocked, past cancelled / returned, duplicate 48 h, invalid number, high first order, unanswered calls, trusted) on real history; phone matched however it is written | ✅ | integration |
+| Confirmation queue (open orders only, call-backs due first, filters), call results move the workflow, past call-back and unknown result refused, auto-cancel after N calls | ✅ | integration + HTTP |
+| Blocked numbers: add / remove, block from a call, checkout refuses cash on delivery (bank transfer still possible), guests cannot block | ✅ | integration + HTTP |
+| Performance: confirmation / delivery rates, days, calls per order, by city; nothing computed without orders | ✅ | integration + HTTP |
+| Back-in-stock: only on out-of-stock products, one request per address, e-mail when available, request deleted | ✅ | integration + HTTP + Playwright |
+| Reorder: catalogue items back in the cart, account required | ✅ | HTTP |
+| Checkout: phone formatting, "remember my details" opt-in for guests only, restored with a clear link | ✅ | HTTP + Playwright |
+| New settings saved; confirmation page and checkout at 1360 px without console errors | ✅ | HTTP + Playwright |
+
 ## v3.2: more settings, marketing & SEO analytics, professional UX ✅
 
 | Item | Status | Verified by |

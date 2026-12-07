@@ -217,6 +217,17 @@
 
                         <?php if ($p['out_of_stock']): ?><p class="small text-danger mt-2"><?= e(__('shop.out_of_stock')) ?></p><?php endif; ?>
                     </form>
+                    <?php if ($p['out_of_stock'] && \App\Services\Sales\StockAlerts::enabled() && $router->has('stock.alert')): ?>
+                        <form method="post" action="<?= e(route('stock.alert')) ?>" class="stock-alert mt-3" data-stock-alert novalidate>
+                            <?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>">
+                            <label class="form-label small fw-semibold" for="sa-email"><i class="bi bi-bell me-1"></i><?= e(__('stock.notify_title')) ?></label>
+                            <div class="input-group">
+                                <input class="form-control" type="email" id="sa-email" name="email" autocomplete="email" required placeholder="<?= e(__('stock.email_placeholder')) ?>" value="<?= e((string) (\App\Services\Auth::customer()['email'] ?? '')) ?>">
+                                <button class="btn btn-bwa" type="submit"><?= e(__('stock.notify_button')) ?></button>
+                            </div>
+                            <p class="small text-muted-bwa mt-1 mb-0"><?= e(__('stock.notify_note')) ?></p>
+                        </form>
+                    <?php endif; ?>
                     <?php if ($router->has('wishlist.toggle')): $inWish = \App\Services\Sales\Wishlist::has((int) $p['id']); ?>
                         <div class="pdp-extra-actions">
                             <form method="post" action="<?= e(route('wishlist.toggle')) ?>" data-wish-form>

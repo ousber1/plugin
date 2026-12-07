@@ -105,6 +105,12 @@ final class SettingsController extends Controller
                 'checkout_notes_enabled' => 'nullable|boolean',
                 'order_thanks_message' => 'nullable|max:500',
                 'order_thanks_message_ar' => 'nullable|max:500',
+                'risk_high_amount' => 'nullable|decimal:2|min:0',
+                'confirm_max_attempts' => 'required|integer|between:0,10',
+                'risk_block_mode' => 'required|in:cod,all',
+                'checkout_remember_details' => 'nullable|boolean',
+                'stock_alerts_enabled' => 'nullable|boolean',
+                'reorder_enabled' => 'nullable|boolean',
             ],
             'seo' => [
                 'maintenance_mode' => 'nullable|boolean',
@@ -116,10 +122,12 @@ final class SettingsController extends Controller
 
     /** checkbox fields: absent in POST means false */
     private const BOOLEANS = ['tax_enabled', 'tax_prices_include_tax', 'guest_checkout_enabled', 'maintenance_mode',
-        'product_show_sku', 'checkout_require_email', 'checkout_notes_enabled'];
+        'product_show_sku', 'checkout_require_email', 'checkout_notes_enabled',
+        'checkout_remember_details', 'stock_alerts_enabled', 'reorder_enabled'];
 
     /** v3.2: default values shown before the first save of a tab */
-    private const DEFAULTS = ['catalog_per_page' => '24', 'catalog_default_sort' => 'featured', 'product_show_sku' => '1', 'checkout_notes_enabled' => '1'];
+    private const DEFAULTS = ['catalog_per_page' => '24', 'catalog_default_sort' => 'featured', 'product_show_sku' => '1', 'checkout_notes_enabled' => '1',
+        'risk_high_amount' => '1500.00', 'confirm_max_attempts' => '0', 'risk_block_mode' => 'cod', 'checkout_remember_details' => '1', 'stock_alerts_enabled' => '1', 'reorder_enabled' => '1'];
 
     public function edit(?string $tab = null): Response
     {

@@ -71,6 +71,11 @@
                                 <?php endif; ?>
                             </div>
                         </div>
+                        <?php if ((bool) setting('reorder_enabled', true) && app()->router()->has('customer.orders.reorder') && !in_array($order['status'], ['new', 'awaiting_confirmation'], true)): ?>
+                            <form method="post" action="<?= e(route('customer.orders.reorder', ['number' => $order['order_number']])) ?>" class="mb-3" data-reorder>
+                                <?= csrf_field() ?><button class="btn btn-bwa w-100" type="submit"><i class="bi bi-arrow-repeat me-1"></i><?= e(__('account.reorder')) ?></button>
+                            </form>
+                        <?php endif; ?>
                         <?php if (app()->router()->has('customer.support.create')): ?>
                             <div class="card-bwa mb-3"><div class="card-body small">
                                 <p class="fw-semibold mb-1"><i class="bi bi-life-preserver me-1 text-gold"></i><?= e(__('support.problem_title')) ?></p>

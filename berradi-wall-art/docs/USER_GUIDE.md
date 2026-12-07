@@ -550,6 +550,32 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 unvicies. Confirmation des commandes, numéros bloqués et confort des clients (v3.3)
+
+> **Mise à jour de la base obligatoire** : *Système → Maintenance* → **Mettre à jour maintenant** (migration 024).
+
+**Confirmer avant de produire** — *Ventes → Confirmation*
+1. Chaque nouvelle commande apparaît avec le client, la ville, le montant, le moyen de paiement et un **niveau de
+   risque** (faible / moyen / élevé) expliqué : commandes déjà annulées ou retournées avec ce numéro, autre commande
+   en attente du même numéro, numéro invalide, 1re commande élevée, appels sans réponse… Un client déjà livré est
+   marqué **fiable**.
+2. Appelez (lien téléphone) ou cliquez **Confirmer sur WhatsApp** (message prêt). Puis notez le résultat :
+   **Confirmée**, **Pas de réponse**, **À rappeler** (choisissez la date), **Refusée** ou **Faux numéro**.
+   Cochez **Bloquer ce numéro** pour une fausse commande.
+3. Le filtre **À appeler maintenant** montre les commandes jamais appelées et les rappels arrivés à échéance.
+4. Onglet **Performance** : taux de confirmation, taux de livraison, délai et appels par commande, par ville. Une
+   ville en rouge (moins de 70 % livrés) : confirmez sur WhatsApp ou demandez une avance.
+5. Onglet **Numéros bloqués** : ajoutez ou débloquez un numéro. Un numéro bloqué ne peut plus payer à la livraison
+   (ou ne peut plus commander, selon *Paramètres → Boutique & commande*).
+
+**Pour vos clients**
+- **Commander à nouveau** dans « Mes commandes » : les articles reviennent dans le panier aux prix du jour (les
+  articles avec photo ou texte personnalisé sont à refaire).
+- **Prévenez-moi** sur un produit en rupture : le client reçoit un seul e-mail quand vous remettez du stock
+  (à l'enregistrement du produit ou par la tâche automatique quotidienne).
+- À la commande, le téléphone se met en forme tout seul et le client peut **mémoriser ses coordonnées sur son
+  appareil** (rien n'est envoyé au serveur avant la commande).
+
 ## 12 vicies. Paramètres boutique, analyse marketing (pubs & SEO) et recherche rapide (v3.2)
 
 > **Mise à jour de la base obligatoire** : après avoir copié les fichiers, ouvrez *Système → Maintenance* et cliquez

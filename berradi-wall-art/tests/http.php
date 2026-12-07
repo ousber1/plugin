@@ -4077,7 +4077,7 @@ $t->test('v3.2 store settings: per page, default sort, SKU, minimum order, e-mai
     foreach (['name="catalog_per_page"', 'name="catalog_default_sort"', 'name="min_order_amount"', 'name="checkout_require_email"', 'name="order_thanks_message_ar"', 'Boutique &amp; commande'] as $s) {
         $t->contains($s, $o->body, $s);
     }
-    $base32 = ['catalog_per_page' => '24', 'catalog_default_sort' => 'featured', 'product_show_sku' => '1', 'checkout_notes_enabled' => '1', 'min_order_amount' => '', 'order_thanks_message' => '', 'order_thanks_message_ar' => ''];
+    $base32 = ['catalog_per_page' => '24', 'catalog_default_sort' => 'featured', 'product_show_sku' => '1', 'checkout_notes_enabled' => '1', 'min_order_amount' => '', 'order_thanks_message' => '', 'order_thanks_message_ar' => '', 'risk_high_amount' => '1500.00', 'confirm_max_attempts' => '0', 'risk_block_mode' => 'cod', 'checkout_remember_details' => '1', 'stock_alerts_enabled' => '1', 'reorder_enabled' => '1'];
     $o->post('/admin/settings/store', ['catalog_per_page' => '5'] + $base32, '/admin/settings/store');
     $t->assert((string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'catalog_per_page'") !== '5', 'out of range refused');
     $o->post('/admin/settings/store', ['catalog_per_page' => '12', 'min_order_amount' => '99999.00', 'checkout_require_email' => '1', 'checkout_notes_enabled' => '0', 'order_thanks_message' => 'Merci v32, on prépare votre tableau avec soin.'] + $base32, '/admin/settings/store');
@@ -4216,6 +4216,117 @@ $t->test('v3.2 search: live suggestions, search terms report (zero results), SEO
     $t->assert(count(json_decode($o->body, true)['customers']) + count(json_decode($o->body, true)['orders']) > 0, 'customer / order by name');
     $g->get('/admin/palette?q=' . rawurlencode($num));
     $t->assert(!str_contains($g->body, $num), 'palette is staff only');
+});
+
+$t->test('v3.3 confirmation desk: queue with risk, calls (no answer → confirmed), blocked number refused for cash on delivery, performance, staff only', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $pdo5->exec("DELETE FROM blocked_phones");
+    $o->get('/lang/fr');
+    $order = function (string $phone, string $method) use ($base): array {
+        $g = new Browser($base);
+        $g->get('/product/orbites');
+        preg_match('/name="product_id" value="(\d+)"/', $g->body, $p);
+        preg_match('/name="variant_id" value="(\d+)"/', $g->body, $v);
+        $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1']);
+        $g->post('/checkout', ['full_name' => 'Karima Benali', 'phone' => $phone, 'email' => 'karima@client.test', 'country' => 'MA', 'city' => 'Agadir', 'address' => '4 Avenue Hassan II', 'payment_method' => $method, 'accept_terms' => '1'], '/checkout');
+        return [$g, str_starts_with($g->location(), '/order/confirmation/') ? substr($g->location(), strlen('/order/confirmation/')) : ''];
+    };
+    [, $num] = $order('0655 33 44 55', 'cod');
+    $t->assert($num !== '', 'order placed');
+    $id = (int) $q6("SELECT id FROM orders WHERE order_number = '" . addslashes($num) . "'");
+    $o->get('/admin/confirmation');
+    $t->equals(200, $o->status);
+    foreach ([$num, 'Confirmer sur WhatsApp', 'wa.me/212655334455', 'Risque faible', 'name="outcome" value="confirmed"', 'href="tel:0655334455"'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $o->post('/admin/confirmation/' . $id . '/call', ['outcome' => 'no_answer', 'note' => 'répondeur', 'back' => '/admin/confirmation?filter=all'], '/admin/confirmation');
+    $t->equals('/admin/confirmation?filter=all', $o->location());
+    $t->equals('awaiting_confirmation', (string) $q6("SELECT status FROM orders WHERE id = {$id}"));
+    $o->post('/admin/confirmation/' . $id . '/call', ['outcome' => 'callback', 'callback_at' => date('Y-m-d\TH:i', time() - 3600), 'back' => '/admin/confirmation'], '/admin/confirmation');
+    $t->equals(1, (int) $q6("SELECT COUNT(*) FROM order_calls WHERE order_id = {$id}"), 'call-back in the past refused');
+    $o->post('/admin/confirmation/' . $id . '/call', ['outcome' => 'confirmed', 'back' => 'https://evil.test/'], '/admin/confirmation');
+    $t->equals('/admin/confirmation', $o->location(), 'no redirect outside the admin');
+    $t->equals('confirmed', (string) $q6("SELECT status FROM orders WHERE id = {$id}"));
+    $o->get('/admin/orders/' . $id);
+    $t->contains('data-order-risk', $o->body, 'risk card on the order');
+    $t->contains('répondeur', $o->body, 'call history');
+    // block a number
+    $o->post('/admin/confirmation-block', ['phone' => 'abc', 'reason' => ''], '/admin/confirmation?tab=blocked');
+    $t->equals(0, (int) $q6('SELECT COUNT(*) FROM blocked_phones'), 'invalid number refused');
+    $o->post('/admin/confirmation-block', ['phone' => '06 99 88 77 66', 'reason' => 'Colis refusé 2 fois'], '/admin/confirmation?tab=blocked');
+    $t->equals('212699887766', (string) $q6('SELECT phone FROM blocked_phones'));
+    $o->get('/admin/confirmation?tab=blocked');
+    $t->contains('Colis refusé 2 fois', $o->body);
+    [$g, $num2] = $order('+212 699-887766', 'cod');
+    $t->equals('', $num2, 'cash on delivery refused for a blocked number');
+    $g->get('/checkout');
+    $t->contains('n’est pas disponible pour ce numéro', $g->body, 'clear message');
+    [, $num3] = $order('0699887766', 'bank_transfer');
+    $t->assert($num3 !== '', 'bank transfer still possible');
+    $o->get('/admin/confirmation');
+    $t->contains('Numéro bloqué', $o->body, 'blocked signal on the new order');
+    $o->post('/admin/confirmation-unblock', ['phone' => '212699887766'], '/admin/confirmation?tab=blocked');
+    $t->equals(0, (int) $q6('SELECT COUNT(*) FROM blocked_phones'), 'unblocked');
+    $id3 = (int) $q6("SELECT id FROM orders WHERE order_number = '" . addslashes($num3) . "'");
+    $o->post('/admin/confirmation/' . $id3 . '/call', ['outcome' => 'refused', 'block' => '1', 'back' => '/admin/confirmation'], '/admin/confirmation');
+    $t->equals('cancelled', (string) $q6("SELECT status FROM orders WHERE id = {$id3}"));
+    $t->equals('212699887766', (string) $q6('SELECT phone FROM blocked_phones'), 'blocked from the call');
+    $pdo5->exec("DELETE FROM blocked_phones");
+    $o->get('/admin/confirmation?tab=performance');
+    $t->equals(200, $o->status);
+    foreach (['Taux de confirmation', 'Taux de livraison', 'Agadir'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $g2 = new Browser($base);
+    $g2->get('/admin/confirmation');
+    $t->assert($g2->status >= 300 && $g2->status < 400, 'staff only');
+    $g2->post('/admin/confirmation-block', ['phone' => '0611111111']);
+    $t->equals(0, (int) $q6('SELECT COUNT(*) FROM blocked_phones'), 'guests cannot block');
+});
+$t->test('v3.3 customer experience: back-in-stock request, reorder, remember details at checkout, new settings', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $pid = (int) $q6("SELECT id FROM products WHERE slug = 'orbites'");
+    $pdo5->exec("UPDATE products SET track_stock = 1, stock_quantity = 0 WHERE id = {$pid}");
+    $g = new Browser($base);
+    $g->get('/product/orbites');
+    $t->contains('data-stock-alert', $g->body, 'notify-me form on an out-of-stock product');
+    $g->post('/stock-alert', ['product_id' => (string) $pid, 'email' => 'nadia@client.test'], '/product/orbites');
+    $t->equals('nadia@client.test', (string) $q6("SELECT email FROM stock_alerts WHERE product_id = {$pid}"));
+    $g->post('/stock-alert', ['product_id' => (string) $pid, 'email' => 'nope'], '/product/orbites');
+    $t->equals(1, (int) $q6("SELECT COUNT(*) FROM stock_alerts WHERE product_id = {$pid}"), 'invalid e-mail refused');
+    $pdo5->exec("UPDATE products SET track_stock = 0 WHERE id = {$pid}");
+    $g->get('/product/orbites');
+    $t->assert(!str_contains($g->body, 'data-stock-alert'), 'no form when available');
+    $pdo5->exec("DELETE FROM stock_alerts");
+    // reorder
+    $c = new Browser($base);
+    $c->post('/account/login', ['email' => 'rachid@client.test', 'password' => 'Client2026'], '/account/login');
+    $number = (string) $q6("SELECT o.order_number FROM orders o JOIN customers c ON c.id = o.customer_id WHERE c.email = 'rachid@client.test' AND o.status NOT IN ('new', 'awaiting_confirmation') ORDER BY o.id DESC LIMIT 1");
+    $t->assert($number !== '', 'customer has a past order');
+    $c->get('/account/orders/' . $number);
+    $t->contains('data-reorder', $c->body, 'reorder button');
+    $c->post('/account/orders/' . $number . '/reorder', [], '/account/orders/' . $number);
+    $t->equals('/cart', $c->location(), 'back to the cart');
+    $c->get('/cart');
+    $t->contains('Orbites', $c->body, 'item back in the cart');
+    $t->contains('ajouté', $c->body, 'message');
+    $g3 = new Browser($base);
+    $g3->post('/account/orders/' . $number . '/reorder', [], '/');
+    $t->assert($g3->status >= 300 && str_contains((string) $g3->location(), '/account/login'), 'reorder needs the account');
+    // remember details (guests only, opt-in)
+    $g->get('/product/orbites');
+    preg_match('/name="product_id" value="(\d+)"/', $g->body, $p);
+    preg_match('/name="variant_id" value="(\d+)"/', $g->body, $v);
+    $g->post('/cart/add', ['product_id' => $p[1], 'variant_id' => $v[1], 'quantity' => '1']);
+    $g->get('/checkout');
+    $t->contains('data-remember-box', $g->body, 'remember box for guests');
+    $c->get('/checkout');
+    $t->assert(!str_contains($c->body, 'data-remember-box'), 'not for logged-in customers (saved addresses)');
+    // settings
+    $o->get('/admin/settings/store');
+    foreach (['name="risk_high_amount"', 'name="confirm_max_attempts"', 'name="risk_block_mode"', 'name="stock_alerts_enabled"', 'name="reorder_enabled"', 'name="checkout_remember_details"'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $o->get('/admin');
+    $t->contains('href="/admin/confirmation"', $o->body, 'menu entry');
 });
 
 exit($t->finish());

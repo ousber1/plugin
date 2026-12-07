@@ -145,6 +145,13 @@ $payNote = trim((string) setting(locale() === 'ar' ? 'payment_checkout_note_ar' 
                                 <?php endforeach; ?>
                             </ul>
                             <div data-totals><?= $this->insert('storefront/partials/totals', ['totals' => $totals]) ?></div>
+                            <?php if ($guest && (bool) setting('checkout_remember_details', true)): ?>
+                                <div class="form-check mt-3 small" data-remember-box data-l-filled="<?= e(__('checkout.remember_filled')) ?>" data-l-forget="<?= e(__('checkout.remember_forget')) ?>">
+                                    <input class="form-check-input" type="checkbox" id="remember_details" data-remember-details>
+                                    <label class="form-check-label" for="remember_details"><?= e(__('checkout.remember_details')) ?></label>
+                                    <div class="text-muted-bwa"><?= e(__('checkout.remember_help')) ?></div>
+                                </div>
+                            <?php endif; ?>
                             <div class="form-check mt-4">
                                 <input class="form-check-input<?= invalid('accept_terms') ?>" type="checkbox" name="accept_terms" value="1" id="accept_terms">
                                 <label class="form-check-label small" for="accept_terms"><?= e(__('checkout.terms_before')) ?> <a href="<?= e(route('page.terms')) ?>" target="_blank"><?= e(__('pages.terms')) ?></a>.</label>

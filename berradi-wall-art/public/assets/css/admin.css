@@ -456,3 +456,13 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .palette-empty { padding: 1.2rem; text-align: center; color: #888; }
 .palette-hint { border-top: 1px solid var(--bwa-line); padding: .5rem 1rem; font-size: .75rem; color: #888; }
 body.palette-open { overflow: hidden; }
+
+/* v3.3 confirmation desk */
+.confirm-card { border-inline-start: 4px solid var(--bwa-line); }
+.confirm-card.risk-medium { border-inline-start-color: #e0a800; }
+.confirm-card.risk-high { border-inline-start-color: #c0392b; }
+.confirm-card.risk-low { border-inline-start-color: #2e8b57; }
+.confirm-signals { display: flex; flex-wrap: wrap; gap: .35rem .9rem; }
+.confirm-signals .is-bad { color: #9a3412; }
+.confirm-signals .is-good { color: #166534; }
+.confirm-form { border-top: 1px dashed var(--bwa-line); padding-top: .75rem; }

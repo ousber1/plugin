@@ -2812,3 +2812,7 @@ a.pb-contact:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0
 .search-suggest .ss-all { justify-content: center; font-weight: 600; margin-top: .25rem; border-top: 1px solid rgba(0,0,0,.07); border-radius: 0 0 10px 10px; color: var(--bwa-gold-dark, #8a6a1f); }
 .search-suggest .ss-none { padding: .9rem .7rem; color: #777; }
 @media (prefers-color-scheme: dark) { .theme-dark .search-suggest { background: #1d1d1f; color: #eee; } }
+
+/* v3.3 checkout & stock alerts */
+.form-control.is-warning { border-color: #d39e00; }
+.stock-alert { background: rgba(0,0,0,.025); border: 1px dashed rgba(0,0,0,.15); border-radius: 12px; padding: .85rem 1rem; }

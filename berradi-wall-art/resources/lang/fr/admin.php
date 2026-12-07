@@ -445,4 +445,5 @@ return [
     'palette_customers' => 'Clients',
     'palette_empty' => 'Aucun résultat',
     'palette_hint' => '↑↓ pour choisir · Entrée pour ouvrir · Échap pour fermer',
+    'nav_confirmation' => 'Confirmation',
 ];

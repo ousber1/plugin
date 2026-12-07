@@ -124,8 +124,9 @@ try {
             // v2.0 marketing: automatic cart reminders (if turned on) and birthday coupons
             $reminders = \App\Services\Marketing\MarketingMailer::dueReminders();
             $birthdays = \App\Services\Marketing\MarketingMailer::birthdays();
+            $stock = \App\Services\Sales\StockAlerts::notifyAvailable(); // v3.3 back-in-stock e-mails
             \App\Services\SettingsService::set('last_cron_run', date('Y-m-d H:i:s'), 'general', 'string');
-            $out("cron: {$reminders} cart reminders, {$birthdays} birthday coupons, {$pruned} login attempts, {$tokens} reset tokens, {$sessions} stale sessions, {$photos} expired customer photos removed, {$mails} queued e-mails sent, {$abandoned} carts marked abandoned, {$expired} quotations expired, {$alerts} team alerts, {$capi} server conversions sent, {$ycship} YouCan Ship parcels updated, retention " . json_encode($retention) . ($backup ? ", backup {$backup}" : '') . '.');
+            $out("cron: {$reminders} cart reminders, {$stock} back-in-stock e-mails, {$birthdays} birthday coupons, {$pruned} login attempts, {$tokens} reset tokens, {$sessions} stale sessions, {$photos} expired customer photos removed, {$mails} queued e-mails sent, {$abandoned} carts marked abandoned, {$expired} quotations expired, {$alerts} team alerts, {$capi} server conversions sent, {$ycship} YouCan Ship parcels updated, retention " . json_encode($retention) . ($backup ? ", backup {$backup}" : '') . '.');
             break;
         case 'demo:install':
             $counts = (new \App\Services\Demo\DemoCatalog(Database::instance(), $app->publicPath(), $app->basePath()))->install();

@@ -3837,6 +3837,117 @@ $t->test('v3.2: campaign attribution, channels, campaign report & ROAS, link bui
     }
 });
 
+
+$t->section('v3.3 confirmation desk, order risk, blocked numbers, back-in-stock, reorder');
+$t->test('v3.3: risk signals from real history, confirmation calls move the workflow, blocked numbers, performance, stock alerts', function (TestRunner $t) use ($db): void {
+    $R = \App\Services\Sales\OrderRisk::class;
+    $D = \App\Services\Sales\ConfirmationDesk::class;
+    $S = SettingsService::class;
+    $n = 0;
+    $mk = function (string $phone, string $status, array $over = []) use ($db, &$n): int {
+        $n++;
+        return (int) $db->insert('orders', $over + ['order_number' => 'T33-' . $n . '-' . bin2hex(random_bytes(3)), 'status' => $status, 'customer_name' => 'Client Test', 'customer_phone' => $phone,
+            'shipping_country' => 'MA', 'shipping_city' => 'Testville33', 'shipping_address' => '1 rue test', 'grand_total' => '300.00', 'access_token' => str_repeat('a', 64), 'source' => 'storefront']);
+    };
+    $t->equals('212661112233', $R::phoneKey('06 61 11 22 33'));
+    $t->equals($R::phoneKey('+212 661-112233'), $R::phoneKey('00212661112233'), 'same key for every way of writing the number');
+    // clean history for these numbers
+    $db->query("DELETE FROM orders WHERE shipping_city = 'Testville33'");
+    $db->query("DELETE FROM blocked_phones WHERE phone IN ('212661112233', '212770000033', '212650000033')");
+    $S::set('risk_high_amount', '1500.00', 'store', 'string');
+    $S::set('confirm_max_attempts', 0, 'store', 'int');
+    // new customer, normal amount, valid number => low, no signal
+    $a = $mk('0650 00 00 33', 'new');
+    $r = $R::assess($db->fetch('SELECT * FROM orders WHERE id = ?', [$a]));
+    $t->equals(['score' => 0, 'level' => 'low', 'signals' => []], $r, 'nothing to report');
+    // history of refused orders + duplicate open order
+    $mk('0661112233', 'cancelled');
+    $mk('06 61 11 22 33', 'returned');
+    $mk('+212661112233', 'new');
+    $b = $mk('06-61-11-22-33', 'new', ['grand_total' => '2000.00']);
+    $r = $R::assess($db->fetch('SELECT * FROM orders WHERE id = ?', [$b]));
+    $keys = array_column($r['signals'], 'key');
+    $t->assert(in_array('past_refused', $keys, true) && in_array('duplicate', $keys, true) && in_array('high_amount', $keys, true), 'signals: ' . implode(',', $keys));
+    $t->equals('high', $r['level']);
+    $t->equals(2, array_values(array_filter($r['signals'], fn ($s) => $s['key'] === 'past_refused'))[0]['n']);
+    // trusted customer
+    $mk('0770000033', 'delivered');
+    $c = $mk('0770000033', 'new');
+    $r = $R::assess($db->fetch('SELECT * FROM orders WHERE id = ?', [$c]));
+    $t->assert($r['level'] === 'low' && in_array('trusted', array_column($r['signals'], 'key'), true), 'delivered before = trusted');
+    $t->assert(in_array('phone_format', array_column($R::assess(['id' => 0, 'customer_phone' => '12345', 'grand_total' => '10', 'shipping_country' => 'MA'])['signals'], 'key'), true), 'invalid Moroccan number');
+    // blocklist
+    $t->equals(false, $R::block('123', null, null, null), 'too short');
+    $t->equals(true, $R::block('+212 6 61 11 22 33', 'Faux', null, null));
+    $t->assert($R::isBlocked('0661112233') && !$R::isBlocked('0650000033'), 'blocked whatever the writing');
+    $t->equals(100, $R::assess($db->fetch('SELECT * FROM orders WHERE id = ?', [$b]))['score'], 'blocked = 100');
+    $R::unblock('0661112233');
+    $t->equals(false, $R::isBlocked('06 61 11 22 33'));
+    // queue
+    $q = $D::queue('all', 300);
+    $ids = array_column($q, 'id');
+    $t->assert(in_array($a, $ids, true) && in_array($b, $ids, true) && !in_array($mk('0650000033', 'confirmed'), $ids, true), 'only orders waiting for confirmation');
+    $t->assert(in_array($b, array_column($D::queue('risky', 300), 'id'), true) && !in_array($a, array_column($D::queue('risky', 300), 'id'), true), 'risky filter');
+    // calls
+    $st = $D::log($a, 'no_answer', 'messagerie', null, null);
+    $t->equals('awaiting_confirmation', $st, 'first call moves to awaiting confirmation');
+    try { $D::log($a, 'callback', null, date('Y-m-d H:i', time() - 60), null); $t->assert(false, 'past call-back refused'); } catch (\InvalidArgumentException) { $t->assert(true); }
+    $D::log($a, 'callback', null, date('Y-m-d H:i', time() + 7200), null);
+    $row = array_values(array_filter($D::queue('all', 300), fn ($o) => $o['id'] === $a))[0];
+    $t->assert($row['attempts'] === 2 && $row['last_outcome'] === 'callback' && $row['due'] === false, 'call-back not due yet');
+    $t->assert(!in_array($a, array_column($D::queue('todo', 300), 'id'), true), 'not in "to call now"');
+    $t->equals('confirmed', $D::log($a, 'confirmed', 'OK pour livraison', null, null));
+    $t->equals('confirmed', $db->value('SELECT status FROM orders WHERE id = ?', [$a]));
+    $t->contains('Confirmée par téléphone', (string) $db->value('SELECT comment FROM order_status_history WHERE order_id = ? ORDER BY id DESC LIMIT 1', [$a]), 'history comment');
+    try { $D::log($a, 'no_answer', null, null, null); $t->assert(false, 'closed order'); } catch (\App\Services\Sales\WorkflowException) { $t->assert(true, 'only open orders'); }
+    try { $D::log($b, 'hack', null, null, null); $t->assert(false); } catch (\InvalidArgumentException) { $t->assert(true, 'unknown outcome'); }
+    $t->equals('cancelled', $D::log($b, 'wrong_number', null, null, null, true));
+    $t->assert($R::isBlocked('0661112233'), 'blocked on cancel when asked');
+    $R::unblock('0661112233');
+    // auto-cancel after N unanswered calls
+    $S::set('confirm_max_attempts', 2, 'store', 'int');
+    $e = $mk('0650000033', 'new');
+    $D::log($e, 'no_answer', null, null, null);
+    $t->equals('cancelled', $D::log($e, 'no_answer', null, null, null), 'auto-cancelled at the limit');
+    $S::set('confirm_max_attempts', 0, 'store', 'int');
+    $t->equals(4, count($D::calls($a)) + count($D::calls($b)), 'calls listed');
+    // performance
+    $p = $D::performance(date('Y-m-d', strtotime('-1 day')), date('Y-m-d'));
+    $city = array_values(array_filter($p['cities'], fn ($c) => $c['city'] === 'Testville33'))[0];
+    $t->assert($city['delivered'] === 1 && $city['returned'] === 1 && $city['delivery_rate'] === 50.0, 'delivery rate by city');
+    $t->assert($p['confirmation_rate'] !== null && $p['calls_per_order'] !== null, 'rates computed');
+    $empty = $D::performance('2001-01-01', '2001-01-02');
+    $t->assert($empty['confirmation_rate'] === null && $empty['delivery_rate'] === null && $empty['days_to_deliver'] === null && $empty['cities'] === [], 'no figure without orders');
+    $db->query("DELETE FROM orders WHERE shipping_city = 'Testville33'");
+    // stock alerts
+    $SA = \App\Services\Sales\StockAlerts::class;
+    $pid = (int) $db->value('SELECT id FROM products WHERE is_active = 1 AND deleted_at IS NULL ORDER BY id LIMIT 1');
+    $old = $db->fetch('SELECT track_stock, stock_quantity FROM products WHERE id = ?', [$pid]);
+    $db->update('products', ['track_stock' => 0], ['id' => $pid]);
+    $t->equals('not_out', $SA::subscribe($pid, 'a@b.test', 'fr'), 'only for out-of-stock products');
+    $db->update('products', ['track_stock' => 1, 'stock_quantity' => 0], ['id' => $pid]);
+    $t->equals('invalid', $SA::subscribe($pid, 'pas-un-email', 'fr'));
+    $t->equals('ok', $SA::subscribe($pid, 'Lina@Client.test', 'ar'));
+    $t->equals('exists', $SA::subscribe($pid, 'lina@client.test', 'fr'), 'once per address');
+    $t->equals(1, $SA::waiting($pid));
+    \App\Services\Mailer::$sent = [];
+    $t->equals(0, $SA::notifyAvailable($pid), 'still out of stock: nothing sent');
+    $db->update('products', ['stock_quantity' => 5], ['id' => $pid]);
+    $t->equals(1, $SA::notifyAvailable($pid), 'sent when back');
+    $t->equals('lina@client.test', \App\Services\Mailer::$sent[0]['to'] ?? '');
+    $t->equals(0, $SA::waiting($pid), 'request deleted after sending');
+    $db->update('products', ['track_stock' => $old['track_stock'], 'stock_quantity' => $old['stock_quantity']], ['id' => $pid]);
+    foreach (['admin.nav_confirmation', 'confirm.title', 'stock.notify_title', 'account.reorder', 'checkout.remember_details', 'settings.store_confirm'] as $k) {
+        $t->assert(\App\Core\Translator::has($k), "label {$k}");
+    }
+    foreach (\App\Services\Sales\ConfirmationDesk::OUTCOMES as $o) {
+        $t->assert(\App\Core\Translator::has('confirm.o_' . $o) && \App\Core\Translator::has('confirm.history_' . $o) && \App\Core\Translator::has('confirm.logged_' . $o), "outcome {$o} labels");
+    }
+    foreach (['blocked', 'past_refused', 'duplicate', 'phone_format', 'high_amount', 'no_answer', 'trusted'] as $s) {
+        $t->assert(\App\Core\Translator::has('confirm.sig_' . $s), "signal {$s}");
+    }
+});
+
 $demo->remove();
 
 exit($t->finish());

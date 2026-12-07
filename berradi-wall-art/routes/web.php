@@ -49,6 +49,7 @@ $router->get('/product/{slug}', [ProductController::class, 'show'])->name('produ
 
 // favourites & comparison (v1.9)
 $router->get('/wishlist', [\App\Controllers\Storefront\WishlistController::class, 'index'])->name('wishlist.index');
+$router->post('/stock-alert', [\App\Controllers\Storefront\StockAlertController::class, 'subscribe'])->middleware('throttle:10,10')->name('stock.alert');
 $router->post('/wishlist/toggle', [\App\Controllers\Storefront\WishlistController::class, 'toggle'])->middleware('throttle:120,1,session')->name('wishlist.toggle');
 // v2.7 live chat (bubble on every page)
 $router->post('/chat/state', [\App\Controllers\Storefront\ChatController::class, 'state'])->middleware('throttle:120,1,session')->name('chat.state');
@@ -146,6 +147,7 @@ $router->group(['prefix' => '/account'], function ($router): void {
         $router->get('/orders', [CustomerOrderController::class, 'index'])->name('customer.orders');
         $router->get('/orders/{number}', [CustomerOrderController::class, 'show'])->name('customer.orders.show');
         $router->post('/orders/{number}/cancel', [CustomerOrderController::class, 'cancel'])->name('customer.orders.cancel');
+        $router->post('/orders/{number}/reorder', [CustomerOrderController::class, 'reorder'])->middleware('throttle:20,1')->name('customer.orders.reorder');
         $router->post('/orders/{number}/review', [CustomerOrderController::class, 'review'])->middleware('throttle:10,60')->name('customer.orders.review');
         $router->get('/invoices/{id}', [\App\Controllers\Storefront\DocumentController::class, 'customerInvoice'])->name('customer.invoices.download');
         $router->get('/loyalty', [\App\Controllers\Storefront\LoyaltyController::class, 'account'])->name('customer.loyalty');

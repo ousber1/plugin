@@ -10,6 +10,7 @@ $sections = [
     ],
     'admin.nav_sales' => [
         ['admin.orders.index', 'bi-receipt', 'admin.nav_orders', 'orders.view', false, 'orders.manage'],
+        ['admin.confirmation', 'bi-telephone-outbound', 'admin.nav_confirmation', 'orders.manage'],
         ['admin.customers.index', 'bi-people', 'admin.nav_customers', 'customers.view', false, 'customers.manage'],
         ['admin.chat', 'bi-chat-dots', 'admin.nav_chat', 'chat.manage'],
         ['admin.support.index', 'bi-life-preserver', 'admin.nav_support', 'support.manage'],

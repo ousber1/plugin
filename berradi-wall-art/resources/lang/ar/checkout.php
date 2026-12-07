@@ -49,4 +49,8 @@ return [
     'email_sent' => 'تم إرسال تأكيد إلى :email.',
     'delivery' => 'التوصيل',
     'order_number' => 'الطلب :number',
+    'remember_details' => 'حفظ معلوماتي على هذا الجهاز',
+    'remember_help' => 'تُحفظ في هذا المتصفح فقط، لتسريع طلبك القادم.',
+    'remember_filled' => 'تم ملء معلوماتك من هذا الجهاز.',
+    'remember_forget' => 'مسح',
 ];

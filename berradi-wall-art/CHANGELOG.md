@@ -4,6 +4,36 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.3.0] — 2026-12-07
+
+> **Database update required**: run *Maintenance → Update* (or `php bin/console migrate`) once after copying the
+> files. Migration `024` adds three tables (`order_calls`, `blocked_phones`, `stock_alerts`). Nothing is removed.
+
+### Added — fewer refused parcels (cash on delivery)
+- *Ventes → Confirmation*: every new order to confirm, oldest first, call-backs that are due on top. One click per
+  call result: **Confirmée** (order confirmed, customer notified), **Pas de réponse**, **À rappeler** (date and time),
+  **Refusée** or **Faux numéro** (order cancelled, number can be blocked). Phone and pre-written WhatsApp
+  confirmation links, a note per call, and the history of calls on the order page.
+- **Risk of each order**, from your own shop history only: blocked number, earlier cancelled / returned orders of
+  the same phone (whatever the way it is written), another open order of the same phone within 48 h, invalid Moroccan
+  number, high first order, 3+ unanswered calls; customers already delivered are marked trusted. Score out of 100
+  with the reasons shown. Filters: all, to call now, risky.
+- **Blocked numbers**: block from a call or by hand; at checkout a blocked number can no longer choose cash on
+  delivery (online payment / bank transfer still possible), or cannot order at all (setting). Unblock any time.
+- **Performance**: confirmation rate, delivery rate (delivered ÷ delivered + returned), days to delivery and calls
+  per order, overall and **by city** (cities under 70 % are highlighted), for 7 / 30 / 90 / 365 days or your dates.
+- Settings (*Boutique & commande*): high first-order amount, automatic cancellation after X unanswered calls
+  (off by default), what a blocked number may still do.
+
+### Added — customer experience
+- **Commander à nouveau** in the customer account: the catalogue items of a past order go back into the cart at
+  today's prices; photo / personalised items are listed instead (they need the photo or text again).
+- **Prévenez-moi quand il revient** on out-of-stock products: one e-mail when the product can be bought again
+  (sent when the product is saved in the back office and by the daily cron), then the address is deleted.
+- Checkout: Moroccan phone numbers are formatted automatically (06 61 23 45 67) and flagged when they look wrong;
+  guests can tick **Mémoriser mes coordonnées sur cet appareil** (kept only in their browser, with an *Effacer* link).
+- Each of these can be switched off in *Paramètres → Boutique & commande*.
+
 ## [3.2.0] — 2026-12-07
 
 > **Database update required**: run *Maintenance → Update* (or `php bin/console migrate`) once after copying the

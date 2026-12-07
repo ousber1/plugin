@@ -74,6 +74,38 @@ final class OrderController extends Controller
         return $this->redirectRoute('customer.orders.show', ['number' => $number]);
     }
 
+    /**
+     * v3.3 "Commander à nouveau": puts the catalogue items of a past order back in the cart, at today's prices and
+     * availability. Photo / designer items and personalised products are not copied (they need the customer's
+     * own photo or text again) and are listed so the customer knows.
+     */
+    public function reorder(string $number): Response
+    {
+        $order = $this->find($number);
+        if (!(bool) setting('reorder_enabled', true)) {
+            return $this->redirectRoute('customer.orders.show', ['number' => $number]);
+        }
+        $added = 0;
+        $skipped = [];
+        foreach (OrderService::items((int) $order['id']) as $it) {
+            $pid = (int) ($it['product_id'] ?? 0);
+            if ($pid <= 0 || !empty($it['custom_design_id']) || \App\Services\Catalog\Personalization::fields($pid) !== []) {
+                $skipped[] = (string) $it['title'];
+                continue;
+            }
+            $r = \App\Services\Sales\CartService::addProduct($pid, $it['product_variant_id'] !== null ? (int) $it['product_variant_id'] : null, max(1, (int) $it['quantity']));
+            if ($r['ok']) {
+                $added++;
+            } else {
+                $skipped[] = (string) $it['title'];
+            }
+        }
+        $msg = trim(($added > 0 ? __('account.reorder_added', ['n' => $added]) : '') . ' '
+            . ($skipped !== [] ? __('account.reorder_skipped', ['items' => implode(', ', array_unique($skipped))]) : ''));
+        $this->flash($added > 0 ? 'success' : 'danger', $msg !== '' ? $msg : __('account.reorder_none'));
+        return $added > 0 ? $this->redirectRoute('cart.index') : $this->redirectRoute('customer.orders.show', ['number' => $number]);
+    }
+
     /** Review of a product from a delivered order (verified purchase), published after moderation. */
     public function review(string $number): Response
     {

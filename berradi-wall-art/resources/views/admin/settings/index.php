@@ -180,6 +180,18 @@ $f = function (string $name, string $type = 'text', array $extra = []) use ($val
                     <div class="col-md-6"><?= $f('order_thanks_message', 'textarea', ['rows' => 3, 'attrs' => 'maxlength="500"']) ?></div>
                     <div class="col-md-6"><?= $f('order_thanks_message_ar', 'textarea', ['rows' => 3, 'attrs' => 'maxlength="500" dir="rtl"']) ?></div>
                 </div>
+                <h3 class="h6 mt-3 mb-3 text-uppercase small text-muted-bwa"><?= e(__('settings.store_confirm')) ?></h3>
+                <div class="row">
+                    <div class="col-md-4"><?= $f('risk_high_amount', 'text', ['attrs' => 'inputmode="decimal"', 'placeholder' => '1500.00']) ?></div>
+                    <div class="col-md-4"><?= $f('confirm_max_attempts', 'number', ['attrs' => 'min="0" max="10" step="1"']) ?></div>
+                    <div class="col-md-4"><?= $f('risk_block_mode', 'select', ['options' => ['cod' => __('settings.risk_block_cod'), 'all' => __('settings.risk_block_all')]]) ?></div>
+                </div>
+                <h3 class="h6 mt-3 mb-3 text-uppercase small text-muted-bwa"><?= e(__('settings.store_ux')) ?></h3>
+                <div class="row">
+                    <div class="col-md-4"><?= $f('checkout_remember_details', 'checkbox') ?></div>
+                    <div class="col-md-4"><?= $f('stock_alerts_enabled', 'checkbox') ?></div>
+                    <div class="col-md-4"><?= $f('reorder_enabled', 'checkbox') ?></div>
+                </div>
                 <p class="small text-muted-bwa mb-0"><i class="bi bi-link-45deg me-1"></i><?= e(__('settings.store_more')) ?>
                     <a href="<?= e(route('admin.settings', ['tab' => 'orders'])) ?>"><?= e(__('settings.tab_orders')) ?></a> ·
                     <a href="<?= e(route('admin.settings', ['tab' => 'shipping'])) ?>"><?= e(__('settings.tab_shipping')) ?></a><?php if (app()->router()->has('admin.payment_methods.index')): ?> ·

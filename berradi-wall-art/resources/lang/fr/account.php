@@ -50,4 +50,8 @@ return [
     'address_line2' => 'Complément',
     'make_default' => 'Adresse par défaut',
     'address_limit' => 'Maximum :max adresses.',
+    'reorder' => 'Commander à nouveau',
+    'reorder_added' => ':n article(s) ajouté(s) au panier, aux prix actuels.',
+    'reorder_skipped' => 'Non ajoutés (photo ou texte personnalisé à refaire, ou indisponibles) : :items.',
+    'reorder_none' => 'Aucun article n’a pu être ajouté.',
 ];

@@ -420,6 +420,12 @@ $router->group(['prefix' => $adminPath, 'name' => 'admin.'], function ($router):
         // ---------------------------------------------------------------- orders
         $router->get('/orders/create', [OrderController::class, 'create'])->middleware('can:orders.create')->name('orders.create');
         $router->post('/orders', [OrderController::class, 'store'])->middleware('can:orders.create')->name('orders.store');
+        $router->group(['middleware' => ['can:orders.manage']], function ($router): void {
+            $router->get('/confirmation', [\App\Controllers\Admin\ConfirmationController::class, 'index'])->name('confirmation');
+            $router->post('/confirmation/{id}/call', [\App\Controllers\Admin\ConfirmationController::class, 'call'])->name('confirmation.call');
+            $router->post('/confirmation-block', [\App\Controllers\Admin\ConfirmationController::class, 'block'])->name('confirmation.block');
+            $router->post('/confirmation-unblock', [\App\Controllers\Admin\ConfirmationController::class, 'unblock'])->name('confirmation.unblock');
+        });
         $router->group(['middleware' => ['can:orders.view,orders.manage']], function ($router): void {
             $router->get('/orders', [OrderController::class, 'index'])->name('orders.index');
             $router->get('/orders/{id}', [OrderController::class, 'show'])->name('orders.show');

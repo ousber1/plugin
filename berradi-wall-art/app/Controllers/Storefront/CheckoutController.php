@@ -208,6 +208,16 @@ final class CheckoutController extends Controller
                 throw new ValidationException(['requested_delivery_date' => __('gift.err_date', ['date' => format_date($earliest)])], $this->request->all());
             }
         }
+        // v3.3 numbers blocked after fake / refused orders: no cash on delivery (or no order at all, per settings)
+        if (\App\Services\Sales\OrderRisk::isBlocked((string) $data['phone'])) {
+            $mode = (string) setting('risk_block_mode', 'cod');
+            if ($mode === 'all') {
+                throw new ValidationException(['phone' => __('confirm.checkout_blocked_all')], $this->request->all());
+            }
+            if ((string) $data['payment_method'] === 'cod') {
+                throw new ValidationException(['payment_method' => __('confirm.checkout_blocked_cod')], $this->request->all());
+            }
+        }
         try {
             $result = OrderService::place([
                 'full_name' => (string) $data['full_name'],

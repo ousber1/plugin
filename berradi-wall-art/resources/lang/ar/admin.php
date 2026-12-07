@@ -445,4 +445,5 @@ return [
     'palette_customers' => 'الزبائن',
     'palette_empty' => 'لا نتائج',
     'palette_hint' => '↑↓ للاختيار · Enter للفتح · Esc للإغلاق',
+    'nav_confirmation' => 'تأكيد الطلبات',
 ];
