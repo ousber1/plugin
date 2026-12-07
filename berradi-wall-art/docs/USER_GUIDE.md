@@ -550,6 +550,32 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 novodecies. 15 pages d'accueil, nouveaux blocs et widgets (v3.1)
+
+> Aucune migration : copiez simplement les nouveaux fichiers.
+
+**Choisir sa page d'accueil**
+1. *Apparence → Thème*, carte **« 15 pages d'accueil prêtes »** : chaque carte indique les sections de la page.
+2. Cliquez **Aperçu** pour l'ouvrir sur votre site avec vos vrais produits (vous seul la voyez ; vos visiteurs
+   continuent de voir la page actuelle).
+3. Cochez la page voulue puis **Enregistrer le thème**. « Selon le thème » reprend la page d'accueil du thème actif.
+4. Depuis le site, la barre d'administration propose aussi **Pages d'accueil** sur l'accueil.
+5. Pour la modifier : *Pages → Nouvelle page d'accueil* démarre avec les sections du thème ; ajoutez, supprimez ou
+   déplacez les blocs, puis publiez.
+
+Nouvelles pages : Cadeaux photo, Atelier gravure, Promotions, Notre histoire, Entreprises (B2B), Lookbook,
+Express (mobile) — en plus de Boutique complète, Marketplace, Galerie d'art, Magazine, Luxe, Moderne, Boutique
+cadeaux et Épuré.
+
+**8 nouveaux blocs** : Cartes de contact (reprend WhatsApp, téléphone, e-mail et adresse de *Paramètres →
+Entreprise*), Bannière + produits, Mur d'images (mosaïque), Chiffres de la boutique (chiffres réels, jamais
+inventés), Grille de vidéos YouTube/Vimeo, Carte cadeau, Groupe de boutons, Tableau (formats, prix, délais…).
+
+**5 nouveaux widgets** (*Apparence → Widgets*) : suggestion de langue (selon la langue du téléphone), barre de
+défilement en haut des pages, message d'accueil au-dessus du bouton WhatsApp (texte modifiable en français et en
+arabe), catégories rapides sous l'en-tête sur mobile, bouton d'aide « ? » (suivi de commande, FAQ, contact,
+WhatsApp). Le message WhatsApp n'apparaît que si un numéro WhatsApp est renseigné.
+
 ## 12 octodecies. Vrais thèmes, nouveaux blocs et widgets (v3.0)
 
 > Aucune migration : copiez simplement les nouveaux fichiers.

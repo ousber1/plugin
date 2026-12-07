@@ -421,3 +421,15 @@ html[dir="rtl"] .prod-col-head { letter-spacing: 0; font-size: .85rem; }
 .tcl-header.is-minimal i { flex: 0 0 10px; } .tcl-header.is-minimal { justify-content: space-between; }
 .tcl-header.is-boxed { border: 1px solid #d9d3c7; border-radius: 6px; padding: 0 3px; height: 14px; }
 .tcl-header.is-bold { background: #f4eee2; border-bottom: 3px solid #c6a66b; height: 16px; padding: 0 3px; } .tcl-header.is-bold b { order: -1; width: 32px; }
+
+/* v3.1 home page picker */
+.home-picker { display: grid; gap: .75rem; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+.home-pick { position: relative; display: flex; flex-direction: column; gap: .5rem; padding: .9rem; border: 2px solid #ece6da; border-radius: 12px; background: #fff; cursor: pointer; transition: border-color .15s, box-shadow .15s; }
+.home-pick:hover { border-color: #d9c9a6; }
+.home-pick input { position: absolute; top: .8rem; inset-inline-end: .8rem; }
+.home-pick:has(input:checked) { border-color: #a98b52; box-shadow: 0 0 0 3px rgba(169, 139, 82, .15); }
+.home-pick-body { display: flex; flex-direction: column; gap: .2rem; padding-inline-end: 1.4rem; }
+.home-pick-body small { color: #6f6a62; }
+.home-pick-blocks { display: flex; flex-wrap: wrap; gap: .25rem; margin-top: .2rem; }
+.home-pick-blocks em { font-style: normal; font-size: .72rem; padding: .1rem .45rem; border-radius: 999px; background: #f4eee2; color: #6b5532; }
+.home-pick-preview { font-size: .82rem; margin-top: auto; align-self: flex-start; }

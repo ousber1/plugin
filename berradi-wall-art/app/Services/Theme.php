@@ -122,12 +122,12 @@ final class Theme
         'boutique' => ['accent' => '#6d4fc2', 'primary' => '#2b2140', 'bg' => '#fbf9fd', 'text' => '#2b2140', 'muted' => '#625a75', 'line' => '#e9e4f0',
             'fonts' => 'manrope', 'font_ar' => 'cairo', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
             'header' => 'boxed', 'card' => 'gallery', 'product' => 'centered', 'details' => 'accordion', 'footer_layout' => 'split', 'spacing' => 'normal', 'buybox' => 'shadow', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'plain',
-            'menu' => 'pill', 'sections' => 'cards', 'home' => 'modern', 'hero' => 'mosaic', 'hero_tone' => 'accent', 'width' => 'normal'],
+            'menu' => 'pill', 'sections' => 'cards', 'home' => 'photo', 'hero' => 'mosaic', 'hero_tone' => 'accent', 'width' => 'normal'],
         // ---------------- v2.9 professional
         'corporate' => ['accent' => '#1f6feb', 'primary' => '#0b1f3a', 'bg' => '#ffffff', 'text' => '#152238', 'muted' => '#5b6b82', 'line' => '#e2e8f0',
             'fonts' => 'outfit', 'font_ar' => 'readex', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
             'header' => 'compact', 'card' => 'bordered', 'product' => 'thumbs_left', 'details' => 'tabs', 'footer_layout' => 'big', 'spacing' => 'compact', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'bar',
-            'menu' => 'underline', 'sections' => 'alternate', 'home' => 'modern', 'hero' => 'spotlight', 'hero_tone' => 'primary', 'width' => 'wide'],
+            'menu' => 'underline', 'sections' => 'alternate', 'home' => 'business', 'hero' => 'spotlight', 'hero_tone' => 'primary', 'width' => 'wide'],
         'prestige' => ['accent' => '#c9a96e', 'primary' => '#0d0d0d', 'bg' => '#fbfaf7', 'text' => '#161616', 'muted' => '#6b665d', 'line' => '#e9e4da',
             'fonts' => 'bodoni_figtree', 'font_ar' => 'amiri', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '1',
             'header' => 'split', 'card' => 'framed', 'product' => 'stacked', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'portrait', 'hover' => 'zoom', 'motion' => 'on', 'texture' => 'none', 'titles' => 'underline',
@@ -139,7 +139,7 @@ final class Theme
         'studio' => ['accent' => '#ff5a36', 'primary' => '#121212', 'bg' => '#f4f4f1', 'text' => '#121212', 'muted' => '#5f5f5a', 'line' => '#dcdcd6',
             'fonts' => 'spacegrotesk', 'font_ar' => 'changa', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'light', 'footer' => 'dark', 'caps' => '1',
             'header' => 'bold', 'card' => 'gallery', 'product' => 'wide', 'details' => 'tabs', 'footer_layout' => 'split', 'spacing' => 'compact', 'buybox' => 'shadow', 'photo' => 'square', 'hover' => 'tilt', 'motion' => 'on', 'texture' => 'lines', 'titles' => 'bar',
-            'menu' => 'caps', 'sections' => 'lined', 'home' => 'modern', 'hero' => 'mosaic', 'hero_tone' => 'accent', 'width' => 'wide'],
+            'menu' => 'caps', 'sections' => 'lined', 'home' => 'lookbook', 'hero' => 'mosaic', 'hero_tone' => 'accent', 'width' => 'wide'],
         'riad' => ['accent' => '#1d7a74', 'primary' => '#3a1f14', 'bg' => '#fbf5ec', 'text' => '#3a1f14', 'muted' => '#7a6455', 'line' => '#ecdcc6',
             'fonts' => 'marcellus_mulish', 'font_ar' => 'amiri', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '0',
             'header' => 'centered', 'card' => 'polaroid', 'product' => 'showcase', 'details' => 'tabs', 'footer_layout' => 'big', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'swap', 'motion' => 'on', 'texture' => 'zellige', 'titles' => 'ornament',
@@ -152,19 +152,19 @@ final class Theme
         'sunset' => ['accent' => '#f0715a', 'primary' => '#3d1d33', 'bg' => '#fff6f1', 'text' => '#3d1d33', 'muted' => '#7b5f6e', 'line' => '#f3dfd6',
             'fonts' => 'fraunces_worksans', 'font_ar' => 'elmessiri', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
             'header' => 'split', 'card' => 'overlay', 'product' => 'showcase', 'details' => 'accordion', 'footer_layout' => 'centered', 'spacing' => 'normal', 'buybox' => 'shadow', 'photo' => 'portrait', 'hover' => 'glow', 'motion' => 'on', 'texture' => 'grain', 'titles' => 'underline',
-            'menu' => 'pill', 'sections' => 'cards', 'home' => 'gifts', 'hero' => 'gallery', 'hero_tone' => 'soft', 'width' => 'normal'],
+            'menu' => 'pill', 'sections' => 'cards', 'home' => 'promo', 'hero' => 'gallery', 'hero_tone' => 'soft', 'width' => 'normal'],
         'ocean' => ['accent' => '#14a3a3', 'primary' => '#0c2f3f', 'bg' => '#f4f9f9', 'text' => '#0f2a36', 'muted' => '#577079', 'line' => '#dae8ea',
             'fonts' => 'manrope', 'font_ar' => 'readex', 'buttons' => 'soft', 'cards' => 'round', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '0',
             'header' => 'classic', 'card' => 'classic', 'product' => 'classic', 'details' => 'tabs', 'footer_layout' => 'columns', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'glow', 'motion' => 'on', 'texture' => 'none', 'titles' => 'bar',
-            'menu' => 'underline', 'sections' => 'alternate', 'home' => 'calm', 'hero' => 'gallery', 'hero_tone' => 'primary', 'width' => 'normal'],
+            'menu' => 'underline', 'sections' => 'alternate', 'home' => 'express', 'hero' => 'gallery', 'hero_tone' => 'primary', 'width' => 'normal'],
         'kraft' => ['accent' => '#a0522d', 'primary' => '#2f2419', 'bg' => '#f3ebdd', 'text' => '#2f2419', 'muted' => '#6f604f', 'line' => '#e0d3bd',
             'fonts' => 'fraunces_worksans', 'font_ar' => 'almarai', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
             'header' => 'bold', 'card' => 'polaroid', 'product' => 'thumbs_left', 'details' => 'tabs', 'footer_layout' => 'big', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'paper', 'titles' => 'ornament',
-            'menu' => 'plain', 'sections' => 'alternate', 'home' => 'magazine', 'hero' => 'editorial', 'hero_tone' => 'soft', 'width' => 'normal'],
+            'menu' => 'plain', 'sections' => 'alternate', 'home' => 'story', 'hero' => 'editorial', 'hero_tone' => 'soft', 'width' => 'normal'],
         'neo' => ['accent' => '#7c3aed', 'primary' => '#0f0a1e', 'bg' => '#f7f5ff', 'text' => '#17112b', 'muted' => '#615a7a', 'line' => '#e6e1f5',
             'fonts' => 'spacegrotesk', 'font_ar' => 'readex', 'buttons' => 'soft', 'cards' => 'round', 'nav' => 'dark', 'footer' => 'dark', 'caps' => '0',
             'header' => 'compact', 'card' => 'gallery', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'split', 'spacing' => 'compact', 'buybox' => 'shadow', 'photo' => 'square', 'hover' => 'glow', 'motion' => 'on', 'texture' => 'dots', 'titles' => 'marker',
-            'menu' => 'pill', 'sections' => 'cards', 'home' => 'modern', 'hero' => 'mosaic', 'hero_tone' => 'primary', 'width' => 'wide'],
+            'menu' => 'pill', 'sections' => 'cards', 'home' => 'laser', 'hero' => 'mosaic', 'hero_tone' => 'primary', 'width' => 'wide'],
     ];
 
     /** Page structure options (not colours): header, product cards, product page, details, footer, spacing. */
@@ -272,7 +272,7 @@ final class Theme
             . ' hdr-' . $t['header'] . ' card-' . $t['card'] . ' pdp-' . $t['product'] . ' ftr-' . $t['footer_layout'] . ' space-' . $t['spacing'] . ' buybox-' . $t['buybox']
             . ' photo-' . ($t['photo'] ?? 'square') . ' hover-' . ($t['hover'] ?? 'swap') . ' motion-' . ($t['motion'] ?? 'on')
             . ' tex-' . ($t['texture'] ?? 'none') . ' ttl-' . ($t['titles'] ?? 'plain')
-            . ' menu-' . ($t['menu'] ?? 'plain') . ' sec-' . ($t['sections'] ?? 'flat') . ' home-' . ($t['home'] ?? 'store') . ' width-' . ($t['width'] ?? 'normal');
+            . ' menu-' . ($t['menu'] ?? 'plain') . ' sec-' . ($t['sections'] ?? 'flat') . ' home-' . ThemeHomes::currentDesign() . ' width-' . ($t['width'] ?? 'normal');
     }
 
     public static function fontsUrl(?array $t = null): string

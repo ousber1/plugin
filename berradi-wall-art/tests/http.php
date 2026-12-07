@@ -3937,4 +3937,138 @@ $t->test('v3.0 widgets: mobile bar, scroll reveal, floating basket, seasonal dec
     $t->assert(!str_contains($g->body, 'seasonal-fx') && !str_contains($g->body, 'class="mobile-bar"'), 'switched off');
 });
 
+
+$t->section('v3.1 more home pages, blocks and widgets');
+$t->test('v3.1 home pages: picker of 15 home pages, staff preview, admin bar, themes using the new pages', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $pdo5->exec("UPDATE pages SET is_published = 0 WHERE kind = 'home'");
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1', 'hero_follow' => '1', 'home_source' => 'auto'], '/admin/appearance/theme');
+    $o->get('/admin/appearance/theme');
+    $t->contains('id="home-picker"', $o->body, 'home page picker');
+    $t->contains('15 pages d’accueil prêtes', $o->body);
+    $t->equals(16, substr_count($o->body, 'type="radio" name="home"'), 'follow the theme + 15 home pages');
+    foreach (['photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'] as $d) {
+        $t->contains('?home_preview=' . $d, $o->body, "{$d}: preview link");
+    }
+    $t->contains('Cadeaux photo', $o->body);
+    $t->contains('Atelier gravure', $o->body);
+    $g = new Browser($base);
+    foreach (['photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'] as $d) {
+        $o->get('/?home_preview=' . $d);
+        $t->equals(200, $o->status, "{$d}: preview works");
+        $t->contains('data-home-design="' . $d . '"', $o->body, "{$d}: shown to the owner");
+        $t->contains('home-' . $d, $o->body);
+        $t->assert(!str_contains($o->body, 'Fatal') && !str_contains($o->body, 'Warning:'), "{$d}: no PHP error");
+    }
+    $g->get('/?home_preview=lookbook');
+    $t->contains('data-home-design="store"', $g->body, 'visitors cannot preview');
+    $o->get('/?home_preview=disco');
+    $t->contains('data-home-design="store"', $o->body, 'unknown home page ignored');
+    $o->post('/admin/appearance/widgets', ['admin_bar' => '1', 'back_to_top' => '1', 'whatsapp_side' => 'end', 'seasonal_effect' => 'snow', 'hours_days' => ['1']], '/admin/appearance/widgets');
+    $o->get('/');
+    $t->contains('Pages d’accueil', $o->body, 'admin bar: home pages menu');
+    $t->contains('?home_preview=express', $o->body);
+    $t->contains('/admin/appearance/theme#home-picker', $o->body);
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'home_source' => 'auto', 'hero_follow' => '1', 'home' => 'story'], '/admin/appearance/theme');
+    $g->get('/');
+    $t->contains('data-home-design="story"', $g->body, 'chosen home page for visitors');
+    $t->contains('pb-bigmq', $g->body, 'story: big marquee');
+    $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1', 'hero_follow' => '1', 'home_source' => 'auto'], '/admin/appearance/theme');
+    $o->get('/?theme_preview=corporate');
+    $t->contains('data-home-design="business"', $o->body, 'corporate theme → business home page');
+    $o->get('/?theme_preview=ocean');
+    $t->contains('data-home-design="express"', $o->body, 'ocean theme → express home page');
+    $g->get('/');
+    $t->contains('data-home-design="store"', $g->body, 'back to the classic home page');
+});
+$t->test('v3.1 blocks: eight new blocks published on a landing page', function (TestRunner $t) use ($o, $base, $q6): void {
+    $o->post('/admin/pages', ['kind' => 'landing', 'title' => 'Blocs v31', 'slug' => 'blocs-v31', 'starter' => 'blank'], '/admin/pages/new?kind=landing');
+    $id = (int) preg_replace('#\D#', '', (string) $o->location());
+    $t->assert($id > 0, 'page created');
+    $o->get('/admin/pages/' . $id . '/edit');
+    preg_match('#<script type="application/json" id="pb-config">(.*?)</script>#s', $o->body, $m);
+    $cfg = json_decode($m[1] ?? '{}', true);
+    foreach (['contact_cards', 'promo_products', 'masonry', 'shop_numbers', 'video_grid', 'gift_card_promo', 'button_group', 'table'] as $type) {
+        $t->assert(isset($cfg['blocks']['types'][$type]), "block {$type} offered in the editor");
+    }
+    $L = fn (string $fr) => ['fr' => $fr, 'ar' => ''];
+    $o->json('/admin/pages/' . $id . '/publish', ['layout' => ['sections' => [
+        ['id' => 'v31cont01', 'type' => 'contact_cards', 'data' => ['look' => 'row']],
+        ['id' => 'v31prom01', 'type' => 'promo_products', 'data' => ['source' => 'new', 'title' => $L('Nouveautés atelier'), 'side' => 'end']],
+        ['id' => 'v31maso01', 'type' => 'masonry', 'data' => ['title' => $L('Mosaïque vide visible ?')]],
+        ['id' => 'v31numb01', 'type' => 'shop_numbers', 'data' => []],
+        ['id' => 'v31vgri01', 'type' => 'video_grid', 'data' => ['items' => [['video_url' => 'https://vimeo.com/76979871', 'poster' => '', 'title' => $L('Dans l’atelier')]]]],
+        ['id' => 'v31gift01', 'type' => 'gift_card_promo', 'data' => []],
+        ['id' => 'v31btns01', 'type' => 'button_group', 'data' => ['size' => 'l']],
+        ['id' => 'v31tabl01', 'type' => 'table', 'data' => ['title' => $L('Formats'), 'head1' => $L('Format'), 'head2' => $L('Prix'), 'items' => [['c1' => $L('A4'), 'c2' => $L('150 DH'), 'c3' => $L('')], ['c1' => $L('A3'), 'c2' => $L('250 DH'), 'c3' => $L('')]]]],
+    ]]], $o->token());
+    $t->equals(true, $o->data()['ok'] ?? false, 'published');
+    $g = new Browser($base);
+    $g->get('/p/blocs-v31');
+    $t->equals(200, $g->status);
+    $t->contains('pb-contacts is-row', $g->body, 'contact cards');
+    $t->assert(!str_contains($g->body, 'https://wa.me/'), 'no WhatsApp card without a WhatsApp number');
+    $t->contains('mailto:', $g->body, 'e-mail card from the settings');
+    $hasNew = (int) $q6('SELECT COUNT(*) FROM products WHERE is_active = 1 AND deleted_at IS NULL AND is_new = 1') > 0;
+    $t->assert($hasNew ? str_contains($g->body, 'pb-promoprod is-end') : !str_contains($g->body, 'pb-promoprod'), 'promo + products follows the real products');
+    $t->assert(!str_contains($g->body, 'Mosaïque vide visible'), 'masonry without images hidden');
+    $products = (int) $q6('SELECT COUNT(*) FROM products WHERE is_active = 1 AND deleted_at IS NULL');
+    $t->contains('<strong>' . $products . '</strong>', $g->body, 'real number of products');
+    $t->contains('player.vimeo.com/video/76979871', $g->body, 'video grid');
+    $t->contains('Dans l’atelier', $g->body);
+    $t->contains('pb-giftcard', $g->body, 'gift card block');
+    $t->contains('href="/gift-card"', $g->body);
+    $t->contains('pb-btngroup size-l', $g->body);
+    $t->contains('btn-lg', $g->body);
+    $t->contains('<th scope="col">Format</th>', $g->body, 'table head');
+    $t->contains('250 DH', $g->body);
+    $g->get('/lang/ar');
+    $g->get('/p/blocs-v31');
+    $t->equals(200, $g->status, 'Arabic page');
+    $t->contains('pb-contacts', $g->body);
+    $o->post('/admin/pages/' . $id . '/unpublish', [], '/admin/pages');
+});
+$t->test('v3.1 widgets: language suggestion, page progress, WhatsApp greeting, category chips, help button', function (TestRunner $t) use ($o, $base, $q6, $pdo5): void {
+    $pdo5->exec("UPDATE settings SET setting_value = '+212 6 61 00 00 00' WHERE setting_key = 'company_whatsapp'");
+    $o->get('/admin/appearance/widgets');
+    foreach (['Suggestion de langue', 'Barre de défilement', 'Message d’accueil WhatsApp', 'Catégories rapides (mobile)', 'Bouton d’aide'] as $label) {
+        $t->contains($label, $o->body, $label);
+    }
+    $t->contains('name="wa_greeting"', $o->body);
+    $on = array_fill_keys(['whatsapp', 'language_suggest', 'page_progress', 'whatsapp_greeting', 'category_chips', 'help_button'], '1')
+        + ['whatsapp_side' => 'end', 'seasonal_effect' => 'snow', 'hours_days' => ['1'], 'wa_greeting' => 'Bienvenue à l’atelier !', 'wa_greeting_ar' => str_repeat('x', 121)];
+    $o->post('/admin/appearance/widgets', $on, '/admin/appearance/widgets');
+    $t->assert($o->status >= 300 && $o->status < 400, 'redirect after validation');
+    $t->equals('', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'widget_wa_greeting'"), 'too long text refused, nothing saved');
+    $on['wa_greeting_ar'] = 'مرحباً';
+    $o->post('/admin/appearance/widgets', $on, '/admin/appearance/widgets');
+    $t->equals('Bienvenue à l’atelier !', (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'widget_wa_greeting'"));
+    $g = new Browser($base);
+    $g->get('/');
+    $t->contains('data-page-progress', $g->body, 'page progress');
+    $t->contains('data-wa-greeting', $g->body, 'WhatsApp greeting');
+    $t->contains('Bienvenue à l’atelier !', $g->body);
+    $t->contains('data-help', $g->body, 'help button');
+    $t->contains('href="/track"', $g->body, 'help: order tracking');
+    $t->contains('href="/faq"', $g->body);
+    $t->contains('data-lang-suggest="ar"', $g->body, 'language suggestion (Arabic offered on the French site)');
+    $t->contains('href="/lang/ar"', $g->body);
+    $withCats = (int) $q6('SELECT COUNT(*) FROM categories c WHERE c.is_active = 1 AND EXISTS (SELECT 1 FROM products p WHERE p.category_id = c.id AND p.is_active = 1 AND p.deleted_at IS NULL)') > 0;
+    $t->assert($withCats ? str_contains($g->body, 'class="cat-chips"') : !str_contains($g->body, 'class="cat-chips"'), 'category chips from the real catalogue');
+    $t->contains('has-catchips', $g->body);
+    $g->get('/lang/fr');
+    $g->get('/');
+    $t->assert(!str_contains($g->body, 'data-lang-suggest'), 'no suggestion once the visitor chose a language');
+    $g->get('/lang/ar');
+    $g->get('/');
+    $t->contains('مرحباً', $g->body, 'Arabic greeting');
+    $g->get('/checkout');
+    $t->assert(!str_contains($g->body, 'data-wa-greeting'), 'no greeting during checkout');
+    $o->post('/admin/appearance/widgets', ['whatsapp' => '1', 'back_to_top' => '1', 'whatsapp_side' => 'end', 'seasonal_effect' => 'snow', 'hours_days' => ['1']], '/admin/appearance/widgets');
+    $g->get('/');
+    foreach (['data-page-progress', 'data-wa-greeting', 'data-help', 'data-lang-suggest', 'class="cat-chips"'] as $c) {
+        $t->assert(!str_contains($g->body, $c), "{$c} switched off");
+    }
+    $pdo5->exec("UPDATE settings SET setting_value = '' WHERE setting_key = 'company_whatsapp'");
+});
+
 exit($t->finish());

@@ -15,7 +15,7 @@ use App\Core\Database;
  */
 final class Layout
 {
-    public const MAX_SECTIONS = 80;
+    public const MAX_SECTIONS = 120;
     public const MAX_BYTES = 600000;
     private const IMAGE_RE = '#^[a-z0-9_-]+/\d{4}/\d{2}/[a-f0-9]{32}\.(jpe?g|png|webp)$#';
     private const URL_RE = '#^(/[^\s<>"\'`]*|https://[^\s<>"\'`]+|\#[A-Za-z0-9_-]+|mailto:[^\s<>"\'`]+|tel:\+?[0-9 ()-]{4,20})$#';

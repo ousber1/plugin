@@ -1378,3 +1378,68 @@
         onScroll();
     }
 })();
+
+// v3.1 widgets: page progress, WhatsApp greeting, help button, language suggestion
+(function () {
+    'use strict';
+    var store = {
+        get: function (k) { try { return window.localStorage.getItem(k); } catch (e) { return null; } },
+        set: function (k, v) { try { window.localStorage.setItem(k, v); } catch (e) { /* storage blocked */ } },
+        sget: function (k) { try { return window.sessionStorage.getItem(k); } catch (e) { return null; } },
+        sset: function (k, v) { try { window.sessionStorage.setItem(k, v); } catch (e) { /* storage blocked */ } }
+    };
+
+    var bar = document.querySelector('[data-page-progress]');
+    if (bar) {
+        var tick = false;
+        var paint = function () {
+            tick = false;
+            var h = document.documentElement.scrollHeight - window.innerHeight;
+            var p = h > 0 ? Math.min(1, Math.max(0, window.scrollY / h)) : 0;
+            bar.style.transform = 'scaleX(' + p + ')';
+        };
+        var ask = function () { if (!tick) { tick = true; window.requestAnimationFrame(paint); } };
+        window.addEventListener('scroll', ask, { passive: true });
+        window.addEventListener('resize', ask);
+        paint();
+    }
+
+    var greet = document.querySelector('[data-wa-greeting]');
+    if (greet && store.sget('bwa_wa_greet') !== '1') {
+        window.setTimeout(function () {
+            if (document.querySelector('#chat-panel:not([hidden])')) { return; }
+            greet.hidden = false;
+        }, 6000);
+        var close = function () { greet.hidden = true; store.sset('bwa_wa_greet', '1'); };
+        var btn = greet.querySelector('[data-wa-greeting-close]');
+        if (btn) { btn.addEventListener('click', close); }
+        var link = greet.querySelector('a');
+        if (link) { link.addEventListener('click', function () { store.sset('bwa_wa_greet', '1'); window.setTimeout(function () { greet.hidden = true; }, 50); }); }
+    }
+
+    var help = document.querySelector('[data-help]');
+    if (help) {
+        var toggle = help.querySelector('[data-help-toggle]');
+        var panel = help.querySelector('.help-panel');
+        var setOpen = function (open) {
+            panel.hidden = !open;
+            toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            toggle.innerHTML = open ? '<i class="bi bi-x-lg"></i>' : '<i class="bi bi-question-lg"></i>';
+        };
+        toggle.addEventListener('click', function (e) { e.stopPropagation(); setOpen(panel.hidden); });
+        document.addEventListener('click', function (e) { if (!panel.hidden && !help.contains(e.target)) { setOpen(false); } });
+        document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !panel.hidden) { setOpen(false); toggle.focus(); } });
+    }
+
+    var sug = document.querySelector('[data-lang-suggest]');
+    if (sug && store.get('bwa_lang_suggest') !== '1') {
+        var want = sug.getAttribute('data-lang-suggest');
+        var langs = (navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || '']);
+        var first = String(langs[0] || '').toLowerCase().slice(0, 2);
+        if (first === want) {
+            sug.hidden = false;
+            var x = sug.querySelector('[data-lang-suggest-close]');
+            if (x) { x.addEventListener('click', function () { sug.hidden = true; store.set('bwa_lang_suggest', '1'); }); }
+        }
+    }
+})();

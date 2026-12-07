@@ -264,6 +264,9 @@ final class AppearanceController extends Controller
             'newsletter_text_ar' => 'nullable|max:120',
             'hours_open' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
             'hours_close' => ['nullable', 'regex:/^([01]\d|2[0-3]):[0-5]\d$/'],
+            // v3.1
+            'wa_greeting' => 'nullable|max:120',
+            'wa_greeting_ar' => 'nullable|max:120',
         ], ['countdown_link' => __('appearance.countdown_link'), 'hours_open' => __('appearance.hours_open'), 'hours_close' => __('appearance.hours_close')]);
         $errors = [];
         $end = trim((string) ($d['countdown_end'] ?? ''));
@@ -300,7 +303,7 @@ final class AppearanceController extends Controller
         SettingsService::set('widget_whatsapp_label_ar', (string) ($d['whatsapp_label_ar'] ?? ''), 'widgets', 'string');
         SettingsService::set('social_youtube', (string) ($d['social_youtube'] ?? ''), 'company', 'string');
         SettingsService::set('social_pinterest', (string) ($d['social_pinterest'] ?? ''), 'company', 'string');
-        foreach (['countdown_text', 'countdown_text_ar', 'countdown_link', 'coupon_text', 'coupon_text_ar', 'newsletter_text', 'newsletter_text_ar'] as $k) {
+        foreach (['countdown_text', 'countdown_text_ar', 'countdown_link', 'coupon_text', 'coupon_text_ar', 'newsletter_text', 'newsletter_text_ar', 'wa_greeting', 'wa_greeting_ar'] as $k) {
             SettingsService::set('widget_' . $k, trim((string) ($d[$k] ?? '')), 'widgets', 'string');
         }
         SettingsService::set('widget_countdown_end', str_replace('T', ' ', $end), 'widgets', 'string');

@@ -281,6 +281,17 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.1: 15 home pages, new blocks, widgets ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 7 new home pages valid for the page builder (every option kept), no section twice, each page different | ✅ | integration |
+| Visual picker of 15 home pages, chosen page shown to visitors, themes mapped to the new pages | ✅ | HTTP |
+| `?home_preview=` for staff only, unknown value ignored; admin bar home pages menu | ✅ | integration + HTTP |
+| 8 new blocks: sanitized (unsafe link / image, unknown options refused), rendered with real data, empty ones hidden, FR + AR | ✅ | integration + HTTP |
+| 5 new widgets off by default, saved (too long greeting refused), shown, no language suggestion after a choice, no greeting at checkout | ✅ | integration + HTTP |
+| 7 new home pages at 1440 px and 390 px, French and Arabic, without horizontal scroll or console errors; widgets on a phone | ✅ | Playwright |
+
 ## v3.0: structural themes, new blocks, widgets ✅
 
 | Item | Status | Verified by |

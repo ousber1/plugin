@@ -76,12 +76,45 @@ $accentContrast = Theme::contrast($current['accent'], $current['bg']);
         </div>
     </div>
 
+    <?php
+    // v3.1: visual picker of the home pages
+    $H = \App\Services\ThemeHomes::class;
+    $homeNow = $val('home');
+    $themeHome = (string) Theme::PRESETS[$saved]['home'];
+    ?>
+    <div class="admin-card mb-4" id="home-picker">
+        <div class="card-body">
+            <h2 class="h6 mb-1"><i class="bi bi-house-heart me-1"></i><?= e(__('appearance.home_pick_title', ['n' => count($H::DESIGNS)])) ?></h2>
+            <p class="small text-muted-bwa"><?= e(__('appearance.home_pick_help')) ?></p>
+            <div class="home-picker">
+                <label class="home-pick">
+                    <input type="radio" name="home" value="" <?= $homeNow === '' ? 'checked' : '' ?>>
+                    <span class="home-pick-body">
+                        <strong><i class="bi bi-magic me-1"></i><?= e(__('appearance.follow_theme')) ?></strong>
+                        <small><?= e(__('appearance.lo_home_' . $themeHome)) ?></small>
+                    </span>
+                </label>
+                <?php foreach ($H::DESIGNS as $hd): $types = array_slice(array_column($H::spec($hd), 0), 1); ?>
+                    <label class="home-pick">
+                        <input type="radio" name="home" value="<?= e($hd) ?>" <?= $homeNow === $hd ? 'checked' : '' ?>>
+                        <span class="home-pick-body">
+                            <strong><?= e(__('appearance.lo_home_' . $hd)) ?><?php if ($hd === $themeHome): ?> <span class="badge text-bg-light"><?= e(__('appearance.home_pick_theme')) ?></span><?php endif; ?></strong>
+                            <small><?= e(__('appearance.home_pick_sections', ['n' => count($types) + 1])) ?></small>
+                            <span class="home-pick-blocks"><?php foreach (array_slice(array_unique($types), 0, 6) as $bt): ?><em><?= e(__('pb.block_' . $bt)) ?></em><?php endforeach; ?></span>
+                        </span>
+                        <a class="home-pick-preview" href="<?= e(route('home')) ?>?home_preview=<?= e($hd) ?>" target="_blank" rel="noopener"><i class="bi bi-eye me-1"></i><?= e(__('appearance.home_pick_preview')) ?></a>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
+
     <div class="admin-card mb-4">
         <div class="card-body">
             <h2 class="h6 mb-1"><i class="bi bi-layout-wtf me-1"></i><?= e(__('appearance.layout_title')) ?></h2>
             <p class="small text-muted-bwa"><?= e(__('appearance.layout_help')) ?></p>
             <div class="row g-3">
-                <?php foreach (Theme::LAYOUT as $k => $opts): ?>
+                <?php foreach (Theme::LAYOUT as $k => $opts): if ($k === 'home') { continue; } /* v3.1: chosen with the cards above */ ?>
                     <div class="col-sm-6 col-lg-4">
                         <label class="form-label small" for="th-<?= $k ?>"><?= e(__('appearance.l_' . $k)) ?></label>
                         <select class="form-select form-select-sm" id="th-<?= $k ?>" name="<?= $k ?>">

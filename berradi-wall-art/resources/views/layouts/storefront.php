@@ -10,6 +10,7 @@
     <a class="visually-hidden-focusable position-absolute p-2 bg-white" href="#main"><?= e(__('common.skip_to_content')) ?></a>
     <?= $this->insert('partials/storefront_header') ?>
     <?php if (empty($pagePreview)): ?><?= $this->insert('storefront/partials/occasion_strip') ?><?php endif; ?>
+    <?php if (empty($pagePreview) && \App\Services\Marketing\Widgets::on('category_chips')): ?><?= $this->insert('partials/category_chips') ?><?php endif; ?>
     <?= $this->insert('partials/alerts') ?>
     <main id="main" class="flex-grow-1">
         <?= $this->section('content') ?>

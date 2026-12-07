@@ -558,6 +558,80 @@ final class Blocks
             ], 'style' => ['align' => 'center', 'width' => 'narrow']],
         ];
 
+        // ---------------- v3.1 blocks
+        $defs += [
+            'contact_cards' => ['group' => 'site', 'icon' => 'bi-person-lines-fill', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Une question ? Contactez-nous', 'سؤال؟ تواصل معنا')]),
+                $f('look', 'select', ['options' => ['cards', 'row'], 'default' => 'cards']),
+            ], 'style' => ['align' => 'center']],
+            'promo_products' => ['group' => 'shop', 'icon' => 'bi-layout-sidebar', 'ctx' => $any, 'fields' => [
+                $f('image', 'image'),
+                $f('eyebrow', 'text', ['t' => true, 'max' => 80, 'default' => $T('Sélection', 'مختارات')]),
+                $f('title', 'text', ['t' => true, 'max' => 160, 'default' => $T('Nos coups de cœur du moment', 'اختياراتنا لهذه الفترة')]),
+                $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Tout voir', 'عرض الكل')]),
+                $f('url', 'url', ['default' => '/shop']),
+                $f('source', 'select', ['options' => ['best_seller', 'new', 'promo', 'family', 'category'], 'default' => 'best_seller']),
+                $f('family', 'select', ['options' => ['wall', 'gift', 'laser'], 'default' => 'gift']),
+                $f('category_id', 'category'),
+                $f('side', 'select', ['options' => ['start', 'end'], 'default' => 'start']),
+            ]],
+            'masonry' => ['group' => 'media', 'icon' => 'bi-bricks', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '3']),
+                $f('items', 'items', ['max' => 18, 'fields' => [
+                    $f('image', 'image'),
+                    $f('caption', 'text', ['t' => true, 'max' => 120]),
+                    $f('url', 'url'),
+                ]]),
+            ]],
+            'shop_numbers' => ['group' => 'site', 'icon' => 'bi-123', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('show_products', 'toggle', ['default' => true]),
+                $f('show_categories', 'toggle', ['default' => true]),
+                $f('show_rating', 'toggle', ['default' => true]),
+                $f('show_reviews', 'toggle', ['default' => true]),
+            ], 'style' => ['align' => 'center']],
+            'video_grid' => ['group' => 'media', 'icon' => 'bi-collection-play', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('columns', 'select', ['options' => ['2', '3'], 'default' => '3']),
+                $f('items', 'items', ['max' => 9, 'fields' => [
+                    $f('video_url', 'url', ['help' => 'video']),
+                    $f('poster', 'image'),
+                    $f('title', 'text', ['t' => true, 'max' => 120]),
+                ]]),
+            ]],
+            'gift_card_promo' => ['group' => 'marketing', 'icon' => 'bi-credit-card-2-front', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 160, 'default' => $T('Offrez une carte cadeau', 'أهدِ بطاقة هدية')]),
+                $f('text', 'textarea', ['t' => true, 'max' => 300, 'default' => $T('Vous hésitez ? Laissez-les choisir leur tableau ou leur cadeau personnalisé.', 'محتار؟ دعهم يختارون لوحتهم أو هديتهم المخصصة.')]),
+                $f('button', 'text', ['t' => true, 'max' => 60, 'default' => $T('Découvrir la carte cadeau', 'اكتشف بطاقة الهدية')]),
+            ]],
+            'button_group' => ['group' => 'layout', 'icon' => 'bi-ui-checks-grid', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('size', 'select', ['options' => ['s', 'm', 'l'], 'default' => 'm']),
+                $f('items', 'items', ['max' => 8, 'fields' => [
+                    $f('label', 'text', ['t' => true, 'max' => 60]),
+                    $f('url', 'url'),
+                    $f('icon', 'icon', ['default' => 'arrow-right']),
+                    $f('look', 'select', ['options' => ['solid', 'outline', 'dark'], 'default' => 'solid']),
+                ], 'default' => [
+                    ['label' => $T('Tableaux', 'لوحات'), 'url' => '/wall-art', 'icon' => 'image', 'look' => 'solid'],
+                    ['label' => $T('Cadeaux', 'هدايا'), 'url' => '/personalized-gifts', 'icon' => 'gift', 'look' => 'outline'],
+                ]]),
+            ], 'style' => ['align' => 'center']],
+            'table' => ['group' => 'layout', 'icon' => 'bi-table', 'ctx' => $any, 'fields' => [
+                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('head1', 'text', ['t' => true, 'max' => 80]),
+                $f('head2', 'text', ['t' => true, 'max' => 80]),
+                $f('head3', 'text', ['t' => true, 'max' => 80]),
+                $f('striped', 'toggle', ['default' => true]),
+                $f('items', 'items', ['max' => 30, 'fields' => [
+                    $f('c1', 'text', ['t' => true, 'max' => 120]),
+                    $f('c2', 'text', ['t' => true, 'max' => 120]),
+                    $f('c3', 'text', ['t' => true, 'max' => 120]),
+                ]]),
+            ], 'style' => ['width' => 'narrow']],
+        ];
+
         // ---------------- v3.0 blocks
         $defs += [
             'announcement' => ['group' => 'marketing', 'icon' => 'bi-megaphone', 'ctx' => $any, 'fields' => [

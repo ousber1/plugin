@@ -39,6 +39,12 @@ final class Widgets
         'scroll_reveal' => false,
         'floating_cart' => false,
         'seasonal' => false,
+        // v3.1
+        'language_suggest' => false,
+        'page_progress' => false,
+        'whatsapp_greeting' => false,
+        'category_chips' => false,
+        'help_button' => false,
     ];
 
     /** v3.0: seasonal decorations (light animated shapes over the page). */
@@ -68,6 +74,9 @@ final class Widgets
         if (self::on('image_protect')) {
             $c[] = 'img-protect';
         }
+        if (self::on('category_chips')) {
+            $c[] = 'has-catchips';
+        }
         if (self::on('mobile_bar')) {
             $c[] = 'has-mobilebar';
         }
@@ -91,6 +100,36 @@ final class Widgets
     }
 
     /** Short label next to the WhatsApp button (empty = icon only). */
+    /** v3.1: greeting bubble shown above the WhatsApp button ('' = the default text). */
+    public static function whatsappGreeting(): string
+    {
+        $ar = trim((string) setting('widget_wa_greeting_ar', ''));
+        $fr = trim((string) setting('widget_wa_greeting', ''));
+        $t = locale() === 'ar' && $ar !== '' ? $ar : $fr;
+        return $t !== '' ? $t : __('widgets.wa_greeting_default');
+    }
+
+    /** v3.1: links of the help button — only pages that exist on this site. @return list<array{0:string,1:string,2:string}> [icon, label, url] */
+    public static function helpLinks(): array
+    {
+        $r = app()->router();
+        $out = [];
+        foreach ([
+            ['order.track', 'bi-truck', 'widgets.help_track'],
+            ['page.faq', 'bi-question-circle', 'widgets.help_faq'],
+            ['page.contact', 'bi-envelope', 'widgets.help_contact'],
+        ] as [$name, $icon, $label]) {
+            if ($r->has($name)) {
+                $out[] = [$icon, __($label), route($name)];
+            }
+        }
+        $wa = whatsapp_link(null, __('common.whatsapp_greeting'));
+        if ($wa !== '') {
+            $out[] = ['bi-whatsapp', 'WhatsApp', $wa];
+        }
+        return $out;
+    }
+
     public static function whatsappLabel(): string
     {
         $ar = trim((string) setting('widget_whatsapp_label_ar', ''));

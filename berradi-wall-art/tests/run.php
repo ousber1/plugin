@@ -3594,6 +3594,111 @@ $t->test('v3.0: every theme has its own home page, hero, header, cards and foote
     $t->equals('moons', $W::seasonal());
 });
 
+
+$t->section('v3.1 more home pages, blocks and widgets');
+$t->test('v3.1: 15 home pages (7 new), home page preview for staff only, 8 new blocks, 5 new widgets', function (TestRunner $t) use ($db): void {
+    $T = \App\Services\Theme::class;
+    $H = \App\Services\ThemeHomes::class;
+    $L = \App\Services\PageBuilder\Layout::class;
+    $B = \App\Services\PageBuilder\Blocks::class;
+    $S = \App\Services\SettingsService::class;
+    $W = \App\Services\Marketing\Widgets::class;
+    $t->equals(15, count($H::DESIGNS), '15 home pages');
+    foreach (['photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'] as $design) {
+        $t->assert(in_array($design, $H::DESIGNS, true), "{$design}: listed");
+        $t->assert(\App\Core\Translator::has('appearance.lo_home_' . $design), "{$design}: name");
+        $layout = $H::layout($design);
+        $clean = $L::sanitize($layout, 'home');
+        foreach ($layout['sections'] as $i => $sec) {
+            foreach ($sec['data'] as $k => $v) {
+                if (!is_array($v) || !array_is_list($v)) {
+                    $t->equals($v, $clean['sections'][$i]['data'][$k] ?? null, "{$design}: {$sec['type']}.{$k} kept by the page builder");
+                }
+            }
+        }
+        $types = array_column($layout['sections'], 'type');
+        $t->equals(count($types), count(array_unique($types)), "{$design}: no section twice");
+    }
+    $all = array_map(fn ($d) => implode(',', array_column($H::spec($d), 0)), $H::DESIGNS);
+    $t->equals(count($all), count(array_unique($all)), 'every home page has its own sections');
+    $S::set('theme_preset', 'corporate', 'theme', 'string');
+    $S::set('theme_home', '', 'theme', 'string');
+    $T::forget();
+    $t->equals('business', $H::currentDesign(), 'corporate theme → business home page');
+    $t->contains('home-business', $T::bodyClass());
+    // ?home_preview= only for staff who manage pages
+    $req = new \App\Core\Request(['home_preview' => 'lookbook'], [], ['REQUEST_METHOD' => 'GET', 'REQUEST_URI' => '/?home_preview=lookbook']);
+    $prev = \App\Core\Request::current();
+    \App\Core\Request::setCurrent($req);
+    $t->equals(null, $H::previewDesign(), 'visitors cannot preview a home page');
+    $t->equals('business', $H::currentDesign());
+    \App\Core\Request::setCurrent($prev);
+    $S::set('theme_preset', 'classic', 'theme', 'string');
+    $T::forget();
+    // new blocks
+    $new = ['contact_cards', 'promo_products', 'masonry', 'shop_numbers', 'video_grid', 'gift_card_promo', 'button_group', 'table'];
+    foreach ($new as $type) {
+        $t->assert($B::get($type) !== null && is_file(base_path('resources/views/blocks/' . $type . '.php')), "{$type}: definition and view");
+        $t->assert(\App\Core\Translator::has('pb.block_' . $type), "{$type}: label");
+        $t->assert($B::allowed($type, 'landing'), "{$type}: usable on landing pages");
+    }
+    $clean = $L::sanitize(['sections' => [
+        ['id' => 'v31a', 'type' => 'button_group', 'data' => ['size' => 'xxl', 'items' => [['label' => ['fr' => 'Go', 'ar' => ''], 'url' => 'javascript:alert(1)', 'look' => 'neon', 'icon' => 'bad icon']]]],
+        ['id' => 'v31b', 'type' => 'masonry', 'data' => ['columns' => '12', 'items' => [['image' => '../../.env', 'url' => 'data:text/html,x']]]],
+        ['id' => 'v31c', 'type' => 'video_grid', 'data' => ['items' => [['video_url' => 'https://evil.example/v.mp4']]]],
+        ['id' => 'v31d', 'type' => 'promo_products', 'data' => ['source' => 'everything', 'side' => 'middle']],
+    ]], 'landing');
+    $d = array_column($clean['sections'], 'data', 'type');
+    $t->equals(['m', '', 'solid'], [$d['button_group']['size'], $d['button_group']['items'][0]['url'], $d['button_group']['items'][0]['look']], 'unknown size, unsafe link, unknown look refused');
+    $t->equals(['3', '', ''], [$d['masonry']['columns'], $d['masonry']['items'][0]['image'] ?? '', $d['masonry']['items'][0]['url'] ?? ''], 'unsafe image and link refused');
+    $t->equals(['best_seller', 'start'], [$d['promo_products']['source'], $d['promo_products']['side']], 'unknown source and side refused');
+    $render = fn (array $sections) => \App\Core\View::make('pagebuilder/render', ['layout' => $L::sanitize(['sections' => $sections], 'landing'), 'context' => 'landing', 'preview' => false]);
+    $html = $render([
+        ['id' => 'v31e', 'type' => 'table', 'data' => ['head1' => ['fr' => 'Format', 'ar' => ''], 'head2' => ['fr' => 'Prix', 'ar' => ''], 'items' => [['c1' => ['fr' => '30 × 40 cm', 'ar' => ''], 'c2' => ['fr' => '290 DH', 'ar' => '']]]]],
+        ['id' => 'v31f', 'type' => 'masonry', 'data' => []],
+        ['id' => 'v31g', 'type' => 'video_grid', 'data' => ['items' => [['video_url' => 'https://evil.example/v.mp4']]]],
+        ['id' => 'v31h', 'type' => 'button_group', 'data' => []],
+        ['id' => 'v31i', 'type' => 'shop_numbers', 'data' => []],
+    ]);
+    $t->contains('30 × 40 cm', $html, 'table rendered');
+    $t->assert(!str_contains($html, '<th>') || str_contains($html, 'Format'), 'table head');
+    $t->assert(!str_contains($html, 'pb-masonry') && !str_contains($html, 'pb-vgrid'), 'empty masonry and non-YouTube/Vimeo video grid hidden');
+    $t->contains('pb-btngroup', $html, 'default buttons');
+    $n = (int) $db->value('SELECT COUNT(*) FROM products WHERE is_active = 1 AND deleted_at IS NULL');
+    if ($n > 0) {
+        $t->contains('<strong>' . $n . '</strong>', $html, 'real product count');
+    } else {
+        $t->assert(!str_contains($html, 'pb-numbers'), 'no figures without products');
+    }
+    $html = $render([['id' => 'v31j', 'type' => 'video_grid', 'data' => ['items' => [['video_url' => 'https://www.youtube.com/watch?v=dQw4w9WgXcQ', 'title' => ['fr' => 'Atelier', 'ar' => '']]]]]]);
+    $t->contains('youtube-nocookie.com/embed/dQw4w9WgXcQ', $html, 'video grid uses the privacy-friendly player');
+    $t->contains('<figcaption>Atelier</figcaption>', $html);
+    $oldPhone = (string) setting('company_phone', '');
+    $oldMail = (string) setting('company_email', '');
+    $S::set('company_phone', '', 'company', 'string');
+    $S::set('company_email', 'atelier@example.test', 'company', 'string');
+    $html = $render([['id' => 'v31k', 'type' => 'contact_cards', 'data' => []]]);
+    $t->contains('mailto:atelier@example.test', $html, 'contact cards from the real details');
+    $t->assert(!str_contains($html, 'tel:'), 'no phone card without a phone');
+    $S::set('company_phone', $oldPhone, 'company', 'string');
+    $S::set('company_email', $oldMail, 'company', 'string');
+    // widgets
+    foreach (['language_suggest', 'page_progress', 'whatsapp_greeting', 'category_chips', 'help_button'] as $k) {
+        $t->equals(false, $W::TOGGLES[$k], "{$k} off by default");
+        $t->assert(\App\Core\Translator::has('appearance.w_' . $k) && \App\Core\Translator::has('appearance.w_' . $k . '_text'), "{$k}: labels");
+    }
+    $S::set('widget_category_chips', true, 'widgets', 'bool');
+    $t->contains('has-catchips', $W::bodyClass());
+    $S::set('widget_category_chips', false, 'widgets', 'bool');
+    $S::set('widget_wa_greeting', '', 'widgets', 'string');
+    $t->equals(__('widgets.wa_greeting_default'), $W::whatsappGreeting(), 'default greeting');
+    $S::set('widget_wa_greeting', 'Salam !', 'widgets', 'string');
+    $t->equals('Salam !', $W::whatsappGreeting());
+    $S::set('widget_wa_greeting', '', 'widgets', 'string');
+    $links = array_column($W::helpLinks(), 2);
+    $t->assert(in_array(route('order.track'), $links, true) && in_array(route('page.faq'), $links, true), 'help button links to real pages');
+});
+
 $demo->remove();
 
 exit($t->finish());

@@ -62,4 +62,7 @@ return [
     'setting_help' => "Quand vous êtes connecté à l'administration, une barre en haut du site permet de modifier la page affichée, la page d'accueil, le thème et d'analyser le SEO. Les visiteurs ne la voient jamais.",
     'keep_home' => 'Appliquer sans changer ma page d’accueil',
     'keep_home_help' => 'Applique les couleurs, l’en-tête, les cartes et le hero du thème, mais garde votre page d’accueil de l’éditeur.',
+    'homes' => 'Pages d’accueil',
+    'homes_help' => 'Aperçu d’une page d’accueil',
+    'homes_choose' => 'Choisir la page d’accueil…',
 ];

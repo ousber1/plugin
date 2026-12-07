@@ -8,7 +8,8 @@ $icons = ['back_to_top' => 'bi-arrow-up-circle', 'sticky_cart' => 'bi-phone', 'w
     'call_button' => 'bi-telephone', 'cart_reminder' => 'bi-window-stack', 'reading_progress' => 'bi-bar-chart-steps',
     'admin_bar' => 'bi-window-dock', 'accessibility' => 'bi-universal-access-circle', 'newsletter_bar' => 'bi-envelope-heart',
     'smart_header' => 'bi-arrows-collapse-vertical', 'image_protect' => 'bi-shield-lock',
-    'mobile_bar' => 'bi-phone-landscape', 'scroll_reveal' => 'bi-magic', 'floating_cart' => 'bi-basket2', 'seasonal' => 'bi-snow'];
+    'mobile_bar' => 'bi-phone-landscape', 'scroll_reveal' => 'bi-magic', 'floating_cart' => 'bi-basket2', 'seasonal' => 'bi-snow',
+    'language_suggest' => 'bi-translate', 'page_progress' => 'bi-hr', 'whatsapp_greeting' => 'bi-chat-heart', 'category_chips' => 'bi-tags', 'help_button' => 'bi-life-preserver'];
 $dt = (string) old('countdown_end', str_replace(' ', 'T', (string) setting('widget_countdown_end', '')));
 $days = \App\Services\Marketing\Widgets::openDays();
 $oldDays = old('hours_days');
@@ -144,6 +145,18 @@ if (is_array($oldDays)) {
                         <input class="form-control form-control-sm" id="nl-text" name="newsletter_text" maxlength="120" value="<?= e((string) old('newsletter_text', (string) setting('widget_newsletter_text', ''))) ?>" placeholder="<?= e(__('widgets.nl_default')) ?>"></div>
                     <div class="col-md-6"><label class="form-label small" for="nl-text-ar"><?= e(__('appearance.newsletter_text')) ?> (AR)</label>
                         <input class="form-control form-control-sm" id="nl-text-ar" name="newsletter_text_ar" maxlength="120" dir="rtl" value="<?= e((string) old('newsletter_text_ar', (string) setting('widget_newsletter_text_ar', ''))) ?>"></div>
+                </div>
+            </div></div>
+        </div>
+        <div class="col-lg-6">
+            <div class="admin-card h-100" id="w-wa-greeting"><div class="card-body">
+                <h3 class="h6 mb-1"><i class="bi bi-chat-heart me-1"></i><?= e(__('appearance.w_whatsapp_greeting')) ?></h3>
+                <p class="small text-muted-bwa"><?= e(__('appearance.wa_greeting_help')) ?></p>
+                <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label small" for="wg-text"><?= e(__('appearance.wa_greeting')) ?> (FR)</label>
+                        <input class="form-control form-control-sm" id="wg-text" name="wa_greeting" maxlength="120" value="<?= e((string) old('wa_greeting', (string) setting('widget_wa_greeting', ''))) ?>" placeholder="<?= e(__('widgets.wa_greeting_default')) ?>"></div>
+                    <div class="col-md-6"><label class="form-label small" for="wg-text-ar"><?= e(__('appearance.wa_greeting')) ?> (AR)</label>
+                        <input class="form-control form-control-sm" id="wg-text-ar" name="wa_greeting_ar" maxlength="120" dir="rtl" value="<?= e((string) old('wa_greeting_ar', (string) setting('widget_wa_greeting_ar', ''))) ?>"></div>
                 </div>
             </div></div>
         </div>

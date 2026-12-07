@@ -4,6 +4,39 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.1.0] — 2026-12-07
+
+> No database change: no migration to run. Copy the new files and empty the browser cache if styles look old.
+
+### Added — 7 more home pages (15 in total)
+- New ready-made home pages: **Cadeaux photo** (send your photo, steps, photo gifts), **Atelier gravure** (laser
+  engraving, materials, quote button, contact), **Promotions** (offers, banner + discounted products, budgets, gift
+  card), **Notre histoire** (big marquee, story, real shop figures, collections, quote, blog), **Entreprises (B2B)**
+  (corporate gifts, steps, figures, contact), **Lookbook** (side-by-side banners, new arrivals, inspirations) and
+  **Express (mobile)** (quick buttons, round categories, tabbed products, contact). Every section uses the real
+  catalogue and hides itself when empty.
+- *Apparence → Thème*: a **visual picker** of the 15 home pages, each card listing its sections, with an
+  **Aperçu** link that opens it on your site with your real products (staff only, via `?home_preview=`).
+- Admin bar on the home page: new **Pages d'accueil** menu to preview each one and jump to the picker.
+- Seven themes now use the new home pages: Corporate → Entreprises, Studio → Lookbook, Kraft → Notre histoire,
+  Boutique → Cadeaux photo, Neo → Atelier gravure, Sunset → Promotions, Ocean → Express.
+
+### Added — 8 page-builder blocks
+- **Cartes de contact** (WhatsApp, phone, e-mail, address with a map link — from *Paramètres → Entreprise*),
+  **Bannière + produits** (your image or a tinted panel next to 4 real products: best sellers, new, promotions,
+  family or category), **Mur d'images (mosaïque)**, **Chiffres de la boutique** (real number of products, categories,
+  average rating and reviews; zero values are not shown), **Grille de vidéos** (YouTube / Vimeo, nothing loaded
+  before the click), **Carte cadeau**, **Groupe de boutons**, **Tableau** (sizes, prices, delivery times…).
+- A page can now hold up to 120 sections (was 80).
+
+### Added — 5 widgets (*Apparence → Widgets*, all off by default)
+- **Suggestion de langue**: offers Arabic or French according to the visitor's phone language, until they choose.
+- **Barre de défilement**: thin reading-progress bar on every page.
+- **Message d'accueil WhatsApp**: bubble above the WhatsApp button after a few seconds, once per visit (text FR/AR
+  editable; not during checkout).
+- **Catégories rapides (mobile)**: scrollable row of the real categories under the header on phones.
+- **Bouton d'aide**: "?" button with order tracking, FAQ, contact and WhatsApp.
+
 ## [3.0.0] — 2026-12-06
 
 > No database change: no migration to run. Copy the new files and empty the browser cache if styles look old.

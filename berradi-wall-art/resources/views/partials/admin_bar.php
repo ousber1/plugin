@@ -42,6 +42,20 @@ $link = fn (array $l) => '<li><a class="dropdown-item" href="' . e($l['url']) . 
             </div>
         <?php endif; ?>
 
+        <?php if ($ab['isHome'] && $ab['themes'] !== []): $homeShown = \App\Services\ThemeHomes::currentDesign(); ?>
+            <div class="dropdown">
+                <button class="ab-item" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-house-heart"></i><span class="ab-text"><?= e(__('adminbar.homes')) ?></span><i class="bi bi-chevron-down ab-caret"></i></button>
+                <ul class="dropdown-menu ab-menu ab-themes">
+                    <li><h6 class="dropdown-header"><?= e(__('adminbar.homes_help')) ?></h6></li>
+                    <?php foreach (\App\Services\ThemeHomes::DESIGNS as $hd): ?>
+                        <li><a class="dropdown-item<?= $hd === $homeShown ? ' active' : '' ?>" href="<?= e(url('', ['home_preview' => $hd])) ?>"><i class="bi bi-house"></i><?= e(__('appearance.lo_home_' . $hd)) ?></a></li>
+                    <?php endforeach; ?>
+                    <li><hr class="dropdown-divider"></li>
+                    <li><a class="dropdown-item" href="<?= e(route('admin.appearance.theme')) ?>#home-picker"><i class="bi bi-check2-circle"></i><?= e(__('adminbar.homes_choose')) ?></a></li>
+                </ul>
+            </div>
+        <?php endif; ?>
+
         <div class="dropdown">
             <button class="ab-item" type="button" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-graph-up-arrow"></i><span class="ab-text"><?= e(__('adminbar.optimize')) ?></span><i class="bi bi-chevron-down ab-caret"></i></button>
             <ul class="dropdown-menu ab-menu">

@@ -51,6 +51,36 @@ $isCheckout = (bool) preg_match('#^/(checkout|cart)#', $path);
 <?php if (!$preview && Widgets::on('seasonal')): $fx = Widgets::seasonal(); $glyph = ['snow' => '❄', 'hearts' => '♥', 'stars' => '★', 'confetti' => '■', 'moons' => '☾'][$fx]; ?>
     <div class="seasonal-fx fx-<?= e($fx) ?>" aria-hidden="true"><?php for ($i = 1; $i <= 16; $i++): ?><span class="fx-<?= $i ?>"><?= $glyph ?></span><?php endfor; ?></div>
 <?php endif; ?>
+<?php
+// v3.1: page progress, WhatsApp greeting, help button, language suggestion
+?>
+<?php if (!$preview && Widgets::on('page_progress')): ?>
+    <div class="page-progress" aria-hidden="true"><span data-page-progress></span></div>
+<?php endif; ?>
+<?php if (!$preview && Widgets::on('whatsapp_greeting') && Widgets::on('whatsapp') && $wa !== '' && !$isCheckout): ?>
+    <div class="wa-greeting side-<?= e(Widgets::whatsappSide()) ?><?= $withChat ?>" data-wa-greeting hidden role="status">
+        <button type="button" class="wa-greeting-close" data-wa-greeting-close aria-label="<?= e(__('widgets.close')) ?>"><i class="bi bi-x"></i></button>
+        <a href="<?= e($wa) ?>" target="_blank" rel="noopener"><span class="wa-greeting-avatar"><i class="bi bi-whatsapp"></i></span><span><strong><?= e(brand()) ?></strong><?= e(Widgets::whatsappGreeting()) ?></span></a>
+    </div>
+<?php endif; ?>
+<?php if (!$preview && Widgets::on('help_button') && ($help = Widgets::helpLinks()) !== []): ?>
+    <div class="help-fab side-<?= e(Widgets::whatsappSide() === 'end' ? 'start' : 'end') ?><?= Widgets::on('back_to_top') ? ' above-top' : '' ?>" data-help>
+        <button type="button" class="help-fab-btn" data-help-toggle aria-expanded="false" aria-controls="help-panel" aria-label="<?= e(__('widgets.help_title')) ?>"><i class="bi bi-question-lg"></i></button>
+        <div class="help-panel" id="help-panel" hidden>
+            <p class="help-panel-title"><?= e(__('widgets.help_title')) ?></p>
+            <?php foreach ($help as [$icon, $label, $url]): ?>
+                <a href="<?= e($url) ?>"<?= str_starts_with($url, 'http') ? ' target="_blank" rel="noopener"' : '' ?>><i class="bi <?= e($icon) ?>"></i><span><?= e($label) ?></span></a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+<?php endif; ?>
+<?php if (!$preview && Widgets::on('language_suggest') && (\App\Core\Request::current()?->cookie('bwa_locale') ?? '') === ''): /* only until the visitor picks a language */ $other = locale() === 'ar' ? 'fr' : 'ar'; ?>
+    <div class="lang-suggest" data-lang-suggest="<?= e($other) ?>" lang="<?= e($other) ?>" dir="<?= $other === 'ar' ? 'rtl' : 'ltr' ?>" hidden role="dialog" aria-label="<?= e(__('widgets.lang_suggest_' . $other)) ?>">
+        <span><i class="bi bi-translate"></i> <?= e(__('widgets.lang_suggest_' . $other)) ?></span>
+        <a class="btn btn-sm btn-primary" href="<?= e(route('locale.switch', ['locale' => $other])) ?>"><?= e(__('widgets.lang_switch_' . $other)) ?></a>
+        <button type="button" class="lang-suggest-close" data-lang-suggest-close aria-label="<?= e(__('widgets.close')) ?>"><i class="bi bi-x-lg"></i></button>
+    </div>
+<?php endif; ?>
 <?php if (Widgets::on('back_to_top')): ?>
     <button type="button" class="back-to-top side-<?= e(Widgets::whatsappSide() === 'end' ? 'start' : 'end') ?>" data-back-to-top aria-label="<?= e(__('widgets.back_to_top')) ?>" hidden><i class="bi bi-arrow-up"></i></button>
 <?php endif; ?>

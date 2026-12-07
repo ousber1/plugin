@@ -17,7 +17,9 @@ use App\Services\PageBuilder\Layout;
 final class ThemeHomes
 {
     /** Home page designs, chosen by each theme (and selectable on their own in Apparence → Thème). */
-    public const DESIGNS = ['store', 'market', 'gallery', 'magazine', 'luxe', 'modern', 'gifts', 'calm'];
+    public const DESIGNS = ['store', 'market', 'gallery', 'magazine', 'luxe', 'modern', 'gifts', 'calm',
+        // v3.1
+        'photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'];
 
     /** Hero colours of a theme: dark (main colour), soft (tinted background), accent. */
     public const HERO_TONES = ['primary', 'soft', 'accent'];
@@ -115,6 +117,84 @@ final class ThemeHomes
                 ['home_new'],
                 ['home_newsletter'],
             ],
+            // ---------------- v3.1 home pages
+            'photo' => [
+                ['home_hero'],
+                ['announcement', ['look' => 'soft', 'icon' => 'camera', 'text' => $T('Envoyez votre photo : nous la vérifions et l’imprimons pour vous', 'أرسل صورتك: نراجعها ونطبعها لك')], ['pt' => 'm']],
+                ['home_custom'],
+                ['steps', ['look' => 'cards', 'title' => $T('Votre cadeau photo en 4 étapes', 'هديتك بالصورة في 4 خطوات')], ['bg' => 'cream']],
+                ['product_slider', ['title' => $T('Cadeaux à personnaliser', 'هدايا للتخصيص'), 'source' => 'family', 'family' => 'gift']],
+                ['budget_links', ['look' => 'pills']],
+                ['home_reviews'],
+                ['home_faq'],
+                ['home_newsletter'],
+            ],
+            'laser' => [
+                ['home_hero'],
+                ['trust_badges', ['look' => 'strip'], ['pt' => 's', 'pb' => 's', 'bg' => 'cream']],
+                ['products', ['title' => $T('Gravure laser', 'النقش بالليزر'), 'source' => 'family', 'family' => 'laser', 'count' => 8]],
+                ['category_grid', ['title' => $T('Bois, cuir, métal, acrylique…', 'خشب، جلد، معدن، أكريليك…'), 'family' => 'laser', 'look' => 'list']],
+                ['steps', ['look' => 'line']],
+                ['button_group', ['title' => $T('Pour les entreprises aussi', 'للشركات أيضاً'), 'items' => [
+                    ['label' => $T('Demander un devis', 'اطلب عرض سعر'), 'url' => '/contact', 'icon' => 'briefcase', 'look' => 'dark'],
+                ]], ['bg' => 'cream']],
+                ['contact_cards'],
+                ['home_faq'],
+                ['home_newsletter'],
+            ],
+            'promo' => [
+                ['home_hero'],
+                ['announcement', ['look' => 'accent', 'icon' => 'percent', 'text' => $T('Les offres du moment sont en ligne', 'عروض اللحظة متاحة الآن'), 'button' => $T('Voir les offres', 'شاهد العروض'), 'url' => '/offers']],
+                ['home_offers'],
+                ['promo_products', ['source' => 'promo', 'title' => $T('Petits prix, grands effets', 'أسعار صغيرة، أثر كبير'), 'url' => '/offers']],
+                ['budget_links', ['look' => 'cards']],
+                ['product_slider', ['title' => $T('Meilleures ventes', 'الأكثر مبيعاً'), 'source' => 'best_seller']],
+                ['gift_card_promo', [], ['bg' => 'cream']],
+                ['home_newsletter'],
+            ],
+            'story' => [
+                ['home_hero'],
+                ['big_marquee', ['outline' => true], ['pt' => 'm', 'pb' => 's']],
+                ['heading', ['eyebrow' => $T('Notre histoire', 'قصتنا'), 'title' => $T('Un atelier marocain, des créations uniques', 'ورشة مغربية وإبداعات فريدة'), 'size' => 'l'], ['width' => 'narrow']],
+                ['shop_numbers', [], ['pt' => 's']],
+                ['home_collections'],
+                ['home_custom'],
+                ['quote', [], ['bg' => 'cream', 'pt' => 'l', 'pb' => 'l', 'width' => 'narrow']],
+                ['blog_posts'],
+                ['home_reviews'],
+                ['home_newsletter'],
+            ],
+            'business' => [
+                ['home_hero'],
+                ['trust_badges', ['look' => 'boxed'], ['pt' => 's', 'pb' => 's']],
+                ['heading', ['eyebrow' => $T('Entreprises', 'الشركات'), 'title' => $T('Cadeaux d’entreprise à votre image', 'هدايا شركات بهويتكم'),
+                    'subtitle' => $T('Gravure de votre logo, quantités, devis rapide et livraison partout au Maroc.', 'نقش شعاركم، كميات، عرض سعر سريع وتوصيل لكل المغرب.')], ['pt' => 'l']],
+                ['products', ['title' => $T('Idées pour vos équipes et clients', 'أفكار لفرقكم وعملائكم'), 'source' => 'family', 'family' => 'laser', 'count' => 8]],
+                ['steps', ['look' => 'cards', 'title' => $T('Votre commande en 4 étapes', 'طلبكم في 4 خطوات')], ['bg' => 'cream']],
+                ['shop_numbers', ['show_categories' => false]],
+                ['contact_cards', ['look' => 'row']],
+                ['home_faq'],
+            ],
+            'lookbook' => [
+                ['home_hero'],
+                ['big_marquee', [], ['bg' => 'dark', 'pt' => 's', 'pb' => 's']],
+                ['split_banner', ['height' => 'l']],
+                ['home_new'],
+                ['category_grid', ['look' => 'overlay', 'columns' => '4', 'count' => 8, 'title' => $T('Inspirations', 'إلهام')]],
+                ['product_slider', ['title' => $T('Les plus aimés', 'الأكثر إعجاباً'), 'source' => 'best_seller']],
+                ['home_gallery'],
+                ['home_newsletter'],
+            ],
+            'express' => [
+                ['home_hero'],
+                ['home_trust'],
+                ['button_group', ['size' => 's'], ['pt' => 's', 'pb' => 's']],
+                ['categories', ['look' => 'circles', 'count' => 12], ['pt' => 's']],
+                ['tabbed_products', ['title' => $T('Choisissez et commandez', 'اختر واطلب')]],
+                ['budget_links', ['look' => 'pills']],
+                ['reviews_carousel'],
+                ['contact_cards', ['look' => 'row']],
+            ],
             default => array_map(fn ($t) => [$t], ['home_hero', 'home_trust', 'home_universes', 'home_gifts', 'home_custom', 'home_collections', 'home_best',
                 'home_offers', 'home_new', 'home_categories', 'home_how', 'home_reviews', 'home_gallery', 'home_faq', 'home_newsletter']),
         };
@@ -145,6 +225,10 @@ final class ThemeHomes
     /** Home design of the active theme (or of the theme being previewed). */
     public static function currentDesign(): string
     {
+        $p = self::previewDesign();
+        if ($p !== null) {
+            return $p;
+        }
         $d = (string) (Theme::current()['home'] ?? 'store');
         return in_array($d, self::DESIGNS, true) ? $d : 'store';
     }
@@ -153,9 +237,16 @@ final class ThemeHomes
      * Should the visitor see the theme's home page instead of the page-builder one?
      * "auto" (default): the theme's home until a builder home page is published; "theme": always the theme's.
      */
+    /** v3.1: home design shown with ?home_preview= to a staff member who can manage pages, or null. */
+    public static function previewDesign(): ?string
+    {
+        $p = (string) (\App\Core\Request::current()?->query('home_preview', '') ?? '');
+        return $p !== '' && in_array($p, self::DESIGNS, true) && auth_user() !== null && can('pages.manage') ? $p : null;
+    }
+
     public static function useTheme(bool $hasPublished): bool
     {
-        if (Theme::previewing() !== null) {
+        if (Theme::previewing() !== null || self::previewDesign() !== null) {
             return true; // a staff member previews a theme: show it as designed
         }
         return !$hasPublished || setting('home_source', 'auto') === 'theme';
