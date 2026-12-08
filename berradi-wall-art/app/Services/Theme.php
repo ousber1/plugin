@@ -85,7 +85,7 @@ final class Theme
             'menu' => 'plain', 'sections' => 'flat', 'home' => 'store', 'hero' => 'classic', 'hero_tone' => 'primary', 'width' => 'normal'],
         'artisan' => ['accent' => '#f1641e', 'primary' => '#222222', 'bg' => '#ffffff', 'text' => '#222222', 'muted' => '#595959', 'line' => '#e1e3df',
             'fonts' => 'poppins_nunito', 'font_ar' => 'cairo', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'light', 'caps' => '0',
-            'header' => 'bold', 'card' => 'marketplace', 'product' => 'thumbs_left', 'details' => 'accordion', 'footer_layout' => 'big', 'spacing' => 'compact', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'plain',
+            'header' => 'bold', 'card' => 'marketplace', 'product' => 'marketplace', 'details' => 'accordion', 'footer_layout' => 'big', 'spacing' => 'compact', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'plain',
             'menu' => 'pill', 'sections' => 'cards', 'home' => 'market', 'hero' => 'gifts', 'hero_tone' => 'soft', 'width' => 'wide'],
         'minimal' => ['accent' => '#111111', 'primary' => '#111111', 'bg' => '#ffffff', 'text' => '#1a1a1a', 'muted' => '#707070', 'line' => '#eaeaea',
             'fonts' => 'jost', 'font_ar' => 'tajawal', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'light', 'footer' => 'light', 'caps' => '1',
@@ -171,7 +171,7 @@ final class Theme
     public const LAYOUT = [
         'header' => ['classic', 'centered', 'compact', 'split', 'minimal', 'boxed', 'bold'],
         'card' => ['classic', 'overlay', 'bordered', 'marketplace', 'minimal', 'polaroid', 'framed', 'gallery'],
-        'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered', 'showcase'],
+        'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered', 'showcase', 'marketplace'],
         'buybox' => ['plain', 'card', 'shadow'],
         'details' => ['tabs', 'accordion'],
         'footer_layout' => ['columns', 'centered', 'minimal', 'big', 'split'],
@@ -194,6 +194,13 @@ final class Theme
 
     /** Settings that can be customised on top of a preset. */
     public const CUSTOM = ['accent', 'primary', 'bg', 'fonts', 'font_ar', 'buttons', 'cards', 'nav', 'footer', 'header', 'card', 'product', 'details', 'footer_layout', 'spacing', 'buybox', 'photo', 'hover', 'motion', 'texture', 'titles', 'menu', 'sections', 'home', 'hero', 'hero_tone', 'width'];
+
+    /** Product page style of a product: its own choice, else the theme's (v3.5: shared by the page sections). */
+    public static function productLayout(array $p): string
+    {
+        $layout = (string) (($p['page_layout'] ?? '') ?: (\App\Core\App::instance()->isInstalled() ? self::current()['product'] : 'classic'));
+        return in_array($layout, self::LAYOUT['product'], true) ? $layout : 'classic';
+    }
 
     /** @var array<string,string>|null */
     private static ?array $current = null;

@@ -2104,7 +2104,7 @@ $t->test('recipient and occasion pages, filters, unknown tags 404', function (Te
     $g = new Browser($base);
     $g->get('/gifts-for/maman');
     $t->equals(200, $g->status);
-    $t->contains('Cadeaux pour Maman', $g->body);
+    $t->contains('Cadeau pour maman', $g->body);
     $t->contains('Mug photo personnalisé', $g->body);
     $t->assert(!str_contains($g->body, 'Porte-clés en bois gravé'), 'keychain is not tagged for Maman');
     $t->contains('pill is-active', $g->body);
@@ -2118,7 +2118,7 @@ $t->test('recipient and occasion pages, filters, unknown tags 404', function (Te
     $g->get('/sitemap.xml');
     $g->get('/lang/ar');
     $g->get('/gifts-for/maman');
-    $t->contains('هدايا لماما', $g->body);
+    $t->contains('هدية لماما', $g->body);
     $g->get('/lang/fr');
 });
 $t->test('gift landing page and product cards: hero, recipient pills, types, info tabs, FAQ, buttons', function (TestRunner $t) use ($base, $o, $q6, $pdo5, &$v12): void {
@@ -2491,7 +2491,7 @@ $t->test('structural themes: header, cards, product layout, accordion details, f
     $o->post('/admin/appearance/theme', ['preset' => 'artisan'], '/admin/appearance/theme');
     $g = new Browser($base);
     $g->get('/product/' . $slug);
-    foreach (['hdr-bold', 'card-marketplace', 'pdp-thumbs_left', 'layout-thumbs_left'] as $c) {
+    foreach (['hdr-bold', 'card-marketplace', 'pdp-marketplace', 'layout-marketplace'] as $c) {
         $t->contains($c, $g->body);
     }
     $t->contains('pdp-accordion', $g->body, 'artisan: details beside the buy button');
@@ -4375,6 +4375,44 @@ $t->test('v3.4 linen & LED pack: admin library, one-click install, product page 
     $t->contains('برنس إسفنجي بقلنسوة مطرز', $g->body, 'Arabic title');
     $t->contains('لون الخيط', $g->body, 'Arabic field label');
     $pdo5->exec("UPDATE products SET is_active = 0 WHERE id = {$pid}");
+});
+
+$t->test('v3.5 occasions drop-down menu, "see everything" pages and marketplace product page', function (TestRunner $t) use ($base, $q6, $pdo5): void {
+    $skus = "'ROBE-COUPLE','ROBE-HOODED','ROBE-KIDS','LED-NIGHT-PHOTO','LED-MOON','LED-NAME'";
+    $pdo5->exec("UPDATE products SET is_active = 1 WHERE sku IN ({$skus}) AND deleted_at IS NULL");
+    $g = new Browser($base);
+    $g->get('/lang/fr');
+    $g->get('/');
+    $t->equals(200, $g->status);
+    foreach (['data-menu-drop="occasion"', 'data-menu-drop="recipient"', 'Cadeau pour qui ?', 'Voir toute la sélection', 'Cadeaux de Noël', 'Cadeaux de naissance', 'Relation à distance', 'href="' . '/occasions"'] as $s) {
+        $t->contains($s, $g->body, $s);
+    }
+    $g->get('/occasions');
+    $t->equals(200, $g->status, 'all occasions page');
+    $t->contains('data-tag-index="occasion"', $g->body);
+    $t->contains('/occasion/noel', $g->body, 'Noël card');
+    $t->contains('/uploads/products/', $g->body, 'cards show a product picture');
+    $g->get('/gifts-for');
+    $t->equals(200, $g->status, 'all recipients page');
+    $t->contains('Cadeau pour bébé', $g->body);
+    $g->get('/occasion/noel');
+    $t->equals(200, $g->status);
+    $t->contains('Cadeaux de Noël', $g->body, 'occasion page title');
+    $pid = (int) $q6("SELECT id FROM products WHERE sku = 'ROBE-HOODED' AND deleted_at IS NULL");
+    $slug = (string) $q6("SELECT slug FROM products WHERE id = {$pid}");
+    $pdo5->exec("UPDATE products SET page_layout = 'marketplace' WHERE id = {$pid}");
+    $g->get('/product/' . $slug);
+    $t->equals(200, $g->status);
+    foreach (['pdp-layout-marketplace', 'mp-shop-line', 'Détails de l’article', 'Découvrez la boutique', 'data-buy', 'id="reviews"'] as $s) {
+        $t->contains($s, $g->body, $s);
+    }
+    $g->get('/lang/ar');
+    $g->get('/product/' . $slug);
+    $t->contains('تعرّف على المتجر', $g->body, 'Arabic shop panel');
+    $g->get('/occasions');
+    $t->contains('هدايا رأس السنة', $g->body, 'Arabic labels');
+    $pdo5->exec("UPDATE products SET page_layout = NULL WHERE id = {$pid}");
+    $pdo5->exec("UPDATE products SET is_active = 0 WHERE sku IN ({$skus}) AND deleted_at IS NULL");
 });
 
 exit($t->finish());

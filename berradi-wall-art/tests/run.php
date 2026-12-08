@@ -1808,7 +1808,7 @@ $t->test('recipients & occasions seeded (FR/AR), templates tagged, shop filters 
     $T = \App\Services\Catalog\Tags::class;
     $T::forget();
     $t->equals(12, count($T::all('recipient', false)));
-    $t->equals(12, count($T::all('occasion', false)));
+    $t->equals(17, count($T::all('occasion', false))); // 12 (v1.3) + 5 (v3.5)
     $t->equals('لماما', (string) $db->value("SELECT t.value FROM translations t JOIN product_tags g ON g.id = t.entity_id WHERE t.entity_type = 'product_tag' AND g.slug = 'maman'"));
     $mug = (int) $db->value("SELECT id FROM products WHERE sku = 'MUG-PHOTO'");
     $tags = $db->fetchAll('SELECT g.tag_type, g.slug FROM product_tag_map m JOIN product_tags g ON g.id = m.tag_id WHERE m.product_id = ?', [$mug]);
@@ -4043,6 +4043,38 @@ $t->test('creating a pack product: hidden, pictures drawn, clip attached, highli
     foreach (['templates.scope_bath_led', 'templates.group_bath', 'templates.group_led', 'templates.media_included', 'admin2.mk_robe', 'admin2.mk_towel', 'admin2.mk_lamp_heart', 'admin2.mk_robe2'] as $k) {
         $t->assert(\App\Core\Translator::has($k), "label {$k}");
     }
+});
+
+$t->section('v3.5 occasions menu and marketplace product page');
+$t->test('occasions: new occasions seeded once with Arabic names; menu labels; pack products tagged', function (TestRunner $t) use ($db, $migrator): void {
+    $new = ['noel', 'bapteme', 'fete-des-grands-meres', 'fete-des-grands-peres', 'relation-a-distance'];
+    foreach ($new as $slug) {
+        $id = (int) $db->value("SELECT id FROM product_tags WHERE tag_type = 'occasion' AND slug = ?", [$slug]);
+        $t->assert($id > 0, $slug . ' exists');
+        $t->assert((string) $db->value("SELECT value FROM translations WHERE entity_type = 'product_tag' AND entity_id = ? AND locale = 'ar' AND field = 'name'", [$id]) !== '', $slug . ' Arabic name');
+    }
+    $before = (int) $db->value("SELECT COUNT(*) FROM product_tags WHERE tag_type = 'occasion'");
+    $migrator->seed(['14_more_occasions']);
+    $t->equals($before, (int) $db->value("SELECT COUNT(*) FROM product_tags WHERE tag_type = 'occasion'"), 'seeder is idempotent');
+    $t->equals(['noel', 'anniversaire', 'saint-valentin', 'mariage', 'naissance'], array_slice(array_column($db->fetchAll("SELECT slug FROM product_tags WHERE tag_type = 'occasion' ORDER BY sort_order, id"), 'slug'), 0, 5), 'menu order: Noël first');
+    $T = \App\Services\Catalog\Tags::class;
+    $t->equals('Cadeaux de Noël', $T::label('occasion', ['slug' => 'noel', 'name' => 'Noël']), 'menu label');
+    $t->equals('Cadeau pour maman', $T::label('recipient', ['slug' => 'maman', 'name' => 'Maman']), 'recipient label');
+    $t->equals('Fête des voisins', $T::label('occasion', ['slug' => 'voisins', 'name' => 'Fête des voisins']), 'own occasions keep their name');
+    $all = array_column($db->fetchAll("SELECT slug FROM product_tags WHERE tag_type = 'occasion'"), 'slug');
+    foreach (\App\Services\Catalog\HomeGiftCatalog::TAGS as $key => [$rec, $occ]) {
+        $t->equals([], array_values(array_diff($occ, $all)), $key . ' occasions exist');
+    }
+    foreach (['gifts.see_selection', 'gifts.all_occasions_title', 'gifts.all_recipients_title', 'pdp.meet_shop', 'pdp.item_details', 'appearance.lo_product_marketplace'] as $k) {
+        $t->assert(\App\Core\Translator::has($k, 'fr') && \App\Core\Translator::has($k, 'ar'), "label {$k} FR/AR");
+    }
+});
+$t->test('marketplace product page style: offered by the theme and per product', function (TestRunner $t): void {
+    $Th = \App\Services\Theme::class;
+    $t->assert(in_array('marketplace', $Th::LAYOUT['product'], true), 'style offered');
+    $t->equals('marketplace', $Th::productLayout(['page_layout' => 'marketplace']), 'product choice');
+    $t->equals($Th::current()['product'], $Th::productLayout(['page_layout' => null]), 'else the theme');
+    $t->equals($Th::current()['product'], $Th::productLayout(['page_layout' => 'nope']), 'unknown value ignored');
 });
 
 $demo->remove();

@@ -550,6 +550,28 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 tervicies. Menu « Occasions » et page produit style marketplace (v3.5)
+
+> Après la mise à jour : *Système → Maintenance* → **Mettre à jour maintenant** (ajoute les nouvelles occasions).
+
+**Menu « Cadeau pour qui ? » et « Occasions »**
+1. Au survol, chaque menu ouvre une liste sur deux colonnes : *Cadeaux de Noël*, *Cadeaux d'anniversaire*,
+   *Cadeaux de naissance*, *Relation à distance*… et en bas **Voir toute la sélection** (pages `/occasions` et
+   `/gifts-for` avec une photo par occasion).
+2. Une occasion n'apparaît dans le menu que si au moins un produit actif y est rattaché : dans la fiche produit,
+   cochez ses occasions et ses « Pour qui ? ». Nouvelles occasions disponibles : Noël, Baptême, Fête des
+   grands-mères, Fête des grands-pères, Relation à distance.
+3. L'ordre suit celui des grandes boutiques de cadeaux (Noël, anniversaire, Saint-Valentin, mariage, naissance…).
+   Date de Noël, compte à rebours et texte d'introduction : *Marketing → Occasions & saisons*.
+
+**Page produit « Marketplace » (style Etsy)**
+- *Apparence → Thème* → **Page produit : Marketplace** pour toute la boutique, ou dans la fiche d'un produit →
+  *Style de la page* pour ce produit seulement.
+- Photos à gauche (elles restent visibles pendant que le client choisit), prix en grand, titre, nom de la boutique
+  avec la note moyenne de vos avis réels, bouton noir arrondi *Ajouter au panier*, puis les volets *Détails de
+  l'article*, *Caractéristiques*, *Livraison & retours* et *Découvrez la boutique* (votre logo et votre ville :
+  *Paramètres → Entreprise*). Les avis clients sont affichés en dessous.
+
 ## 12 duovicies. Peignoirs brodés et lampes LED personnalisées (v3.4)
 
 **Produits → Créer depuis un modèle** : deux nouveaux groupes, *Peignoirs & linge brodé* et *Lampes & veilleuses

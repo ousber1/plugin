@@ -203,6 +203,7 @@ return [
     'lh_hover' => '« Deuxième photo » montre la 2ᵉ photo du produit au survol.',
     'lh_motion' => 'Apparition douce au défilement et transitions entre les pages.',
     'lo_product_showcase' => 'Vitrine pro (galerie fixe + carte d’achat)',
+    'lo_product_marketplace' => 'Marketplace (style Etsy : prix en premier, boutons arrondis, détails et boutique en volets)',
     'w_countdown' => 'Compte à rebours',
     'w_countdown_text' => 'Bandeau en haut du site avec le temps restant avant la fin d’une offre (jours, heures, minutes, secondes). Disparaît tout seul à la date de fin.',
     'w_recent_sales' => 'Achats récents',

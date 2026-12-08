@@ -281,6 +281,14 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.5: occasions menu & marketplace product page ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| 5 new occasions seeded once with Arabic names; "Cadeaux de …" menu labels FR/AR, own occasions keep their name; pack products tagged | ✅ | integration |
+| Header drop-down lists (Cadeau pour qui ? / Occasions) with "Voir toute la sélection"; /occasions and /gifts-for pages with picture cards; occasion page title | ✅ | HTTP + Playwright |
+| Marketplace product page style (theme and per product): shop line with real review average, details & shop panels, reviews below, Arabic page; mobile | ✅ | integration + HTTP + Playwright |
+
 ## v3.4: embroidered linen & LED lamps pack ✅
 
 | Item | Status | Verified by |

@@ -15,4 +15,9 @@ return [
     'based_on' => 'بناءً على :n رأي',
     'stars_share' => ':stars نجوم: :pct ٪',
     'min_order' => 'الحد الأدنى للكمية',
+    'item_details' => 'تفاصيل المنتج',
+    'meet_shop' => 'تعرّف على المتجر',
+    'shop_made_in' => 'ورشة إبداعات مخصصة · :city',
+    'morocco' => 'المغرب',
+    'message_shop' => 'اطرح سؤالاً',
 ];

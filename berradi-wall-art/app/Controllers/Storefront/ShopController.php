@@ -207,20 +207,64 @@ final class ShopController extends Controller
         return $this->tagPage('occasion', 'occasion', $slug, '/occasion/');
     }
 
+    /** v3.5 "Voir toute la sélection" of the Occasions menu: every occasion with products, with a picture. */
+    public function occasions(): Response
+    {
+        return $this->tagIndex('occasion', 'shop.occasion', '/occasions');
+    }
+
+    /** v3.5 "Voir toute la sélection" of the "Cadeau pour qui ?" menu. */
+    public function recipients(): Response
+    {
+        return $this->tagIndex('recipient', 'shop.recipient', '/gifts-for');
+    }
+
+    private function tagIndex(string $type, string $route, string $canonical): Response
+    {
+        $T = \App\Services\Catalog\Tags::class;
+        $tags = array_values(array_filter($T::all($type), fn ($t) => $t['product_count'] > 0));
+        $images = [];
+        if ($tags !== []) {
+            // one picture per tag: its most recent visible product that has one
+            $rows = \App\Core\Database::instance()->fetchAll(
+                'SELECT m.tag_id, p.main_image FROM product_tag_map m JOIN products p ON p.id = m.product_id
+                 WHERE p.is_active = 1 AND p.deleted_at IS NULL AND p.main_image IS NOT NULL AND p.main_image <> \'\'
+                   AND m.tag_id IN (' . implode(',', array_map(fn ($t) => (int) $t['id'], $tags)) . ')
+                 ORDER BY p.id DESC'
+            );
+            foreach ($rows as $r) {
+                $images[(int) $r['tag_id']] ??= (string) $r['main_image'];
+            }
+        }
+        $title = __('gifts.all_' . $type . 's_title');
+        $crumbs = [[__('nav.home'), '/'], [$title, null]];
+        return $this->view('storefront/shop/tags', [
+            'type' => $type,
+            'route' => $route,
+            'tags' => $tags,
+            'images' => $images,
+            'title' => $title,
+            'intro' => __('gifts.all_' . $type . 's_intro'),
+            'crumbs' => $crumbs,
+            'seo' => SeoService::page($title, __('gifts.all_' . $type . 's_intro'), ['canonical' => $canonical, 'jsonLd' => [SeoService::breadcrumbs($crumbs)]]),
+        ]);
+    }
+
     private function tagPage(string $type, string $filterKey, string $slug, string $prefix): Response
     {
         $tag = \App\Services\Catalog\Tags::find($type, $slug);
         if ($tag === null) {
             throw new \App\Core\HttpException(404);
         }
-        $title = __('gifts.' . $type . '_title', ['name' => $tag['name']]);
+        $label = \App\Services\Catalog\Tags::label($type, $tag);
+        $title = $label !== $tag['name'] ? $label : __('gifts.' . $type . '_title', ['name' => $tag['name']]);
         return $this->render([
             'heading' => $title,
             'intro' => __('gifts.' . $type . '_intro', ['name' => mb_strtolower($tag['name'])]),
             'eyebrow' => __('universe.eyebrow'),
             'action' => url(ltrim($prefix . $slug, '/')),
             'canonical' => $prefix . $slug,
-            'breadcrumbs' => [[__('nav.home'), '/'], [__('universe.gift_title'), '/personalized-gifts'], [$title, null]],
+            'breadcrumbs' => [[__('nav.home'), '/'], [__('gifts.all_' . $type . 's_title'), $type === 'occasion' ? '/occasions' : '/gifts-for'], [$title, null]],
             'landing' => 'gift',
             'activeTag' => $tag,
             'occasionState' => $type === 'occasion' ? \App\Services\Catalog\Occasions::forSlug($slug) : null,

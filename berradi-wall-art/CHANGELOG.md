@@ -4,6 +4,29 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.5.0] — 2026-12-08
+
+> Run *Système → Maintenance → Mettre à jour maintenant* once: it adds the new occasions (no table change).
+
+### Added — occasions menu like the big gift shops
+- **"Cadeau pour qui ?" and "Occasions" open a compact drop-down list** in two columns (Cadeaux de Noël, Cadeaux
+  d'anniversaire, Cadeaux de Saint-Valentin, de mariage, de naissance, de baptême, de crémaillère, fête des mères /
+  pères / grands-mères / grands-pères, Relation à distance…) with **Voir toute la sélection** at the bottom.
+- New pages **/occasions** and **/gifts-for**: every occasion (or person) that has products, as picture cards.
+- **5 new occasions** (FR/AR): Noël (25 December, countdown 21 days before), Baptême, Fête des grands-mères, Fête des
+  grands-pères, Relation à distance. The 12 linen & LED products are tagged with them.
+- Menu wording "Cadeaux de Noël", "Cadeau pour maman"… in French and Arabic for the known occasions and people; an
+  occasion you create yourself keeps the name you gave it. Occasion pages use the same title.
+
+### Added — "Marketplace" product page (Etsy-like layout)
+- New product page style **Marketplace**: photos with thumbnails on the left that stay in view while scrolling,
+  price first in large type, then the title and the shop line (shop name + average of the shop's real approved
+  reviews), rounded black **Ajouter au panier** button, outlined *Acheter maintenant*, then panels **Détails de
+  l'article**, Caractéristiques, Livraison & retours and **Découvrez la boutique** (logo, city, made to order, ask a
+  question on WhatsApp). Reviews below.
+- Choose it for the whole shop (*Apparence → Thème → Page produit: Marketplace*) or per product (product form →
+  *Style de la page*). The *Artisan* theme now uses it.
+
 ## [3.4.1] — 2026-12-08
 
 > No database update needed.

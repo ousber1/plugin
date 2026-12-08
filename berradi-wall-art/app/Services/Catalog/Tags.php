@@ -99,6 +99,18 @@ final class Tags
         self::$cache = [];
     }
 
+    /**
+     * Menu label of a tag ("Cadeaux de Noël", "Cadeau pour maman"): the shop's wording for the known slugs in the
+     * visitor's language, else the tag name as the owner wrote it (v3.5).
+     *
+     * @param array{slug:string,name:string} $tag
+     */
+    public static function label(string $type, array $tag): string
+    {
+        $key = 'gifts.label_' . $type . '.' . $tag['slug'];
+        return \App\Core\Translator::has($key) ? __($key) : (string) $tag['name'];
+    }
+
     public static function forget(): void
     {
         self::$cache = [];

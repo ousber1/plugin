@@ -4,7 +4,7 @@
  * Theme layout "tabs": all four as tabs. Theme layout "accordion": the first three are beside the buy button
  * (see main.php), this section then shows the customer reviews only.
  */
-$accordion = \App\Core\App::instance()->isInstalled() && \App\Services\Theme::current()['details'] === 'accordion';
+$accordion = \App\Core\App::instance()->isInstalled() && (\App\Services\Theme::current()['details'] === 'accordion' || \App\Services\Theme::productLayout($p) === 'marketplace');
 $parts = compact('p', 'variants', 'sizes', 'materials', 'frames');
 ?>
 <?php if ($accordion): ?>

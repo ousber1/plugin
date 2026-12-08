@@ -16,4 +16,10 @@ return [
     'based_on' => 'Basé sur :n avis',
     'stars_share' => ':stars étoiles : :pct %',
     'min_order' => 'Quantité minimum',
+    // v3.5 marketplace product page
+    'item_details' => 'Détails de l’article',
+    'meet_shop' => 'Découvrez la boutique',
+    'shop_made_in' => 'Atelier de créations personnalisées · :city',
+    'morocco' => 'Maroc',
+    'message_shop' => 'Poser une question',
 ];

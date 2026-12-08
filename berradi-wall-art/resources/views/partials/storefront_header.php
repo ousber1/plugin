@@ -26,7 +26,7 @@ foreach ([1, 2] as $n) {
 $tagLinks = function (array $tags, string $route, int $max = 12): string {
     $html = '';
     foreach (array_slice($tags, 0, $max) as $t) {
-        $html .= '<li><a href="' . e(route($route, ['slug' => $t['slug']])) . '">' . e($t['name']) . '</a></li>';
+        $html .= '<li><a href="' . e(route($route, ['slug' => $t['slug']])) . '">' . e($t['name']) . '</a></li>'; // short names in the big menus
     }
     return $html;
 };
@@ -137,32 +137,29 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
                         </div>
                     </li>
                 <?php endforeach; ?>
-                <?php if ($menu['recipients'] !== [] && $router->has('shop.recipient')): ?>
-                    <li class="has-mega">
-                        <a class="cat-link" href="<?= e(route('shop.recipient', ['slug' => $menu['recipients'][0]['slug']])) ?>"><i class="bi bi-people d-xl-none me-2"></i><?= e(__('gifts.nav_recipient')) ?></a>
-                        <button class="mega-toggle d-xl-none" type="button" aria-expanded="false" aria-label="<?= e(__('gifts.nav_recipient')) ?>"><i class="bi bi-chevron-down"></i></button>
-                        <div class="mega"><div class="container mega-inner">
-                            <div class="mega-icons">
-                                <?php foreach ($menu['recipients'] as $t): ?>
-                                    <a class="mega-icon" href="<?= e(route('shop.recipient', ['slug' => $t['slug']])) ?>"><i class="bi bi-<?= e((string) ($t['icon'] ?: 'gift')) ?>"></i><span><?= e($t['name']) ?></span></a>
-                                <?php endforeach; ?>
+                <?php
+                // v3.5 "Cadeau pour qui ?" and "Occasions": compact drop-down list in two columns + "Voir toute la sélection"
+                foreach ([['recipient', 'recipients', 'shop.recipient', 'shop.recipients', 'gifts.nav_recipient', 'bi-people'], ['occasion', 'occasions', 'shop.occasion', 'shop.occasions', 'gifts.nav_occasion', 'bi-calendar-heart']] as [$tType, $tKey, $tRoute, $tAll, $tLabel, $tIcon]):
+                    if ($menu[$tKey] === [] || !$router->has($tRoute)) {
+                        continue;
+                    }
+                    $allUrl = $router->has($tAll) ? route($tAll) : route($tRoute, ['slug' => $menu[$tKey][0]['slug']]);
+                ?>
+                    <li class="has-mega has-drop" data-menu-drop="<?= e($tType) ?>">
+                        <a class="cat-link" href="<?= e($allUrl) ?>"><i class="bi <?= $tIcon ?> d-xl-none me-2"></i><?= e(__($tLabel)) ?><i class="bi bi-chevron-down drop-caret d-none d-xl-inline" aria-hidden="true"></i></a>
+                        <button class="mega-toggle d-xl-none" type="button" aria-expanded="false" aria-label="<?= e(__($tLabel)) ?>"><i class="bi bi-chevron-down"></i></button>
+                        <div class="mega mega-drop">
+                            <div class="drop-card">
+                                <ul class="drop-list<?= count($menu[$tKey]) > 7 ? ' is-2col' : '' ?>">
+                                    <?php foreach (array_slice($menu[$tKey], 0, 20) as $t): ?>
+                                        <li><a href="<?= e(route($tRoute, ['slug' => $t['slug']])) ?>"><?= e(\App\Services\Catalog\Tags::label($tType, $t)) ?></a></li>
+                                    <?php endforeach; ?>
+                                </ul>
+                                <a class="drop-all" href="<?= e($allUrl) ?>"><span><?= e(__('gifts.see_selection')) ?></span><i class="bi bi-chevron-<?= is_rtl() ? 'left' : 'right' ?>"></i></a>
                             </div>
-                        </div></div>
+                        </div>
                     </li>
-                <?php endif; ?>
-                <?php if ($menu['occasions'] !== [] && $router->has('shop.occasion')): ?>
-                    <li class="has-mega">
-                        <a class="cat-link" href="<?= e(route('shop.occasion', ['slug' => $menu['occasions'][0]['slug']])) ?>"><i class="bi bi-calendar-heart d-xl-none me-2"></i><?= e(__('gifts.nav_occasion')) ?></a>
-                        <button class="mega-toggle d-xl-none" type="button" aria-expanded="false" aria-label="<?= e(__('gifts.nav_occasion')) ?>"><i class="bi bi-chevron-down"></i></button>
-                        <div class="mega"><div class="container mega-inner">
-                            <div class="mega-icons">
-                                <?php foreach ($menu['occasions'] as $t): ?>
-                                    <a class="mega-icon" href="<?= e(route('shop.occasion', ['slug' => $t['slug']])) ?>"><i class="bi bi-<?= e((string) ($t['icon'] ?: 'calendar-heart')) ?>"></i><span><?= e($t['name']) ?></span></a>
-                                <?php endforeach; ?>
-                            </div>
-                        </div></div>
-                    </li>
-                <?php endif; ?>
+                <?php endforeach; ?>
                 <?php foreach ([['builder.index', 'nav.custom', 'bi-camera'], ['shop.offers', 'shop.offers', 'bi-percent'], ['page.contact', 'nav.contact', 'bi-chat-dots']] as [$r, $label, $icon]): if (!$router->has($r)) continue; ?>
                     <li><a class="cat-link<?= $r === 'shop.offers' ? ' is-accent' : '' ?>" href="<?= e(route($r)) ?>"><i class="bi <?= $icon ?> d-xl-none me-2"></i><?= e(__($label)) ?></a></li>
                 <?php endforeach; ?>

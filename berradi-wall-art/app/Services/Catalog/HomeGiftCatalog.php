@@ -27,18 +27,18 @@ final class HomeGiftCatalog
     ];
 
     public const TAGS = [
-        'robe_couple_set' => [['couple', 'femme', 'mari'], ['mariage', 'saint-valentin', 'anniversaire']],
-        'robe_hooded_terry' => [['femme', 'mari', 'maman', 'papa'], ['anniversaire', 'fete-des-meres', 'fete-des-peres']],
-        'robe_kids_hooded' => [['enfants', 'bebe'], ['anniversaire', 'naissance', 'aid']],
+        'robe_couple_set' => [['couple', 'femme', 'mari'], ['mariage', 'saint-valentin', 'anniversaire', 'noel']],
+        'robe_hooded_terry' => [['femme', 'mari', 'maman', 'papa', 'grand-pere'], ['anniversaire', 'fete-des-meres', 'fete-des-peres', 'noel', 'fete-des-grands-peres']],
+        'robe_kids_hooded' => [['enfants', 'bebe'], ['anniversaire', 'naissance', 'bapteme', 'aid', 'noel']],
         'robe_satin_bride' => [['femme', 'amis'], ['mariage']],
-        'towel_set_embroidered' => [['couple', 'maman', 'grand-mere'], ['mariage', 'cremaillere', 'fete-des-meres']],
+        'towel_set_embroidered' => [['couple', 'maman', 'grand-mere'], ['mariage', 'cremaillere', 'fete-des-meres', 'fete-des-grands-meres']],
         'box_spa' => [['femme', 'maman', 'amis'], ['fete-des-meres', 'anniversaire', 'merci']],
-        'led_photo_night' => [['couple', 'femme', 'mari', 'maman'], ['saint-valentin', 'anniversaire', 'mariage']],
-        'led_moon_photo' => [['couple', 'femme', 'enfants'], ['saint-valentin', 'anniversaire']],
-        'led_heart_her' => [['femme', 'maman', 'couple'], ['saint-valentin', 'fete-des-meres', 'anniversaire']],
-        'led_name_night' => [['enfants', 'bebe'], ['naissance', 'anniversaire']],
+        'led_photo_night' => [['couple', 'femme', 'mari', 'maman'], ['saint-valentin', 'anniversaire', 'mariage', 'relation-a-distance', 'noel']],
+        'led_moon_photo' => [['couple', 'femme', 'enfants'], ['saint-valentin', 'anniversaire', 'relation-a-distance', 'noel']],
+        'led_heart_her' => [['femme', 'maman', 'couple'], ['saint-valentin', 'fete-des-meres', 'anniversaire', 'relation-a-distance']],
+        'led_name_night' => [['enfants', 'bebe'], ['naissance', 'bapteme', 'anniversaire']],
         'led_lightbox_photo' => [['couple', 'amis', 'maman', 'papa'], ['anniversaire', 'mariage', 'merci']],
-        'led_crystal_3d' => [['couple', 'grand-mere', 'grand-pere', 'maman'], ['mariage', 'anniversaire', 'fete-des-meres']],
+        'led_crystal_3d' => [['couple', 'grand-mere', 'grand-pere', 'maman'], ['mariage', 'anniversaire', 'fete-des-meres', 'fete-des-grands-meres', 'fete-des-grands-peres']],
     ];
 
     /** Thread colours offered on embroidered products (the first word is read by the live preview). */

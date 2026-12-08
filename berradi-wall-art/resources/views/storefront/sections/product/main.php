@@ -2,14 +2,13 @@
 /** Product page section (gallery, options, add to cart). Vars: product page context (see storefront/product/show.php). */
 
             // product page style: the product's own choice, else the theme's
-            $layout = (string) (($p['page_layout'] ?? '') ?: (\App\Core\App::instance()->isInstalled() ? \App\Services\Theme::current()['product'] : 'classic'));
-            if (!in_array($layout, \App\Services\Theme::LAYOUT['product'], true)) {
-                $layout = 'classic';
-            }
+            $layout = \App\Services\Theme::productLayout($p);
+            $market = $layout === 'marketplace'; // v3.5 marketplace style (price first, pill buttons, details & shop in panels)
             [$galleryCol, $summaryCol] = match ($layout) {
                 'wide' => ['col-12', 'col-12 col-lg-10 col-xl-8 mx-auto'],
                 'showcase' => ['col-lg-7 col-xl-7', 'col-lg-5 col-xl-5'],
                 'centered' => ['col-12 col-lg-8 col-xl-7 mx-auto', 'col-12 col-lg-7 col-xl-6 mx-auto'],
+                'marketplace' => ['col-lg-7 col-xl-8', 'col-lg-5 col-xl-4'],
                 default => ['col-lg-7', 'col-lg-5'],
             };
 ?>
@@ -112,6 +111,22 @@
                             <?= $this->insert('storefront/partials/stars', ['rating' => (float) $p['avg_rating']]) ?>
                             <span><?= e(__('product.reviews_count', ['count' => (int) $p['review_count'], 'rating' => (string) $p['avg_rating']])) ?></span>
                         </a>
+                    <?php endif; ?>
+                    <?php if ($market):
+                        // the shop line under the title: real figures of all approved reviews of the shop
+                        $shopStats = ['avg' => 0.0, 'n' => 0];
+                        try {
+                            $sr = \App\Core\Database::instance()->fetch('SELECT AVG(rating) AS a, COUNT(*) AS n FROM reviews WHERE is_approved = 1');
+                            $shopStats = ['avg' => round((float) ($sr['a'] ?? 0), 1), 'n' => (int) ($sr['n'] ?? 0)];
+                        } catch (\Throwable) {
+                        }
+                    ?>
+                        <div class="mp-shop-line">
+                            <a href="<?= e(url('/')) ?>" class="mp-shop-name"><?= e(brand()) ?></a>
+                            <?php if ($shopStats['n'] > 0): ?>
+                                <span class="mp-shop-rating"><?= $this->insert('storefront/partials/stars', ['rating' => $shopStats['avg']]) ?> <span>(<?= $shopStats['n'] ?>)</span></span>
+                            <?php endif; ?>
+                        </div>
                     <?php endif; ?>
 
                     <div class="product-price-lg my-3" data-price-box>
@@ -302,11 +317,27 @@
                             <button type="button" data-copy-link="<?= e($shareUrl) ?>" aria-label="<?= e(__('widgets.copy_link')) ?>" title="<?= e(__('widgets.copy_link')) ?>"><i class="bi bi-link-45deg"></i></button>
                         </div>
                     <?php endif; ?>
-                    <?php if (\App\Core\App::instance()->isInstalled() && \App\Services\Theme::current()['details'] === 'accordion'): $parts = compact('p', 'variants', 'sizes', 'materials', 'frames'); ?>
+                    <?php if (\App\Core\App::instance()->isInstalled() && ($market || \App\Services\Theme::current()['details'] === 'accordion')): $parts = compact('p', 'variants', 'sizes', 'materials', 'frames'); ?>
                         <div class="pdp-accordion mb-3">
-                            <details open><summary><?= e(__('product.description')) ?></summary><div class="pdp-acc-body"><?= $this->insert('storefront/product/parts/description', $parts) ?></div></details>
+                            <details open><summary><?= e(__($market ? 'pdp.item_details' : 'product.description')) ?></summary><div class="pdp-acc-body"><?= $this->insert('storefront/product/parts/description', $parts) ?></div></details>
                             <details><summary><?= e(__('product.specifications')) ?></summary><div class="pdp-acc-body"><?= $this->insert('storefront/product/parts/specs', $parts) ?></div></details>
                             <details><summary><?= e(__('product.delivery_returns')) ?></summary><div class="pdp-acc-body"><?= $this->insert('storefront/product/parts/delivery', $parts) ?></div></details>
+                            <?php if ($market): $logo = (string) setting('company_logo', ''); $city = trim((string) setting('company_city', '')); ?>
+                                <details open class="mp-seller"><summary><?= e(__('pdp.meet_shop')) ?></summary><div class="pdp-acc-body">
+                                    <div class="mp-seller-card">
+                                        <span class="mp-seller-logo"><?php if ($logo !== ''): ?><img src="<?= e(upload_url($logo)) ?>" alt=""><?php else: ?><?= e(mb_strtoupper(mb_substr(brand(), 0, 1))) ?><?php endif; ?></span>
+                                        <span class="mp-seller-text"><strong><?= e(brand()) ?></strong><small><?= e(__('pdp.shop_made_in', ['city' => $city !== '' ? $city : __('pdp.morocco')])) ?></small></span>
+                                    </div>
+                                    <ul class="mp-seller-facts">
+                                        <li><i class="bi bi-brush"></i><?= e(__('product.trust_handmade')) ?></li>
+                                        <li><i class="bi bi-clock-history"></i><?= e(__('pdp.made_to_order', ['days' => $prodDays])) ?></li>
+                                    </ul>
+                                    <div class="d-flex flex-wrap gap-2">
+                                        <?php if ($whatsapp !== ''): ?><a class="btn btn-outline-dark btn-sm rounded-pill" href="<?= e($whatsapp) ?>" target="_blank" rel="noopener"><i class="bi bi-whatsapp me-1"></i><?= e(__('pdp.message_shop')) ?></a><?php endif; ?>
+                                        <?php if ($router->has('page.contact')): ?><a class="btn btn-link btn-sm" href="<?= e(route('page.contact')) ?>"><?= e(__('nav.contact')) ?></a><?php endif; ?>
+                                    </div>
+                                </div></details>
+                            <?php endif; ?>
                             <a class="pdp-acc-link" href="#reviews"><?= e(__('product.reviews')) ?> (<?= (int) $p['review_count'] ?>)<i class="bi bi-arrow-down-short"></i></a>
                         </div>
                     <?php endif; ?>
