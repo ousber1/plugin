@@ -336,6 +336,19 @@ final class HomeGiftCatalog
     }
 
     /** Path of the presentation clip shipped with the application, or null. */
+    /**
+     * Pre-rendered picture n (1-based) of a template: photorealistic 3D render made with tools/renders (Blender),
+     * shipped in resources/template-media/images. Null when absent (the GD drawing is used instead).
+     */
+    public static function imageFile(string $key, int $n): ?string
+    {
+        if (preg_match('/^[a-z0-9_]+$/', $key) !== 1 || $n < 1) {
+            return null;
+        }
+        $f = base_path('resources/template-media/images/' . $key . '-' . $n . '.jpg');
+        return is_file($f) ? $f : null;
+    }
+
     public static function videoFile(string $key): ?string
     {
         $f = base_path('resources/template-media/' . $key . '.mp4');

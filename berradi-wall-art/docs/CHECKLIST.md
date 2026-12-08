@@ -288,6 +288,7 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | 12 templates: FR/AR texts and key points, family / category / tags, variant prices, suggested DH prices in range, unique SKUs | ✅ | integration |
 | Every laser piece fits the 40 × 40 cm bed; thread colour validated against the list; back text adds 40 DH | ✅ | integration |
 | Pictures drawn on creation (1000 px JPEG + WebP + 400 px thumbnail), product card cover set; every scene draws and animates | ✅ | integration + HTTP |
+| v3.4.1: 30 photorealistic 3D renders shipped (1000 px JPEG), copied as the product pictures and cover; GD drawing as fallback; clips remade from the renders | ✅ | integration + HTTP |
 | Presentation clip shipped for each product (valid MP4), copied into the gallery with a cover, served | ✅ | integration + HTTP |
 | One-click "Linge brodé & lampes LED": 12 products created hidden, second click creates nothing | ✅ | integration + HTTP |
 | Product page: pictures, video, key points, fields, live preview (robe, couple, towel, heart lamp, neon), Arabic page | ✅ | HTTP + Playwright |

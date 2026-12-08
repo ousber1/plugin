@@ -32,3 +32,4 @@
 /storage/support/*
 !/storage/support/.gitkeep
 !/storage/support/.htaccess
+__pycache__/

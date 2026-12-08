@@ -39,7 +39,7 @@ git -C "$(git rev-parse --show-toplevel)" archive --format=tar HEAD ${PREFIX:+"$
 mv "$WORK/src/${PREFIX%/}" "$PKG"
 
 # 2. development-only files
-rm -rf "$PKG/tests" "$PKG/.github" "$PKG/.devcontainer" "$PKG/.vscode" "$PKG/.idea" "$PKG/dist" \
+rm -rf "$PKG/tests" "$PKG/tools" "$PKG/.github" "$PKG/.devcontainer" "$PKG/.vscode" "$PKG/.idea" "$PKG/dist" \
        "$PKG/phpunit.xml" "$PKG/phpunit.xml.dist" "$PKG/.editorconfig" "$PKG/.gitattributes"
 rm -f "$PKG/.env" "$PKG/storage/installed.lock"
 

@@ -8,8 +8,9 @@ use App\Core\Database;
 use App\Services\ImageUploadService;
 
 /**
- * Pictures and presentation video of a product created from a template that has them (v3.4 pack): the
- * illustrations are drawn on the server (TemplateArt, GD), the short clip is copied from resources/template-media.
+ * Pictures and presentation video of a product created from a template that has them (v3.4 pack): the pictures
+ * are photorealistic 3D renders shipped in resources/template-media/images (made with tools/renders), with the GD
+ * drawing (TemplateArt) as a fallback when a render is missing; the short clip is copied from resources/template-media.
  * Everything lands in public/uploads like the owner's own media, so it can be replaced or deleted from the product.
  */
 final class TemplateMedia
@@ -30,7 +31,11 @@ final class TemplateMedia
             foreach ($t['art'] as $i => $a) {
                 [$scene, $opts, $zoom, $fx, $fy] = $a + [2 => 1, 3 => .5, 4 => .5];
                 $name = $slug . '-' . ($i + 1) . '-' . bin2hex(random_bytes(4)) . '.jpg';
-                (new TemplateArt(1000, 2))->scene($scene, $opts)->save($absDir . '/' . $name, (float) $zoom, (float) $fx, (float) $fy);
+                $render = HomeGiftCatalog::imageFile($key, $i + 1);
+                if ($render === null || !@copy($render, $absDir . '/' . $name)) {
+                    (new TemplateArt(1000, 2))->scene($scene, $opts)->save($absDir . '/' . $name, (float) $zoom, (float) $fx, (float) $fy);
+                }
+                @chmod($absDir . '/' . $name, 0644);
                 ImageUploadService::webpCopy($absDir . '/' . $name);
                 // small copy for lists, like an uploaded photo
                 $thumb = preg_replace('/\.jpg$/', '_t.jpg', $name);
@@ -72,9 +77,20 @@ final class TemplateMedia
      *
      * @return \Generator<int,\GdImage>
      */
-    public static function frames(array $t, int $size = 720, int $fps = 24, float $seconds = 6.0): \Generator
+    public static function frames(array $t, int $size = 720, int $fps = 24, float $seconds = 6.0, ?string $key = null): \Generator
     {
         [$scene, $opts, $caption] = $t['video'];
+        $renders = [];
+        foreach ($t['art'] as $i => $_) {
+            $f = $key !== null ? HomeGiftCatalog::imageFile($key, $i + 1) : null;
+            if ($f !== null && ($im = @imagecreatefromjpeg($f)) !== false) {
+                $renders[] = $im;
+            }
+        }
+        if ($renders) {
+            yield from self::slideshow($renders, (string) $caption, $size, $fps, $seconds * 1.5);
+            return;
+        }
         $robe = !str_starts_with($scene, 'led_');
         // zoom towards the detail picture when the template has one (embroidery), else a slow push-in
         $focus = [.5, .5, $robe ? 1.12 : 1.06];
@@ -93,6 +109,43 @@ final class TemplateMedia
             $img = $art->image($zoom, .5 + ($focus[0] - .5) * $ease, .5 + ($focus[1] - .5) * $ease);
             TemplateArt::caption($img, (string) $caption, max(0, min(1, ($p - .55) / .15)));
             yield $i => $img;
+        }
+    }
+
+    /**
+     * Slow push-in on each render with a cross-fade between them, caption at the end.
+     *
+     * @param list<\GdImage> $pics
+     * @return \Generator<int,\GdImage>
+     */
+    private static function slideshow(array $pics, string $caption, int $size, int $fps, float $seconds): \Generator
+    {
+        $n = (int) round($fps * $seconds);
+        $k = count($pics);
+        $fade = .12; // share of a slide used for the cross-fade
+        $frame = static function (\GdImage $src, float $p) use ($size): \GdImage {
+            $w = imagesx($src);
+            $z = 1 + .08 * $p;
+            $cw = $w / $z;
+            $img = imagecreatetruecolor($size, $size);
+            imagecopyresampled($img, $src, 0, 0, (int) (($w - $cw) / 2), (int) ((imagesy($src) - $cw) / 2), $size, $size, (int) $cw, (int) $cw);
+            return $img;
+        };
+        for ($i = 0; $i < $n; $i++) {
+            $pos = $i / max(1, $n - 1) * $k;
+            $s = min($k - 1, (int) floor($pos));
+            $local = $pos - $s;
+            $img = $frame($pics[$s], $local);
+            if ($s + 1 < $k && $local > 1 - $fade) {
+                $next = $frame($pics[$s + 1], 0);
+                imagecopymerge($img, $next, 0, 0, 0, 0, $size, $size, (int) round(100 * ($local - (1 - $fade)) / $fade));
+                imagedestroy($next);
+            }
+            TemplateArt::caption($img, $caption, max(0, min(1, ($i / max(1, $n - 1) - .7) / .1)));
+            yield $i => $img;
+        }
+        foreach ($pics as $p) {
+            imagedestroy($p);
         }
     }
 }

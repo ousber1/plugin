@@ -4,6 +4,22 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.4.1] — 2026-12-08
+
+> No database update needed.
+
+### Changed — realistic product pictures for the linen & LED pack
+- The 30 pictures of the 12 pack products are now **photorealistic 3D renders** (folded terry, waffle and satin
+  bathrobes with the embroidered name, towel stack, spa box, engraved acrylic lamps lit on wooden bases, moon lamp,
+  neon name, light box, laser crystal) instead of flat drawings. They ship in `resources/template-media/images`
+  (1000 px JPEG) and are copied into the product when it is created; the GD drawing stays as a fallback.
+- The presentation clips are remade from the renders (slow push-in and cross-fade, caption at the end).
+- Everything is made from scratch: Blender scenes in `tools/renders` (development only, not needed on the server),
+  the script font is Dancing Script (SIL Open Font License, licence in `tools/renders/fonts`). No picture from
+  another shop or photo bank. They are renders, not photos of your production: replace them with your own photos
+  when you have them.
+- Products already created keep their pictures; delete and re-create them from the library to get the new ones.
+
 ## [3.4.0] — 2026-12-07
 
 > No database update needed. The pack only adds product templates; nothing is created until you click.

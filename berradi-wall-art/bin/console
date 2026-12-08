@@ -156,7 +156,7 @@ try {
                 $file = $dir . '/' . $key . '.mp4';
                 $cmd = escapeshellarg($ffmpeg) . ' -y -loglevel error -f image2pipe -framerate 24 -i - -c:v libx264 -preset slow -crf 30 -pix_fmt yuv420p -movflags +faststart -an ' . escapeshellarg($file);
                 $pipe = popen($cmd, 'w');
-                foreach (\App\Services\Catalog\TemplateMedia::frames($t) as $img) {
+                foreach (\App\Services\Catalog\TemplateMedia::frames($t, 720, 24, 6.0, $key) as $img) {
                     ob_start();
                     imagejpeg($img, null, 90);
                     fwrite($pipe, (string) ob_get_clean());

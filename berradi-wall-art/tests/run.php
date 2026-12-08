@@ -3968,6 +3968,10 @@ $t->test('pack: 12 consistent templates with FR/AR texts, suggested DH prices, p
         }
         $t->assert(count($x['title']) === 2 && $x['title'][1] !== '' && count($x['desc']) === 2 && count($x['highlights']) === 2, $key . ' FR + AR texts');
         $t->assert(count($x['art']) >= 2, $key . ' at least two pictures');
+        foreach ($x['art'] as $i => $_) {
+            $r = $H::imageFile($key, $i + 1);
+            $t->assert($r !== null && (getimagesize($r)['mime'] ?? '') === 'image/jpeg' && getimagesize($r)[0] === 1000, $key . ' picture ' . ($i + 1) . ' rendered (1000 px JPEG)');
+        }
         $t->assert(in_array($x['video'][0], \App\Services\Catalog\TemplateArt::SCENES, true), $key . ' clip scene');
         $file = $H::videoFile($key);
         $t->assert($file !== null && file_get_contents($file, false, null, 4, 4) === 'ftyp', $key . ' presentation clip shipped (MP4)');
@@ -3989,6 +3993,10 @@ $t->test('pictures: every scene draws, animates and crops without error', functi
     $t->throws(fn () => (new \App\Services\Catalog\TemplateArt(100, 1))->scene('nope'), \InvalidArgumentException::class);
     $frames = iterator_to_array(\App\Services\Catalog\TemplateMedia::frames(\App\Services\Catalog\HomeGiftCatalog::templates()['led_name_night'], 120, 4, 1.0), false);
     $t->equals(4, count($frames), 'clip frames for the console tool');
+    $frames = iterator_to_array(\App\Services\Catalog\TemplateMedia::frames(\App\Services\Catalog\HomeGiftCatalog::templates()['led_name_night'], 120, 4, 1.0, 'led_name_night'), false);
+    $t->equals(6, count($frames), 'clip frames from the renders (slideshow)');
+    $t->equals([120, 120], [imagesx($frames[0]), imagesy($frames[0])], 'slideshow frame size');
+    $t->equals(null, \App\Services\Catalog\HomeGiftCatalog::imageFile('../x', 1), 'render path is never built from unsafe input');
 });
 $t->test('creating a pack product: hidden, pictures drawn, clip attached, highlights FR/AR, preview shape', function (TestRunner $t) use ($db): void {
     $T = \App\Services\Catalog\ProductTemplates::class;
@@ -4007,6 +4015,7 @@ $t->test('creating a pack product: hidden, pictures drawn, clip attached, highli
             $abs = public_path('uploads/' . $im['path']);
             $t->assert(is_file($abs) && (getimagesize($abs)['mime'] ?? '') === 'image/jpeg' && getimagesize($abs)[0] === 1000, $key . ' picture file 1000 px');
         }
+        $t->equals(md5_file((string) \App\Services\Catalog\HomeGiftCatalog::imageFile($key, 1)), md5_file(public_path('uploads/' . $imgs[0]['path'])), $key . ' cover is the 3D render');
         $vid = $db->fetch('SELECT * FROM product_videos WHERE product_id = ?', [$id]);
         $t->assert($vid !== null && $vid['kind'] === 'file' && is_file(public_path('uploads/' . $vid['path'])), $key . ' clip copied');
         $t->equals($imgs[0]['path'], $vid['poster'], $key . ' clip cover = first picture');
