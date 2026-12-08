@@ -13,7 +13,7 @@ columns and indexes.
   bathrobes with the embroidered name, towel stack, spa box, engraved acrylic lamps lit on wooden bases, moon lamp,
   neon name, light box, laser crystal) instead of flat drawings. They ship in `resources/template-media/images`
   (1000 px JPEG) and are copied into the product when it is created; the GD drawing stays as a fallback.
-- The presentation clips are remade from the renders (slow push-in and cross-fade, caption at the end).
+- The presentation clips are remade from the renders (9 seconds: slow push-in and cross-fade, caption at the end).
 - Everything is made from scratch: Blender scenes in `tools/renders` (development only, not needed on the server),
   the script font is Dancing Script (SIL Open Font License, licence in `tools/renders/fonts`). No picture from
   another shop or photo bank. They are renders, not photos of your production: replace them with your own photos

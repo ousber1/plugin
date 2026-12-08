@@ -559,7 +559,7 @@ LED personnalisées* (12 produits).
    **Installer**. Ou créez les produits un par un avec le bouton de chaque carte.
 2. Chaque produit est créé **masqué**, complet : textes FR / AR, points forts, tailles / couleurs / socles,
    champs de personnalisation (prénoms, couleur du fil, photo, date…), prix dégressifs, « Pour qui ? » et
-   occasions, **2 ou 3 illustrations** et une **vidéo de présentation** de 6 secondes dans la galerie.
+   occasions, **2 ou 3 illustrations** et une **vidéo de présentation** de 9 secondes dans la galerie.
 3. **Vérifiez les prix** : ce sont des prix conseillés pour le Maroc (peignoir à capuche 399 DH, coffret couple
    799 DH, peignoir enfant 249 DH, veilleuse photo 229 DH, lampe lune 299 DH…). Ajustez-les selon vos coûts
    (onglet *Prix* et *Variantes*), puis activez le produit.
