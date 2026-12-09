@@ -3037,6 +3037,7 @@ body.ttl-lines .pb-align-center .section-title::before, body.ttl-lines .pb-align
 body.ttl-lines .text-center .section-title::before, body.ttl-lines .text-center .section-title::after { content: ""; display: inline-block; vertical-align: middle; width: clamp(28px, 8vw, 110px); height: 1px; margin: 0 1rem; background: linear-gradient(90deg, transparent, var(--bwa-gold)); }
 body.ttl-lines .pb-align-center .section-title::after, body.ttl-lines .text-center .section-title::after { background: linear-gradient(90deg, var(--bwa-gold), transparent); }
 body.ttl-lines .gold-rule { display: none; }
+@media (max-width: 575.98px) { body.ttl-lines .pb-align-center .section-title::before, body.ttl-lines .pb-align-center .section-title::after, body.ttl-lines .text-center .section-title::before, body.ttl-lines .text-center .section-title::after { display: none; } body.ttl-lines .pb-align-center .section-title::after, body.ttl-lines .text-center .section-title::after { content: ""; display: block; width: 56px; height: 2px; margin: .6rem auto 0; background: var(--bwa-gold); } }
 .pb-align-center .section-head:not(.text-center) { flex-direction: column; align-items: center !important; text-align: center; }
 .pb-align-center .section-head:not(.text-center) p { margin-inline: auto; }
 .section-title em { font-style: normal; color: var(--bwa-gold-dark); }

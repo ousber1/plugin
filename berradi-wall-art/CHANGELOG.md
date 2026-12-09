@@ -23,7 +23,7 @@ columns and indexes.
 
 ### Performance
 - The release ZIP now ships minified CSS and JavaScript (`tools/minify`, run by `bin/build-release.sh` when Node is
-  available): 632 KB → 456 KB in total (about 28 % smaller). The source files in the repository stay readable.
+  available): about 28 % smaller in total. The source files in the repository stay readable.
 - Home slider: autoplay pauses when the slider is off screen or the tab is hidden; arrow keys change slides.
 - "Back to top" button: no page change on every scroll event.
 
