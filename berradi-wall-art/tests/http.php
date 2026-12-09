@@ -2661,7 +2661,7 @@ $t->test('v1.7.3: product without variants keeps its photo upload (the price scr
     $t->assert(!preg_match('#data-perso-field data-price=#', $g->body), 'personalisation fields never carry the price marker');
     $t->contains('data-perso-price="10.00"', $g->body);
     $js = (string) file_get_contents(__DIR__ . '/../public/assets/js/storefront.js');
-    $t->contains("querySelector('[data-price-box] [data-price]')", $js, 'price updates only touch the price');
+    $t->assert(str_contains(str_replace('"', "'", $js), "querySelector('[data-price-box] [data-price]')"), 'price updates only touch the price (source or minified)');
 });
 
 $t->section('v1.8 photo-gift catalogue: one-click shop');
