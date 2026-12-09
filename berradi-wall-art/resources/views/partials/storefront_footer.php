@@ -5,6 +5,8 @@ $phone = (string) setting('company_phone', '');
 $address = trim((string) setting('company_address', '') . ' ' . (string) setting('company_city', ''));
 $wa = whatsapp_link(null, __('common.whatsapp_greeting'));
 $socials = \App\Core\App::instance()->isInstalled() ? \App\Services\Marketing\Widgets::socials() : [];
+// v3.6 "boutique" footer: newsletter column ("Restez connectés") and trust icons in the bottom bar
+$ftrBoutique = \App\Core\App::instance()->isInstalled() && (\App\Services\Theme::current()['footer_layout'] ?? '') === 'boutique';
 ?>
 <footer class="site-footer pt-5 mt-auto">
     <?php if (\App\Core\App::instance()->isInstalled() && (\App\Services\Theme::current()['footer_layout'] ?? '') === 'big' && ($wa !== '' || $phone !== '' || $email !== '')): ?>
@@ -59,6 +61,19 @@ $socials = \App\Core\App::instance()->isInstalled() ? \App\Services\Marketing\Wi
                     <?php if ($email !== ''): ?><li><i class="bi bi-envelope me-2 text-gold"></i><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif; ?>
                     <?php if ($wa !== ''): ?><li><i class="bi bi-whatsapp me-2 text-gold"></i><a href="<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp</a></li><?php endif; ?>
                 </ul>
+                <?php if ($ftrBoutique && app()->router()->has('newsletter.subscribe')): ?>
+                    <h6 class="mt-4"><?= e(__('common.stay_connected')) ?></h6>
+                    <p class="small mb-2"><?= e(__('common.stay_connected_text')) ?></p>
+                    <form method="post" action="<?= e(route('newsletter.subscribe')) ?>" class="footer-news" data-newsletter novalidate>
+                        <?= csrf_field() ?><input type="hidden" name="source" value="footer">
+                        <div class="footer-news-row">
+                            <input type="email" name="email" class="form-control" placeholder="<?= e(__('newsletter.placeholder')) ?>" required autocomplete="email" aria-label="<?= e(__('auth.email')) ?>">
+                            <button class="btn btn-gold" type="submit" aria-label="<?= e(__('newsletter.subscribe')) ?>"><i class="bi bi-send"></i></button>
+                        </div>
+                        <label class="form-check mt-2 small"><input class="form-check-input" type="checkbox" name="consent" value="1" required><span class="form-check-label"><?= e(__('newsletter.consent')) ?></span></label>
+                        <div class="small mt-1" data-feedback role="status"></div>
+                    </form>
+                <?php endif; ?>
             </div>
         </div>
     </div>
@@ -74,6 +89,13 @@ $socials = \App\Core\App::instance()->isInstalled() ? \App\Services\Marketing\Wi
     <div class="footer-bottom py-3">
         <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
             <span>&copy; <?= date('Y') ?> <?= e($company) ?>. <?= e(__('common.rights')) ?></span>
+            <?php if ($ftrBoutique): ?>
+                <ul class="footer-trust">
+                    <li><i class="bi bi-shield-check"></i><?= e(__('common.ft_secure')) ?></li>
+                    <li><i class="bi bi-truck"></i><?= e(__('common.tb_delivery')) ?></li>
+                    <li><i class="bi bi-award"></i><?= e(__('common.tb_quality')) ?></li>
+                </ul>
+            <?php endif; ?>
             <span>
                 <?php if (\App\Services\Tracking\TrackingService::enabled() !== [] && \App\Services\Tracking\TrackingService::consentRequired()): ?><a href="#" class="me-3" data-consent-open><?= e(__('consent.manage')) ?></a><?php endif; ?>
                 <?= e(__('common.made_in_morocco')) ?>

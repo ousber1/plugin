@@ -20,4 +20,10 @@ return [
     'shop_made_in' => 'ورشة إبداعات مخصصة · :city',
     'morocco' => 'المغرب',
     'message_shop' => 'اطرح سؤالاً',
+    // v3.6
+    'studio_title' => 'خصص هديتك',
+    'studio_title_plain' => 'اختر خياراتك',
+    'need_help' => 'تحتاج مساعدة؟',
+    'need_help_text' => 'فريقنا يجيبك عن أي سؤال حول طلبك.',
+    'chat_whatsapp' => 'تحدث عبر واتساب',
 ];

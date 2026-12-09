@@ -391,4 +391,12 @@ return [
     'w_help_button_text' => 'Bouton « ? » avec les liens utiles : suivi de commande, FAQ, contact, WhatsApp.',
     'wa_greeting' => 'Message',
     'wa_greeting_help' => 'Texte de la bulle d’accueil affichée au-dessus du bouton WhatsApp. Laissez vide pour le texte par défaut.',
+    // v3.6
+    'lo_header_boutique' => 'Boutique (bandeau confiance + bouton « Toutes les catégories »)',
+    'lo_product_studio' => 'Atelier 3 colonnes (photos, infos, carte de personnalisation numérotée)',
+    'lo_footer_layout_boutique' => 'Boutique (newsletter + icônes de confiance)',
+    'lo_home_boutique' => 'Boutique émeraude',
+    'lo_hero_slides' => 'Diaporama boutique',
+    'preset_emeraude' => 'Émeraude & or',
+    'preset_emeraude_text' => 'Vert profond, or et crème : bandeau de confiance, diaporama, fiche produit en 3 colonnes.',
 ];

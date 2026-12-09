@@ -22,4 +22,10 @@ return [
     'shop_made_in' => 'Atelier de créations personnalisées · :city',
     'morocco' => 'Maroc',
     'message_shop' => 'Poser une question',
+    // v3.6
+    'studio_title' => 'Personnalisez votre cadeau',
+    'studio_title_plain' => 'Choisissez vos options',
+    'need_help' => 'Besoin d’aide ?',
+    'need_help_text' => 'Notre équipe vous répond pour toute question sur votre commande.',
+    'chat_whatsapp' => 'Discuter sur WhatsApp',
 ];

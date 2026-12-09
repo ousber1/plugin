@@ -26,4 +26,11 @@ return [
     'create' => 'Créer',
     'edit' => 'Modifier',
     'delete' => 'Supprimer',
+    // v3.6
+    'tb_delivery' => 'Livraison partout au Maroc',
+    'tb_custom' => 'Créations 100 % personnalisées',
+    'tb_quality' => 'Qualité premium',
+    'ft_secure' => 'Paiement sécurisé',
+    'stay_connected' => 'Restez connectés',
+    'stay_connected_text' => 'Recevez nos nouveautés et nos offres.',
 ];

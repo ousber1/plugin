@@ -19,7 +19,9 @@ final class ThemeHomes
     /** Home page designs, chosen by each theme (and selectable on their own in Apparence → Thème). */
     public const DESIGNS = ['store', 'market', 'gallery', 'magazine', 'luxe', 'modern', 'gifts', 'calm',
         // v3.1
-        'photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'];
+        'photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express',
+        // v3.6
+        'boutique'];
 
     /** Hero colours of a theme: dark (main colour), soft (tinted background), accent. */
     public const HERO_TONES = ['primary', 'soft', 'accent'];
@@ -194,6 +196,30 @@ final class ThemeHomes
                 ['budget_links', ['look' => 'pills']],
                 ['reviews_carousel'],
                 ['contact_cards', ['look' => 'row']],
+            ],
+            // v3.6 green & gold boutique: slide hero, trust cards, popular categories, best sellers, steps, reviews,
+            // product photo strip with your Instagram, dark occasions band
+            'boutique' => [
+                ['home_hero'],
+                ['trust_badges', ['look' => 'boxed', 'items' => [
+                    ['icon' => 'truck', 'title' => $T('Livraison partout au Maroc', 'التوصيل لكل المغرب'), 'text' => $T('Rapide et sécurisée', 'سريع وآمن')],
+                    ['icon' => 'award', 'title' => $T('Qualité premium', 'جودة عالية'), 'text' => $T('Matériaux de qualité', 'مواد عالية الجودة')],
+                    ['icon' => 'pencil-square', 'title' => $T('100 % personnalisé', 'مخصص 100%'), 'text' => $T('Selon vos envies', 'حسب رغبتك')],
+                    ['icon' => 'headset', 'title' => $T('Service client', 'خدمة العملاء'), 'text' => $T('À votre écoute 7j/7', 'في خدمتك طوال الأسبوع')],
+                ]], ['pt' => 's', 'pb' => 's']],
+                ['categories', ['title' => $T('Nos catégories populaires', 'فئاتنا الأكثر طلبا'), 'look' => 'tiles', 'count' => 8, 'see_all' => true], ['align' => 'start']],
+                ['product_slider', ['title' => $T('Nos meilleures ventes', 'الأكثر مبيعا'), 'source' => 'best_seller', 'count' => 10]],
+                ['steps', ['look' => 'line', 'title' => $T('Comment ça marche ?', 'كيف يعمل؟'), 'items' => [
+                    ['icon' => 'grid', 'title' => $T('Choisissez votre produit', 'اختر منتجك'), 'text' => $T('Parmi nos créations personnalisables.', 'من بين إبداعاتنا القابلة للتخصيص.')],
+                    ['icon' => 'image', 'title' => $T('Envoyez votre photo', 'أرسل صورتك'), 'text' => $T('Ajoutez vos photos et vos textes.', 'أضف صورك ونصوصك.')],
+                    ['icon' => 'palette', 'title' => $T('Nous créons pour vous', 'نصنعه لك'), 'text' => $T('Nos artisans réalisent votre création.', 'حرفيونا ينجزون طلبك.')],
+                    ['icon' => 'truck', 'title' => $T('Livraison rapide', 'توصيل سريع'), 'text' => $T('Recevez-la partout au Maroc.', 'استلمه في أي مكان بالمغرب.')],
+                ]], ['bg' => 'cream', 'align' => 'center']],
+                ['reviews_carousel', ['title' => $T('Ils nous font confiance', 'يثقون بنا'), 'count' => 9], ['bg' => 'none', 'align' => 'center']],
+                ['photo_wall', ['title' => $T('Inspirez-vous de nos créations', 'استلهم من إبداعاتنا'), 'source' => 'products', 'columns' => '6', 'gap' => true,
+                    'button' => $T('Suivez-nous sur Instagram', 'تابعنا على إنستغرام')], ['align' => 'center']],
+                ['recipients', ['look' => 'band', 'show' => 'occasions', 'title' => $T('Un cadeau unique pour chaque occasion !', 'هدية فريدة لكل مناسبة!'),
+                    'text' => $T('Faites plaisir à ceux que vous aimez avec une création personnalisée.', 'أسعد من تحب بهدية مخصصة.')]],
             ],
             default => array_map(fn ($t) => [$t], ['home_hero', 'home_trust', 'home_universes', 'home_gifts', 'home_custom', 'home_collections', 'home_best',
                 'home_offers', 'home_new', 'home_categories', 'home_how', 'home_reviews', 'home_gallery', 'home_faq', 'home_newsletter']),

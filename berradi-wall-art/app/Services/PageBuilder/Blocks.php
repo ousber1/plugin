@@ -201,6 +201,7 @@ final class Blocks
                 $f('family', 'select', ['options' => ['all', 'wall', 'gift', 'laser'], 'default' => 'all']),
                 $f('look', 'select', ['options' => ['tiles', 'circles'], 'default' => 'circles']),
                 $f('count', 'range', ['min' => 2, 'max' => 24, 'step' => 1, 'default' => 8]),
+                $f('see_all', 'toggle', ['default' => false]), // v3.6 "Voir toutes les catégories" beside the title
             ], 'style' => ['align' => 'center']],
             'reviews' => ['group' => 'shop', 'icon' => 'bi-chat-quote', 'ctx' => $any, 'fields' => [
                 $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Ils nous ont fait confiance', 'وثقوا بنا')]),
@@ -210,6 +211,9 @@ final class Blocks
             'recipients' => ['group' => 'shop', 'icon' => 'bi-people', 'ctx' => $any, 'fields' => [
                 $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Trouvez le cadeau idéal', 'اعثر على الهدية المثالية')]),
                 $f('show', 'select', ['options' => ['both', 'recipients', 'occasions'], 'default' => 'both']),
+                // v3.6 "band": dark band with a product photo, the title, a text and the occasions as round icons
+                $f('look', 'select', ['options' => ['cards', 'band'], 'default' => 'cards']),
+                $f('text', 'textarea', ['t' => true, 'max' => 300]),
             ], 'style' => ['align' => 'center']],
         ];
 
@@ -677,6 +681,8 @@ final class Blocks
                 $f('url', 'url'),
                 $f('columns', 'select', ['options' => ['3', '4', '6'], 'default' => '6']),
                 $f('gap', 'toggle', ['default' => false]),
+                // v3.6 "products": photos of your products (linked to their pages) when you did not add your own
+                $f('source', 'select', ['options' => ['own', 'products'], 'default' => 'own']),
                 $f('items', 'items', ['max' => 12, 'fields' => [
                     $f('image', 'image'),
                     $f('url', 'url'),

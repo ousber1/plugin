@@ -49,4 +49,7 @@ return [
     'gallery_eyebrow' => 'Chez nos clients',
     'gallery_title' => 'Nos œuvres installées',
     'whatsapp_band' => 'Une question ? Écrivez-nous sur WhatsApp',
+    // v3.6
+    'see_all_categories' => 'Voir toutes les catégories',
+    'other_occasions' => 'Autres occasions',
 ];

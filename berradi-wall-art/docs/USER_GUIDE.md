@@ -550,6 +550,37 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 quatervicies. Thème « Émeraude & or » : accueil boutique et page produit en 3 colonnes (v3.6)
+
+**Activer** : *Apparence → Thème* → **Émeraude & or** → *Appliquer* (essayez d'abord avec *Aperçu*).
+
+**En-tête**
+- Bandeau vert en haut : *Livraison partout au Maroc · Créations 100 % personnalisées · Qualité premium*, votre
+  téléphone et vos réseaux sociaux (*Paramètres → Réseaux sociaux*).
+- Bouton vert **Toutes les catégories** (vos tableaux, cadeaux et gravures avec leurs catégories), puis Accueil,
+  Boutique, Cadeau pour qui ?, Occasions, Personnalisation, Promotions, À propos, Contact.
+
+**Page d'accueil** (dans l'ordre)
+1. Diaporama : la 1re diapositive reprend vos textes du hero (*Apparence → Hero d'accueil*), les suivantes
+   présentent vos meilleures ventes (catégorie, nom, description courte, bouton *Je personnalise*).
+2. Carte de confiance (4 points), **Nos catégories populaires** avec *Voir toutes les catégories*,
+   **Nos meilleures ventes** (carrousel), **Comment ça marche ?** (4 étapes), avis clients.
+3. **Inspirez-vous de nos créations** : les photos de vos produits et le bouton *Suivez-nous sur Instagram*
+   (si votre lien Instagram est renseigné).
+4. Bandeau vert **Un cadeau unique pour chaque occasion !** avec vos occasions en icônes.
+- Pour changer les textes ou l'ordre : *Pages → Nouvelle page d'accueil* démarre avec ces sections ; modifiez puis
+  publiez (voir la section 12 novodecies).
+- Rien n'est inventé : les avis affichés sont vos avis approuvés, aucun chiffre du type « +1 500 clients » n'est
+  ajouté. Une section sans contenu (pas d'avis, pas d'occasion) n'apparaît pas.
+
+**Page produit « Atelier 3 colonnes »**
+- Photos à gauche, au centre le titre, le prix, la remise en pastille dorée, la description courte et les points
+  clés, à droite une carte **Personnalisez votre cadeau** avec les choix numérotés (taille, couleur, photo,
+  prénom…), la quantité, *Ajouter au panier* et *Acheter maintenant*.
+- Dessous : onglets arrondis (Description, Caractéristiques, Livraison & retours, Avis) et la carte **Besoin
+  d'aide ?** (WhatsApp, téléphone, horaires si le widget *Horaires* est activé).
+- Pour un seul produit : fiche produit → *Style de la page* → *Atelier 3 colonnes*.
+
 ## 12 tervicies. Menu « Occasions » et page produit style marketplace (v3.5)
 
 > Après la mise à jour : *Système → Maintenance* → **Mettre à jour maintenant** (ajoute les nouvelles occasions).

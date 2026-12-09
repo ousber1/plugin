@@ -23,6 +23,8 @@ foreach ([1, 2] as $n) {
         $bars[] = ['text' => $text, 'link' => preg_match('#^(/|https://)#', $link) ? $link : ''];
     }
 }
+// v3.6 "boutique" header: trust bar on top, universes grouped in a "Toutes les catégories" button, "Accueil" link
+$boutique = $installed && (\App\Services\Theme::current()['header'] ?? '') === 'boutique';
 $tagLinks = function (array $tags, string $route, int $max = 12): string {
     $html = '';
     foreach (array_slice($tags, 0, $max) as $t) {
@@ -34,7 +36,15 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
 <?php if ($installed && \App\Services\Marketing\Widgets::on('countdown') && empty($pagePreview)): ?><?= $this->insert('partials/countdown_bar') ?><?php endif; ?>
 <div class="topbar py-2">
     <div class="container d-flex justify-content-between align-items-center gap-3">
-        <span class="d-none d-md-inline"><?= e(__('common.topbar_message')) ?></span>
+        <?php if ($boutique): ?>
+            <ul class="topbar-trust">
+                <li><i class="bi bi-truck" aria-hidden="true"></i><?= e(__('common.tb_delivery')) ?></li>
+                <li class="d-none d-md-flex"><i class="bi bi-stars" aria-hidden="true"></i><?= e(__('common.tb_custom')) ?></li>
+                <li class="d-none d-lg-flex"><i class="bi bi-award" aria-hidden="true"></i><?= e(__('common.tb_quality')) ?></li>
+            </ul>
+        <?php else: ?>
+            <span class="d-none d-md-inline"><?= e(__('common.topbar_message')) ?></span>
+        <?php endif; ?>
         <div class="d-flex align-items-center gap-3 ms-auto">
             <?php if ($installed && \App\Services\Marketing\Widgets::on('store_hours') && ($hours = \App\Services\Marketing\Widgets::storeHours()) !== null): ?>
                 <span class="store-hours <?= $hours['open'] ? 'is-open' : 'is-closed' ?>"><span class="dot" aria-hidden="true"></span><strong><?= e(__($hours['open'] ? 'widgets.open_now' : 'widgets.closed_now')) ?></strong><span class="d-none d-sm-inline"> · <?= e($hours['text']) ?></span></span>
@@ -42,6 +52,9 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
             <?php if ($phone !== ''): ?>
                 <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone)) ?>"><i class="bi bi-telephone me-1"></i><span dir="ltr"><?= e($phone) ?></span></a>
             <?php endif; ?>
+            <?php if ($boutique): foreach (\App\Services\Marketing\Widgets::socials() as $network => $link): ?>
+                <a class="topbar-social d-none d-sm-inline" href="<?= e($link) ?>" target="_blank" rel="noopener" aria-label="<?= e(ucfirst($network)) ?>"><i class="bi bi-<?= e($network) ?>"></i></a>
+            <?php endforeach; endif; ?>
             <?php if ($installed && \App\Services\Marketing\Widgets::on('accessibility')): ?>
                 <div class="dropdown a11y-menu">
                     <button type="button" class="a11y-btn" data-bs-toggle="dropdown" aria-expanded="false" title="<?= e(__('widgets.a11y')) ?>"><i class="bi bi-universal-access-circle"></i><span class="visually-hidden"><?= e(__('widgets.a11y')) ?></span></button>
@@ -104,7 +117,31 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
     <nav class="cat-bar" aria-label="<?= e(__('nav.main')) ?>">
         <div class="collapse d-xl-block" id="mainNav">
             <ul class="cat-menu container" data-mega-menu>
-                <?php foreach ($universes as $family => [$route, $label, $icon]): $m = $menu[$family]; ?>
+                <?php if ($boutique): $allCats = []; foreach ($universes as $family => [$route, $label, $icon]) { if ($menu[$family]['categories'] !== []) { $allCats[$family] = [$route, $label, $icon]; } } ?>
+                    <?php if ($allCats !== []): ?>
+                        <li class="has-mega has-drop all-cats" data-menu-drop="all">
+                            <a class="cat-link all-cats-btn" href="<?= e(route('shop.index')) ?>"><i class="bi bi-list" aria-hidden="true"></i><?= e(__('nav.all_categories')) ?><i class="bi bi-chevron-down drop-caret d-none d-xl-inline" aria-hidden="true"></i></a>
+                            <button class="mega-toggle d-xl-none" type="button" aria-expanded="false" aria-label="<?= e(__('nav.all_categories')) ?>"><i class="bi bi-chevron-down"></i></button>
+                            <div class="mega mega-drop">
+                                <div class="drop-card all-cats-card" style="--n:<?= count($allCats) ?>">
+                                    <?php foreach ($allCats as $family => [$route, $label, $icon]): ?>
+                                        <div class="all-cats-group">
+                                            <a class="all-cats-head" href="<?= e(route($route)) ?>"><i class="bi <?= $icon ?>" aria-hidden="true"></i><?= e(__($label)) ?></a>
+                                            <ul class="drop-list">
+                                                <?php foreach (array_slice($menu[$family]['categories'], 0, 10) as $c): ?><li><a href="<?= e($c['url']) ?>"><?= e($c['name']) ?></a></li><?php endforeach; ?>
+                                            </ul>
+                                        </div>
+                                    <?php endforeach; ?>
+                                    <a class="drop-all" href="<?= e(route('shop.index')) ?>"><span><?= e(__('gifts.see_all')) ?></span><i class="bi bi-chevron-<?= is_rtl() ? 'left' : 'right' ?>"></i></a>
+                                </div>
+                            </div>
+                        </li>
+                    <?php endif; ?>
+                    <?php $isHome = (\App\Core\Request::current()?->path() ?? '') === '/'; ?>
+                    <li><a class="cat-link<?= $isHome ? ' is-current' : '' ?>" href="<?= e(route('home')) ?>"<?= $isHome ? ' aria-current="page"' : '' ?>><i class="bi bi-house d-xl-none me-2"></i><?= e(__('nav.home')) ?></a></li>
+                    <?php if ($router->has('shop.index')): ?><li><a class="cat-link" href="<?= e(route('shop.index')) ?>"><i class="bi bi-shop d-xl-none me-2"></i><?= e(__('nav.shop')) ?></a></li><?php endif; ?>
+                <?php endif; ?>
+                <?php foreach ($boutique ? [] : $universes as $family => [$route, $label, $icon]): $m = $menu[$family]; ?>
                     <li class="has-mega">
                         <a class="cat-link" href="<?= e(route($route)) ?>"><i class="bi <?= $icon ?> d-xl-none me-2"></i><?= e(__($label)) ?></a>
                         <button class="mega-toggle d-xl-none" type="button" aria-expanded="false" aria-label="<?= e(__($label)) ?>"><i class="bi bi-chevron-down"></i></button>
@@ -160,8 +197,8 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
                         </div>
                     </li>
                 <?php endforeach; ?>
-                <?php foreach ([['builder.index', 'nav.custom', 'bi-camera'], ['shop.offers', 'shop.offers', 'bi-percent'], ['page.contact', 'nav.contact', 'bi-chat-dots']] as [$r, $label, $icon]): if (!$router->has($r)) continue; ?>
-                    <li><a class="cat-link<?= $r === 'shop.offers' ? ' is-accent' : '' ?>" href="<?= e(route($r)) ?>"><i class="bi <?= $icon ?> d-xl-none me-2"></i><?= e(__($label)) ?></a></li>
+                <?php foreach (array_merge([['builder.index', 'nav.custom', 'bi-camera'], ['shop.offers', 'shop.offers', 'bi-percent']], $boutique ? [['page.about', 'nav.about', 'bi-info-circle']] : [], [['page.contact', 'nav.contact', 'bi-chat-dots']]) as [$r, $label, $icon]): if (!$router->has($r)) continue; ?>
+                    <li><a class="cat-link<?= $r === 'shop.offers' ? ' is-accent' : '' ?>" href="<?= e(route($r)) ?>"><i class="bi <?= $r === 'shop.offers' && $boutique ? 'bi-gift' : $icon ?> <?= $r === 'shop.offers' && $boutique ? 'me-1' : 'd-xl-none me-2' ?>"></i><?= e(__($label)) ?></a></li>
                 <?php endforeach; ?>
                 <?php if ($router->has('order.track')): ?><li class="d-md-none"><a class="cat-link" href="<?= e(route('order.track')) ?>"><i class="bi bi-truck me-2"></i><?= e(__('nav.track')) ?></a></li><?php endif; ?>
                 <?php if ($router->has('wishlist.index')): ?><li class="d-md-none"><a class="cat-link" href="<?= e(route('wishlist.index')) ?>"><i class="bi bi-heart me-2"></i><?= e(__('wish.title')) ?></a></li><?php endif; ?>

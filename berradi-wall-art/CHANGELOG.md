@@ -4,6 +4,26 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.6.0] — 2026-12-09
+
+### Added — "Émeraude & or" theme (home page and product page)
+- New theme **Émeraude & or** (deep green, gold, cream, Playfair titles, rounded buttons). Apply it in
+  *Apparence → Thème*. Every part can also be picked on its own with another theme.
+- Header style **Boutique**: green trust bar (delivery, personalised, quality) with phone and social links, rounded
+  search, green **Toutes les catégories** button listing every universe and its categories, then Accueil, Boutique,
+  Cadeau pour qui ?, Occasions, Personnalisation, Promotions, À propos, Contact.
+- Hero style **Diaporama boutique**: light background, large title on the left, product photo on the right; the first
+  slide carries your hero texts, the next ones your best sellers (arrows, dots, swipe).
+- Home page **Boutique**: trust card, *Nos catégories populaires* with *Voir toutes les catégories*, best-seller
+  carousel, *Comment ça marche ?* (4 steps), reviews, product photo strip with your Instagram link, dark occasions
+  band with round icons. Only real content is shown.
+- Product page style **Atelier 3 colonnes**: photos | title, price, discount badge, key points | card *Personnalisez
+  votre cadeau* with numbered choices, quantity and buttons; pill tabs and a *Besoin d'aide ?* card (WhatsApp, phone,
+  hours) below.
+- Footer style **Boutique**: *Restez connectés* newsletter and trust icons in the bottom bar.
+- Block options: *Catégories* → "Voir toutes les catégories" link; *Mur de photos* → photos of your products;
+  *Pour qui / Occasions* → dark band look.
+
 ## [3.5.0] — 2026-12-08
 
 > Run *Système → Maintenance → Mettre à jour maintenant* once: it adds the new occasions (no table change).

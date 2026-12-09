@@ -16,4 +16,6 @@ return [
     'register' => 'Créer un compte',
     'cart' => 'Panier',
     'help' => 'Informations',
+    // v3.6
+    'all_categories' => 'Toutes les catégories',
 ];

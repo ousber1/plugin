@@ -3,10 +3,22 @@
 use App\Services\PageBuilder\Markup;
 
 $items = array_values(array_filter($d['items'], fn ($i) => $i['image'] !== ''));
+$fromProducts = false;
+if ($items === [] && ($d['source'] ?? 'own') === 'products') {
+    // v3.6: photos of the shop's own products, each linked to its page
+    foreach (\App\Services\HeroStudio::products(max(3, (int) $d['columns'])) as $pp) {
+        $items[] = ['image' => (string) $pp['main_image'], 'url' => '/product/' . rawurlencode((string) $pp['slug'])];
+    }
+    $fromProducts = true;
+}
 if ($items === []) {
     return;
 }
 $href = $d['url'] !== '' ? Markup::href($d['url']) : '';
+if ($href === '' && $fromProducts) {
+    $soc = \App\Services\Marketing\Widgets::socials();
+    $href = (string) ($soc['instagram'] ?? '');
+}
 ?>
 <?php if ($d['title'] !== ''): ?><h2 class="section-title mb-1"><?= e($d['title']) ?></h2><?php endif; ?>
 <?php if ($d['subtitle'] !== ''): ?><p class="pb-lead mb-4"><?= e($d['subtitle']) ?></p><?php endif; ?>

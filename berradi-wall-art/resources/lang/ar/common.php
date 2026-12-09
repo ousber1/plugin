@@ -26,4 +26,11 @@ return [
     'create' => 'إنشاء',
     'edit' => 'تعديل',
     'delete' => 'حذف',
+    // v3.6
+    'tb_delivery' => 'التوصيل لكل المغرب',
+    'tb_custom' => 'إبداعات مخصصة 100%',
+    'tb_quality' => 'جودة عالية',
+    'ft_secure' => 'دفع آمن',
+    'stay_connected' => 'ابقوا على تواصل',
+    'stay_connected_text' => 'توصل بجديدنا وعروضنا.',
 ];

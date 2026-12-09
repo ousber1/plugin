@@ -281,6 +281,15 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.6: "Émeraude & or" theme (boutique home page, 3-column product page) ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Preset, header / product / footer layouts, home design and hero style offered, labelled FR/AR | ✅ | integration |
+| Header: trust bar, socials, "Toutes les catégories" drop-down, Accueil / Boutique / À propos links; footer newsletter and trust icons | ✅ | HTTP + Playwright |
+| Home: slide hero from real products, trust card, popular categories + "see all", best sellers, steps, reviews (real only), product photo strip, occasions band; no invented figures | ✅ | integration + HTTP + Playwright |
+| Product page "studio": photos / info / numbered personalisation card, pill tabs, help card; Arabic; mobile | ✅ | HTTP + Playwright |
+
 ## v3.5: occasions menu & marketplace product page ✅
 
 | Item | Status | Verified by |

@@ -97,4 +97,8 @@ return [
     'err_bg' => 'Choisissez la couleur de fond.',
     'style_theme' => 'Suivre le thème',
     'style_theme_text' => 'Le design et les couleurs du hero changent avec le thème choisi',
+    // v3.6
+    'slide_cta' => 'Je personnalise',
+    'style_slides' => 'Diaporama boutique',
+    'style_slides_text' => 'Grand titre à gauche, photo produit à droite, une diapositive par produit.',
 ];

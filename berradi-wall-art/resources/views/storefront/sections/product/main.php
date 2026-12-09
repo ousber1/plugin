@@ -4,11 +4,13 @@
             // product page style: the product's own choice, else the theme's
             $layout = \App\Services\Theme::productLayout($p);
             $market = $layout === 'marketplace'; // v3.5 marketplace style (price first, pill buttons, details & shop in panels)
+            $studio = $layout === 'studio'; // v3.6 three columns: photos | title, price, highlights | numbered personalisation card
             [$galleryCol, $summaryCol] = match ($layout) {
                 'wide' => ['col-12', 'col-12 col-lg-10 col-xl-8 mx-auto'],
                 'showcase' => ['col-lg-7 col-xl-7', 'col-lg-5 col-xl-5'],
                 'centered' => ['col-12 col-lg-8 col-xl-7 mx-auto', 'col-12 col-lg-7 col-xl-6 mx-auto'],
                 'marketplace' => ['col-lg-7 col-xl-8', 'col-lg-5 col-xl-4'],
+                'studio' => ['col-lg-5 col-xl-4', 'col-lg-7 col-xl-8'],
                 default => ['col-lg-7', 'col-lg-5'],
             };
 ?>
@@ -100,6 +102,7 @@
 
             <div class="<?= e($summaryCol) ?>">
                 <div class="product-summary">
+                    <?php if ($studio): ?><div class="row g-4 studio-row"><div class="col-xl-5 studio-info"><?php endif; ?>
                     <?php if ($p['collection']): ?>
                         <a class="eyebrow" href="<?= e(route('collections.show', ['slug' => $p['collection']['slug']])) ?>"><?= e($p['collection']['name']) ?></a>
                     <?php elseif ($p['category']): ?>
@@ -160,6 +163,10 @@
                         <ul class="pdp-highlights" aria-label="<?= e(__('media.highlights')) ?>">
                             <?php foreach ($p['highlight_list'] as $hl): ?><li><i class="bi bi-check2" aria-hidden="true"></i><span><?= e($hl) ?></span></li><?php endforeach; ?>
                         </ul>
+                    <?php endif; ?>
+                    <?php if ($studio): ?>
+                        </div><div class="col-xl-7"><div class="studio-card">
+                        <p class="studio-card-title"><i class="bi bi-magic" aria-hidden="true"></i><?= e(__(((int) $p['is_customizable'] === 1 || !empty($p['personalization'])) ? 'pdp.studio_title' : 'pdp.studio_title_plain')) ?></p>
                     <?php endif; ?>
 
                     <form class="product-form" data-product-form data-base-cents="<?= \App\Helpers\Money::toCents((string) ($default['effective_price'] ?? $p['display_price'])) ?>"
@@ -252,6 +259,7 @@
                             <button type="button" class="btn btn-link btn-sm" data-compare-add="<?= (int) $p['id'] ?>" data-on="<?= e(__('wish.compare_in')) ?>" data-off="<?= e(__('wish.compare_add')) ?>"><i class="bi bi-layout-three-columns"></i><span><?= e(__('wish.compare_add')) ?></span></button>
                         </div>
                     <?php endif; ?>
+                    <?php if ($studio): ?></div><?php endif; ?>
 
                     <?php
                     // stock (real figures) and delivery estimate (production time + shipping delay)
@@ -341,6 +349,7 @@
                             <a class="pdp-acc-link" href="#reviews"><?= e(__('product.reviews')) ?> (<?= (int) $p['review_count'] ?>)<i class="bi bi-arrow-down-short"></i></a>
                         </div>
                     <?php endif; ?>
+                    <?php if ($studio): ?></div></div><?php endif; ?>
                     <p class="small text-muted-bwa mb-0"><?= e(__('product.sku')) ?>: <span data-sku><?= e($default['sku'] ?? $p['sku']) ?></span></p>
                 </div>
             </div>

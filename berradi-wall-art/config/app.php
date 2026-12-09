@@ -14,7 +14,7 @@ return [
     'locale' => Env::get('APP_LOCALE', 'fr'),
     'locales' => ['fr' => 'Français', 'ar' => 'العربية'],
     'admin_path' => trim((string) Env::get('ADMIN_PATH', 'admin'), '/') ?: 'admin',
-    'version' => '3.5.0',
+    'version' => '3.6.0',
 
     'session' => [
         'name' => Env::get('SESSION_NAME', 'bwa_session'),

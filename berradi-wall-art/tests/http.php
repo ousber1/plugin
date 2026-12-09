@@ -3944,8 +3944,8 @@ $t->test('v3.1 home pages: picker of 15 home pages, staff preview, admin bar, th
     $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1', 'hero_follow' => '1', 'home_source' => 'auto'], '/admin/appearance/theme');
     $o->get('/admin/appearance/theme');
     $t->contains('id="home-picker"', $o->body, 'home page picker');
-    $t->contains('15 pages d’accueil prêtes', $o->body);
-    $t->equals(16, substr_count($o->body, 'type="radio" name="home"'), 'follow the theme + 15 home pages');
+    $t->contains('16 pages d’accueil prêtes', $o->body);
+    $t->equals(17, substr_count($o->body, 'type="radio" name="home"'), 'follow the theme + 16 home pages');
     foreach (['photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'] as $d) {
         $t->contains('?home_preview=' . $d, $o->body, "{$d}: preview link");
     }
@@ -4412,6 +4412,37 @@ $t->test('v3.5 occasions drop-down menu, "see everything" pages and marketplace 
     $g->get('/occasions');
     $t->contains('هدايا رأس السنة', $g->body, 'Arabic labels');
     $pdo5->exec("UPDATE products SET page_layout = NULL WHERE id = {$pid}");
+    $pdo5->exec("UPDATE products SET is_active = 0 WHERE sku IN ({$skus}) AND deleted_at IS NULL");
+});
+
+$t->test('v3.6 "Émeraude" theme: boutique header, slide hero, home blocks, 3-column product page, footer', function (TestRunner $t) use ($o, $q6, $pdo5): void {
+    $skus = "'ROBE-COUPLE','ROBE-HOODED','ROBE-KIDS','LED-NIGHT-PHOTO','LED-MOON','LED-NAME'";
+    $pdo5->exec("UPDATE products SET is_active = 1 WHERE sku IN ({$skus}) AND deleted_at IS NULL");
+    $o->get('/lang/fr');
+    $o->get('/?theme_preview=emeraude');
+    $t->equals(200, $o->status);
+    foreach (['theme-emeraude', 'hdr-boutique', 'home-boutique', 'ftr-boutique', 'topbar-trust', 'data-menu-drop="all"', 'Toutes les catégories', 'hs-slides', 'data-pb-slides',
+        'Nos catégories populaires', 'Voir toutes les catégories', 'Nos meilleures ventes', 'Comment ça marche ?', 'Inspirez-vous de nos créations', 'occ-band', 'Autres occasions', 'Restez connectés', 'footer-trust'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $t->assert(!str_contains($o->body, 'clients satisfaits'), 'no invented customer figure');
+    $pid = (int) $q6("SELECT id FROM products WHERE sku = 'ROBE-HOODED' AND deleted_at IS NULL");
+    $slug = (string) $q6("SELECT slug FROM products WHERE id = {$pid}");
+    $pdo5->exec("UPDATE products SET page_layout = NULL WHERE id = {$pid}");
+    $o->get('/product/' . $slug . '?theme_preview=emeraude');
+    $t->equals(200, $o->status);
+    foreach (['pdp-layout-studio', 'studio-row', 'studio-card', 'Personnalisez votre cadeau', 'pill-tabs', 'data-buy', 'id="reviews"'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    if ((string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'company_phone'") !== '') {
+        $t->contains('Besoin d’aide ?', $o->body, 'help card');
+    }
+    $o->get('/lang/ar');
+    $o->get('/?theme_preview=emeraude');
+    $t->contains('كل الفئات', $o->body, 'Arabic all categories');
+    $o->get('/product/' . $slug . '?theme_preview=emeraude');
+    $t->contains('خصص هديتك', $o->body, 'Arabic card title');
+    $o->get('/lang/fr');
     $pdo5->exec("UPDATE products SET is_active = 0 WHERE sku IN ({$skus}) AND deleted_at IS NULL");
 });
 

@@ -3603,7 +3603,7 @@ $t->test('v3.1: 15 home pages (7 new), home page preview for staff only, 8 new b
     $B = \App\Services\PageBuilder\Blocks::class;
     $S = \App\Services\SettingsService::class;
     $W = \App\Services\Marketing\Widgets::class;
-    $t->equals(15, count($H::DESIGNS), '15 home pages');
+    $t->equals(16, count($H::DESIGNS), '16 home pages (v3.6: boutique)');
     foreach (['photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'] as $design) {
         $t->assert(in_array($design, $H::DESIGNS, true), "{$design}: listed");
         $t->assert(\App\Core\Translator::has('appearance.lo_home_' . $design), "{$design}: name");
@@ -4075,6 +4075,28 @@ $t->test('marketplace product page style: offered by the theme and per product',
     $t->equals('marketplace', $Th::productLayout(['page_layout' => 'marketplace']), 'product choice');
     $t->equals($Th::current()['product'], $Th::productLayout(['page_layout' => null]), 'else the theme');
     $t->equals($Th::current()['product'], $Th::productLayout(['page_layout' => 'nope']), 'unknown value ignored');
+});
+
+$t->section('v3.6 Émeraude boutique theme');
+$t->test('emeraude preset, new layouts, home design, hero style and block options', function (TestRunner $t): void {
+    $Th = \App\Services\Theme::class;
+    $t->assert(isset($Th::PRESETS['emeraude']), 'preset');
+    foreach ([['header', 'boutique'], ['product', 'studio'], ['footer_layout', 'boutique'], ['home', 'boutique'], ['hero', 'slides']] as [$k, $v]) {
+        $t->assert(in_array($v, $Th::LAYOUT[$k], true), "{$k} {$v} offered");
+        $t->equals($v, $Th::PRESETS['emeraude'][$k], "preset uses {$k} {$v}");
+        $key = $k === 'hero' ? 'hero.style_slides' : 'appearance.lo_' . $k . '_' . $v;
+        $t->assert(\App\Core\Translator::has($key, 'fr') && \App\Core\Translator::has($key, 'ar'), "label {$key}");
+    }
+    $types = array_column(\App\Services\ThemeHomes::layout('boutique')['sections'], 'type');
+    $t->equals(['home_hero', 'trust_badges', 'categories', 'product_slider', 'steps', 'reviews_carousel', 'photo_wall', 'recipients'], $types, 'home sections');
+    $sec = \App\Services\ThemeHomes::layout('boutique')['sections'];
+    $t->equals('band', $sec[7]['data']['look'], 'occasions band');
+    $t->equals('products', $sec[6]['data']['source'], 'photo strip from product photos');
+    $t->assert($sec[2]['data']['see_all'] === true, 'see all categories link');
+    $t->equals('studio', $Th::productLayout(['page_layout' => 'studio']), 'per product');
+    foreach (['nav.all_categories', 'common.tb_delivery', 'common.stay_connected', 'pdp.studio_title', 'pdp.need_help', 'home.see_all_categories', 'pb.o_band', 'pb.f_see_all'] as $k) {
+        $t->assert(\App\Core\Translator::has($k, 'fr') && \App\Core\Translator::has($k, 'ar'), "label {$k} FR/AR");
+    }
 });
 
 $demo->remove();

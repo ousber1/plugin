@@ -16,4 +16,6 @@ return [
     'register' => 'إنشاء حساب',
     'cart' => 'السلة',
     'help' => 'معلومات',
+    // v3.6
+    'all_categories' => 'كل الفئات',
 ];

@@ -87,6 +87,11 @@ final class Theme
             'fonts' => 'poppins_nunito', 'font_ar' => 'cairo', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'light', 'caps' => '0',
             'header' => 'bold', 'card' => 'marketplace', 'product' => 'marketplace', 'details' => 'accordion', 'footer_layout' => 'big', 'spacing' => 'compact', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'plain',
             'menu' => 'pill', 'sections' => 'cards', 'home' => 'market', 'hero' => 'gifts', 'hero_tone' => 'soft', 'width' => 'wide'],
+        // v3.6 deep green, gold and cream boutique: trust bar, "all categories" button, slide hero, 3-column product page
+        'emeraude' => ['accent' => '#c29a48', 'primary' => '#0e4634', 'bg' => '#fbf8f1', 'text' => '#1d2a24', 'muted' => '#5c6a63', 'line' => '#e8e1d2',
+            'fonts' => 'playfair_karla', 'font_ar' => 'elmessiri', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
+            'header' => 'boutique', 'card' => 'bordered', 'product' => 'studio', 'details' => 'tabs', 'footer_layout' => 'boutique', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'underline',
+            'menu' => 'pill', 'sections' => 'flat', 'home' => 'boutique', 'hero' => 'slides', 'hero_tone' => 'soft', 'width' => 'normal'],
         'minimal' => ['accent' => '#111111', 'primary' => '#111111', 'bg' => '#ffffff', 'text' => '#1a1a1a', 'muted' => '#707070', 'line' => '#eaeaea',
             'fonts' => 'jost', 'font_ar' => 'tajawal', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'light', 'footer' => 'light', 'caps' => '1',
             'header' => 'minimal', 'card' => 'minimal', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'portrait', 'hover' => 'zoom', 'motion' => 'on', 'texture' => 'none', 'titles' => 'plain',
@@ -169,12 +174,12 @@ final class Theme
 
     /** Page structure options (not colours): header, product cards, product page, details, footer, spacing. */
     public const LAYOUT = [
-        'header' => ['classic', 'centered', 'compact', 'split', 'minimal', 'boxed', 'bold'],
+        'header' => ['classic', 'centered', 'compact', 'split', 'minimal', 'boxed', 'bold', 'boutique'],
         'card' => ['classic', 'overlay', 'bordered', 'marketplace', 'minimal', 'polaroid', 'framed', 'gallery'],
-        'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered', 'showcase', 'marketplace'],
+        'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered', 'showcase', 'marketplace', 'studio'],
         'buybox' => ['plain', 'card', 'shadow'],
         'details' => ['tabs', 'accordion'],
-        'footer_layout' => ['columns', 'centered', 'minimal', 'big', 'split'],
+        'footer_layout' => ['columns', 'centered', 'minimal', 'big', 'split', 'boutique'],
         'spacing' => ['compact', 'normal', 'airy'],
         // v2.1: product photos (square / portrait / landscape / artwork on a wall), hover effect, animations
         'photo' => ['square', 'portrait', 'landscape', 'wall'],

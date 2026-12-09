@@ -49,4 +49,7 @@ return [
     'gallery_eyebrow' => 'عند عملائنا',
     'gallery_title' => 'أعمالنا في بيوتكم',
     'whatsapp_band' => 'لديك سؤال؟ راسلنا على واتساب',
+    // v3.6
+    'see_all_categories' => 'عرض كل الفئات',
+    'other_occasions' => 'مناسبات أخرى',
 ];
