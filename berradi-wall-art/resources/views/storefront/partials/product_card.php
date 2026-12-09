@@ -55,14 +55,14 @@ $effect = !$isWall ? 'is-photo' : match ($p['product_type']) {
         ?>
         <div class="product-cta">
             <?php if ($p['out_of_stock']): ?>
-                <a class="btn btn-outline-bwa btn-sm w-100" href="<?= e($url) ?>"><?= e(__('gifts.see_product')) ?></a>
+                <a class="btn btn-outline-bwa btn-sm w-100" href="<?= e($url) ?>"><span class="pc-cta-label"><?= e(__('gifts.see_product')) ?></span><i class="bi bi-arrow-right pc-cta-ico" aria-hidden="true"></i></a>
             <?php elseif ($personal): ?>
-                <a class="btn btn-bwa btn-sm w-100" href="<?= e((int) $p['is_customizable'] === 1 && $router->has('builder.index') ? route('builder.index', ['product' => $p['slug']]) : $url) ?>"><i class="bi bi-pencil-square me-1"></i><?= e(__('gifts.personalize')) ?></a>
+                <a class="btn btn-bwa btn-sm w-100" href="<?= e((int) $p['is_customizable'] === 1 && $router->has('builder.index') ? route('builder.index', ['product' => $p['slug']]) : $url) ?>"><i class="bi bi-pencil-square me-1 pc-cta-ico-hide"></i><span class="pc-cta-label"><?= e(__('gifts.personalize')) ?></span><i class="bi bi-cart3 pc-cta-ico" aria-hidden="true"></i></a>
             <?php elseif ((int) ($p['variant_count'] ?? 1) > 0 || !$router->has('cart.add')): ?>
-                <a class="btn btn-outline-bwa btn-sm w-100" href="<?= e($url) ?>"><?= e(__('gifts.choose')) ?></a>
+                <a class="btn btn-outline-bwa btn-sm w-100" href="<?= e($url) ?>"><span class="pc-cta-label"><?= e(__('gifts.choose')) ?></span><i class="bi bi-cart3 pc-cta-ico" aria-hidden="true"></i></a>
             <?php else: ?>
                 <form method="post" action="<?= e(route('cart.add')) ?>"><?= csrf_field() ?><input type="hidden" name="product_id" value="<?= (int) $p['id'] ?>"><input type="hidden" name="quantity" value="1">
-                    <button class="btn btn-bwa btn-sm w-100" type="submit"><i class="bi bi-basket me-1"></i><?= e(__('gifts.add_to_basket')) ?></button></form>
+                    <button class="btn btn-bwa btn-sm w-100" type="submit"><i class="bi bi-basket me-1 pc-cta-ico-hide"></i><span class="pc-cta-label"><?= e(__('gifts.add_to_basket')) ?></span><i class="bi bi-cart3 pc-cta-ico" aria-hidden="true"></i></button></form>
             <?php endif; ?>
         </div>
     </div>

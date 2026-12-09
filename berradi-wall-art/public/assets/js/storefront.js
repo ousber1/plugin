@@ -408,7 +408,7 @@
     // back to top
     var top = document.querySelector('[data-back-to-top]');
     if (top) {
-        var onScroll = function () { top.hidden = window.scrollY < 600; };
+        var onScroll = function () { var h = window.scrollY < 600; if (top.hidden !== h) top.hidden = h; }; // write only when it changes
         window.addEventListener('scroll', onScroll, { passive: true });
         onScroll();
         top.addEventListener('click', function () { window.scrollTo({ top: 0, behavior: 'smooth' }); });
@@ -770,6 +770,16 @@
         box.addEventListener('mouseenter', stop);
         box.addEventListener('mouseleave', start);
         box.addEventListener('focusin', stop);
+        // v3.7: no autoplay while the slider is off screen or the tab is hidden; arrow keys move the slides
+        var seen = true;
+        if ('IntersectionObserver' in window) {
+            new IntersectionObserver(function (en) { seen = en[0].isIntersecting; if (seen) start(); else stop(); }, { threshold: 0.2 }).observe(box);
+        }
+        document.addEventListener('visibilitychange', function () { if (document.hidden) stop(); else if (seen) start(); });
+        box.addEventListener('keydown', function (e) {
+            if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;
+            go(i + (e.key === 'ArrowRight' ? 1 : -1) * (rtl ? -1 : 1)); start();
+        });
         var x0 = null;
         box.addEventListener('touchstart', function (e) { x0 = e.touches[0].clientX; stop(); }, { passive: true });
         box.addEventListener('touchend', function (e) {

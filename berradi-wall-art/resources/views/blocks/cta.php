@@ -3,9 +3,10 @@
 use App\Services\PageBuilder\Markup;
 ?>
 <div class="pb-cta<?= $d['image'] !== '' ? ' has-image' : '' ?>">
+    <?php if ($d['image'] === ''): ?><span class="pb-cta-badge" aria-hidden="true"><i class="bi bi-gift"></i></span><?php endif; ?>
     <div class="pb-cta-text">
         <?php if ($d['eyebrow'] !== ''): ?><span class="eyebrow"><?= e($d['eyebrow']) ?></span><?php endif; ?>
-        <?php if ($d['title'] !== ''): ?><h2 class="pb-cta-title"><?= e($d['title']) ?></h2><?php endif; ?>
+        <?php if ($d['title'] !== ''): ?><h2 class="pb-cta-title"><?= \App\Services\HeroStudio::titleHtml($d['title']) ?></h2><?php endif; ?>
         <?php if ($d['text'] !== ''): ?><p class="mb-0"><?= nl2br(e($d['text'])) ?></p><?php endif; ?>
     </div>
     <div class="pb-cta-actions">

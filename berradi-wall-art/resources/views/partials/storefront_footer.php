@@ -61,7 +61,7 @@ $ftrBoutique = \App\Core\App::instance()->isInstalled() && (\App\Services\Theme:
                     <?php if ($email !== ''): ?><li><i class="bi bi-envelope me-2 text-gold"></i><a href="mailto:<?= e($email) ?>"><?= e($email) ?></a></li><?php endif; ?>
                     <?php if ($wa !== ''): ?><li><i class="bi bi-whatsapp me-2 text-gold"></i><a href="<?= e($wa) ?>" target="_blank" rel="noopener">WhatsApp</a></li><?php endif; ?>
                 </ul>
-                <?php if ($ftrBoutique && app()->router()->has('newsletter.subscribe')): ?>
+                <?php if ($ftrBoutique && app()->router()->has('newsletter.subscribe') && (\App\Core\Request::current()?->path() ?? '') !== '/'): ?>
                     <h6 class="mt-4"><?= e(__('common.stay_connected')) ?></h6>
                     <p class="small mb-2"><?= e(__('common.stay_connected_text')) ?></p>
                     <form method="post" action="<?= e(route('newsletter.subscribe')) ?>" class="footer-news" data-newsletter novalidate>

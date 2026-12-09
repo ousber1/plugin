@@ -90,8 +90,8 @@ final class Theme
         // v3.6 deep green, gold and cream boutique: trust bar, "all categories" button, slide hero, 3-column product page
         'emeraude' => ['accent' => '#c29a48', 'primary' => '#0e4634', 'bg' => '#fbf8f1', 'text' => '#1d2a24', 'muted' => '#5c6a63', 'line' => '#e8e1d2',
             'fonts' => 'playfair_karla', 'font_ar' => 'elmessiri', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
-            'header' => 'boutique', 'card' => 'bordered', 'product' => 'studio', 'details' => 'tabs', 'footer_layout' => 'boutique', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'underline',
-            'menu' => 'pill', 'sections' => 'flat', 'home' => 'boutique', 'hero' => 'slides', 'hero_tone' => 'soft', 'width' => 'normal'],
+            'header' => 'boutique', 'card' => 'boutique', 'product' => 'studio', 'details' => 'tabs', 'footer_layout' => 'boutique', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'lines',
+            'menu' => 'underline', 'sections' => 'flat', 'home' => 'boutique', 'hero' => 'slides', 'hero_tone' => 'primary', 'width' => 'normal'],
         'minimal' => ['accent' => '#111111', 'primary' => '#111111', 'bg' => '#ffffff', 'text' => '#1a1a1a', 'muted' => '#707070', 'line' => '#eaeaea',
             'fonts' => 'jost', 'font_ar' => 'tajawal', 'buttons' => 'square', 'cards' => 'sharp', 'nav' => 'light', 'footer' => 'light', 'caps' => '1',
             'header' => 'minimal', 'card' => 'minimal', 'product' => 'grid', 'details' => 'accordion', 'footer_layout' => 'minimal', 'spacing' => 'airy', 'buybox' => 'plain', 'photo' => 'portrait', 'hover' => 'zoom', 'motion' => 'on', 'texture' => 'none', 'titles' => 'plain',
@@ -175,7 +175,7 @@ final class Theme
     /** Page structure options (not colours): header, product cards, product page, details, footer, spacing. */
     public const LAYOUT = [
         'header' => ['classic', 'centered', 'compact', 'split', 'minimal', 'boxed', 'bold', 'boutique'],
-        'card' => ['classic', 'overlay', 'bordered', 'marketplace', 'minimal', 'polaroid', 'framed', 'gallery'],
+        'card' => ['classic', 'overlay', 'bordered', 'marketplace', 'minimal', 'polaroid', 'framed', 'gallery', 'boutique'],
         'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered', 'showcase', 'marketplace', 'studio'],
         'buybox' => ['plain', 'card', 'shadow'],
         'details' => ['tabs', 'accordion'],
@@ -187,7 +187,7 @@ final class Theme
         'motion' => ['on', 'off'],
         // v2.9: page background texture and style of section titles
         'texture' => ['none', 'paper', 'grain', 'dots', 'lines', 'zellige'],
-        'titles' => ['plain', 'underline', 'bar', 'marker', 'ornament'],
+        'titles' => ['plain', 'underline', 'bar', 'marker', 'ornament', 'lines'],
         // v3.0 structural themes: menu links, home sections look, home page design, hero design and colours
         'menu' => ['plain', 'underline', 'pill', 'caps'],
         'sections' => ['flat', 'alternate', 'cards', 'lined'],

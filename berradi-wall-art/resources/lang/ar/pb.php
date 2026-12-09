@@ -284,6 +284,7 @@ return [
     's_animation' => 'حركة عند الظهور',
     's_starts_at' => 'إظهار ابتداءً من',
     's_ends_at' => 'إخفاء ابتداءً من',
+    'help_brand_token' => 'يُستبدل {brand} باسم متجرك؛ و*كلمة* تُلوَّن.',
     'help_one_per_line' => 'كل سطر = نقطة في القائمة.',
     'help_video' => 'الصق رابط فيديو YouTube أو Vimeo. لا يُحمّل شيء من هذه المواقع قبل نقرة الزائر.',
     'help_tag_slug' => 'رابط المستلم أو المناسبة، مثال: maman، anniversaire، entreprise.',

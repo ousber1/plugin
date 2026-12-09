@@ -291,6 +291,7 @@ return [
     's_starts_at' => 'Afficher à partir du',
     's_ends_at' => 'Masquer à partir du',
     // help
+    'help_brand_token' => '{brand} est remplacé par le nom de votre boutique ; *mot* le met en couleur.',
     'help_one_per_line' => 'Une ligne = un point de la liste.',
     'help_video' => 'Collez l’adresse d’une vidéo YouTube ou Vimeo. Rien n’est chargé depuis ces sites avant le clic du visiteur.',
     'help_tag_slug' => 'Adresse du destinataire ou de l’occasion, ex. maman, anniversaire, entreprise.',

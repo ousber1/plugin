@@ -4088,11 +4088,15 @@ $t->test('emeraude preset, new layouts, home design, hero style and block option
         $t->assert(\App\Core\Translator::has($key, 'fr') && \App\Core\Translator::has($key, 'ar'), "label {$key}");
     }
     $types = array_column(\App\Services\ThemeHomes::layout('boutique')['sections'], 'type');
-    $t->equals(['home_hero', 'trust_badges', 'categories', 'product_slider', 'steps', 'reviews_carousel', 'photo_wall', 'recipients'], $types, 'home sections');
+    $t->equals(['home_hero', 'trust_badges', 'categories', 'products', 'cta', 'features', 'recipients', 'reviews_carousel', 'trust_badges', 'newsletter'], $types, 'home sections (v3.7)');
     $sec = \App\Services\ThemeHomes::layout('boutique')['sections'];
-    $t->equals('band', $sec[7]['data']['look'], 'occasions band');
-    $t->equals('products', $sec[6]['data']['source'], 'photo strip from product photos');
-    $t->assert($sec[2]['data']['see_all'] === true, 'see all categories link');
+    $t->equals('band', $sec[6]['data']['look'], 'occasions band');
+    $t->assert(str_contains($sec[5]['data']['title']['fr'], '{brand}'), 'shop name in "Pourquoi choisir"');
+    $t->equals('boutique', $Th::PRESETS['emeraude']['card'], 'boutique product cards');
+    $t->equals('lines', $Th::PRESETS['emeraude']['titles'], 'gold-line titles');
+    foreach (['appearance.lo_card_boutique', 'appearance.lo_titles_lines', 'pb.help_brand_token'] as $k) {
+        $t->assert(\App\Core\Translator::has($k, 'fr') && \App\Core\Translator::has($k, 'ar'), "label {$k}");
+    }
     $t->equals('studio', $Th::productLayout(['page_layout' => 'studio']), 'per product');
     foreach (['nav.all_categories', 'common.tb_delivery', 'common.stay_connected', 'pdp.studio_title', 'pdp.need_help', 'home.see_all_categories', 'pb.o_band', 'pb.f_see_all'] as $k) {
         $t->assert(\App\Core\Translator::has($k, 'fr') && \App\Core\Translator::has($k, 'ar'), "label {$k} FR/AR");

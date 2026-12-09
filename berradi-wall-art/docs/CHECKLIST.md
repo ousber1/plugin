@@ -281,6 +281,14 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.7: home page closer to the mock-up, minified assets ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Home order: dark hero, trust strip, categories tiles, gift ideas cards with cart button, green CTA, why-us, occasions band, reviews, trust strip, newsletter; one newsletter form only | ✅ | integration + HTTP + Playwright (1360 / 390 px) |
+| Card style "Boutique" and gold-line titles offered in *Apparence → Thème*, labelled FR/AR | ✅ | integration |
+| Release ZIP ships minified CSS/JS; site works from the ZIP | ✅ | build log + HTTP on the package |
+
 ## v3.6: "Émeraude & or" theme (boutique home page, 3-column product page) ✅
 
 | Item | Status | Verified by |

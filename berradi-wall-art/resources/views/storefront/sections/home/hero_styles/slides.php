@@ -30,7 +30,15 @@ $arrow = is_rtl() ? 'left' : 'right';
                             <p class="hs-title"><?= e($s['title']) ?></p>
                         <?php endif; ?>
                         <?php if ($s['text'] !== ''): ?><p class="hs-sub"><?= e($s['text']) ?></p><?php endif; ?>
-                        <?php if ($s['btn'] !== ''): ?><a class="btn hs-btn-main btn-lg" href="<?= e($s['url']) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><?= e($s['btn']) ?> <i class="bi bi-arrow-<?= $arrow ?>" aria-hidden="true"></i></a><?php endif; ?>
+                        <div class="hs-ctas">
+                            <?php if ($s['btn'] !== ''): ?><a class="btn hs-btn-main btn-lg" href="<?= e($s['url']) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><?= e($s['btn']) ?> <i class="bi bi-arrow-<?= $arrow ?>" aria-hidden="true"></i></a><?php endif; ?>
+                            <?php if ($s['first'] && $hs['btn2_label'] !== ''): ?><a class="btn hs-btn-ghost btn-lg" href="<?= e($hs['btn2_url']) ?>"><?= e($hs['btn2_label']) ?></a><?php endif; ?>
+                        </div>
+                        <?php if ($s['first'] && $hs['points'] !== []): ?>
+                            <ul class="hs-slide-points">
+                                <?php foreach ($hs['points'] as $k => $pt): ?><li><i class="bi bi-<?= ['gem', 'images', 'truck'][$k] ?? 'check2' ?>" aria-hidden="true"></i><span><?= e($pt) ?></span></li><?php endforeach; ?>
+                            </ul>
+                        <?php endif; ?>
                         <?php if ($s['first'] && $hs['show_rating'] && $hs['rating']['count'] > 0): ?>
                             <p class="hs-slide-rating"><span class="hs-stars" aria-hidden="true"><?= str_repeat('<i class="bi bi-star-fill"></i>', (int) round($hs['rating']['avg'])) ?></span><?= e(__('hero.rating', ['avg' => number_format((float) $hs['rating']['avg'], 1, locale() === 'fr' ? ',' : '.', ''), 'count' => $hs['rating']['count']])) ?></p>
                         <?php endif; ?>

@@ -399,4 +399,6 @@ return [
     'lo_hero_slides' => 'Diaporama boutique',
     'preset_emeraude' => 'Émeraude & or',
     'preset_emeraude_text' => 'Vert profond, or et crème : bandeau de confiance, diaporama, fiche produit en 3 colonnes.',
+    'lo_titles_lines' => 'Filets dorés de chaque côté (titres centrés)',
+    'lo_card_boutique' => 'Boutique (prix en grand + bouton panier carré)',
 ];

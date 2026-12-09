@@ -33,3 +33,5 @@
 !/storage/support/.gitkeep
 !/storage/support/.htaccess
 __pycache__/
+tools/minify/node_modules/
+tools/minify/package-lock.json

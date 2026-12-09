@@ -43,6 +43,20 @@ rm -rf "$PKG/tests" "$PKG/tools" "$PKG/.github" "$PKG/.devcontainer" "$PKG/.vsco
        "$PKG/phpunit.xml" "$PKG/phpunit.xml.dist" "$PKG/.editorconfig" "$PKG/.gitattributes"
 rm -f "$PKG/.env" "$PKG/storage/installed.lock"
 
+# 2b. minify the site's CSS and JavaScript (tools/minify; skipped with a notice when node or the tools are missing)
+MIN_DIR="$ROOT/tools/minify"
+if command -v node >/dev/null && [ -f "$MIN_DIR/minify.js" ]; then
+    if [ ! -d "$MIN_DIR/node_modules/terser" ] && command -v npm >/dev/null; then (cd "$MIN_DIR" && npm install --silent --no-audit --no-fund >/dev/null 2>&1) || true; fi
+    if [ -d "$MIN_DIR/node_modules/terser" ]; then
+        echo "Minifying CSS and JavaScript..."
+        NODE_PATH="$MIN_DIR/node_modules" node "$MIN_DIR/minify.js" "$PKG/public/assets"
+    else
+        echo "Notice: terser/csso not installed, assets shipped unminified" >&2
+    fi
+else
+    echo "Notice: node not found, assets shipped unminified" >&2
+fi
+
 # 3. production dependencies
 (cd "$PKG" && composer install --no-dev --prefer-dist --optimize-autoloader --no-interaction --no-progress --quiet)
 

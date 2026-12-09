@@ -4,6 +4,29 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.7.0] — 2026-12-09
+
+### Changed — "Émeraude & or" home page, closer to the mock-up
+- Dark green hero with white title, gold script word, gold button, outline button and 3 icon points.
+- Section titles centred between two thin gold lines, with a short subtitle (new *Sous-titre* field on the
+  *Catégories* block).
+- **Nos catégories**: picture tiles with the name below (8 on one row on desktop).
+- **Nos idées cadeaux**: centred title, big price and a square green cart button on each product (new card style
+  **Boutique**; the button text stays readable by screen readers).
+- Green banner **Créez un cadeau unique *qui vient du cœur*** with a gift icon and a gold button.
+- **Pourquoi choisir {votre boutique} ?** with 4 icon points (`{brand}` in a block title is replaced by your shop
+  name; `*mot*` puts a word in gold).
+- Light occasions band: title on the left, round icons and *Autres occasions*.
+- Reviews ("Ils nous font confiance", real approved reviews only), second trust strip, green newsletter band; the
+  footer newsletter is hidden on the home page so the form appears only once.
+- Menu: gold underline under the current page, promotions link in orange.
+
+### Performance
+- The release ZIP now ships minified CSS and JavaScript (`tools/minify`, run by `bin/build-release.sh` when Node is
+  available): 632 KB → 456 KB in total (about 28 % smaller). The source files in the repository stay readable.
+- Home slider: autoplay pauses when the slider is off screen or the tab is hidden; arrow keys change slides.
+- "Back to top" button: no page change on every scroll event.
+
 ## [3.6.0] — 2026-12-09
 
 ### Added — "Émeraude & or" theme (home page and product page)

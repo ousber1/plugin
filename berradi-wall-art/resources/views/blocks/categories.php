@@ -20,7 +20,8 @@ if ($cats === []) {
         <?php if ($d['title'] !== ''): ?><h2 class="section-title m-0"><?= e($d['title']) ?></h2><?php endif; ?>
         <a class="pb-see-all" href="<?= e(route('shop.index')) ?>"><?= e(__('home.see_all_categories')) ?> <i class="bi bi-arrow-<?= is_rtl() ? 'left' : 'right' ?>" aria-hidden="true"></i></a>
     </div>
-<?php elseif ($d['title'] !== ''): ?><h2 class="section-title mb-4"><?= e($d['title']) ?></h2><?php endif; ?>
+<?php elseif ($d['title'] !== ''): ?><h2 class="section-title<?= ($d['subtitle'] ?? '') !== '' ? ' mb-2' : ' mb-4' ?>"><?= e($d['title']) ?></h2><?php endif; ?>
+<?php if (($d['subtitle'] ?? '') !== ''): ?><p class="pb-lead mb-4"><?= e($d['subtitle']) ?></p><?php endif; ?>
 <?php if ($d['look'] === 'circles'): ?>
     <div class="type-row" data-scroll-row>
         <?php foreach ($cats as $c): ?>

@@ -550,6 +550,23 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 quinvicies. Accueil « Émeraude & or » remis à neuf (v3.7)
+
+Si votre boutique utilise déjà le thème **Émeraude & or**, rien à faire : l'accueil prend la nouvelle mise en page
+après la mise à jour. Sinon : *Apparence → Thème* → **Émeraude & or** → *Appliquer*.
+
+**Dans l'ordre** : grand bandeau vert (titre blanc, mot en doré, deux boutons, 3 points), bande de confiance,
+**Nos catégories** (images + nom), **Nos idées cadeaux** (prix et bouton panier carré), bannière verte
+**Créez un cadeau unique qui vient du cœur**, **Pourquoi choisir votre boutique ?**, occasions en icônes rondes,
+avis clients, bande de confiance, inscription à la newsletter.
+
+- Mot en doré dans un titre : entourez-le d'astérisques, par ex. `Créez un cadeau unique *qui vient du cœur*`.
+- `{brand}` dans un titre de bloc est remplacé par le nom de votre boutique.
+- Le texte, les liens et l'ordre se modifient comme les autres pages d'accueil (*Pages → Nouvelle page d'accueil*).
+- Aucun chiffre n'est inventé (pas de « +1 500 clients » ni de note moyenne fictive) : les avis affichés sont vos
+  avis approuvés de 4 ou 5 étoiles.
+- Le site est plus léger : les fichiers CSS et JavaScript du ZIP sont compressés.
+
 ## 12 quatervicies. Thème « Émeraude & or » : accueil boutique et page produit en 3 colonnes (v3.6)
 
 **Activer** : *Apparence → Thème* → **Émeraude & or** → *Appliquer* (essayez d'abord avec *Aperçu*).

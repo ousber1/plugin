@@ -8,7 +8,7 @@ if ($items === []) {
 }
 $col = ['2' => 'col-md-6', '3' => 'col-md-6 col-lg-4', '4' => 'col-6 col-lg-3'][$d['columns']] ?? 'col-6 col-lg-3';
 ?>
-<?php if ($d['title'] !== ''): ?><h2 class="section-title mb-4"><?= e($d['title']) ?></h2><?php endif; ?>
+<?php if ($d['title'] !== ''): // v3.7: {brand} is replaced by the shop name, *word* is highlighted ?><h2 class="section-title mb-4"><?= \App\Services\HeroStudio::titleHtml(str_replace('{brand}', brand(), $d['title'])) ?></h2><?php endif; ?>
 <div class="row g-3 g-lg-4 pb-features pb-look-<?= e($d['look']) ?>">
     <?php foreach ($items as $i => $it): ?>
         <div class="<?= $col ?>">

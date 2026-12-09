@@ -137,7 +137,7 @@ final class Blocks
                 $f('url', 'url'),
             ], 'style' => ['bg' => 'dark', 'text' => 'light', 'align' => 'center']],
             'features' => ['group' => 'marketing', 'icon' => 'bi-grid-1x2', 'ctx' => $any, 'fields' => [
-                $f('title', 'text', ['t' => true, 'max' => 200]),
+                $f('title', 'text', ['t' => true, 'max' => 200, 'help' => 'brand_token']),
                 $f('columns', 'select', ['options' => ['2', '3', '4'], 'default' => '4']),
                 $f('look', 'select', ['options' => ['icons', 'cards', 'numbers'], 'default' => 'icons']),
                 $f('items', 'items', ['max' => 12, 'fields' => [
@@ -198,6 +198,7 @@ final class Blocks
             ]],
             'categories' => ['group' => 'shop', 'icon' => 'bi-tags', 'ctx' => $any, 'fields' => [
                 $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Nos univers', 'عوالمنا')]),
+                $f('subtitle', 'text', ['t' => true, 'max' => 300]), // v3.7
                 $f('family', 'select', ['options' => ['all', 'wall', 'gift', 'laser'], 'default' => 'all']),
                 $f('look', 'select', ['options' => ['tiles', 'circles'], 'default' => 'circles']),
                 $f('count', 'range', ['min' => 2, 'max' => 24, 'step' => 1, 'default' => 8]),

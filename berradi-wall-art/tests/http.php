@@ -4422,10 +4422,13 @@ $t->test('v3.6 "Émeraude" theme: boutique header, slide hero, home blocks, 3-co
     $o->get('/?theme_preview=emeraude');
     $t->equals(200, $o->status);
     foreach (['theme-emeraude', 'hdr-boutique', 'home-boutique', 'ftr-boutique', 'topbar-trust', 'data-menu-drop="all"', 'Toutes les catégories', 'hs-slides', 'data-pb-slides',
-        'Nos catégories populaires', 'Voir toutes les catégories', 'Nos meilleures ventes', 'Comment ça marche ?', 'Inspirez-vous de nos créations', 'occ-band', 'Autres occasions', 'Restez connectés', 'footer-trust'] as $s) {
+        'Nos catégories', 'Découvrez notre sélection', 'Nos idées cadeaux', 'card-boutique', 'pc-cta-ico', 'ttl-lines', 'qui vient du cœur', 'Pourquoi choisir <em>', 'occ-band', 'Autres occasions', 'Restez informé', 'footer-trust'] as $s) {
         $t->contains($s, $o->body, $s);
     }
     $t->assert(!str_contains($o->body, 'clients satisfaits'), 'no invented customer figure');
+    $t->equals(1, substr_count($o->body, 'data-newsletter'), 'one newsletter form on the home page');
+    $o->get('/shop?theme_preview=emeraude');
+    $t->contains('Restez connectés', $o->body, 'footer newsletter on other pages');
     $pid = (int) $q6("SELECT id FROM products WHERE sku = 'ROBE-HOODED' AND deleted_at IS NULL");
     $slug = (string) $q6("SELECT slug FROM products WHERE id = {$pid}");
     $pdo5->exec("UPDATE products SET page_layout = NULL WHERE id = {$pid}");

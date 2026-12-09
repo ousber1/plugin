@@ -13,12 +13,10 @@ if (($d['look'] ?? 'cards') === 'band'):
     $tType = $showO ? 'occasion' : 'recipient';
     $tRoute = $showO ? 'shop.occasion' : 'shop.recipient';
     $allRoute = $showO ? 'shop.occasions' : 'shop.recipients';
-    $pic = \App\Services\HeroStudio::products(1)[0] ?? null;
 ?>
     <div class="occ-band">
-        <?php if ($pic !== null): ?><a class="occ-band-pic" href="<?= e(route('product.show', ['slug' => $pic['slug']])) ?>"><img src="<?= e(upload_url((string) $pic['main_image'])) ?>" alt="<?= e($pic['title']) ?>" loading="lazy"></a><?php endif; ?>
         <div class="occ-band-text">
-            <?php if ($d['title'] !== ''): ?><h2 class="occ-band-title"><?= e($d['title']) ?></h2><?php endif; ?>
+            <?php if ($d['title'] !== ''): ?><h2 class="occ-band-title"><?= e($d['title']) ?> <i class="bi bi-heart" aria-hidden="true"></i></h2><?php endif; ?>
             <?php if (($d['text'] ?? '') !== ''): ?><p class="mb-0"><?= nl2br(e($d['text'])) ?></p><?php endif; ?>
         </div>
         <ul class="occ-band-list">
