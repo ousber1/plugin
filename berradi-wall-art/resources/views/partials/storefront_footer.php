@@ -24,7 +24,7 @@ $ftrBoutique = \App\Core\App::instance()->isInstalled() && (\App\Services\Theme:
     <?php endif; ?>
     <div class="container py-4">
         <div class="row g-4 g-lg-5">
-            <div class="col-lg-4">
+            <div class="<?= $ftrBoutique ? 'col-lg-3' : 'col-lg-4' ?>">
                 <a href="<?= e(route('home')) ?>" class="d-inline-block mb-3"><?= $this->insert('partials/brand', ['textOnly' => true]) ?></a>
                 <p class="mb-4" style="max-width:340px"><?= e(__('common.footer_about')) ?></p>
                 <div class="d-flex gap-3 fs-5">
@@ -53,7 +53,7 @@ $ftrBoutique = \App\Core\App::instance()->isInstalled() && (\App\Services\Theme:
                     <?php endif; ?>
                 </ul>
             </div>
-            <div class="col-lg-4">
+            <div class="<?= $ftrBoutique ? 'col-sm-6 col-lg-2 ftr-contact' : 'col-lg-4' ?>">
                 <h6><?= e(__('nav.contact')) ?></h6>
                 <ul class="list-unstyled d-grid gap-2">
                     <?php if ($address !== ''): ?><li><i class="bi bi-geo-alt me-2 text-gold"></i><?= e($address) ?></li><?php endif; ?>
@@ -75,10 +75,21 @@ $ftrBoutique = \App\Core\App::instance()->isInstalled() && (\App\Services\Theme:
                     </form>
                 <?php endif; ?>
             </div>
+            <?php if ($ftrBoutique): ?>
+                <div class="col-sm-6 col-lg-3">
+                    <h6><?= e(__('common.ft_guarantees')) ?></h6>
+                    <ul class="list-unstyled d-grid gap-2 ftr-guarantees">
+                        <li><i class="bi bi-cash-coin" aria-hidden="true"></i><?= e(__('common.tb_cod')) ?></li>
+                        <li><i class="bi bi-truck" aria-hidden="true"></i><?= e(__('common.tb_delivery')) ?></li>
+                        <li><i class="bi bi-stars" aria-hidden="true"></i><?= e(__('common.tb_custom')) ?></li>
+                        <li><i class="bi bi-gem" aria-hidden="true"></i><?= e(__('common.tb_quality')) ?></li>
+                    </ul>
+                </div>
+            <?php endif; ?>
         </div>
     </div>
     <?php $payMethods = \App\Core\App::instance()->isInstalled() ? \App\Services\Payments\PaymentRegistry::available() : []; ?>
-    <?php if ($payMethods !== []): ?>
+    <?php if ($payMethods !== [] && !$ftrBoutique): ?>
         <div class="container footer-pay">
             <span class="fp-label"><?= e(__('gifts.payment_methods')) ?></span>
             <?php foreach ($payMethods as $pm): ?>
@@ -89,11 +100,11 @@ $ftrBoutique = \App\Core\App::instance()->isInstalled() && (\App\Services\Theme:
     <div class="footer-bottom py-3">
         <div class="container d-flex flex-column flex-md-row justify-content-between gap-2">
             <span>&copy; <?= date('Y') ?> <?= e($company) ?>. <?= e(__('common.rights')) ?></span>
-            <?php if ($ftrBoutique): ?>
-                <ul class="footer-trust">
-                    <li><i class="bi bi-shield-check"></i><?= e(__('common.ft_secure')) ?></li>
-                    <li><i class="bi bi-truck"></i><?= e(__('common.tb_delivery')) ?></li>
-                    <li><i class="bi bi-award"></i><?= e(__('common.tb_quality')) ?></li>
+            <?php if ($ftrBoutique && $payMethods !== []): ?>
+                <ul class="footer-paylogos" aria-label="<?= e(__('gifts.payment_methods')) ?>">
+                    <?php foreach ($payMethods as $pm): ?>
+                        <li class="fpl fpl-<?= e(preg_replace('/[^a-z0-9_]/', '', (string) $pm['code'])) ?>"><i class="bi <?= (int) $pm['is_online'] ? 'bi-credit-card' : ($pm['code'] === 'cod' ? 'bi-cash-stack' : ($pm['code'] === 'bank_transfer' ? 'bi-bank' : 'bi-wallet2')) ?>" aria-hidden="true"></i><?= e($pm['name']) ?></li>
+                    <?php endforeach; ?>
                 </ul>
             <?php endif; ?>
             <span>

@@ -9,7 +9,7 @@ $slides = [];
 foreach ($items as $i => $p) {
     $url = route('product.show', ['slug' => $p['slug']]);
     $slides[] = $i === 0
-        ? ['eyebrow' => $hs['eyebrow'], 'title' => $hs['title'], 'text' => $hs['subtitle'], 'btn' => $hs['btn1_label'], 'url' => $hs['btn1_url'], 'img' => (string) $p['main_image'], 'alt' => (string) $p['title'], 'link' => $url, 'first' => true]
+        ? ['eyebrow' => $hs['eyebrow'], 'title' => $hs['title'], 'text' => $hs['subtitle'], 'btn' => $hs['btn1_label'], 'url' => $hs['btn1_url'], 'img' => (string) ($hs['image'] ?: $p['main_image']), 'alt' => (string) $p['title'], 'link' => $url, 'first' => true]
         : ['eyebrow' => (string) ($p['category_name'] ?? ''), 'title' => (string) $p['title'], 'text' => \App\Helpers\Str::limit((string) ($p['short_description'] ?? ''), 150), 'btn' => __('hero.slide_cta'), 'url' => $url, 'img' => (string) $p['main_image'], 'alt' => (string) $p['title'], 'link' => $url, 'first' => false];
 }
 if ($slides === []) {
@@ -31,7 +31,7 @@ $arrow = is_rtl() ? 'left' : 'right';
                         <?php endif; ?>
                         <?php if ($s['text'] !== ''): ?><p class="hs-sub"><?= e($s['text']) ?></p><?php endif; ?>
                         <div class="hs-ctas">
-                            <?php if ($s['btn'] !== ''): ?><a class="btn hs-btn-main btn-lg" href="<?= e($s['url']) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><?= e($s['btn']) ?> <i class="bi bi-arrow-<?= $arrow ?>" aria-hidden="true"></i></a><?php endif; ?>
+                            <?php if ($s['btn'] !== ''): ?><a class="btn hs-btn-main btn-lg" href="<?= e($s['url']) ?>"<?= $i === 0 ? '' : ' tabindex="-1"' ?>><?php if ($s['first']): ?><i class="bi bi-gift" aria-hidden="true"></i> <?= e($s['btn']) ?><?php else: ?><?= e($s['btn']) ?> <i class="bi bi-arrow-<?= $arrow ?>" aria-hidden="true"></i><?php endif; ?></a><?php endif; ?>
                             <?php if ($s['first'] && $hs['btn2_label'] !== ''): ?><a class="btn hs-btn-ghost btn-lg" href="<?= e($hs['btn2_url']) ?>"><?= e($hs['btn2_label']) ?></a><?php endif; ?>
                         </div>
                         <?php if ($s['first'] && $hs['points'] !== []): ?>

@@ -18,7 +18,7 @@ $stats = \App\Services\CatalogService::reviewStats();
                 <?= $this->insert('storefront/partials/stars', ['rating' => (float) $r['rating']]) ?>
                 <?php if (!empty($r['title'])): ?><strong class="d-block mt-2" dir="auto"><?= e($r['title']) ?></strong><?php endif; ?>
                 <blockquote class="mt-2 mb-3" dir="auto"><?= e(\App\Helpers\Str::limit((string) $r['body'], 220)) ?></blockquote>
-                <figcaption class="small text-muted-bwa"><strong class="text-dark"><?= e($r['author_name']) ?></strong><?= $r['author_city'] ? ' · ' . e($r['author_city']) : '' ?><?= !empty($r['is_verified_purchase']) ? ' · <i class="bi bi-patch-check text-success"></i> ' . e(__('gifts.verified')) : '' ?></figcaption>
+                <figcaption class="small text-muted-bwa"><span class="pb-rc-avatar" aria-hidden="true"><?= e(mb_strtoupper(mb_substr(trim((string) $r['author_name']), 0, 1))) ?></span><strong class="text-dark"><?= e($r['author_name']) ?></strong><?= $r['author_city'] ? ' · ' . e($r['author_city']) : '' ?><?= !empty($r['is_verified_purchase']) ? ' · <i class="bi bi-patch-check text-success"></i> ' . e(__('gifts.verified')) : '' ?></figcaption>
             </figure>
         <?php endforeach; ?>
     </div>

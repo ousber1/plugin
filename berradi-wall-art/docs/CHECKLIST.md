@@ -281,6 +281,14 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.9: "Émeraude & or" home page like the full mock-up ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Top bar 4 points + language menu + DH (MAD); menu with universe drop-downs, Occasions, Boutique, Offres, divider, À propos; no tracking icon in the header | ✅ | HTTP + Playwright (1440 / 390 px) |
+| Hero with photo behind a gold arch, gift icon, dots only; single trust strip with dividers; products carousel; CTA points; reviews avatar; Instagram strip; newsletter card | ✅ | integration + HTTP + Playwright |
+| Footer *Nos garanties*, payment methods in the bottom row; FR/AR | ✅ | HTTP |
+
 ## v3.8: cart, checkout and administration in the boutique style ✅
 
 | Item | Status | Verified by |

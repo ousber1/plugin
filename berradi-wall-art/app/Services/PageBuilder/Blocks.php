@@ -128,6 +128,8 @@ final class Blocks
                 $f('url', 'url', ['default' => '/offers']),
                 $f('image', 'image'),
                 $f('code', 'text', ['max' => 40]),
+                // v3.9: short points shown under the text, one per line (e.g. "Ajoutez vos photos")
+                $f('points', 'textarea', ['t' => true, 'max' => 300]),
             ], 'style' => ['bg' => 'gold']],
             'countdown' => ['group' => 'marketing', 'icon' => 'bi-hourglass-split', 'ctx' => $any, 'fields' => [
                 $f('title', 'text', ['t' => true, 'max' => 200, 'default' => $T('Offre limitée', 'عرض محدود')]),
@@ -680,7 +682,7 @@ final class Blocks
                 $f('subtitle', 'text', ['t' => true, 'max' => 200]),
                 $f('button', 'text', ['t' => true, 'max' => 60]),
                 $f('url', 'url'),
-                $f('columns', 'select', ['options' => ['3', '4', '6'], 'default' => '6']),
+                $f('columns', 'select', ['options' => ['3', '4', '6', '7'], 'default' => '6']),
                 $f('gap', 'toggle', ['default' => false]),
                 // v3.6 "products": photos of your products (linked to their pages) when you did not add your own
                 $f('source', 'select', ['options' => ['own', 'products'], 'default' => 'own']),

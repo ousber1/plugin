@@ -28,9 +28,13 @@ return [
     'delete' => 'حذف',
     // v3.6
     'tb_delivery' => 'التوصيل لكل المغرب',
-    'tb_custom' => 'إبداعات مخصصة 100%',
-    'tb_quality' => 'جودة عالية',
+    'tb_custom' => 'تخصيص حسب الطلب',
+    'tb_quality' => 'جودة عالية وتشطيبات متقنة',
+    'tb_cod' => 'الدفع عند الاستلام',
+    'tb_currency' => 'درهم (MAD)',
+    'language' => 'اللغة',
     'ft_secure' => 'دفع آمن',
+    'ft_guarantees' => 'ضماناتنا',
     'stay_connected' => 'ابقوا على تواصل',
     'stay_connected_text' => 'توصل بجديدنا وعروضنا.',
 ];

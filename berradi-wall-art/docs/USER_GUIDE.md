@@ -550,6 +550,22 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 septvicies. Accueil « Émeraude & or » comme la maquette complète (v3.9)
+
+Rien à faire si votre boutique utilise déjà **Émeraude & or** : la nouvelle mise en page apparaît après l'envoi du
+ZIP. Sinon : *Apparence → Thème* → **Émeraude & or** → *Appliquer*.
+
+- **Bandeau du haut** : 4 garanties, choix de la langue et *DH (MAD)*.
+- **Menu** : *Toutes les catégories*, Accueil, chacun de vos univers (Tableaux, Cadeaux personnalisés, Gravure
+  laser) avec ses catégories, Occasions, Boutique, Offres spéciales, À propos. Les noms viennent de votre catalogue.
+- **Grand bandeau** : textes et boutons de *Apparence → Hero d'accueil*. Ajoutez-y une **image** pour qu'elle
+  remplisse la partie droite ; sinon c'est la photo de votre meilleure vente.
+- **Inspirez-vous sur Instagram** : 7 photos de vos produits. Renseignez votre lien Instagram
+  (*Paramètres → Réseaux sociaux*) pour afficher l'icône et votre @compte.
+- **Avis** : seulement vos vrais avis approuvés (4 ou 5 étoiles). Aucun chiffre n'est inventé.
+- **Pied de page** : colonne *Nos garanties* et vos moyens de paiement actifs (aucun logo n'est affiché pour un
+  moyen de paiement que vous n'avez pas activé).
+
 ## 12 sexvicies. Panier, commande et administration au style boutique (v3.8)
 
 **Panier** : photos plus grandes, prix, quantité et *Supprimer* à droite, ligne **Emballage cadeau** (si l'emballage

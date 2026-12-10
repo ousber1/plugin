@@ -4088,7 +4088,7 @@ $t->test('emeraude preset, new layouts, home design, hero style and block option
         $t->assert(\App\Core\Translator::has($key, 'fr') && \App\Core\Translator::has($key, 'ar'), "label {$key}");
     }
     $types = array_column(\App\Services\ThemeHomes::layout('boutique')['sections'], 'type');
-    $t->equals(['home_hero', 'trust_badges', 'categories', 'products', 'cta', 'features', 'recipients', 'reviews_carousel', 'trust_badges', 'newsletter'], $types, 'home sections (v3.7)');
+    $t->equals(['home_hero', 'trust_badges', 'categories', 'products', 'cta', 'features', 'recipients', 'reviews_carousel', 'photo_wall', 'newsletter'], $types, 'home sections (v3.9)');
     $sec = \App\Services\ThemeHomes::layout('boutique')['sections'];
     $t->equals('band', $sec[6]['data']['look'], 'occasions band');
     $t->assert(str_contains($sec[5]['data']['title']['fr'], '{brand}'), 'shop name in "Pourquoi choisir"');
@@ -4120,6 +4120,29 @@ $t->test('v3.8 admin look setting and new texts in both languages', function (Te
     }
     Translator::setLocale('fr');
     $t->equals('3 articles dans votre panier', __('cart.count_many', ['n' => 3]));
+});
+
+$t->section('v3.9 boutique home like the picture');
+$t->test('home sections, CTA points, Instagram strip, footer guarantees', function (TestRunner $t): void {
+    $spec = \App\Services\ThemeHomes::layout('boutique');
+    $by = [];
+    foreach ($spec['sections'] as $sec) {
+        $by[$sec['type']][] = $sec['data'];
+    }
+    $t->equals(1, count($by['trust_badges']), 'one trust strip only');
+    $t->equals('slider', $by['products'][0]['display'], 'gift ideas in a carousel');
+    $t->assert(str_contains((string) ($by['cta'][0]['points']['fr'] ?? $by['cta'][0]['points'] ?? ''), 'Ajoutez vos photos'), 'CTA points');
+    $t->equals('7', $by['photo_wall'][0]['columns'], 'seven photos');
+    $t->equals('products', $by['photo_wall'][0]['source'], 'photos of the shop products');
+    $t->equals('none', $spec['sections'][count($spec['sections']) - 1]['style']['bg'] ?? '', 'newsletter as a card');
+    foreach (['common.tb_cod', 'common.tb_currency', 'common.language', 'common.ft_guarantees', 'pb.f_points'] as $k) {
+        foreach (['fr', 'ar'] as $l) {
+            Translator::setLocale($l);
+            $t->assert(__($k) !== $k && __($k) !== '', "{$l}: {$k}");
+        }
+    }
+    Translator::setLocale('fr');
+    $t->equals('Paiement à la livraison', __('common.tb_cod'));
 });
 
 $demo->remove();

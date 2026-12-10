@@ -4422,7 +4422,7 @@ $t->test('v3.6 "Émeraude" theme: boutique header, slide hero, home blocks, 3-co
     $o->get('/?theme_preview=emeraude');
     $t->equals(200, $o->status);
     foreach (['theme-emeraude', 'hdr-boutique', 'home-boutique', 'ftr-boutique', 'topbar-trust', 'data-menu-drop="all"', 'Toutes les catégories', 'hs-slides', 'data-pb-slides',
-        'Nos catégories', 'Découvrez notre sélection', 'Nos idées cadeaux', 'card-boutique', 'pc-cta-ico', 'ttl-lines', 'qui vient du cœur', 'Pourquoi choisir <em>', 'occ-band', 'Autres occasions', 'Restez informé', 'footer-trust'] as $s) {
+        'Nos catégories', 'Découvrez notre sélection', 'Nos idées cadeaux', 'card-boutique', 'pc-cta-ico', 'ttl-lines', 'qui vient du cœur', 'Pourquoi choisir <em>', 'occ-band', 'Autres occasions', 'Restez informé', 'ftr-guarantees'] as $s) {
         $t->contains($s, $o->body, $s);
     }
     $t->assert(!str_contains($o->body, 'clients satisfaits'), 'no invented customer figure');
@@ -4505,6 +4505,25 @@ $t->test('v3.8 cart page (summary, trust card, gift wrap), checkout steps and ci
     $t->contains('admin-classic', $a->body, 'classic look saved');
     $t->assert(!str_contains($a->body, 'admin-studio'), 'studio off');
     $pdo5->exec("UPDATE settings SET setting_value = 'studio' WHERE setting_key = 'admin_style'");
+});
+
+$t->test('v3.9 boutique home: top bar, menu drop-downs, hero, Instagram strip, newsletter card, footer', function (TestRunner $t) use ($base): void {
+    $h = new Browser($base);
+    $h->get('/lang/fr');
+    $h->get('/?theme_preview=emeraude');
+    $t->equals(200, $h->status);
+    foreach (['Paiement à la livraison', 'Personnalisation sur mesure', 'tb-lang', 'DH (MAD)', 'cat-sep', 'data-menu-drop="wall"', 'bi bi-gift" aria-hidden="true"></i> ',
+        'pb-cta-points', 'Ajoutez vos photos', 'Inspirez-vous sur Instagram', 'pb-photowall cols-7', 'pb-nl-ico', 'Nos garanties', 'footer-paylogos', 'Conçu &amp; imprimé au Maroc'] as $s) {
+        $t->contains($s, $h->body, $s);
+    }
+    $t->assert(!str_contains($h->body, 'data-menu-drop="recipient"'), 'no "Cadeau pour qui ?" in this menu');
+    $t->equals(1, substr_count($h->body, 'pb-t-trust_badges'), 'one trust strip');
+    $t->assert(!preg_match('#class="header-action d-none d-md-flex" href="[^"]*/track#', $h->body), 'no tracking icon in the header');
+    $t->assert(!str_contains($h->body, 'clients satisfaits'), 'no invented customer figure');
+    $h->get('/lang/ar');
+    $h->get('/?theme_preview=emeraude');
+    $t->contains('ضماناتنا', $h->body, 'Arabic footer');
+    $h->get('/lang/fr');
 });
 
 exit($t->finish());

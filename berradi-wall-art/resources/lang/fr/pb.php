@@ -254,6 +254,7 @@ return [
     'f_divider' => 'Ligne de séparation',
     'f_text' => 'Texte',
     'f_code' => 'Code promo à copier (facultatif)',
+    'f_points' => 'Petits points sous le texte (un par ligne)',
     'f_ends_at' => 'Fin de l’offre',
     'f_look' => 'Apparence',
     'f_icon' => 'Icône',

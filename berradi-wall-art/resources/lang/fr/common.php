@@ -28,9 +28,13 @@ return [
     'delete' => 'Supprimer',
     // v3.6
     'tb_delivery' => 'Livraison partout au Maroc',
-    'tb_custom' => 'Créations 100 % personnalisées',
-    'tb_quality' => 'Qualité premium',
+    'tb_custom' => 'Personnalisation sur mesure',
+    'tb_quality' => 'Qualité premium et finitions soignées',
+    'tb_cod' => 'Paiement à la livraison',
+    'tb_currency' => 'DH (MAD)',
+    'language' => 'Langue',
     'ft_secure' => 'Paiement sécurisé',
+    'ft_guarantees' => 'Nos garanties',
     'stay_connected' => 'Restez connectés',
     'stay_connected_text' => 'Recevez nos nouveautés et nos offres.',
 ];

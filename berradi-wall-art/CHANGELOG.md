@@ -4,6 +4,25 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.9.0] — 2026-12-10
+
+### Changed — "Émeraude & or" home page laid out like the full mock-up
+- **Top bar**: four trust points with thin dividers (*Livraison partout au Maroc · Paiement à la livraison ·
+  Personnalisation sur mesure · Qualité premium et finitions soignées*), a language menu and *DH (MAD)*.
+- **Header and menu**: *Mon compte · Favoris · Panier* (order tracking stays in the footer and the phone menu);
+  menu *Toutes les catégories · Accueil · each universe with its categories in a drop-down · Occasions · Boutique ·
+  Offres spéciales · | · À propos*.
+- **Hero**: green text side and the photo filling the right side behind a gold arch; gift icon on the main button;
+  dots only. The first slide uses your hero image (*Apparence → Hero d'accueil*) when you set one.
+- Trust strip and *Pourquoi choisir* with thin vertical dividers; one trust strip only (the second one is removed).
+- **Nos idées cadeaux**: carousel of 8 products with round arrows; product card text aligned left.
+- **Green banner**: gift badge on the left, three small points (*Ajoutez vos photos · Vos textes et prénoms ·
+  Choisissez le design*; new *Petits points* field on the *Bannière* block), gold button with an arrow.
+- Reviews with the customer's initial; **Inspirez-vous sur Instagram**: 7 photos of your products, the Instagram
+  icon and your @account when your Instagram link is set.
+- **Newsletter**: rounded green card with an envelope icon.
+- **Footer**: new *Nos garanties* column, your payment methods in the bottom row, *Conçu & imprimé au Maroc*.
+
 ## [3.8.0] — 2026-12-10
 
 ### Changed — cart, checkout and administration in the boutique style
