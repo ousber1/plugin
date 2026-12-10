@@ -24,6 +24,9 @@ final class DeploymentTest extends TestCase
             $this->assertContains($ext, $h, 'Extension .' . $ext . ' bloquée');
         }
         $this->assertContains('RewriteEngine On', $h);
+        $this->assertContains('ini', $h, 'Fichiers .ini bloqués (.user.ini)');
+        $ini = parse_ini_file(BASE_PATH . '/.user.ini');
+        $this->assertTrue(is_array($ini) && ($ini['display_errors'] ?? '') === '', '.user.ini valide, display_errors désactivé');
         $this->assertContains('-Indexes', $h, 'Listing des dossiers désactivé');
     }
 

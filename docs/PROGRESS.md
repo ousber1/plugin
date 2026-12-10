@@ -209,8 +209,10 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - HTTP : sécurité (CSRF, rôles, XSS, injection SQL, en-têtes, maintenance), parcours caissier, 12 ventes simultanées sans survente, PDF, exploration de toutes les pages pour 3 rôles
 - Mobile (Playwright, optionnel) : 19 pages × iPhone / iPad sans défilement horizontal ni erreur JS
 - Corrections issues des tests : l'alerte « facture échue » n'était jamais envoyée (statut déjà passé à échue lors de la validation) ; dossiers `tests/` et `install/views/` désormais interdits au web
-## Phase 10 — Déploiement 🟡
-- 🟡 Guide d'installation de base ([INSTALLATION.md](INSTALLATION.md)) ; guide complet à venir
+## Phase 10 — Déploiement ✅
+- Guide complet [INSTALLATION.md](INSTALLATION.md) : prérequis, préparation cPanel (PHP, base, fichiers, SSL), assistant, sécurisation, référence de `config/config.php`, droits des fichiers, cron (commande ou URL secrète), sauvegardes et restauration, mise à jour, changement d'hébergement, installation manuelle / VPS Apache / Nginx, dépannage (500, 404, base, CSRF, e-mail, PDF, envois volumineux, tiroir-caisse, mot de passe perdu), liste de contrôle de mise en production
+- `.user.ini` : réglages PHP (envois 64 Mo, mémoire, `display_errors` désactivé) pour les hébergements PHP-FPM / LiteSpeed
+- Guide vérifié par une installation neuve depuis le ZIP sur Apache (sous-dossier, `.htaccess`) : assistant en 6 étapes, 18 chemins privés en 403, 90 pages administrateur, cron en ligne de commande
 
 ## Ajout — Tiroir-caisse ✅
 - Bouton « Ouvrir le tiroir » : barre du POS, options de la caisse (F12), page Caisse, test dans Paramètres › Point de vente

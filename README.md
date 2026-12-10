@@ -12,16 +12,17 @@ Aucune installation Composer requise : les bibliothèques PDF (dompdf, php-qrcod
 2. Créez une base MySQL vide et un utilisateur (cPanel › Bases de données MySQL).
 3. Ouvrez l'URL du site : l'assistant `/install/` vous guide.
 
-Détails : [docs/INSTALLATION.md](docs/INSTALLATION.md)
+Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de contrôle) : [docs/INSTALLATION.md](docs/INSTALLATION.md)
 
 ## Documentation
 
 - [Architecture](docs/ARCHITECTURE.md)
 - [Base de données](docs/DATABASE.md)
 - [Sécurité](docs/SECURITY.md)
+- [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 
 ## État
 
-Phases 1 (architecture, installation), 2 (tableau de bord, paramètres, utilisateurs), 3 (clients, fournisseurs, catalogue, packs, matières, stock, recherche), 4 (point de vente, caisse, ventes) et 5 (devis, factures, avoirs, encaissements, PDF, envoi e-mail / WhatsApp) terminées.
-Voir [docs/PROGRESS.md](docs/PROGRESS.md) pour la suite.
+Les 10 phases sont terminées : architecture et installation, tableau de bord et paramètres, clients / fournisseurs / catalogue / stock, point de vente et caisse, devis / factures / avoirs / PDF, production et design, finances / achats / rapports, sauvegardes / notifications / analyses, tests automatisés, guide de déploiement.
+Détail : [docs/PROGRESS.md](docs/PROGRESS.md).
