@@ -11,6 +11,7 @@ declare(strict_types=1);
 use App\Controllers\ActivityLogController;
 use App\Controllers\AnalyticsController;
 use App\Controllers\BackupController;
+use App\Controllers\StampController;
 use App\Controllers\ExportController;
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
@@ -148,6 +149,25 @@ $router->post('customers/{id}/files/{id2}/delete',[CustomerController::class, 'd
 $router->post('customers/{id}/loyalty',           [CustomerController::class, 'loyalty'],      ['auth', 'can:customers.edit']);
 $router->post('customers/{id}/prices',            [CustomerController::class, 'savePrice'],    ['auth', 'can:customers.edit']);
 $router->post('customers/{id}/prices/{id2}/delete', [CustomerController::class, 'deletePrice'], ['auth', 'can:customers.edit']);
+
+// --- Registre des cachets (justificatifs légaux) ------------------------
+$router->get('stamps',                             [StampController::class, 'index'],     ['auth', 'can:stamps.view']);
+$router->get('stamps/export',                      [StampController::class, 'export'],    ['auth', 'can:stamps.view', 'can:reports.export']);
+$router->get('stamps/create',                      [StampController::class, 'create'],    ['auth', 'can:stamps.manage']);
+$router->post('stamps',                            [StampController::class, 'store'],     ['auth', 'can:stamps.manage']);
+$router->get('stamps/{id}',                        [StampController::class, 'show'],      ['auth', 'can:stamps.view']);
+$router->get('stamps/{id}/edit',                   [StampController::class, 'edit'],      ['auth', 'can:stamps.manage']);
+$router->post('stamps/{id}',                       [StampController::class, 'update'],    ['auth', 'can:stamps.manage']);
+$router->get('stamps/{id}/print',                  [StampController::class, 'print'],     ['auth', 'can:stamps.view']);
+$router->post('stamps/{id}/documents',             [StampController::class, 'upload'],    ['auth', 'can:stamps.manage']);
+$router->post('stamps/{id}/attach',                [StampController::class, 'attach'],    ['auth', 'can:stamps.manage']);
+$router->get('stamps/{id}/documents/{id2}',        [StampController::class, 'document'],  ['auth', 'can:stamps.view']);
+$router->post('stamps/{id}/documents/{id2}/detach',[StampController::class, 'detach'],    ['auth', 'can:stamps.manage']);
+$router->post('stamps/{id}/proof',                 [StampController::class, 'proof'],     ['auth', 'can:stamps.manage']);
+$router->get('stamps/{id}/proof',                  [StampController::class, 'proofFile'], ['auth', 'can:stamps.view']);
+$router->post('stamps/{id}/verify',                [StampController::class, 'verify'],    ['auth', 'can:stamps.verify']);
+$router->post('stamps/{id}/deliver',               [StampController::class, 'deliver'],   ['auth', 'can:stamps.verify']);
+$router->post('stamps/{id}/cancel',                [StampController::class, 'cancel'],    ['auth', 'can:stamps.manage']);
 
 // --- Fournisseurs -------------------------------------------------------
 $router->get('suppliers',                          [SupplierController::class, 'index'],       ['auth', 'can:suppliers.view']);

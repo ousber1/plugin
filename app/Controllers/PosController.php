@@ -55,6 +55,7 @@ final class PosController extends Controller
                     explode(',', (string) Settings::get('pos_quick_discounts', '5,10,15,20'))), static fn($v) => $v > 0 && $v <= 100)),
                 'sound'          => (bool) Settings::get('pos_sound', true),
                 'drawerAuto'     => (bool) Settings::get('drawer_auto_cash', true) && Settings::get('drawer_mode', 'serial') !== 'none',
+                'stampBlockWalkIn' => (bool) Settings::get('stamp_block_walk_in', true),
                 'defaultTax'     => (float) ($this->db->fetchColumn('SELECT rate FROM taxes WHERE id = ?', [(int) Settings::get('default_tax_id', 1)]) ?? 20),
             ],
             'perms' => [
@@ -103,7 +104,7 @@ final class PosController extends Controller
                 $params += ['cat' => (int) $category, 'cat2' => (int) $category];
             }
             $rows = $this->db->fetchAll(
-                'SELECT p.id, p.code, p.barcode, p.name, p.image, p.track_stock, p.stock_quantity, p.product_type,
+                'SELECT p.id, p.code, p.barcode, p.name, p.image, p.track_stock, p.stock_quantity, p.product_type, p.requires_legal_docs,
                         u.symbol, u.is_area, u.allows_decimal, c.color
                    FROM products p JOIN units u ON u.id = p.unit_id LEFT JOIN categories c ON c.id = p.category_id
                   WHERE ' . implode(' AND ', $where) . '
@@ -123,6 +124,7 @@ final class PosController extends Controller
                     'track_stock' => (bool) $r['track_stock'], 'stock' => (float) $r['stock_quantity'],
                     'price' => $pr['price'], 'min_price' => $pr['min_price'], 'discount' => $pr['discount_percent'],
                     'tax_rate' => $pr['tax_rate'], 'allow_override' => $pr['allow_override'], 'source' => $pr['source'],
+                    'stamp' => (bool) $r['requires_legal_docs'],
                 ];
                 if ($q !== '' && ($r['barcode'] === $q || strcasecmp($r['code'], $q) === 0)) {
                     $exact = $item;
@@ -197,6 +199,7 @@ final class PosController extends Controller
             'receipt_url' => url('sales/' . $r['id'] . '/receipt'),
             'a4_url'      => url('sales/' . $r['id'] . '/print'),
             'show_url'    => url('sales/' . $r['id']),
+            'stamps'      => array_map(static fn($st) => $st + ['url' => url('stamps/' . $st['id'])], $r['stamps'] ?? []),
         ]]);
     }
 

@@ -217,6 +217,7 @@ $cfg = [
     <div class="text-body-secondary mb-3" id="doneNumber"></div>
     <div class="pos-change-big d-none" id="doneChange"></div>
     <div class="alert alert-warning small d-none" id="doneDue"></div>
+    <div class="alert alert-info small text-start d-none" id="doneStamps"></div>
     <div class="d-flex flex-wrap justify-content-center gap-2 mt-3">
       <button class="btn btn-outline-dark" type="button" data-print="80"><i class="bi bi-printer"></i> Ticket 80 mm</button>
       <button class="btn btn-outline-dark" type="button" data-print="58"><i class="bi bi-printer"></i> Ticket 58 mm</button>

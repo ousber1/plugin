@@ -10,7 +10,8 @@ Sources : [`database/schema.sql`](../database/schema.sql) (structure) et [`datab
 | **Sécurité** | `roles`, `permissions`, `role_permissions`, `users`, `user_permissions`, `password_resets`, `login_attempts`, `activity_logs` |
 | **Configuration** | `settings`, `document_sequences`, `document_templates`, `notifications`, `notification_reads`, `notification_settings`, `backups`, `schema_migrations` |
 | **Référentiels** | `units`, `taxes`, `payment_methods`, `categories`, `price_lists`, `customer_groups` |
-| **CRM** | `customers`, `customer_files`, `customer_prices`, `loyalty_transactions` |
+| **CRM** | `customers`, `customer_files` (fichiers de travail et justificatifs légaux typés : `doc_type`, `doc_number`, `expires_at`), `customer_prices`, `loyalty_transactions` |
+| **Cachets** | `stamp_orders` (registre : identité légale, demandeur, validation, remise), `stamp_order_documents` (justificatifs présentés) |
 | **Fournisseurs & achats** | `suppliers`, `supplier_material_prices`, `purchase_orders`, `purchase_order_items`, `purchase_invoices`, `purchase_invoice_items`, `supplier_payments`, `supplier_returns`, `supplier_return_items` |
 | **Catalogue** | `products`, `product_prices`, `product_materials` (nomenclature), `materials`, `packs`, `pack_items` |
 | **Machines** | `machines`, `machine_maintenance`, `machine_downtimes`, `machine_usage`, `machine_consumables` |
@@ -62,6 +63,7 @@ applique les mêmes migrations sur une nouvelle base. Les scripts sont rejouable
 | `2026_12_04_004_finances` | `purchase_invoices.returned_amount` (avoirs de retours imputés), `purchase_invoices.stock_received` (facture directe entrée en stock), notification `expense_recurring` |
 | `2026_12_05_005_tiroir_caisse` | Permission `pos.drawer` (accordée aux rôles ayant `pos.access`), paramètres `drawer_mode`, `drawer_pin`, `drawer_baud`, `drawer_auto_cash` |
 | `2026_12_10_006_avance` | `notification_settings.send_email`, `notifications.email_pending` (file d'envoi e-mail), permissions `data.export` et `analytics.view` (Administrateur, Manager), paramètres `backup_include_files`, `cron_token` (jeton aléatoire), `scheduler_last_run`, `log_retention_days`, `notification_retention_days`, `maintenance_mode`, `maintenance_message` ; paramètres de sauvegarde regroupés dans l'onglet « Sauvegardes & tâches » |
+| `2026_12_11_007_cachets` | `customer_files.doc_type / doc_number / expires_at`, `products.requires_legal_docs`, tables `stamp_orders` et `stamp_order_documents`, séquence `CAC`, permissions `stamps.view`, `stamps.manage`, `stamps.verify` (rôles ayant `pos.access`) et `stamps.override` (administrateur), paramètres `stamp_block_walk_in`, `stamp_require_docs`, `stamp_require_requester_cin`, `stamp_declaration` |
 | `2026_12_04_003_production_erp` | `production_orders.materials_deducted_at` (nomenclature déduite une seule fois), notifications `production_new`, `production_ready`, `design_validation` |
 
 ## Règles comptables des documents (Phase 5)

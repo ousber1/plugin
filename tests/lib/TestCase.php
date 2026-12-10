@@ -33,6 +33,11 @@ abstract class TestCase
     {
     }
 
+    /** Exécuté après chaque test, même en cas d'échec. */
+    public function tearDown(): void
+    {
+    }
+
     protected function db(): Database
     {
         return Database::instance();

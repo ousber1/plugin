@@ -406,7 +406,9 @@ final class CustomerController extends Controller
             'payments'    => $db->fetchAll("SELECT p.id, p.number, p.direction, p.amount, p.payment_date, p.reference, p.status, pm.name AS method FROM payments p JOIN payment_methods pm ON pm.id = p.payment_method_id WHERE p.customer_id = ? ORDER BY p.payment_date DESC LIMIT 20", [$id]),
             'orders'      => $db->fetchAll('SELECT id, number, title, status, deadline, created_at FROM production_orders WHERE customer_id = ? AND deleted_at IS NULL ORDER BY id DESC LIMIT 20', [$id]),
             'creditNotes' => $db->fetchAll("SELECT id, number, status, issue_date, total, reason FROM credit_notes WHERE customer_id = ? AND status <> 'draft' ORDER BY issue_date DESC LIMIT 20", [$id]),
-            'files'       => $db->fetchAll('SELECT f.*, u.full_name AS uploader FROM customer_files f LEFT JOIN users u ON u.id = f.uploaded_by WHERE f.customer_id = ? ORDER BY f.id DESC', [$id]),
+            'files'       => $db->fetchAll('SELECT f.*, u.full_name AS uploader, (SELECT COUNT(*) FROM stamp_order_documents d JOIN stamp_orders so ON so.id = d.stamp_order_id WHERE d.customer_file_id = f.id AND so.status <> \'cancelled\') AS stamp_uses
+                FROM customer_files f LEFT JOIN users u ON u.id = f.uploaded_by WHERE f.customer_id = ? ORDER BY (f.doc_type IS NULL), f.id DESC', [$id]),
+            'stamps'      => $db->fetchAll('SELECT id, number, stamp_type, legal_name, quantity, status, created_at, delivered_at FROM stamp_orders WHERE customer_id = ? ORDER BY id DESC LIMIT 50', [$id]),
             'loyalty'     => $db->fetchAll('SELECT l.*, u.full_name AS user_name FROM loyalty_transactions l LEFT JOIN users u ON u.id = l.user_id WHERE l.customer_id = ? ORDER BY l.id DESC LIMIT 20', [$id]),
             'prices'      => $db->fetchAll(
                 'SELECT cp.*, p.code, p.name, p.selling_price, u.symbol FROM customer_prices cp
@@ -445,6 +447,18 @@ final class CustomerController extends Controller
         } catch (\Throwable $e) {
             $this->fail($e->getMessage(), 'customers/' . $id, ['tab' => 'files']);
         }
+        $docType = Request::string('doc_type');
+        if ($docType !== '') {
+            try {
+                \App\Services\StampService::addCustomerDocument($id, $docType, Request::string('doc_number'), Request::string('expires_at'),
+                    [$stored, $mime, $size, $original], Request::string('description') ?: null);
+            } catch (\DomainException $e) {
+                @unlink(BASE_PATH . '/storage/uploads/' . $stored);
+                $this->fail($e->getMessage(), 'customers/' . $id, ['tab' => 'files']);
+            }
+            Session::flash('success', 'Justificatif ajouté.');
+            $this->redirect('customers/' . $id, ['tab' => 'files']);
+        }
         $fid = $this->db->insert('customer_files', [
             'customer_id' => $id, 'original_name' => $original, 'stored_name' => $stored, 'mime_type' => $mime,
             'file_size' => $size, 'description' => mb_substr(Request::string('description'), 0, 255) ?: null, 'uploaded_by' => auth_user()['id'],
@@ -475,6 +489,9 @@ final class CustomerController extends Controller
     public function deleteFile(int $id, int $fileId): void
     {
         $f = $this->db->fetch('SELECT * FROM customer_files WHERE id = ? AND customer_id = ?', [$fileId, $id]);
+        if ($f && $this->db->fetchColumn("SELECT COUNT(*) FROM stamp_order_documents d JOIN stamp_orders so ON so.id = d.stamp_order_id WHERE d.customer_file_id = ? AND so.status <> 'cancelled'", [$fileId])) {
+            $this->fail('Ce justificatif est rattaché à un cachet du registre : il est conservé comme preuve et ne peut pas être supprimé.', 'customers/' . $id, ['tab' => 'files']);
+        }
         if ($f) {
             $path = BASE_PATH . '/storage/uploads/' . $f['stored_name'];
             if (preg_match('#^customers/\d+/[a-f0-9]{32}\.[a-z]{2,4}$#', $f['stored_name']) && is_file($path)) {

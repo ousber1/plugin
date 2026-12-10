@@ -55,6 +55,13 @@ final class ResetService
                 'production_order_items', 'production_orders', 'delivery_status_history', 'delivery_items', 'deliveries'],
             'sequences' => ['production', 'design', 'delivery'],
         ],
+        'stamps' => [
+            'label' => 'Registre des cachets',
+            'icon'  => 'bi-patch-check',
+            'desc'  => 'Commandes de cachets et leurs liens vers les justificatifs. Les justificatifs restent dans le dossier de chaque client. À ne vider que pour des données de test : ce registre sert de preuve juridique.',
+            'tables' => ['stamp_order_documents', 'stamp_orders'],
+            'sequences' => ['stamp'],
+        ],
         'stock' => [
             'label' => 'Stock à zéro',
             'icon'  => 'bi-box-seam',

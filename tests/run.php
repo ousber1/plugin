@@ -239,6 +239,11 @@ foreach ($tests as $class => $methods) {
             $failures[] = "{$short}::{$method}\n    " . $e->getMessage() . $where;
             $out($color('F', 'red'));
         } finally {
+            try {
+                $instance->tearDown();
+            } catch (\Throwable $e) {
+                $failures[] = "{$short}::{$method} (tearDown)\n    " . $e->getMessage();
+            }
             // Une transaction laissée ouverte par un test en échec ne doit pas contaminer les suivants
             $pdo = App\Core\Database::instance()->pdo();
             if ($pdo->inTransaction()) {

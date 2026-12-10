@@ -230,7 +230,7 @@
       key: ++seq, type: p.type, product_id: p.type === 'product' ? p.id : null, pack_id: p.type === 'pack' ? p.id : null,
       name: p.name, code: p.code, unit: p.unit, is_area: !!p.is_area, decimal: !!p.decimal, quantity: 1, width: null, height: null,
       unit_price: p.price, catalog_price: p.price, min_price: p.min_price || 0, discount_percent: p.discount || 0,
-      default_discount: p.discount || 0, tax_rate: p.tax_rate, allow_override: p.allow_override !== false, manual_price: false, notes: ''
+      default_discount: p.discount || 0, tax_rate: p.tax_rate, allow_override: p.allow_override !== false, manual_price: false, notes: '', stamp: !!p.stamp
     }, extra);
   }
 
@@ -302,7 +302,8 @@
           + '<div class="pos-line-total">' + money(l.grossTtc) + '<small>TTC · TVA ' + String(num(it.tax_rate)).replace('.', ',') + ' %</small></div>'
           + '</div>'
           + (below ? '<div class="small text-danger"><i class="bi bi-exclamation-triangle"></i> Sous le prix minimum (' + money(it.min_price) + ' HT)' + (CFG.perms.belowMin ? '' : ' : non autorisé') + '</div>' : '')
-          + '<input class="form-control form-control-sm pos-line-note' + (it.notes ? '' : ' empty') + '" data-f="notes" value="' + esc(it.notes || '') + '" placeholder="+ précision (finition, couleur, délai…)" maxlength="255" aria-label="Précision">'
+          + (it.stamp ? '<div class="small text-warning-emphasis"><i class="bi bi-patch-check"></i> Cachet : client identifié et justificatifs légaux obligatoires</div>' : '')
+          + '<input class="form-control form-control-sm pos-line-note' + (it.notes ? '' : ' empty') + '" data-f="notes" value="' + esc(it.notes || '') + '" placeholder="' + (it.stamp ? '+ texte du cachet (raison sociale, ICE, adresse…)' : '+ précision (finition, couleur, délai…)') + '" maxlength="255" aria-label="Précision">'
           + '</div>';
       }).join('');
     }
@@ -470,6 +471,11 @@
 
   function openPay() {
     if (!state.items.length) { return; }
+    if (CFG.config.stampBlockWalkIn && state.customer.walk_in && state.items.some(function (it) { return it.stamp; })) {
+      toast('Ce panier contient un cachet : sélectionnez ou créez la fiche du client (justificatifs légaux obligatoires).');
+      var ci = custBox.querySelector('[data-lookup-input]'); if (ci) { ci.focus(); }
+      return;
+    }
     var c = compute();
     payState = { total: c.total, amounts: {}, refs: {} };
     activeAmount = null; freshAmount = true; notesUsed = false;
@@ -615,6 +621,11 @@
         bs('payModal').hide();
         $('doneNumber').textContent = 'Ticket ' + d.sale.number + ' · ' + money(d.sale.total);
         if (d.sale.production_id) { $('doneNumber').textContent += ' · ordre de production créé'; }
+        var st = d.sale.stamps || [];
+        $('doneStamps').classList.toggle('d-none', !st.length);
+        $('doneStamps').innerHTML = st.length ? '<div class="fw-semibold mb-1"><i class="bi bi-patch-check"></i> ' + (st.length > 1 ? st.length + ' cachets enregistrés' : 'Cachet enregistré') + ' au registre</div>'
+          + 'Joignez maintenant les justificatifs du client (RC, carte d\'auto-entrepreneur, CIN…) : '
+          + st.map(function (s) { return '<a class="fw-semibold" target="_blank" href="' + esc(s.url) + '">' + esc(s.number) + '</a>'; }).join(', ') : '';
         $('doneChange').classList.toggle('d-none', !(d.sale.change > 0));
         $('doneChange').innerHTML = 'Monnaie à rendre<strong>' + money(d.sale.change) + '</strong>';
         $('doneDue').classList.toggle('d-none', !(d.sale.due > 0));

@@ -1,5 +1,6 @@
 <?php
-/** Fiche client. Variables : $c, $stats, $quotations, $invoices, $sales, $payments, $orders, $creditNotes, $files, $loyalty, $prices */
+/** Fiche client. Variables : $c, $stats, $quotations, $invoices, $sales, $payments, $orders, $creditNotes, $files, $stamps, $loyalty, $prices */
+$S = \App\Services\StampService::class;
 $types = \App\Controllers\CustomerController::TYPES;
 $name = \App\Services\CustomerService::displayName($c);
 $tab = preg_replace('/[^a-z]/', '', (string) \App\Core\Request::get('tab', 'overview')) ?: 'overview';
@@ -8,7 +9,7 @@ $limit = (float) $c['credit_limit'];
 $tabs = [
     'overview' => ['Aperçu', null], 'quotations' => ['Devis', count($quotations)], 'invoices' => ['Factures', count($invoices)],
     'sales' => ['Ventes', count($sales)], 'payments' => ['Paiements', count($payments)], 'orders' => ['Commandes', count($orders)],
-    'credits' => ['Avoirs', count($creditNotes)], 'files' => ['Fichiers', count($files)], 'loyalty' => ['Fidélité', null], 'prices' => ['Prix négociés', count($prices)],
+    'credits' => ['Avoirs', count($creditNotes)], 'files' => ['Fichiers & justificatifs', count($files)], 'stamps' => ['Cachets', count($stamps)], 'loyalty' => ['Fidélité', null], 'prices' => ['Prix négociés', count($prices)],
 ];
 $empty = static fn(string $t) => '<div class="hoc-empty"><i class="bi bi-inbox"></i>' . e($t) . '</div>';
 ?>
@@ -25,12 +26,13 @@ $empty = static fn(string $t) => '<div class="hoc-empty"><i class="bi bi-inbox">
     <?php if ($c['phone']): ?><a class="btn btn-outline-secondary" href="tel:<?= e(preg_replace('/[^\d+]/', '', $c['phone'])) ?>"><i class="bi bi-telephone"></i> Appeler</a><?php endif; ?>
     <?php if ($c['email']): ?><a class="btn btn-outline-secondary" href="mailto:<?= e($c['email']) ?>"><i class="bi bi-envelope"></i> E-mail</a><?php endif; ?>
     <a class="btn btn-outline-secondary" href="<?= e(url('customers/' . $c['id'] . '/statement')) ?>" target="_blank"><i class="bi bi-file-earmark-spreadsheet"></i> Relevé de compte</a>
-    <?php if (!$c['is_walk_in'] && (can('quotations.create') || can('invoices.create') || can('payments.create'))): ?>
+    <?php if (!$c['is_walk_in'] && (can('quotations.create') || can('invoices.create') || can('payments.create') || can('stamps.manage'))): ?>
       <div class="dropdown"><button class="btn btn-accent dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-plus-lg"></i> Créer</button>
         <ul class="dropdown-menu dropdown-menu-end">
           <?php if (can('quotations.create')): ?><li><a class="dropdown-item" href="<?= e(url('quotations/create', ['customer' => $c['id']])) ?>"><i class="bi bi-file-earmark-text"></i> Devis</a></li><?php endif; ?>
           <?php if (can('invoices.create')): ?><li><a class="dropdown-item" href="<?= e(url('invoices/create', ['customer' => $c['id']])) ?>"><i class="bi bi-file-earmark-ruled"></i> Facture</a></li><?php endif; ?>
           <?php if (can('payments.create')): ?><li><a class="dropdown-item" href="<?= e(url('payments/create', ['customer' => $c['id']])) ?>"><i class="bi bi-cash-coin"></i> Encaissement</a></li><?php endif; ?>
+          <?php if (can('stamps.manage')): ?><li><a class="dropdown-item" href="<?= e(url('stamps/create', ['customer' => $c['id']])) ?>"><i class="bi bi-patch-check"></i> Cachet</a></li><?php endif; ?>
         </ul></div>
     <?php endif; ?>
     <?php if (can('customers.edit')): ?><a class="btn btn-dark" href="<?= e(url('customers/' . $c['id'] . '/edit')) ?>"><i class="bi bi-pencil"></i> Modifier</a><?php endif; ?>
@@ -136,21 +138,45 @@ $empty = static fn(string $t) => '<div class="hoc-empty"><i class="bi bi-inbox">
     <?php if (can('customers.edit')): ?>
       <form method="post" action="<?= e(url('customers/' . $c['id'] . '/files')) ?>" enctype="multipart/form-data" class="card-body border-bottom row g-2 align-items-end">
         <?= csrf_field() ?>
-        <div class="col-md-5"><label class="form-label small" for="cfile">Fichier (PDF, images, SVG, AI, EPS, ZIP)</label><input class="form-control" type="file" id="cfile" name="file" required></div>
-        <div class="col-md-5"><label class="form-label small" for="cdesc">Description</label><input class="form-control" id="cdesc" name="description" maxlength="255" placeholder="Ex. Logo vectoriel, charte graphique…"></div>
-        <div class="col-md-2"><button class="btn btn-dark w-100"><i class="bi bi-upload"></i> Ajouter</button></div>
+        <div class="col-md-4"><label class="form-label small" for="cdoctype">Type</label><select class="form-select" id="cdoctype" name="doc_type">
+          <option value="">Fichier de travail (logo, charte, maquette…)</option>
+          <optgroup label="Justificatif légal"><?php foreach ($S::DOC_TYPES as $k => $label): ?><option value="<?= e($k) ?>"><?= e($label) ?></option><?php endforeach; ?></optgroup></select></div>
+        <div class="col-md-4"><label class="form-label small" for="cfile">Fichier (PDF, photo, SVG, AI, EPS, ZIP)</label><input class="form-control" type="file" id="cfile" name="file" required accept=".pdf,.png,.jpg,.jpeg,.webp,.svg,.ai,.eps,.zip,image/*" capture="environment"></div>
+        <div class="col-md-4"><label class="form-label small" for="cdesc">Description</label><input class="form-control" id="cdesc" name="description" maxlength="255" placeholder="Ex. Logo vectoriel, RC à jour…"></div>
+        <div class="col-md-4 hoc-legal d-none"><label class="form-label small" for="cdocnum">N° du document</label><input class="form-control" id="cdocnum" name="doc_number" maxlength="60" placeholder="N° RC, n° de carte, n° CIN…"></div>
+        <div class="col-md-4 hoc-legal d-none"><label class="form-label small" for="cexp">Valable jusqu'au</label><input class="form-control" type="date" id="cexp" name="expires_at"></div>
+        <div class="col-md-4 ms-auto"><button class="btn btn-dark w-100"><i class="bi bi-upload"></i> Ajouter</button></div>
+        <script>(function () { var s = document.getElementById('cdoctype'); var f = function () { document.querySelectorAll('.hoc-legal').forEach(function (el) { el.classList.toggle('d-none', !s.value); }); }; s.addEventListener('change', f); f(); })();</script>
       </form>
     <?php endif; ?>
     <?php if (!$files): ?><?= $empty('Aucun fichier.') ?><?php else: ?>
-    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Fichier</th><th>Description</th><th>Taille</th><th>Ajouté</th><th class="text-end"></th></tr></thead><tbody>
-      <?php foreach ($files as $file): $dl = url('customers/' . $c['id'] . '/files/' . $file['id']); ?><tr>
-        <td class="fw-semibold"><i class="bi bi-file-earmark"></i> <?= e($file['original_name']) ?></td><td class="small"><?= e($file['description'] ?? '') ?></td>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>Fichier</th><th>Type / description</th><th>Taille</th><th>Ajouté</th><th class="text-end"></th></tr></thead><tbody>
+      <?php foreach ($files as $file): $dl = url('customers/' . $c['id'] . '/files/' . $file['id']); $expired = $S::isExpired($file); ?><tr>
+        <td class="fw-semibold"><i class="bi <?= $file['doc_type'] ? 'bi-shield-check text-success' : 'bi-file-earmark' ?>"></i> <?= e($file['original_name']) ?></td>
+        <td class="small"><?php if ($file['doc_type']): ?><span class="badge text-bg-dark"><?= e($S::docLabel($file['doc_type'])) ?></span>
+          <?= $file['doc_number'] ? '<div>N° ' . e($file['doc_number']) . '</div>' : '' ?>
+          <?= $file['expires_at'] ? '<div class="' . ($expired ? 'text-danger fw-semibold' : 'text-body-secondary') . '">' . ($expired ? 'Expiré le ' : 'Valable jusqu\'au ') . e(format_date($file['expires_at'])) . '</div>' : '' ?>
+          <?= (int) $file['stamp_uses'] ? '<div class="text-body-secondary"><i class="bi bi-lock"></i> Preuve pour ' . (int) $file['stamp_uses'] . ' cachet(s)</div>' : '' ?>
+          <?php endif; ?><?= ($file['description'] ?? '') !== '' && $file['description'] !== $S::docLabel($file['doc_type']) ? '<div>' . e($file['description']) . '</div>' : '' ?></td>
         <td class="small"><?= e(number_fr($file['file_size'] / 1024 / 1024, 2)) ?> Mo</td><td class="small"><?= e(format_date($file['created_at'], true)) ?><br><span class="text-body-secondary"><?= e($file['uploader'] ?? '') ?></span></td>
         <td class="text-end text-nowrap">
           <?php if (in_array($file['mime_type'], ['application/pdf', 'image/png', 'image/jpeg', 'image/webp'], true)): ?><a class="btn btn-sm btn-outline-dark" target="_blank" href="<?= e($dl . (str_contains($dl, '?') ? '&' : '?') . 'inline=1') ?>" title="Voir"><i class="bi bi-eye"></i></a><?php endif; ?>
           <a class="btn btn-sm btn-outline-dark" href="<?= e($dl) ?>" title="Télécharger"><i class="bi bi-download"></i></a>
-          <?php if (can('customers.edit')): ?><form class="d-inline" method="post" action="<?= e(url('customers/' . $c['id'] . '/files/' . $file['id'] . '/delete')) ?>" data-confirm="Supprimer ce fichier ?"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button></form><?php endif; ?>
+          <?php if (can('customers.edit') && !(int) $file['stamp_uses']): ?><form class="d-inline" method="post" action="<?= e(url('customers/' . $c['id'] . '/files/' . $file['id'] . '/delete')) ?>" data-confirm="Supprimer ce fichier ?"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger" title="Supprimer"><i class="bi bi-trash"></i></button></form><?php endif; ?>
         </td></tr><?php endforeach; ?>
+    </tbody></table></div><?php endif; ?>
+  </div></div>
+
+  <div class="tab-pane fade<?= $tab === 'stamps' ? ' show active' : '' ?>" id="t-stamps" role="tabpanel"><div class="card">
+    <?php if (can('stamps.manage') && !$c['is_walk_in']): ?><div class="card-body border-bottom d-flex justify-content-between align-items-center gap-2">
+      <span class="small text-body-secondary">Chaque cachet est rattaché aux justificatifs légaux du client et à la personne qui l'a récupéré.</span>
+      <a class="btn btn-dark btn-sm" href="<?= e(url('stamps/create', ['customer' => $c['id']])) ?>"><i class="bi bi-plus-lg"></i> Nouveau cachet</a></div><?php endif; ?>
+    <?php if (!$stamps): ?><?= $empty('Aucun cachet commandé.') ?><?php else: ?>
+    <div class="table-responsive"><table class="table align-middle mb-0"><thead><tr><th>N°</th><th>Cachet</th><th>Type</th><th>Statut</th><th>Date</th></tr></thead><tbody>
+      <?php foreach ($stamps as $st): [$sl, $sc] = $S::STATUSES[$st['status']]; ?><tr>
+        <td><a class="fw-semibold" href="<?= e(url('stamps/' . $st['id'])) ?>"><?= e($st['number']) ?></a></td><td><?= e($st['legal_name']) ?><?= (int) $st['quantity'] > 1 ? ' <span class="text-body-secondary">× ' . (int) $st['quantity'] . '</span>' : '' ?></td>
+        <td class="small"><?= e($S::typeLabel($st['stamp_type'])) ?></td><td><span class="badge text-bg-<?= e($sc) ?>"><?= e($sl) ?></span></td>
+        <td class="small"><?= e(format_date($st['created_at'])) ?><?= $st['delivered_at'] ? '<br><span class="text-body-secondary">Livré le ' . e(format_date($st['delivered_at'])) . '</span>' : '' ?></td></tr><?php endforeach; ?>
     </tbody></table></div><?php endif; ?>
   </div></div>
 

@@ -42,6 +42,7 @@ $menu = [
     ['route' => 'production/consumption', 'icon' => 'bi-layers-half', 'label' => 'Consommations', 'perm' => 'production.view', 'match' => 'production/consumption'],
     ['section' => 'Commercial'],
     ['route' => 'customers', 'icon' => 'bi-people', 'label' => 'Clients', 'perm' => 'customers.view', 'match' => 'customers'],
+    ['route' => 'stamps', 'icon' => 'bi-patch-check', 'label' => 'Registre des cachets', 'perm' => 'stamps.view', 'match' => 'stamps'],
     ['route' => 'suppliers', 'icon' => 'bi-truck', 'label' => 'Fournisseurs', 'perm' => 'suppliers.view', 'match' => 'suppliers'],
     ['section' => 'Catalogue'],
     ['route' => 'products', 'icon' => 'bi-box', 'label' => 'Produits & services', 'perm' => 'products.view', 'match' => 'products'],

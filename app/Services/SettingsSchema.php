@@ -21,6 +21,7 @@ final class SettingsSchema
             'templates' => ['Modèles de documents', 'bi-file-earmark-richtext'],
             'numbering' => ['Numérotation', 'bi-123'],
             'pos' => ['Point de vente', 'bi-cart3'],
+            'stamps' => ['Cachets', 'bi-patch-check'],
             'stock' => ['Stock & production', 'bi-box-seam'],
             'pdf' => ['Impression & PDF', 'bi-printer'],
             'appearance' => ['Apparence', 'bi-palette'],
@@ -139,6 +140,12 @@ final class SettingsSchema
                 'auto_backup_frequency' => ['Fréquence', 'select', ['options' => ['daily' => 'Quotidienne', 'weekly' => 'Hebdomadaire'], 'group' => 'backup', 'col' => 6]],
                 'backup_retention'      => ['Sauvegardes automatiques conservées', 'int', ['min' => 1, 'max' => 100, 'group' => 'backup', 'col' => 6, 'help' => 'Les plus anciennes sont supprimées. Les sauvegardes manuelles sont conservées.']],
                 'backup_include_files'  => ['Inclure les fichiers envoyés (logos, justificatifs, fichiers de production) dans la sauvegarde automatique', 'bool', ['group' => 'backup']],
+            ],
+            'stamps' => [
+                'stamp_block_walk_in'          => ['Interdire la vente d\'un cachet au client comptoir (fiche client obligatoire)', 'bool', ['group' => 'stamps']],
+                'stamp_require_docs'           => ['Livraison d\'un cachet uniquement après validation des justificatifs légaux', 'bool', ['group' => 'stamps']],
+                'stamp_require_requester_cin'  => ['Exiger le nom et la CIN de la personne qui commande le cachet', 'bool', ['group' => 'stamps']],
+                'stamp_declaration'            => ['Déclaration sur l\'honneur imprimée sur la fiche de commande (signée par le client)', 'textarea', ['max' => 1500, 'group' => 'stamps']],
             ],
             'advanced' => [
                 'maintenance_mode'            => ['Mode maintenance (seuls les administrateurs peuvent travailler)', 'bool', ['group' => 'advanced']],

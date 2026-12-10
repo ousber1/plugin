@@ -219,6 +219,7 @@ final class SaleService
             throw new \DomainException('Client introuvable ou inactif.');
         }
         $lines = self::buildLines((array) ($input['items'] ?? []), $customerId);
+        StampService::assertSellable($lines, $customer);
         $discountType = (string) ($input['discount_type'] ?? 'none');
         $discountType = in_array($discountType, ['none', 'percent', 'amount'], true) ? $discountType : 'none';
         $discountValue = max(0.0, round((float) ($input['discount_value'] ?? 0), 2));
@@ -368,6 +369,9 @@ final class SaleService
 
             self::deductStock($calcLines, $saleId, $number);
 
+            // Cachets : une commande par ligne « cachet », en attente des justificatifs légaux du client
+            $stamps = StampService::fromSale($saleId, $calcLines, $customer);
+
             // Fidélité
             if (Settings::get('loyalty_enabled', false) && (int) $customer['is_walk_in'] !== 1) {
                 $points = (int) floor($calc['total'] / 100 * (float) Settings::get('points_per_amount', 0));
@@ -399,7 +403,7 @@ final class SaleService
             $overrides = count(array_filter($calcLines, static fn($l) => $l['price_overridden']));
             AuditLog::log('sale', 'pos', 'sale', $saleId, sprintf('Vente %s : %s%s%s', $number, money($calc['total']),
                 $due > 0.004 ? ' (crédit ' . money($due) . ')' : '', $overrides ? " — {$overrides} prix modifié(s)" : ''));
-            return ['id' => $saleId, 'number' => $number, 'production_id' => $productionId];
+            return ['id' => $saleId, 'number' => $number, 'production_id' => $productionId, 'stamps' => $stamps];
         });
 
         if ($due > 0.004) {

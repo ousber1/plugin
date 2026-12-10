@@ -320,6 +320,7 @@ final class ProductController extends Controller
             'supplier_id'          => Request::int('supplier_id') ?: null,
             'allow_price_override' => Request::post('allow_price_override') ? 1 : 0,
             'is_quick'             => Request::post('is_quick') ? 1 : 0,
+            'requires_legal_docs'  => Request::post('requires_legal_docs') ? 1 : 0,
             'is_active'            => Request::post('is_active') ? 1 : 0,
         ];
         foreach (['category_id' => 'categories', 'tax_id' => 'taxes', 'machine_id' => 'machines', 'material_id' => 'materials', 'supplier_id' => 'suppliers'] as $k => $table) {

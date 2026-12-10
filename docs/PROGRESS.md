@@ -202,7 +202,7 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
   les administrateurs continuent de travailler, page 503 —, conservation du journal et des notifications)
 
 ## Phase 9 — Tests ✅
-- Suite de tests sans dépendance `php tests/run.php` ([TESTING.md](TESTING.md)) : 96 tests, ~1 000 assertions
+- Suite de tests sans dépendance `php tests/run.php` ([TESTING.md](TESTING.md)) : 105 tests, ~1 100 assertions (avec le registre des cachets)
 - Base de test dédiée `*_test` recréée à chaque exécution ; journaux et sauvegardes de test isolés (`storage/logs/tests`, `storage/backups/tests`)
 - Unitaires : utilitaires, calcul POS, CSV, découpage SQL, protections de déploiement, routes
 - Intégration : authentification, stock, POS, devis/factures/avoirs, PDF, production, achats, finances, rapports, sauvegarde/restauration, acomptes, m², packs, remise à zéro, tâches planifiées
@@ -231,3 +231,13 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Écran client (second écran) synchronisé en direct : panier, total, remerciement et monnaie
 - Encaissement : billets 20/50/100/200 DH et pavé numérique tactile
 - Consulter un prix (F1) sans ajouter au panier ; tri du catalogue (nom, prix, stock) et filtre « en stock »
+
+## Ajout — Registre des cachets et justificatifs légaux ✅
+- Fiche client : onglet « Fichiers & justificatifs » avec type de justificatif (RC, carte d'auto-entrepreneur, CIN, ICE, IF, patente, statuts, PV, récépissé d'association, autorisation d'exercice, procuration, bon de commande administratif), numéro et date de validité ; onglet « Cachets »
+- Registre des cachets (Commercial › Registre des cachets) : n° CAC-, type de cachet, texte gravé, identité légale (ICE, RC, IF, n° auto-entrepreneur), demandeur (nom, CIN, qualité), BAT / empreinte
+- Justificatif obligatoire selon le type : société → RC ; auto-entrepreneur → carte AE ; commerçant → RC ou patente ; profession libérale → autorisation ; association → récépissé ou statuts ; administration → bon de commande ; personnel → CIN ; justificatifs expirés refusés
+- Validation des justificatifs, puis remise contre nom et CIN ; dérogation possible uniquement avec la permission `stamps.override` et un motif ; toute modification du texte ou de l'identité annule la validation
+- Justificatifs rattachés à un cachet conservés comme preuve (suppression impossible) ; chaque étape journalisée
+- Fiche de commande imprimable / PDF à faire signer : identité, texte, justificatifs, déclaration sur l'honneur (modifiable dans Paramètres › Cachets), remise
+- Point de vente : produits marqués « Cachet / tampon » (fiche produit) → vente refusée au client comptoir, fiche créée automatiquement au registre (texte repris de la précision de la ligne) avec lien direct après l'encaissement
+- Tests : 9 tests (règles par type, expiration, dérogation, vente POS, envoi réel de fichier, PDF, droits)

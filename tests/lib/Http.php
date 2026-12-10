@@ -105,7 +105,21 @@ final class Http
         return $this->headers['location'] ?? '';
     }
 
-    private function request(string $method, string $path, ?string $body, array $headers): self
+    /**
+     * POST multipart (envoi de fichiers). $files : [champ => [chemin local, type MIME, nom d'origine]].
+     */
+    public function upload(string $path, array $data, array $files): self
+    {
+        if ($this->csrf !== null && !isset($data['_csrf'])) {
+            $data['_csrf'] = $this->csrf;
+        }
+        foreach ($files as $field => [$file, $mime, $name]) {
+            $data[$field] = new \CURLFile($file, $mime, $name);
+        }
+        return $this->request('POST', $path, $data, []);
+    }
+
+    private function request(string $method, string $path, string|array|null $body, array $headers): self
     {
         $url = str_starts_with($path, 'http') ? $path : rtrim(self::$base, '/') . '/' . ltrim($path, '/');
         $ch = curl_init($url);

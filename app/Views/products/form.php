@@ -104,6 +104,8 @@ $defaultTax = (int) setting('default_tax_id', 1);
       <div class="card mb-4"><div class="card-header fw-semibold">Options</div><div class="card-body">
         <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="is_active" name="is_active" value="1" <?= (int) $v('is_active', 1) ? 'checked' : '' ?>><label class="form-check-label" for="is_active">Actif (proposé à la vente)</label></div>
         <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="is_quick" name="is_quick" value="1" <?= (int) $v('is_quick', 0) ? 'checked' : '' ?>><label class="form-check-label" for="is_quick">Bouton rapide au point de vente</label></div>
+        <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" id="requires_legal_docs" name="requires_legal_docs" value="1" <?= (int) $v('requires_legal_docs', 0) ? 'checked' : '' ?>><label class="form-check-label" for="requires_legal_docs">Cachet / tampon : justificatifs légaux du client obligatoires</label>
+          <div class="form-text">Vente interdite au client comptoir ; chaque vente crée une fiche au registre des cachets (RC, carte d'auto-entrepreneur, CIN…).</div></div>
         <div class="form-check form-switch"><input class="form-check-input" type="checkbox" id="allow_price_override" name="allow_price_override" value="1" <?= (int) $v('allow_price_override', 1) ? 'checked' : '' ?>><label class="form-check-label" for="allow_price_override">Prix modifiable à la vente (prix variable)</label></div>
       </div></div>
     </div>
