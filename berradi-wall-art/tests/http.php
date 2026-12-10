@@ -4507,8 +4507,8 @@ $t->test('v3.8 cart page (summary, trust card, gift wrap), checkout steps and ci
     $pdo5->exec("UPDATE settings SET setting_value = 'studio' WHERE setting_key = 'admin_style'");
 });
 
-$t->test('v3.9 boutique home: top bar, menu drop-downs, hero, Instagram strip, newsletter card, footer', function (TestRunner $t) use ($base): void {
-    $h = new Browser($base);
+$t->test('v3.9 boutique home: top bar, menu drop-downs, hero, Instagram strip, newsletter card, footer', function (TestRunner $t) use ($o): void {
+    $h = $o; // theme preview is for the signed-in owner
     $h->get('/lang/fr');
     $h->get('/?theme_preview=emeraude');
     $t->equals(200, $h->status);
