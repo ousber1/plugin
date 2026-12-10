@@ -43,12 +43,14 @@
 │   ├── Models/           (Phase 2+) Accès aux données par entité
 │   ├── Services/         Logique métier : StockService, PricingService, PaymentService, CostCalculator,
 │   │                     ExpenseService, PurchaseService, DebtService, ReportService (rapports à
-│   │                     structure unique : écran, CSV, impression, PDF), Analytics (définition du CA)…
+│   │                     structure unique : écran, CSV, impression, PDF), Analytics (définition du CA),
+│   │                     BackupService (sauvegarde / restauration), Scheduler (tâches planifiées)…
 │   └── Views/            layouts/, partials/, un dossier par module, errors/
 ├── assets/               css/, js/, img/ (public)
 ├── config/               [PRIVÉ] config.php (généré), config.sample.php
 ├── database/             [PRIVÉ] schema.sql, seed.sql, migrations/ (futures)
 ├── docs/                 [PRIVÉ] Documentation
+├── cron.php              Tâches planifiées en ligne de commande (cPanel › Tâches Cron), refusé depuis le web
 ├── install/              Assistant d'installation (verrouillé après usage, à supprimer)
 └── storage/              [PRIVÉ] logs/, backups/, uploads/, cache/, sessions/, installed.lock
 ```

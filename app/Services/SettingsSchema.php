@@ -26,7 +26,9 @@ final class SettingsSchema
             'appearance' => ['Apparence', 'bi-palette'],
             'notifications' => ['Notifications', 'bi-bell'],
             'mail' => ['E-mail', 'bi-envelope'],
-            'security' => ['Sécurité & système', 'bi-shield-lock'],
+            'security' => ['Sécurité', 'bi-shield-lock'],
+            'backup' => ['Sauvegardes & tâches', 'bi-cloud-arrow-up'],
+            'advanced' => ['Avancé', 'bi-sliders'],
         ];
     }
 
@@ -131,9 +133,18 @@ final class SettingsSchema
                 'password_min_length'      => ['Longueur minimale des mots de passe', 'int', ['min' => 8, 'max' => 64, 'group' => 'security', 'col' => 6]],
                 'max_login_attempts'       => ['Tentatives de connexion avant verrouillage', 'int', ['min' => 3, 'max' => 20, 'group' => 'security', 'col' => 6]],
                 'lockout_minutes'          => ['Durée du verrouillage (minutes)', 'int', ['min' => 1, 'max' => 1440, 'group' => 'security', 'col' => 6]],
-                'backup_retention'         => ['Nombre de sauvegardes conservées', 'int', ['min' => 1, 'max' => 100, 'group' => 'backup', 'col' => 6]],
-                'auto_backup_enabled'      => ['Sauvegarde automatique (nécessite une tâche cron)', 'bool', ['group' => 'backup']],
-                'auto_backup_frequency'    => ['Fréquence de sauvegarde', 'select', ['options' => ['daily' => 'Quotidienne', 'weekly' => 'Hebdomadaire'], 'group' => 'backup', 'col' => 6]],
+            ],
+            'backup' => [
+                'auto_backup_enabled'   => ['Sauvegarde automatique', 'bool', ['group' => 'backup', 'help' => 'Réalisée par les tâches planifiées (tâche cron, ou à défaut lors de la navigation).']],
+                'auto_backup_frequency' => ['Fréquence', 'select', ['options' => ['daily' => 'Quotidienne', 'weekly' => 'Hebdomadaire'], 'group' => 'backup', 'col' => 6]],
+                'backup_retention'      => ['Sauvegardes automatiques conservées', 'int', ['min' => 1, 'max' => 100, 'group' => 'backup', 'col' => 6, 'help' => 'Les plus anciennes sont supprimées. Les sauvegardes manuelles sont conservées.']],
+                'backup_include_files'  => ['Inclure les fichiers envoyés (logos, justificatifs, fichiers de production) dans la sauvegarde automatique', 'bool', ['group' => 'backup']],
+            ],
+            'advanced' => [
+                'maintenance_mode'            => ['Mode maintenance (seuls les administrateurs peuvent travailler)', 'bool', ['group' => 'advanced']],
+                'maintenance_message'         => ['Message affiché pendant la maintenance', 'textarea', ['max' => 300, 'group' => 'advanced']],
+                'log_retention_days'          => ['Conservation du journal d\'activité (jours, 0 = illimitée)', 'int', ['min' => 0, 'max' => 3650, 'group' => 'advanced', 'col' => 6]],
+                'notification_retention_days' => ['Conservation des notifications (jours, 0 = illimitée)', 'int', ['min' => 0, 'max' => 3650, 'group' => 'advanced', 'col' => 6]],
             ],
             default => [],
         };

@@ -24,6 +24,8 @@ final class DashboardController extends Controller
         if (can('purchases.view')) {
             \App\Services\PurchaseService::notifyDue();
         }
+        // Repli sans cron : tâches planifiées (sauvegarde auto, e-mails, purge…) après l'envoi de la page, max. 1 fois / heure
+        \App\Services\Scheduler::runAfterResponseIfDue();
         $service = new DashboardService();
         $financial = can('dashboard.financial');
 

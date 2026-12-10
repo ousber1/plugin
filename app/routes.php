@@ -9,6 +9,9 @@ declare(strict_types=1);
  */
 
 use App\Controllers\ActivityLogController;
+use App\Controllers\AnalyticsController;
+use App\Controllers\BackupController;
+use App\Controllers\ExportController;
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
 use App\Controllers\NotificationController;
@@ -96,6 +99,21 @@ $router->post('settings/{slug}',       [SettingsController::class, 'save'],     
 
 // --- Journal & système --------------------------------------------------
 $router->get('logs',          [ActivityLogController::class, 'index'], ['auth', 'can:logs.view']);
+$router->get('logs/export',   [ActivityLogController::class, 'export'], ['auth', 'can:logs.view']);
+
+// ---- Phase 8 — Avancé : sauvegardes, tâches planifiées, export, analyses
+$router->get('backups',                [BackupController::class, 'index'],           ['auth', 'can:backups.manage']);
+$router->post('backups',               [BackupController::class, 'store'],           ['auth', 'can:backups.manage']);
+$router->post('backups/import',        [BackupController::class, 'import'],          ['auth', 'can:backups.manage']);
+$router->post('backups/run-tasks',     [BackupController::class, 'runTasks'],        ['auth', 'can:backups.manage']);
+$router->post('backups/token',         [BackupController::class, 'regenerateToken'], ['auth', 'can:backups.manage']);
+$router->get('backups/{id}/download',  [BackupController::class, 'download'],        ['auth', 'can:backups.manage']);
+$router->post('backups/{id}/restore',  [BackupController::class, 'restore'],         ['auth', 'can:backups.manage']);
+$router->post('backups/{id}/delete',   [BackupController::class, 'delete'],          ['auth', 'can:backups.manage']);
+$router->get('cron/{slug}',            [BackupController::class, 'cron']);
+$router->get('exports',                [ExportController::class, 'index'],           ['auth', 'can:data.export']);
+$router->post('exports',               [ExportController::class, 'download'],        ['auth', 'can:data.export']);
+$router->get('analytics',              [AnalyticsController::class, 'index'],        ['auth', 'can:analytics.view']);
 $router->get('system/status', [SystemController::class, 'status'],     ['auth', 'can:settings.manage']);
 $router->get('system/reset',  [SystemController::class, 'reset'],      ['auth', 'can:system.reset']);
 $router->post('system/reset', [SystemController::class, 'resetRun'],   ['auth', 'can:system.reset']);

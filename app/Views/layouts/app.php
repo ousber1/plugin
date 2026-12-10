@@ -30,6 +30,7 @@ $menu = [
     ['route' => 'debts/customers', 'icon' => 'bi-hourglass-split', 'label' => 'Dettes clients', 'perm' => 'customers.view', 'match' => 'debts/customers'],
     ['route' => 'debts/suppliers', 'icon' => 'bi-hourglass-bottom', 'label' => 'Dettes fournisseurs', 'perm' => 'purchases.view', 'match' => 'debts/suppliers'],
     ['route' => 'reports', 'icon' => 'bi-bar-chart-line', 'label' => 'Rapports', 'perm' => 'reports.view', 'match' => 'reports'],
+    ['route' => 'analytics', 'icon' => 'bi-graph-up', 'label' => 'Analyses', 'perm' => 'analytics.view', 'match' => 'analytics'],
     ['section' => 'Production'],
     ['route' => 'production', 'icon' => 'bi-gear-wide-connected', 'label' => 'Ordres de production', 'perm' => 'production.view', 'match' => 'production', 'exclude' => ['production/kanban', 'production/calendar', 'production/consumption']],
     ['route' => 'production/kanban', 'icon' => 'bi-kanban', 'label' => 'Kanban', 'perm' => 'production.view', 'match' => 'production/kanban'],
@@ -56,6 +57,8 @@ $menu = [
     ['route' => 'roles', 'icon' => 'bi-shield-check', 'label' => 'Rôles & permissions', 'perm' => 'users.view', 'match' => 'roles'],
     ['route' => 'settings', 'icon' => 'bi-gear', 'label' => 'Paramètres', 'perm' => 'settings.manage', 'match' => 'settings'],
     ['route' => 'logs', 'icon' => 'bi-journal-text', 'label' => 'Journal d\'activité', 'perm' => 'logs.view', 'match' => 'logs'],
+    ['route' => 'backups', 'icon' => 'bi-cloud-arrow-up', 'label' => 'Sauvegardes', 'perm' => 'backups.manage', 'match' => 'backups'],
+    ['route' => 'exports', 'icon' => 'bi-filetype-csv', 'label' => 'Export des données', 'perm' => 'data.export', 'match' => 'exports'],
     ['route' => 'system/status', 'icon' => 'bi-activity', 'label' => 'État du système', 'perm' => 'settings.manage', 'match' => 'system/status'],
     ['route' => 'system/reset', 'icon' => 'bi-arrow-counterclockwise', 'label' => 'Remise à zéro', 'perm' => 'system.reset', 'match' => 'system/reset'],
 ];

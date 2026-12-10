@@ -4,6 +4,11 @@
     <h1 class="h3 fw-bold mb-1">Journal d'activité</h1>
     <p class="text-body-secondary mb-0">Traçabilité de toutes les actions sensibles (lecture seule).</p>
   </div>
+  <?php if (!empty($canExport)): ?>
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-dark" href="<?= e(url('logs/export', array_filter($filters, static fn ($v) => $v !== '' && $v !== 0))) ?>"><i class="bi bi-filetype-csv"></i> Exporter (CSV)</a>
+    </div>
+  <?php endif; ?>
 </div>
 <div class="card">
   <form class="card-body hoc-filters border-bottom" method="get" action="<?= e(url('logs')) ?>"><?= route_field('logs') ?>

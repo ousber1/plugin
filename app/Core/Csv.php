@@ -35,6 +35,41 @@ final class Csv
         exit;
     }
 
+    /**
+     * Écrit un CSV (format Excel français) dans un fichier, ligne par ligne (gros volumes).
+     * Les nombres décimaux issus de MySQL (« 12.50 ») sont convertis en « 12,50 ».
+     * @param iterable<array<string,mixed>> $rows
+     * @return int nombre de lignes
+     */
+    public static function writeFile(string $path, iterable $rows, ?array $header = null): int
+    {
+        $out = fopen($path, 'wb');
+        if (!$out) {
+            throw new \RuntimeException('Écriture impossible : ' . basename($path));
+        }
+        fwrite($out, "\xEF\xBB\xBF");
+        $n = 0;
+        if ($header !== null) {
+            fputcsv($out, $header, ';', '"', '');
+        }
+        foreach ($rows as $row) {
+            if ($header === null) {
+                $header = array_keys($row);
+                fputcsv($out, $header, ';', '"', '');
+            }
+            fputcsv($out, array_map(static function ($v): string {
+                if (is_string($v) && preg_match('/^-?\d+\.\d+$/', $v)) {
+                    $v = str_replace('.', ',', $v);
+                    return $v;
+                }
+                return self::cell($v);
+            }, array_values($row)), ';', '"', '');
+            $n++;
+        }
+        fclose($out);
+        return $n;
+    }
+
     private static function cell(mixed $value): string
     {
         if (is_float($value)) {

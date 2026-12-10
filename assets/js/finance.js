@@ -1,6 +1,6 @@
 /* HO CREATIVE — graphiques des modules Finances / Rapports (Chart.js).
    Chaque graphique est décrit par un bloc JSON :
-   <script type="application/json" data-chart="idDuCanvas">{"type":"bar","labels":[…],"datasets":[{"label":"…","data":[…],"color":"#hex"|"series-1","kind":"line"}],"stacked":true,"horizontal":false}</script> */
+   <script type="application/json" data-chart="idDuCanvas">{"type":"bar","labels":[…],"datasets":[{"label":"…","data":[…],"color":"#hex"|"series-1","kind":"line"}],"stacked":true,"horizontal":false,"integer":false}</script> */
 (function () {
   'use strict';
   if (typeof Chart === 'undefined') { return; }
@@ -30,6 +30,7 @@
       if (!canvas) { return; }
       var cfg = JSON.parse(b.textContent), h = !!cfg.horizontal;
       var valueAxis = { beginAtZero: true, stacked: !!cfg.stacked, border: { display: false }, grid: { color: grid, drawTicks: false }, ticks: { color: text, padding: 6, callback: fmtShort } };
+      if (cfg.integer) { valueAxis.ticks.precision = 0; valueAxis.ticks.callback = function (v) { return Number.isInteger(v) ? String(v) : ''; }; }
       var catAxis = { stacked: !!cfg.stacked, grid: { display: false }, border: { color: grid }, ticks: { color: text, autoSkip: true, maxRotation: 0 } };
       var datasets = cfg.datasets.map(function (d, i) {
         var c = color(d.color, i);
@@ -45,7 +46,7 @@
           interaction: { mode: h ? 'nearest' : 'index', intersect: false },
           plugins: {
             legend: { display: datasets.length > 1, position: 'top', align: 'end', labels: { color: text, usePointStyle: true, pointStyle: 'rectRounded', boxWidth: 10, boxHeight: 10 } },
-            tooltip: { callbacks: { label: function (c) { return (c.dataset.label ? c.dataset.label + ' : ' : '') + fmt(c.parsed[h ? 'x' : 'y']); } } }
+            tooltip: { callbacks: { label: function (c) { var v = c.parsed[h ? 'x' : 'y']; return (c.dataset.label ? c.dataset.label + ' : ' : '') + (cfg.integer ? v : fmt(v)); } } }
           },
           scales: h ? { x: valueAxis, y: catAxis } : { x: catAxis, y: valueAxis }
         }

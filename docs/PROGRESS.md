@@ -175,8 +175,31 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - ✅ Caisse (ouverture, clôture, dépôts, retraits, rapprochement, historique) : livrée en Phase 4, désormais alimentée par
   les dépenses et règlements fournisseurs en espèces
 
-## Phase 8 — Avancé 🟡
-- 🟡 Notifications · Analyses · Sauvegardes/restauration · Journal d'audit · Exports
+## Phase 8 — Avancé ✅
+- ✅ **Sauvegardes** (Administration › Sauvegardes, permission `backups.manage`) : copie complète de la base (toutes les
+  tables, insertion par lots, lecture non tamponnée pour les grosses tables) en `.zip` (base + fichiers envoyés),
+  `.sql.gz` ou `.sql` selon les extensions PHP disponibles ; somme SHA-256 ; note ; historique (type, taille, auteur, statut)
+- ✅ Téléchargement, suppression, **import** d'une sauvegarde (en-tête vérifié, fichier quelconque refusé)
+- ✅ **Restauration** : mot de passe + saisie « RESTAURER », contrôle d'intégrité, **sauvegarde automatique de l'état
+  actuel juste avant**, restauration optionnelle des fichiers (dossiers autorisés uniquement, exécutables ignorés),
+  migrations rejouées ensuite ; déconnexion si le compte n'existe pas dans la sauvegarde
+- ✅ **Sauvegarde automatique** quotidienne ou hebdomadaire, avec ou sans fichiers, rotation (N dernières conservées)
+- ✅ **Tâches planifiées** : `cron.php` (cPanel › Tâches Cron) ou URL secrète à jeton (régénérable), ou repli
+  automatique lors de la visite du tableau de bord (1 fois / heure max., après l'envoi de la page) ; une seule tâche :
+  factures échues, devis expirés, alertes de production et de maintenance, dépenses récurrentes, échéances fournisseurs,
+  sauvegarde automatique, e-mails de notification, purge ; rapport de la dernière exécution, bouton « Exécuter maintenant »
+- ✅ **Notifications par e-mail** : case « Aussi par e-mail » par type d'alerte (Paramètres › Notifications) ; envoi par
+  les tâches planifiées au destinataire, au rôle visé et aux administrateurs ; une seule tentative par alerte
+- ✅ **Export des données** (permission `data.export`) : 24 jeux de données (référentiels, ventes et lignes, finances,
+  stock, production, journal) en CSV Excel regroupés dans un ZIP avec LISEZMOI, filtre de période ; mots de passe et
+  jetons jamais exportés
+- ✅ **Analyses** (permission `analytics.view`) : indicateurs N / N-1 à date égale avec évolution (CA, marge, ventes,
+  panier moyen, clients actifs, résultat estimé), CA mensuel comparé, canaux (caisse / factures / avoirs), carte de
+  chaleur jour × heure des tickets, clients nouveaux / fidèles, produits en progression / recul (90 j), meilleurs clients
+- ✅ **Journal d'audit** : export CSV filtré (date, utilisateur, module, action, IP, valeurs avant / après) ;
+  durée de conservation paramétrable avec purge automatique
+- ✅ **Paramètres avancés** : onglets « Sauvegardes & tâches » et « Avancé » (mode maintenance avec message — seuls
+  les administrateurs continuent de travailler, page 503 —, conservation du journal et des notifications)
 
 ## Phase 9 — Tests ⬜
 ## Phase 10 — Déploiement 🟡

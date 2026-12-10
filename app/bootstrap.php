@@ -66,6 +66,10 @@ set_exception_handler(static function (\Throwable $e) use ($debug): void {
     if (!headers_sent()) {
         http_response_code(500);
     }
+    if (PHP_SAPI === 'cli') {
+        fwrite(STDERR, '[' . $ref . '] ' . $e->getMessage() . ' (' . $e->getFile() . ':' . $e->getLine() . ")\n");
+        exit(1);
+    }
     if (\App\Core\Request::isAjax()) {
         Response::json(['success' => false, 'message' => $debug ? $e->getMessage() : 'Une erreur interne est survenue.'], 500);
     }
@@ -106,6 +110,11 @@ set_error_handler(static function (int $severity, string $message, string $file,
 
 // Mise à jour automatique du schéma après remplacement des fichiers (sans effet si la base est à jour)
 \App\Core\Migrator::autoMigrate();
+
+// Ligne de commande (cron.php) : ni en-têtes HTTP ni session
+if (PHP_SAPI === 'cli') {
+    return true;
+}
 
 Response::securityHeaders();
 Session::start((int) Settings::get('session_lifetime_minutes', 120));

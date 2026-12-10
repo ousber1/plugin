@@ -1,6 +1,7 @@
 # HO CREATIVE — Installation
 
-> Guide de base (Phase 1). Le guide complet de déploiement, sauvegarde et dépannage sera livré en Phase 10.
+> Guide de base (Phase 1). Le guide complet de déploiement et de dépannage sera livré en Phase 10.
+> Sauvegardes et tâches planifiées : voir la section « Tâches planifiées (cron) » ci-dessous.
 
 ## Prérequis
 
@@ -103,3 +104,19 @@ toujours télécharger le PDF ou l'envoyer par WhatsApp (lien sécurisé, aucun 
 
 Les PDF sont générés par dompdf (inclus). Extensions PHP requises : `mbstring`, `gd` (images) et `dom` (présentes sur
 cPanel par défaut). Le dossier `storage/cache/dompdf` doit être accessible en écriture.
+
+## Tâches planifiées (cron) et sauvegardes automatiques
+
+Les vérifications périodiques (factures échues, alertes, dépenses récurrentes, sauvegarde automatique, e-mails de
+notification, purge des journaux) sont regroupées dans une seule tâche. Sur cPanel › **Tâches Cron**, ajoutez
+(toutes les heures) :
+
+```
+/usr/local/bin/php /home/UTILISATEUR/public_html/cron.php >/dev/null 2>&1
+```
+
+Le chemin exact (commande et URL secrète) est affiché dans **Administration › Sauvegardes**. Sans cron, les tâches
+s'exécutent malgré tout au plus une fois par heure lors de la visite du tableau de bord.
+
+Activez la sauvegarde automatique dans **Paramètres › Sauvegardes & tâches** et téléchargez régulièrement une copie
+hors du serveur.

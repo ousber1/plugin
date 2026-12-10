@@ -374,6 +374,7 @@ final class SettingsController extends Controller
                 $days = ($in['days'] ?? '') === '' ? null : max(0, min(90, (int) $in['days']));
                 $this->db->update('notification_settings', [
                     'is_enabled'     => !empty($in['enabled']) ? 1 : 0,
+                    'send_email'     => !empty($in['email']) ? 1 : 0,
                     'notify_role_id' => in_array($role, $roleIds, true) ? $role : null,
                     'days_before'    => $ns['days_before'] === null ? null : ($days ?? (int) $ns['days_before']),
                 ], 'id = :id', ['id' => $ns['id']]);

@@ -31,7 +31,7 @@ final class NotificationService
         ?int $entityId = null
     ): ?int {
         $db = Database::instance();
-        $setting = $db->fetch('SELECT is_enabled, notify_role_id FROM notification_settings WHERE type = ?', [$type]);
+        $setting = $db->fetch('SELECT is_enabled, send_email, notify_role_id FROM notification_settings WHERE type = ?', [$type]);
         if ($setting && (int) $setting['is_enabled'] !== 1) {
             return null;
         }
@@ -58,7 +58,49 @@ final class NotificationService
             'entity_type' => $entityType,
             'entity_id'   => $entityId,
             'dedup_key'   => $dedupKey,
+            // Envoi par e-mail différé (tâches planifiées) : la page n'attend pas le serveur SMTP
+            'email_pending' => $setting && (int) ($setting['send_email'] ?? 0) === 1 ? 1 : 0,
         ]);
+    }
+
+    /**
+     * Envoie par e-mail les notifications en attente (type configuré « aussi par e-mail »).
+     * Destinataires : l'utilisateur ciblé, sinon les utilisateurs actifs du rôle, sinon les administrateurs.
+     */
+    public static function sendPendingEmails(int $limit = 50): int
+    {
+        $db = Database::instance();
+        $rows = $db->fetchAll('SELECT * FROM notifications WHERE email_pending = 1 ORDER BY id LIMIT ' . (int) $limit);
+        if (!$rows) {
+            return 0;
+        }
+        $mailer = new \App\Core\Mailer();
+        $sent = 0;
+        foreach ($rows as $n) {
+            if ($n['user_id'] !== null) {
+                $to = $db->fetchAll('SELECT email FROM users WHERE id = ? AND is_active = 1 AND deleted_at IS NULL', [(int) $n['user_id']]);
+            } elseif ($n['role_id'] !== null) {
+                // Le rôle visé + les administrateurs (qui voient toutes les alertes dans le logiciel)
+                $to = $db->fetchAll('SELECT email FROM users WHERE role_id IN (?, 1) AND is_active = 1 AND deleted_at IS NULL', [(int) $n['role_id']]);
+            } else {
+                $to = $db->fetchAll('SELECT email FROM users WHERE role_id = 1 AND is_active = 1 AND deleted_at IS NULL');
+            }
+            $emails = array_values(array_unique(array_filter(array_column($to, 'email'), static fn($e) => filter_var($e, FILTER_VALIDATE_EMAIL))));
+            $body = '<p style="font-size:15px;line-height:1.5">' . nl2br(htmlspecialchars((string) $n['message'], ENT_QUOTES, 'UTF-8')) . '</p>'
+                . ($n['link'] ? '<p><a href="' . htmlspecialchars(url((string) $n['link']), ENT_QUOTES, 'UTF-8')
+                    . '" style="display:inline-block;background:#0b0b0c;color:#fff;padding:10px 18px;border-radius:8px;text-decoration:none">Ouvrir dans le logiciel</a></p>' : '');
+            $html = \App\Core\Mailer::template((string) $n['title'], $body);
+            foreach ($emails as $email) {
+                if ($mailer->send($email, (string) $n['title'], $html)) {
+                    $sent++;
+                } else {
+                    \App\Core\Logger::error('Notification e-mail non envoyée à ' . $email . ' : ' . $mailer->lastError());
+                }
+            }
+            // Une seule tentative : une erreur SMTP ne doit pas renvoyer la même alerte à chaque passage
+            $db->query('UPDATE notifications SET email_pending = 0 WHERE id = ?', [(int) $n['id']]);
+        }
+        return $sent;
     }
 
     /** Condition SQL des notifications visibles par l'utilisateur courant. */

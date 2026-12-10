@@ -2,7 +2,7 @@
 /**
  * Paramètres. Variables : $tabs, $tab, $fields, $values (+ $taxes, $sequences, $notificationSettings, $roles)
  */
-$genericTabs = ['business', 'currency', 'documents', 'pos', 'stock', 'pdf', 'appearance', 'mail', 'security'];
+$genericTabs = ['business', 'currency', 'documents', 'pos', 'stock', 'pdf', 'appearance', 'mail', 'security', 'backup', 'advanced'];
 ?>
 <div class="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-4">
   <div>
@@ -207,12 +207,13 @@ $genericTabs = ['business', 'currency', 'documents', 'pos', 'stock', 'pdf', 'app
         <?= csrf_field() ?>
         <div class="table-responsive">
           <table class="table align-middle mb-0">
-            <thead><tr><th>Type</th><th class="text-center">Actif</th><th>Destinataires</th><th>Anticipation (jours)</th></tr></thead>
+            <thead><tr><th>Type</th><th class="text-center">Actif</th><th class="text-center">Aussi par e-mail</th><th>Destinataires</th><th>Anticipation (jours)</th></tr></thead>
             <tbody>
             <?php foreach ($notificationSettings as $ns): $n = 'notif[' . e($ns['type']) . ']'; ?>
               <tr>
                 <td><?= e($ns['label']) ?></td>
-                <td class="text-center"><input class="form-check-input" type="checkbox" name="<?= $n ?>[enabled]" value="1" <?= $ns['is_enabled'] ? 'checked' : '' ?>></td>
+                <td class="text-center"><input class="form-check-input" type="checkbox" name="<?= $n ?>[enabled]" value="1" <?= $ns['is_enabled'] ? 'checked' : '' ?> aria-label="Activer : <?= e($ns['label']) ?>"></td>
+                <td class="text-center"><input class="form-check-input" type="checkbox" name="<?= $n ?>[email]" value="1" <?= !empty($ns['send_email']) ? 'checked' : '' ?> aria-label="E-mail : <?= e($ns['label']) ?>"></td>
                 <td>
                   <select class="form-select form-select-sm" name="<?= $n ?>[role]">
                     <option value="0">Tous les utilisateurs</option>
@@ -226,7 +227,7 @@ $genericTabs = ['business', 'currency', 'documents', 'pos', 'stock', 'pdf', 'app
           </table>
         </div>
         <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
-          <span class="small text-body-secondary">L'administrateur reçoit toujours toutes les notifications.</span>
+          <span class="small text-body-secondary">L'administrateur reçoit toujours toutes les notifications. Les e-mails partent avec les tâches planifiées (Sauvegardes &amp; tâches) vers les utilisateurs destinataires.</span>
           <button class="btn btn-dark"><i class="bi bi-check2"></i> Enregistrer</button>
         </div>
       </form>

@@ -87,6 +87,16 @@ final class Router
                 Session::set('_intended', Request::route());
                 Response::redirect(url('login'));
             }
+            // Mode maintenance : seuls les administrateurs (settings.manage) continuent de travailler
+            if ($m === 'auth' && Auth::check() && (bool) Settings::get('maintenance_mode', false) && !Auth::can('settings.manage')) {
+                if (Request::isAjax()) {
+                    Response::json(['success' => false, 'message' => (string) Settings::get('maintenance_message', 'Maintenance en cours.')], 503);
+                }
+                http_response_code(503);
+                header('Retry-After: 600');
+                echo View::render('errors/503', ['message' => (string) Settings::get('maintenance_message', '')], 'auth');
+                exit;
+            }
             if ($m === 'guest' && Auth::check()) {
                 Response::redirect(url(''));
             }
