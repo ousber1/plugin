@@ -22,9 +22,16 @@ final class PosController extends Controller
     {
         $walkInId = (int) Settings::get('walk_in_customer_id', 1);
         $walkIn = $this->db->fetch('SELECT id, code, full_name, company_name FROM customers WHERE id = ?', [$walkInId]);
+        $session = CashService::openSession();
+        // Compteur de la session (en-tête) : ventes validées, hors annulées
+        $stats = $session ? $this->db->fetch(
+            "SELECT COUNT(*) AS n, COALESCE(SUM(total), 0) AS total FROM sales
+              WHERE cash_session_id = ? AND status IN ('completed', 'partially_refunded', 'refunded')", [(int) $session['id']]
+        ) : ['n' => 0, 'total' => 0];
         $this->view('pos/index', [
             'title'      => 'Point de vente',
-            'session'    => CashService::openSession(),
+            'session'    => $session,
+            'stats'      => ['count' => (int) $stats['n'], 'total' => (float) $stats['total']],
             'categories' => $this->db->fetchAll(
                 'SELECT c.id, c.parent_id, c.name, c.color, c.icon FROM categories c
                   WHERE c.deleted_at IS NULL AND c.is_active = 1
@@ -65,6 +72,12 @@ final class PosController extends Controller
                 'drawer'     => can('pos.drawer') && Settings::get('drawer_mode', 'serial') !== 'none',
             ],
         ], 'pos');
+    }
+
+    /** Écran client (second écran) : reçoit le panier en direct depuis le POS du même navigateur. */
+    public function display(): void
+    {
+        $this->view('pos/display', ['title' => 'Écran client'], null);
     }
 
     /** Catalogue pour la grille du POS (avec prix du client sélectionné). */

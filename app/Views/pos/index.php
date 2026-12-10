@@ -10,13 +10,13 @@ $cfg = [
         'resume' => url('pos/drafts/0'), 'deleteDraft' => url('pos/drafts/0/delete'), 'customers' => url('customers/lookup'),
         'newCustomer' => url('customers/create'),
         'recent' => url('pos/recent'), 'report' => url('pos/report'), 'cashMove' => url('pos/cash-movement'), 'quote' => url('pos/quote'),
-        'cash' => url('cash'), 'sales' => url('sales'),
+        'cash' => url('cash'), 'sales' => url('sales'), 'display' => url('pos/display'),
     ],
     'methods' => array_map(static fn($m) => ['id' => (int) $m['id'], 'code' => $m['code'], 'name' => $m['name'],
         'cash' => (bool) $m['affects_cash'], 'ref' => (bool) $m['requires_reference'], 'credit' => (bool) $m['is_credit']], $methods),
     'taxes' => array_map(static fn($t) => ['rate' => (float) $t['rate'], 'name' => $t['name']], $taxes),
     'units' => array_map(static fn($u) => ['id' => (int) $u['id'], 'name' => $u['name'], 'symbol' => $u['symbol']], $units),
-    'walkIn' => $walkIn, 'config' => $config, 'perms' => $perms, 'sessionOpen' => (bool) $session,
+    'walkIn' => $walkIn, 'config' => $config, 'perms' => $perms, 'sessionOpen' => (bool) $session, 'stats' => $stats ?? null,
 ];
 ?>
 <script type="application/json" id="posConfig"><?= json_encode($cfg, JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_UNICODE) ?></script>
@@ -29,7 +29,18 @@ $cfg = [
         <i class="bi bi-upc-scan pos-search-icon"></i>
         <input type="search" class="form-control form-control-lg" id="posSearch" placeholder="Rechercher ou scanner un code-barres… (F2)" autocomplete="off" aria-label="Rechercher un produit">
       </div>
-      <button class="btn btn-outline-dark btn-lg" type="button" id="posCustomBtn" title="Article libre / travail sur mesure"><i class="bi bi-pencil-square"></i><span class="d-none d-xl-inline"> Article libre</span></button>
+      <div class="dropdown">
+        <button class="btn btn-outline-secondary btn-lg pos-sort-btn" type="button" data-bs-toggle="dropdown" aria-expanded="false" title="Trier et filtrer" aria-label="Trier et filtrer"><i class="bi bi-sliders"></i><span class="pos-sort-dot d-none" id="posSortDot"></span></button>
+        <div class="dropdown-menu dropdown-menu-end p-2 pos-sort-menu" id="posSortMenu">
+          <div class="small text-body-secondary px-2 pb-1">Trier par</div>
+          <?php foreach (['' => ['Pertinence', 'bi-stars'], 'name' => ['Nom (A → Z)', 'bi-sort-alpha-down'], 'price_asc' => ['Prix croissant', 'bi-sort-numeric-down'], 'price_desc' => ['Prix décroissant', 'bi-sort-numeric-up-alt'], 'stock' => ['Stock disponible', 'bi-box-seam']] as $k => [$l, $i]): ?>
+            <button type="button" class="dropdown-item rounded" data-sort="<?= e($k) ?>"><i class="bi <?= e($i) ?> me-2"></i><?= e($l) ?></button>
+          <?php endforeach; ?>
+          <div class="dropdown-divider"></div>
+          <div class="form-check form-switch px-2 ms-4"><input class="form-check-input" type="checkbox" role="switch" id="posInStock"><label class="form-check-label" for="posInStock">En stock uniquement</label></div>
+        </div>
+      </div>
+      <button class="btn btn-outline-dark btn-lg" type="button" id="posCustomBtn" title="Article libre / travail sur mesure (F3)"><i class="bi bi-pencil-square"></i><span class="d-none d-xl-inline"> Article libre</span></button>
     </div>
     <div class="pos-chips" id="posChips" role="tablist">
       <button class="pos-chip active" data-cat="quick"><i class="bi bi-lightning-charge"></i> Rapides</button>
@@ -55,7 +66,14 @@ $cfg = [
   </section>
 
   <!-- Panier -->
-  <aside class="pos-cart" aria-label="Panier">
+  <aside class="pos-cart" id="posCart" aria-label="Panier">
+    <div class="pos-cart-head">
+      <div class="d-flex align-items-center gap-2"><i class="bi bi-bag-check"></i><strong>Panier</strong><span class="pos-count" id="posCount">0</span></div>
+      <div class="d-flex align-items-center gap-1">
+        <button class="btn btn-sm btn-link text-danger text-decoration-none" type="button" id="posClearTop" title="Vider le panier"><i class="bi bi-trash3"></i><span class="d-none d-sm-inline"> Vider</span></button>
+        <button class="btn btn-sm btn-outline-secondary pos-cart-close" type="button" id="posCartClose" aria-label="Fermer le panier"><i class="bi bi-chevron-down"></i></button>
+      </div>
+    </div>
     <div class="pos-customer">
       <div class="hoc-lookup flex-grow-1" id="posCustomerLookup" data-lookup="<?= e(url('customers/lookup')) ?>">
         <i class="bi bi-person pos-search-icon"></i>
@@ -100,6 +118,12 @@ $cfg = [
       <textarea class="form-control form-control-sm mt-1 d-none" id="posNotes" rows="2" maxlength="2000" placeholder="Note interne (bon à tirer, délai, consignes…)"></textarea>
     </div>
   </aside>
+</div>
+
+<!-- Barre panier (tablette / mobile) -->
+<div class="pos-mobile-bar" id="posMobileBar">
+  <button class="pos-mobile-cart" type="button" id="posCartOpen"><span class="pos-count" id="posCountM">0</span><span><small>Panier</small><strong id="posTotalM">0,00</strong></span><i class="bi bi-chevron-up ms-auto"></i></button>
+  <button class="btn btn-accent btn-lg pos-pay" type="button" id="posPayM" disabled><i class="bi bi-cash-coin"></i> Encaisser</button>
 </div>
 
 <?php if (!$session): ?>
@@ -166,6 +190,16 @@ $cfg = [
           <div id="payDueRow"><span>Reste dû</span><strong id="payDue">0,00</strong></div>
           <div id="payChangeRow" class="pos-change d-none"><span>Monnaie à rendre</span><strong id="payChange">0,00</strong></div>
         </div>
+        <div class="pos-notes-cash mt-3" id="payNotes">
+          <div class="small text-body-secondary mb-1">Billets reçus (espèces)</div>
+          <div class="pos-notes-grid">
+            <?php foreach ([20, 50, 100, 200] as $n): ?><button type="button" class="pos-note" data-note="<?= $n ?>"><span><?= $n ?></span><small><?= e($config['currency']) ?></small></button><?php endforeach; ?>
+          </div>
+        </div>
+        <div class="pos-keypad mt-2" id="payKeypad" aria-label="Pavé numérique">
+          <?php foreach (['7', '8', '9', '4', '5', '6', '1', '2', '3', ',', '0', 'del'] as $k): ?><button type="button" data-key="<?= e($k) ?>"<?= $k === 'del' ? ' aria-label="Effacer"' : '' ?>><?= $k === 'del' ? '<i class="bi bi-backspace"></i>' : e($k) ?></button><?php endforeach; ?>
+          <button type="button" data-key="clear" class="pos-key-wide">Effacer</button>
+        </div>
         <div class="small text-body-secondary mt-2" id="payCreditInfo"></div>
         <div class="alert alert-danger small mt-2 d-none" id="payError" role="alert"></div>
       </div>
@@ -211,6 +245,8 @@ $cfg = [
         <button type="button" class="pos-opt" data-opt="withdrawal"><i class="bi bi-box-arrow-up text-danger"></i><span>Sortie d'espèces</span><small>Achat urgent, dépôt banque</small></button>
       <?php endif; ?>
       <?php if ($perms['drawer']): ?><button type="button" class="pos-opt" data-drawer-open data-drawer-reason="Ouverture manuelle (POS)"><i class="bi bi-inbox text-primary"></i><span>Ouvrir le tiroir-caisse</span><small>Sans vente (monnaie, contrôle) · F12</small></button><?php endif; ?>
+      <button type="button" class="pos-opt" data-opt="display"><i class="bi bi-display text-info"></i><span>Écran client</span><small>Second écran : panier et total en direct</small></button>
+      <button type="button" class="pos-opt" data-opt="pricecheck"><i class="bi bi-upc-scan text-success"></i><span>Consulter un prix</span><small>Prix et stock sans ajouter au panier</small></button>
       <button type="button" class="pos-opt" data-opt="report"><i class="bi bi-clipboard-data"></i><span>Rapport X</span><small>Situation de la caisse sans clôture</small></button>
       <?php if ($perms['quote']): ?><button type="button" class="pos-opt" data-opt="quote"><i class="bi bi-file-earmark-text"></i><span>Panier → devis</span><small>Enregistrer le panier en devis client</small></button><?php endif; ?>
       <button type="button" class="pos-opt" data-opt="discount"><i class="bi bi-percent"></i><span>Remise sur tout le panier</span><small>Appliquer un % à chaque ligne</small></button>
@@ -254,6 +290,15 @@ $cfg = [
   <div class="modal-footer"><button class="btn btn-dark w-100" id="mvSubmit">Enregistrer</button></div>
 </form></div></div>
 
+<!-- Consulter un prix -->
+<div class="modal fade" id="priceModal" tabindex="-1" aria-labelledby="priceTitle" aria-hidden="true"><div class="modal-dialog modal-dialog-scrollable"><div class="modal-content">
+  <div class="modal-header"><h2 class="modal-title h5" id="priceTitle"><i class="bi bi-upc-scan"></i> Consulter un prix</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
+  <div class="modal-body">
+    <input type="search" class="form-control form-control-lg mb-3" id="priceSearch" placeholder="Scanner ou saisir un nom, un code…" autocomplete="off" aria-label="Article à consulter">
+    <div id="priceResult" aria-live="polite"><div class="text-body-secondary small">Le prix affiché tient compte du client sélectionné (tarif, remise).</div></div>
+  </div>
+</div></div></div>
+
 <!-- Raccourcis -->
 <div class="modal fade" id="keysModal" tabindex="-1" aria-labelledby="keysTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
   <div class="modal-header"><h2 class="modal-title h5" id="keysTitle">Raccourcis clavier</h2><button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Fermer"></button></div>
@@ -266,6 +311,7 @@ $cfg = [
     <tr><td><kbd>F7</kbd></td><td>Reprendre une vente en attente</td></tr>
     <tr><td><kbd>F8</kbd></td><td>Options de la caisse</td></tr>
     <tr><td><kbd>F9</kbd></td><td>Encaisser</td></tr>
+    <tr><td><kbd>F1</kbd></td><td>Consulter un prix</td></tr>
     <tr><td><kbd>F10</kbd></td><td>Dernières ventes</td></tr>
     <?php if ($perms['drawer']): ?><tr><td><kbd>F12</kbd></td><td>Ouvrir le tiroir-caisse</td></tr><?php endif; ?>
     <tr><td><kbd>Ctrl</kbd> + <kbd>P</kbd></td><td>Réimprimer le dernier ticket</td></tr>

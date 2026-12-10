@@ -191,3 +191,11 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 ## Ajout — Suppression de tous les produits ✅
 - Bouton « Tout supprimer » sur Catalogue › Produits (permission `products.delete`), limité au filtre en cours s'il y en a un
 - Confirmation en tapant SUPPRIMER ; suppression logique (documents intacts), stock remis à zéro par ajustement tracé, retrait des packs, journal d'activité
+
+## Ajout — Point de vente v2 + correction des erreurs 500 ✅
+- Erreurs 500 : avertissements et avis d'obsolescence PHP non bloquants en production, référence d'erreur, détail visible par les administrateurs, migrations rejouables, diagnostic dans État du système (fichiers manquants, base, extensions, droits, journal)
+- POS : nouvelle présentation (en-tête avec horloge et compteur de session, cartes avec initiales colorées et pastille de quantité au panier, panier avec compteur, total mis en avant)
+- Tablette / mobile : barre panier fixe et panier en volet plein écran
+- Écran client (second écran) synchronisé en direct : panier, total, remerciement et monnaie
+- Encaissement : billets 20/50/100/200 DH et pavé numérique tactile
+- Consulter un prix (F1) sans ajouter au panier ; tri du catalogue (nom, prix, stock) et filtre « en stock »

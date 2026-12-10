@@ -212,6 +212,7 @@ $router->get('pos/drafts',                [PosController::class, 'drafts'],     
 $router->get('pos/drafts/{id}',           [PosController::class, 'resume'],      ['auth', 'can:pos.access']);
 $router->post('pos/drafts/{id}/delete',   [PosController::class, 'deleteDraft'], ['auth', 'can:pos.access']);
 $router->get('pos/recent',                [PosController::class, 'recent'],      ['auth', 'can:pos.access']);
+$router->get('pos/display',               [PosController::class, 'display'],     ['auth', 'can:pos.access']);
 $router->get('pos/report',                [PosController::class, 'report'],      ['auth', 'can:pos.access']);
 $router->post('pos/cash-movement',        [PosController::class, 'cashMovement'],['auth', 'can:pos.access']);
 $router->post('pos/drawer',               [PosController::class, 'drawer'],      ['auth', 'can:pos.drawer']);
