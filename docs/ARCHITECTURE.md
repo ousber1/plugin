@@ -52,6 +52,7 @@
 ├── docs/                 [PRIVÉ] Documentation
 ├── cron.php              Tâches planifiées en ligne de commande (cPanel › Tâches Cron), refusé depuis le web
 ├── install/              Assistant d'installation (verrouillé après usage, à supprimer)
+├── tests/                [PRIVÉ] Suite de tests (php tests/run.php) — voir TESTING.md
 └── storage/              [PRIVÉ] logs/, backups/, uploads/, cache/, sessions/, installed.lock
 ```
 

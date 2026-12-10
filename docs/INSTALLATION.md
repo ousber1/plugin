@@ -120,3 +120,8 @@ s'exécutent malgré tout au plus une fois par heure lors de la visite du tablea
 
 Activez la sauvegarde automatique dans **Paramètres › Sauvegardes & tâches** et téléchargez régulièrement une copie
 hors du serveur.
+
+## Vérifier l'installation (optionnel)
+
+Avec un accès SSH, `php tests/run.php --db=<base>_test` exécute la suite de tests sur une base
+séparée (voir [TESTING.md](TESTING.md)). Le dossier `tests/` peut être supprimé en production.

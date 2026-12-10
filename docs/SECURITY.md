@@ -39,6 +39,7 @@
 | Justificatifs (dépenses, factures fournisseurs) | Stockage privé `storage/uploads/expenses|purchases/AAAA-MM`, nom aléatoire, MIME réel contrôlé (PDF / JPG / PNG / WEBP uniquement, 10 Mo), chemin revalidé au téléchargement, servi par contrôleur avec permission, `nosniff` + CSP | `Core/Receipt.php` |
 | Finances | Permissions distinctes : dépenses (voir / créer / modifier / supprimer), achats (voir / gérer / payer), rapports (voir / financiers / exporter) ; espèces uniquement via une caisse ouverte, corrections par contre-passation ; annulation de règlement motivée ; toutes les opérations journalisées (avant / après pour les dépenses et factures) ; exports CSV protégés contre l'injection de formules | `ExpenseService.php`, `PurchaseService.php` |
 | PDF | dompdf sans ressource distante ni PHP, `chroot` limité, logo embarqué en data URI | `DocumentRenderer::pdfFromHtml()` |
+| Tests | Mode test activé uniquement en CLI / `php -S` et seulement si la base se termine par `_test` ; dossiers `tests/` et `install/views/` interdits au web ; journaux et sauvegardes de test séparés | `bootstrap.php`, `tests/run.php`, `.htaccess` |
 
 ## Rôles par défaut
 

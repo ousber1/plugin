@@ -201,7 +201,14 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - ✅ **Paramètres avancés** : onglets « Sauvegardes & tâches » et « Avancé » (mode maintenance avec message — seuls
   les administrateurs continuent de travailler, page 503 —, conservation du journal et des notifications)
 
-## Phase 9 — Tests ⬜
+## Phase 9 — Tests ✅
+- Suite de tests sans dépendance `php tests/run.php` ([TESTING.md](TESTING.md)) : 96 tests, ~1 000 assertions
+- Base de test dédiée `*_test` recréée à chaque exécution ; journaux et sauvegardes de test isolés (`storage/logs/tests`, `storage/backups/tests`)
+- Unitaires : utilitaires, calcul POS, CSV, découpage SQL, protections de déploiement, routes
+- Intégration : authentification, stock, POS, devis/factures/avoirs, PDF, production, achats, finances, rapports, sauvegarde/restauration, acomptes, m², packs, remise à zéro, tâches planifiées
+- HTTP : sécurité (CSRF, rôles, XSS, injection SQL, en-têtes, maintenance), parcours caissier, 12 ventes simultanées sans survente, PDF, exploration de toutes les pages pour 3 rôles
+- Mobile (Playwright, optionnel) : 19 pages × iPhone / iPad sans défilement horizontal ni erreur JS
+- Corrections issues des tests : l'alerte « facture échue » n'était jamais envoyée (statut déjà passé à échue lors de la validation) ; dossiers `tests/` et `install/views/` désormais interdits au web
 ## Phase 10 — Déploiement 🟡
 - 🟡 Guide d'installation de base ([INSTALLATION.md](INSTALLATION.md)) ; guide complet à venir
 

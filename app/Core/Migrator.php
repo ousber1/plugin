@@ -18,9 +18,21 @@ final class Migrator
 {
     private const DIR = BASE_PATH . '/database/migrations';
     private const STAMP = BASE_PATH . '/storage/cache/schema.version';
+    private const STAMP_TEST = BASE_PATH . '/storage/cache/schema.test.version';
     private const ERROR_FILE = BASE_PATH . '/storage/cache/migration-error.txt';
 
     /** @return array<string, string> version => chemin */
+    /** Fichier témoin de version (distinct pour la base de tests). */
+    private static function stamp(): string
+    {
+        return defined('HOC_TESTING') ? self::STAMP_TEST : self::STAMP;
+    }
+
+    private static function errorFile(): string
+    {
+        return defined('HOC_TESTING') ? str_replace('.txt', '.test.txt', self::ERROR_FILE) : self::ERROR_FILE;
+    }
+
     public static function available(): array
     {
         $out = [];
@@ -48,19 +60,19 @@ final class Migrator
     public static function autoMigrate(): void
     {
         $latest = self::latest();
-        if ($latest === '' || (is_file(self::STAMP) && trim((string) file_get_contents(self::STAMP)) === $latest)) {
+        if ($latest === '' || (is_file(self::stamp()) && trim((string) file_get_contents(self::stamp())) === $latest)) {
             return;
         }
         try {
             self::migrate(Database::instance()->pdo());
-            @unlink(self::ERROR_FILE);
+            @unlink(self::errorFile());
         } catch (\Throwable $e) {
             // Une mise à jour en échec ne doit pas bloquer tout le logiciel : erreur journalisée,
             // affichée aux administrateurs (État du système) et retentée à la prochaine requête.
             Logger::error('Mise à jour de la base échouée : ' . $e->getMessage());
-            $dir = dirname(self::ERROR_FILE);
+            $dir = dirname(self::errorFile());
             if (is_dir($dir) && is_writable($dir)) {
-                @file_put_contents(self::ERROR_FILE, date('Y-m-d H:i:s') . ' — ' . $e->getMessage());
+                @file_put_contents(self::errorFile(), date('Y-m-d H:i:s') . ' — ' . $e->getMessage());
             }
         }
     }
@@ -68,7 +80,7 @@ final class Migrator
     /** Dernière erreur de migration (ou null). */
     public static function lastError(): ?string
     {
-        return is_file(self::ERROR_FILE) ? trim((string) file_get_contents(self::ERROR_FILE)) : null;
+        return is_file(self::errorFile()) ? trim((string) file_get_contents(self::errorFile())) : null;
     }
 
     /** Codes MySQL signifiant « déjà appliqué » : la migration est rejouée sans erreur après une interruption. */
@@ -113,9 +125,9 @@ final class Migrator
                 $applied[] = $version;
                 Logger::info('Migration appliquée : ' . $version);
             }
-            $dir = dirname(self::STAMP);
+            $dir = dirname(self::stamp());
             if (is_dir($dir) && is_writable($dir)) {
-                @file_put_contents(self::STAMP, self::latest());
+                @file_put_contents(self::stamp(), self::latest());
             }
             return $applied;
         } finally {

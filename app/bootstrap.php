@@ -49,6 +49,20 @@ if (!app_is_installed()) {
 }
 
 Config::load(BASE_PATH . '/config/config.php');
+
+// Tests automatisés (tests/run.php) : base dédiée dont le nom finit par « _test ».
+// Uniquement en ligne de commande / serveur intégré PHP : sans effet sur Apache, LiteSpeed ou PHP-FPM.
+if (in_array(PHP_SAPI, ['cli', 'cli-server'], true)) {
+    $testDb = getenv('HOC_TEST_DB');
+    if (is_string($testDb) && preg_match('/^[A-Za-z0-9_]{1,59}_test$/', $testDb)) {
+        Config::set('db.name', $testDb);
+        if (is_string($testUrl = getenv('HOC_TEST_URL')) && preg_match('#^http://127\.0\.0\.1:\d+$#', $testUrl)) {
+            Config::set('app.url', $testUrl);
+        }
+        defined('HOC_TESTING') || define('HOC_TESTING', true);
+    }
+    unset($testDb, $testUrl);
+}
 date_default_timezone_set((string) Config::get('app.timezone', 'Africa/Casablanca'));
 
 // Gestion des erreurs : jamais d'affichage en production

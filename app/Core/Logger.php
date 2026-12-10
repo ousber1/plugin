@@ -25,7 +25,10 @@ final class Logger
 
     private static function write(string $level, string $message, array $context): void
     {
-        $dir = BASE_PATH . '/storage/logs';
+        $dir = BASE_PATH . '/storage/logs' . (defined('HOC_TESTING') ? '/tests' : '');
+        if (defined('HOC_TESTING') && !is_dir($dir)) {
+            @mkdir($dir, 0755, true);
+        }
         if (!is_dir($dir) || !is_writable($dir)) {
             error_log("[HO CREATIVE][$level] $message");
             return;

@@ -308,10 +308,15 @@ final class InvoiceService
         $rows = $db->fetchAll(
             "SELECT i.id, i.number, i.balance_due, i.due_date, COALESCE(NULLIF(c.company_name, ''), c.full_name) AS customer
                FROM invoices i JOIN customers c ON c.id = i.customer_id
-              WHERE i.status IN ('validated','unpaid','partial') AND i.due_date < CURDATE() AND i.balance_due > 0.004"
+              WHERE i.status IN ('validated','unpaid','partial','overdue') AND i.due_date < CURDATE() AND i.balance_due > 0.004"
         );
         foreach ($rows as $r) {
-            $db->update('invoices', ['status' => 'overdue'], 'id = :id', ['id' => $r['id']]);
+            $db->query("UPDATE invoices SET status = 'overdue' WHERE id = ? AND status <> 'overdue'", [$r['id']]);
+            // Une seule alerte par facture, y compris celles passées « en retard » directement
+            // à la validation ou après un paiement partiel (InvoiceService::recalc)
+            if ($db->fetchColumn('SELECT 1 FROM notifications WHERE dedup_key = ? LIMIT 1', ['invoice_overdue:' . $r['id']])) {
+                continue;
+            }
             NotificationService::create('invoice_overdue', 'Facture en retard : ' . $r['number'],
                 $r['customer'] . ' — reste dû ' . money($r['balance_due']) . ', échue le ' . format_date($r['due_date']) . '.',
                 'invoices/' . $r['id'], 'danger', null, null, 'invoice_overdue:' . $r['id'], 'invoice', (int) $r['id']);

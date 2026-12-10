@@ -1,0 +1,75 @@
+# Tests automatisés
+
+HO CREATIVE embarque sa propre suite de tests, **sans dépendance** (pas de PHPUnit, pas de Composer) :
+elle tourne partout où l'application tourne, y compris sur un hébergement mutualisé avec accès SSH.
+
+```bash
+php tests/run.php
+```
+
+Résultat attendu : `96 tests, ~1000 assertions — OK` en moins d'une minute. Le code de sortie vaut `1`
+en cas d'échec (utilisable en intégration continue).
+
+## ⚠️ Base de test
+
+Les tests utilisent une **base séparée** dont le nom se termine obligatoirement par `_test`
+(par défaut `<nom de votre base>_test`, par ex. `hoc_erp_test`). **Elle est entièrement vidée et
+recréée à chaque exécution.** La base de production n'est jamais touchée : le mode test est refusé
+si le nom ne finit pas par `_test` ou s'il est identique à la base configurée.
+
+- **Serveur avec droits MySQL complets** : la base est créée automatiquement.
+- **cPanel** : créez la base dans *Bases de données MySQL* (ex. `moncompte_erp_test`), ajoutez-y
+  votre utilisateur MySQL avec **tous les privilèges**, puis :
+
+```bash
+php tests/run.php --db=moncompte_erp_test
+```
+
+Les journaux et sauvegardes produits pendant les tests vont dans `storage/logs/tests/` et
+`storage/backups/tests/`, jamais avec ceux de production.
+
+## Options
+
+| Option | Effet |
+|---|---|
+| `--suite=unit,integration,http` | N'exécuter que certaines suites |
+| `--filter=PosSale` | N'exécuter que les classes / méthodes dont le nom contient ce texte |
+| `--db=nom_test` | Base de test à utiliser (doit finir par `_test`) |
+| `--list` | Lister les tests sans les exécuter |
+| `-v` | Afficher chaque test |
+
+## Ce qui est testé
+
+| Suite | Fichiers | Couverture |
+|---|---|---|
+| **Unit** | `tests/Unit` | Fonctions utilitaires (montants, montant en lettres), calcul des tickets (remises, TVA, arrondis), export CSV anti-injection, découpage SQL des sauvegardes (y compris gzip > 1 Mo), protections de déploiement (`.htaccess` de chaque dossier privé, `cron.php` refusé au web, syntaxe PHP de tous les fichiers, chaque route pointe vers une méthode existante) |
+| **Integration** | `tests/Integration` | Authentification (mot de passe, blocage après échecs, permissions par rôle) ; stock (entrées / sorties, refus du stock négatif, valorisation) ; vente POS complète (paiements multiples, crédit, annulation, retour, caisse) ; devis → bon de commande → facture → avoir ; PDF (montants, montant en lettres) ; production (bons BP-, consommation matière une seule fois) ; achats (réception partielle, paiement, retour) ; finances (clôture de caisse, dépenses, récurrences, 16 rapports) ; sauvegarde / restauration aller-retour ; acompte 30 % puis solde, prix au m², packs, factures échues, remise à zéro ; tâches planifiées |
+| **HTTP** | `tests/Http` | Serveur PHP réel : redirection invité, en-têtes de sécurité, cookies, CSRF (formulaires et AJAX), 403 par rôle, échappement XSS, sondes d'injection SQL, jeton du cron, mode maintenance ; parcours caissier complet ; **12 ventes simultanées** sur un stock de 30 (aucune survente, numéros uniques) ; téléchargement PDF ; **toutes les pages GET** pour administrateur, caissier et production + rapports en impression / CSV / PDF ; mise en page mobile |
+
+### Test mobile (optionnel)
+
+Le contrôle d'affichage mobile (19 pages × iPhone 13 et iPad Mini : pas de défilement horizontal,
+pas d'erreur JavaScript, menu mobile et barre POS fonctionnels) utilise Playwright. Sans Node.js /
+Playwright, il est simplement ignoré (`S`). Pour l'activer :
+
+```bash
+npm i -D playwright
+```
+
+```bash
+npx playwright install chromium
+```
+
+## Écrire un test
+
+Créez `tests/<Suite>/<Nom>Test.php`, une classe qui étend `Tests\TestCase`, avec des méthodes
+publiques `test…()`. Chaque test démarre connecté en administrateur (`Fixtures::actingAs('cashier')`
+pour changer de rôle) ; les fabriques `Fixtures::product()`, `customer()`, `supplier()`,
+`material()`, `openCash()` créent des données isolées. Les requêtes HTTP passent par
+`Tests\Http` (cookies et jeton CSRF gérés automatiquement).
+
+## Sécurité
+
+Le dossier `tests/` est interdit au web (règle globale + `tests/.htaccess`). Le mode test ne
+s'active qu'en ligne de commande (`php` CLI ou serveur intégré `php -S`), jamais sous Apache /
+PHP-FPM. Vous pouvez aussi supprimer le dossier `tests/` en production.

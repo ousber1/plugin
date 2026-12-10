@@ -25,12 +25,18 @@ final class BackupService
     public const MARK = '-- HO CREATIVE — sauvegarde';
     private const ROWS_PER_INSERT = 200;
     private const TYPES = ['manuel' => 'manual', 'auto' => 'automatic', 'avant-restauration' => 'pre_restore', 'import' => 'manual'];
+    /** Dossier des sauvegardes (sous-dossier distinct pour les tests automatisés). */
+    private static function folder(): string
+    {
+        return BASE_PATH . '/storage/backups' . (defined('HOC_TESTING') ? '/tests' : '');
+    }
+
     /** Dossiers de fichiers inclus dans une sauvegarde complète (relatifs à BASE_PATH). */
     private const FILE_DIRS = ['storage/uploads', 'assets/uploads'];
 
     public static function dir(): string
     {
-        $dir = BASE_PATH . '/storage/backups';
+        $dir = self::folder();
         if (!is_dir($dir) && !@mkdir($dir, 0755, true) && !is_dir($dir)) {
             throw new \DomainException('Le dossier storage/backups ne peut pas être créé : vérifiez les droits (755).');
         }
@@ -231,14 +237,14 @@ final class BackupService
         if (!preg_match('/^[a-z0-9][a-z0-9._-]{5,185}\.(sql|sql\.gz|zip)$/i', $filename) || str_contains($filename, '..')) {
             return null;
         }
-        $path = BASE_PATH . '/storage/backups/' . $filename;
+        $path = self::folder() . '/' . $filename;
         return is_file($path) ? $path : null;
     }
 
     /** Réintègre dans l'historique les fichiers de sauvegarde présents sur le disque (après une restauration, un envoi FTP…). */
     public static function syncFiles(): int
     {
-        $dir = BASE_PATH . '/storage/backups';
+        $dir = self::folder();
         if (!is_dir($dir)) {
             return 0;
         }
@@ -649,9 +655,9 @@ final class BackupService
     public static function diskUsage(): int
     {
         $total = 0;
-        foreach (scandir(BASE_PATH . '/storage/backups') ?: [] as $f) {
+        foreach (scandir(self::folder()) ?: [] as $f) {
             if (preg_match('/\.(sql|gz|zip)$/', $f)) {
-                $total += (int) filesize(BASE_PATH . '/storage/backups/' . $f);
+                $total += (int) filesize(self::folder() . '/' . $f);
             }
         }
         return $total;

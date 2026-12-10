@@ -227,7 +227,7 @@ final class ResetService
     {
         $db = Database::instance();
         $pdo = $db->pdo();
-        $dir = BASE_PATH . '/storage/backups';
+        $dir = BackupService::dir();
         if (!is_dir($dir) && !mkdir($dir, 0755, true) && !is_dir($dir)) {
             throw new \DomainException('Dossier storage/backups inaccessible en écriture : remise à zéro annulée.');
         }
