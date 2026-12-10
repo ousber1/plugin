@@ -18,6 +18,7 @@ final class Migrator
 {
     private const DIR = BASE_PATH . '/database/migrations';
     private const STAMP = BASE_PATH . '/storage/cache/schema.version';
+    private const ERROR_FILE = BASE_PATH . '/storage/cache/migration-error.txt';
 
     /** @return array<string, string> version => chemin */
     public static function available(): array
@@ -50,8 +51,28 @@ final class Migrator
         if ($latest === '' || (is_file(self::STAMP) && trim((string) file_get_contents(self::STAMP)) === $latest)) {
             return;
         }
-        self::migrate(Database::instance()->pdo());
+        try {
+            self::migrate(Database::instance()->pdo());
+            @unlink(self::ERROR_FILE);
+        } catch (\Throwable $e) {
+            // Une mise à jour en échec ne doit pas bloquer tout le logiciel : erreur journalisée,
+            // affichée aux administrateurs (État du système) et retentée à la prochaine requête.
+            Logger::error('Mise à jour de la base échouée : ' . $e->getMessage());
+            $dir = dirname(self::ERROR_FILE);
+            if (is_dir($dir) && is_writable($dir)) {
+                @file_put_contents(self::ERROR_FILE, date('Y-m-d H:i:s') . ' — ' . $e->getMessage());
+            }
+        }
     }
+
+    /** Dernière erreur de migration (ou null). */
+    public static function lastError(): ?string
+    {
+        return is_file(self::ERROR_FILE) ? trim((string) file_get_contents(self::ERROR_FILE)) : null;
+    }
+
+    /** Codes MySQL signifiant « déjà appliqué » : la migration est rejouée sans erreur après une interruption. */
+    private const ALREADY_DONE = [1050, 1060, 1061, 1068, 1091, 1826];
 
     /**
      * @return string[] versions appliquées
@@ -78,7 +99,15 @@ final class Migrator
                 $sql = (string) file_get_contents($file);
                 $description = preg_match('/^--\s*(.+)$/m', $sql, $m) ? mb_substr(trim($m[1]), 0, 255) : $version;
                 foreach (self::split($sql) as $statement) {
-                    $pdo->exec($statement);
+                    try {
+                        $pdo->exec($statement);
+                    } catch (\PDOException $e) {
+                        // Colonne / index / table déjà présents (migration interrompue puis relancée)
+                        if (!in_array((int) ($e->errorInfo[1] ?? 0), self::ALREADY_DONE, true)) {
+                            throw new \RuntimeException('Migration ' . $version . ' : ' . $e->getMessage(), 0, $e);
+                        }
+                        Logger::info('Migration ' . $version . ' : instruction déjà appliquée, ignorée (' . ($e->errorInfo[2] ?? '') . ')');
+                    }
                 }
                 $pdo->prepare('INSERT INTO schema_migrations (version, description) VALUES (?, ?)')->execute([$version, $description]);
                 $applied[] = $version;

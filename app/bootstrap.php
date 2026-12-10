@@ -59,24 +59,47 @@ ini_set('log_errors', '1');
 ini_set('error_log', BASE_PATH . '/storage/logs/php-errors.log');
 
 set_exception_handler(static function (\Throwable $e) use ($debug): void {
-    Logger::error($e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine()]);
+    // Référence courte affichée à l'utilisateur et écrite dans le journal : retrouve l'erreur en une recherche
+    $ref = strtoupper(substr(bin2hex(random_bytes(4)), 0, 8));
+    Logger::error('[' . $ref . '] ' . get_class($e) . ' : ' . $e->getMessage(), ['file' => $e->getFile(), 'line' => $e->getLine(),
+        'route' => (string) ($_GET['route'] ?? parse_url((string) ($_SERVER['REQUEST_URI'] ?? ''), PHP_URL_PATH))]);
     if (!headers_sent()) {
         http_response_code(500);
     }
     if (\App\Core\Request::isAjax()) {
         Response::json(['success' => false, 'message' => $debug ? $e->getMessage() : 'Une erreur interne est survenue.'], 500);
     }
-    $message = $debug ? $e->getMessage() . ' (' . basename($e->getFile()) . ':' . $e->getLine() . ')' : null;
+    // Détail technique visible en mode debug, ou par un administrateur connecté (permission settings.manage)
+    $showDetail = $debug;
+    if (!$showDetail) {
+        try {
+            $showDetail = session_status() === PHP_SESSION_ACTIVE && \App\Core\Auth::check() && \App\Core\Auth::can('settings.manage');
+        } catch (\Throwable) {
+            $showDetail = false;
+        }
+    }
+    $base = BASE_PATH . DIRECTORY_SEPARATOR;
+    $message = $showDetail ? $e->getMessage() . ' (' . str_replace($base, '', $e->getFile()) . ':' . $e->getLine() . ')' : null;
     try {
-        echo \App\Core\View::render('errors/500', ['debugMessage' => $message], 'auth');
+        echo \App\Core\View::render('errors/500', ['debugMessage' => $message, 'errorRef' => $ref], 'auth');
     } catch (\Throwable) {
         echo 'Une erreur interne est survenue.';
     }
 });
 
-set_error_handler(static function (int $severity, string $message, string $file, int $line): bool {
+set_error_handler(static function (int $severity, string $message, string $file, int $line) use ($debug): bool {
     if (!(error_reporting() & $severity)) {
         return false;
+    }
+    // Avis d'obsolescence (nouvelles versions de PHP chez l'hébergeur) : journalisés, jamais bloquants
+    if (in_array($severity, [E_DEPRECATED, E_USER_DEPRECATED], true)) {
+        Logger::warning('Obsolète : ' . $message, ['file' => $file, 'line' => $line]);
+        return true;
+    }
+    // En production, un avertissement (clé absente…) est journalisé sans casser la page ; en debug il reste bloquant
+    if (!$debug && in_array($severity, [E_WARNING, E_NOTICE, E_USER_WARNING, E_USER_NOTICE], true)) {
+        Logger::warning($message, ['file' => $file, 'line' => $line]);
+        return true;
     }
     throw new \ErrorException($message, 0, $severity, $file, $line);
 });

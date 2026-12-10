@@ -66,6 +66,76 @@ final class SystemController extends Controller
         $this->redirect('system/reset');
     }
 
+    /** Contrôles qui expliquent une « Erreur 500 » : fichiers manquants, base non à jour, extensions, droits, journal. */
+    private function diagnostics(): array
+    {
+        $checks = [];
+        // 1. Chaque route pointe vers un contrôleur et une méthode présents (détecte un envoi de fichiers incomplet)
+        $routes = (string) file_get_contents(BASE_PATH . '/app/routes.php');
+        preg_match_all('/^use App\\\\Controllers\\\\(\w+);/m', $routes, $uses);
+        $map = [];
+        foreach ($uses[1] as $short) {
+            $map[$short] = 'App\\Controllers\\' . $short;
+        }
+        preg_match_all("/\\[(\\w+)::class,\\s*'(\\w+)'\\]/", $routes, $m, PREG_SET_ORDER);
+        $missing = [];
+        foreach ($m as [, $short, $method]) {
+            $class = $map[$short] ?? ('App\\Controllers\\' . $short);
+            if (!class_exists($class)) {
+                $missing['app/Controllers/' . $short . '.php'] = 'fichier absent';
+            } elseif (!method_exists($class, $method)) {
+                $missing['app/Controllers/' . $short . '.php'] = 'ancienne version (méthode ' . $method . ' absente)';
+            }
+        }
+        foreach (['app/Views/layouts/app.php', 'app/Views/layouts/pos.php', 'app/Views/partials/drawer.php', 'assets/js/pos.js', 'assets/css/pos.css', 'assets/js/drawer.js'] as $f) {
+            if (!is_file(BASE_PATH . '/' . $f)) {
+                $missing[$f] = 'fichier absent';
+            }
+        }
+        $checks[] = ['Fichiers du logiciel', !$missing, $missing
+            ? count($missing) . ' fichier(s) manquant(s) ou ancien(s) : renvoyez le ZIP complet par-dessus l\'installation.'
+            : 'Tous les contrôleurs et méthodes appelés par les routes sont présents.', $missing];
+        // 2. Mises à jour de la base
+        $done = array_flip($this->db->pdo()->query('SELECT version FROM schema_migrations')->fetchAll(\PDO::FETCH_COLUMN));
+        $pending = array_values(array_diff(array_keys(\App\Core\Migrator::available()), array_keys($done)));
+        $migError = \App\Core\Migrator::lastError();
+        $checks[] = ['Mises à jour de la base', !$pending && !$migError,
+            $migError ? 'Échec : ' . $migError : ($pending ? count($pending) . ' mise(s) à jour en attente.' : 'Base de données à jour.'),
+            array_fill_keys($pending, 'en attente')];
+        // 3. Extensions PHP
+        $ext = [];
+        foreach (['pdo_mysql', 'mbstring', 'json', 'fileinfo', 'gd', 'zip', 'intl', 'curl', 'dom'] as $e) {
+            if (!extension_loaded($e)) {
+                $ext[$e] = in_array($e, ['pdo_mysql', 'mbstring', 'json', 'fileinfo'], true) ? 'obligatoire' : 'recommandée';
+            }
+        }
+        $checks[] = ['Version et extensions PHP', version_compare(PHP_VERSION, '8.1.0', '>=') && !array_filter($ext, static fn($v) => $v === 'obligatoire'),
+            'PHP ' . PHP_VERSION . ($ext ? ' — extension(s) absente(s) : ' . implode(', ', array_keys($ext)) : ' — toutes les extensions sont chargées.'), $ext];
+        // 4. Dossiers inscriptibles
+        $dirs = [];
+        foreach (['storage', 'storage/logs', 'storage/cache', 'storage/uploads', 'storage/backups', 'assets/uploads'] as $d) {
+            if (is_dir(BASE_PATH . '/' . $d) && !is_writable(BASE_PATH . '/' . $d)) {
+                $dirs[$d] = 'non inscriptible (droits 755 requis)';
+            }
+        }
+        $checks[] = ['Droits d\'écriture', !$dirs, $dirs ? 'Certains dossiers ne sont pas inscriptibles.' : 'Les dossiers de stockage sont inscriptibles.', $dirs];
+
+        // 5. Dernières erreurs du journal technique
+        $errors = [];
+        foreach (array_slice(array_reverse(glob(BASE_PATH . '/storage/logs/app-*.log') ?: []), 0, 2) as $file) {
+            $lines = @file($file, FILE_IGNORE_NEW_LINES) ?: [];
+            foreach (array_reverse($lines) as $line) {
+                if (str_contains($line, '] ERROR:')) {
+                    $errors[] = mb_substr(str_replace(BASE_PATH . '/', '', str_replace('\\/', '/', $line)), 0, 400);
+                    if (count($errors) >= 15) {
+                        break 2;
+                    }
+                }
+            }
+        }
+        return ['checks' => $checks, 'logErrors' => $errors];
+    }
+
     private function collectStatus(): array
     {
         $dbName = (string) Config::get('db.name');
@@ -86,7 +156,7 @@ final class SystemController extends Controller
         foreach ($this->db->fetchAll('SELECT doc_type, label FROM document_sequences ORDER BY id') as $s) {
             $sequences[] = ['label' => $s['label'], 'next' => DocumentNumber::preview($s['doc_type'])];
         }
-        return [
+        return $this->diagnostics() + [
             'tables'     => $tables,
             'counts'     => $counts,
             'sequences'  => $sequences,

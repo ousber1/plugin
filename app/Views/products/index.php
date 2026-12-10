@@ -9,7 +9,7 @@ $showCost = can('products.view_cost'); ?>
     <a href="<?= e(url('categories')) ?>" class="btn btn-outline-secondary"><i class="bi bi-tags"></i> Catégories</a>
     <?php if (can('products.import')): ?><a href="<?= e(url('products/import')) ?>" class="btn btn-outline-secondary"><i class="bi bi-upload"></i> Importer</a><?php endif; ?>
     <?php if (can('products.export')): ?><a href="<?= e(url('products/export', current_query())) ?>" class="btn btn-outline-secondary"><i class="bi bi-download"></i> Exporter</a><?php endif; ?>
-    <?php if (can('products.delete') && $deleteCount > 0): ?><button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAllModal"><i class="bi bi-trash3"></i> Tout supprimer</button><?php endif; ?>
+    <?php if (can('products.delete') && ($deleteCount ?? 0) > 0): ?><button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#deleteAllModal"><i class="bi bi-trash3"></i> Tout supprimer</button><?php endif; ?>
     <?php if (can('products.create')): ?>
       <div class="btn-group">
         <a href="<?= e(url('products/create')) ?>" class="btn btn-dark"><i class="bi bi-plus-lg"></i> Nouveau</a>
@@ -65,7 +65,7 @@ $showCost = can('products.view_cost'); ?>
   <?php \App\Core\View::partial('pagination', ['p' => $p]); ?>
 </div>
 
-<?php if (can('products.delete') && $deleteCount > 0): $filtered = $deleteFilters['q'] !== '' || $deleteFilters['kind'] !== '' || $deleteFilters['type'] !== '' || $deleteFilters['category'] > 0 || $deleteFilters['stock'] !== '' || $deleteFilters['status'] === 'inactive'; ?>
+<?php if (can('products.delete') && ($deleteCount ?? 0) > 0): $filtered = $deleteFilters['q'] !== '' || $deleteFilters['kind'] !== '' || $deleteFilters['type'] !== '' || $deleteFilters['category'] > 0 || $deleteFilters['stock'] !== '' || $deleteFilters['status'] === 'inactive'; ?>
 <div class="modal fade" id="deleteAllModal" tabindex="-1" aria-labelledby="deleteAllTitle" aria-hidden="true"><div class="modal-dialog"><div class="modal-content">
   <form method="post" action="<?= e(url('products/delete-all')) ?>"><?= csrf_field() ?>
     <?php foreach (['q', 'kind', 'type', 'category', 'status', 'stock'] as $k): if ((string) $deleteFilters[$k] !== '' && (string) $deleteFilters[$k] !== '0'): ?><input type="hidden" name="<?= e($k) ?>" value="<?= e((string) $deleteFilters[$k]) ?>"><?php endif; endforeach; ?>

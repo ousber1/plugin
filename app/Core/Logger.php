@@ -13,6 +13,11 @@ final class Logger
         self::write('ERROR', $message, $context);
     }
 
+    public static function warning(string $message, array $context = []): void
+    {
+        self::write('WARNING', $message, $context);
+    }
+
     public static function info(string $message, array $context = []): void
     {
         self::write('INFO', $message, $context);
