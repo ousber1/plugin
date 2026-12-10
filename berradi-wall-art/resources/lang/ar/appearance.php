@@ -401,4 +401,9 @@ return [
     'preset_emeraude_text' => 'أخضر داكن وذهبي وكريمي: شريط الثقة، عرض شرائح، صفحة منتج بثلاثة أعمدة.',
     'lo_titles_lines' => 'خطوط ذهبية على الجانبين (العناوين الموسطة)',
     'lo_card_boutique' => 'متجر (سعر كبير + زر سلة مربع)',
+    'admin_style' => 'مظهر لوحة الإدارة',
+    'admin_style_studio' => 'ستوديو',
+    'admin_style_studio_help' => 'قائمة زرقاء داكنة، لون بنفسجي، بطاقات ملونة.',
+    'admin_style_classic' => 'كلاسيكي',
+    'admin_style_classic_help' => 'قائمة سوداء وذهبية، أكثر بساطة.',
 ];

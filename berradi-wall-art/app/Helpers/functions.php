@@ -276,6 +276,16 @@ function status_class(string $status): string
     };
 }
 
+/** v3.8: look of the administration — "studio" (navy menu, violet accent; default) or "classic". */
+function admin_style(): string
+{
+    try {
+        return (string) setting('admin_style', 'studio') === 'classic' ? 'classic' : 'studio';
+    } catch (\Throwable) {
+        return 'studio';
+    }
+}
+
 /** The shop name (Paramètres → Nom commercial), used in every text, e-mail, document and page. */
 function brand(): string
 {

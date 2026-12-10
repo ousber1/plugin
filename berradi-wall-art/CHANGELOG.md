@@ -4,6 +4,21 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [3.8.0] — 2026-12-10
+
+### Changed — cart, checkout and administration in the boutique style
+- **Cart**: breadcrumb, title with a gold line and "N articles dans votre panier", larger product photos with the
+  price, quantity and *Supprimer* on the right, a gift-wrap row for the whole order (when gift wrap is on), cards
+  for the promo code and the delivery estimate, *Récapitulatif de la commande* with a beige total bar, and an
+  *Achetez en toute confiance* card. Empty cart: round icon, title and buttons.
+- **Checkout**: steps *Panier ✓ · Informations · Livraison · Paiement* that follow the page as you scroll; separate
+  cards with an icon for contact details, delivery address (with one-click buttons for the main cities) and payment;
+  order summary with photos, beige total bar and an information card (delivery, cash on delivery, WhatsApp,
+  tracking). Gift wrap chosen in the cart opens the gift options at checkout. Every field and rule is unchanged.
+- **Administration "Studio"** (new default; *Apparence → Thème → Apparence de l’administration* to go back to
+  *Classique*): navy menu with a violet highlight, *Voir la boutique* button, greeting banner, quick-action tiles,
+  figures with coloured icon tiles, violet charts. All figures stay your real figures.
+
 ## [3.7.0] — 2026-12-09
 
 ### Changed — "Émeraude & or" home page, closer to the mock-up

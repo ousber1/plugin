@@ -4449,4 +4449,62 @@ $t->test('v3.6 "Émeraude" theme: boutique header, slide hero, home blocks, 3-co
     $pdo5->exec("UPDATE products SET is_active = 0 WHERE sku IN ({$skus}) AND deleted_at IS NULL");
 });
 
+$t->section('v3.8 cart, checkout and administration in the boutique style');
+$t->test('v3.8 cart page (summary, trust card, gift wrap), checkout steps and city shortcuts, Studio admin look', function (TestRunner $t) use ($base, $adminPass, $q6, $pdo5): void {
+    $b = new Browser($base);
+    $b->get('/cart');
+    $t->contains('cart-empty', $b->body, 'empty cart card');
+    $p = $v = [];
+    foreach ($pdo5->query("SELECT slug FROM products WHERE is_active = 1 AND deleted_at IS NULL AND is_customizable = 0 ORDER BY id")->fetchAll(PDO::FETCH_COLUMN) as $slug) {
+        $b->get('/product/' . $slug);
+        if (preg_match('/name="product_id" value="(\d+)"/', $b->body, $p) && preg_match('/name="variant_id" value="(\d+)"/', $b->body, $v) && !str_contains($b->body, 'data-perso-field')) {
+            break;
+        }
+        $p = $v = [];
+    }
+    $t->assert($p !== [], 'a product that goes straight to the cart');
+    $b->post('/cart/add', ['product_id' => $p[1] ?? '0', 'variant_id' => $v[1] ?? '0', 'quantity' => '1']);
+    $t->equals('/cart', $b->location(), 'added');
+    $wrapWas = (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'gift_wrap_enabled'");
+    $pdo5->exec("INSERT INTO settings (setting_key, setting_value, setting_group) VALUES ('gift_wrap_enabled', '1', 'gift') ON DUPLICATE KEY UPDATE setting_value = '1'");
+    $b->get('/cart');
+    $t->equals(200, $b->status);
+    foreach (['Récapitulatif de la commande', '1 article dans votre panier', 'Achetez en toute confiance', 'Estimation de livraison', 'data-autosubmit-change', 'Supprimer', 'data-shipping-estimator'] as $s) {
+        $t->contains($s, $b->body, $s);
+    }
+    // gift wrap ticked in the cart: saved on the cart, added to the totals, gift box opened at checkout
+    $b->post('/cart/gift-wrap', ['on' => '1'], '/cart');
+    $b->get('/cart');
+    $t->contains('Emballage cadeau</dt>', $b->body, 'gift wrap line in the totals');
+    $b->get('/checkout');
+    $t->equals(200, $b->status);
+    foreach (['co-steps', 'id="co-contact"', 'id="co-address"', 'id="co-payment"', 'Informations de contact', 'Adresse de livraison', 'data-city-chip=', 'Villes principales', 'Récapitulatif de la commande', 'co-info'] as $s) {
+        $t->contains($s, $b->body, $s);
+    }
+    $t->assert((bool) preg_match('/id="is_gift"[^>]*checked/', $b->body), 'gift switch on when the cart has gift wrap');
+    $t->equals(1, substr_count($b->body, 'name="full_name"'), 'one name field');
+    $b->post('/cart/gift-wrap', ['on' => '0'], '/cart');
+    $pdo5->exec("UPDATE settings SET setting_value = " . $pdo5->quote($wrapWas) . " WHERE setting_key = 'gift_wrap_enabled'");
+    $b->get('/lang/ar');
+    $b->get('/checkout');
+    $t->contains('عنوان التوصيل', $b->body, 'Arabic checkout');
+    $b->get('/lang/fr');
+    // administration look: Studio by default, Classique on request
+    $a = new Browser($base);
+    $a->post('/admin/login', ['email' => 'owner@berradi.test', 'password' => $adminPass], '/admin/login');
+    $a->get('/admin');
+    foreach (['admin-studio', 'dash-hello', 'Voici un aperçu de votre boutique', 'kpi-ico', 'dash-quick', 'admin-shop-btn'] as $s) {
+        $t->contains($s, $a->body, $s);
+    }
+    $a->get('/admin/appearance/theme');
+    $t->contains('name="admin_style"', $a->body, 'admin look choice');
+    preg_match('/name="preset" value="([a-z_]+)"[^>]*checked/', $a->body, $pr);
+    $preset = $pr[1] ?? (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'theme_preset'");
+    $a->post('/admin/appearance/theme', ['preset' => $preset, 'admin_style' => 'classic', 'home_source' => (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'home_source'"), 'hero_follow' => (string) $q6("SELECT setting_value FROM settings WHERE setting_key = 'hero_style'") === 'theme' ? '1' : ''], '/admin/appearance/theme');
+    $a->get('/admin');
+    $t->contains('admin-classic', $a->body, 'classic look saved');
+    $t->assert(!str_contains($a->body, 'admin-studio'), 'studio off');
+    $pdo5->exec("UPDATE settings SET setting_value = 'studio' WHERE setting_key = 'admin_style'");
+});
+
 exit($t->finish());

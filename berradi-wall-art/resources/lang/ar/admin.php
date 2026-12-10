@@ -446,4 +446,6 @@ return [
     'palette_empty' => 'لا نتائج',
     'palette_hint' => '↑↓ للاختيار · Enter للفتح · Esc للإغلاق',
     'nav_confirmation' => 'تأكيد الطلبات',
+    'welcome_sub' => 'إليك نظرة عامة على متجرك اليوم.',
+    'welcome_script' => 'أبدِع، خصّص، أهدِ!',
 ];

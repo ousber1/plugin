@@ -550,6 +550,20 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 sexvicies. Panier, commande et administration au style boutique (v3.8)
+
+**Panier** : photos plus grandes, prix, quantité et *Supprimer* à droite, ligne **Emballage cadeau** (si l'emballage
+est activé dans *Marketing → Fidélité, parrainage & cadeaux*), cartes *Code promo* et *Estimation de livraison*, récapitulatif avec le total
+sur fond beige et la carte **Achetez en toute confiance**.
+
+**Commande** : la barre *Panier · Informations · Livraison · Paiement* suit le client pendant qu'il remplit la page.
+Les boutons *Casablanca, Rabat, Marrakech…* remplissent la ville en un clic (ce sont vos villes de livraison).
+Si le client a coché l'emballage dans le panier, les options cadeau sont déjà ouvertes.
+
+**Administration** : nouvelle apparence **Studio** (menu bleu nuit, violet, cartes colorées, bouton *Voir la
+boutique*). Pour revenir à l'ancienne : *Apparence → Thème* → *Apparence de l’administration* → **Classique** →
+*Enregistrer*. Les chiffres du tableau de bord sont toujours vos vrais chiffres.
+
 ## 12 quinvicies. Accueil « Émeraude & or » remis à neuf (v3.7)
 
 Si votre boutique utilise déjà le thème **Émeraude & or**, rien à faire : l'accueil prend la nouvelle mise en page

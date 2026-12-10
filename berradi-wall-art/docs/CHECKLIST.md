@@ -281,6 +281,14 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v3.8: cart, checkout and administration in the boutique style ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Cart: summary with total bar, trust card, gift-wrap row saved on the cart, promo and delivery cards, empty state; FR/AR; mobile | ✅ | HTTP + Playwright (1360 / 390 px) |
+| Checkout: step bar, contact / address / payment cards, main-city buttons, summary and info card; gift options open when the cart has gift wrap; one field per name | ✅ | HTTP + Playwright |
+| Administration look Studio (default) / Classique saved from *Apparence → Thème*; dashboard greeting, quick tiles, coloured figures | ✅ | integration + HTTP + Playwright |
+
 ## v3.7: home page closer to the mock-up, minified assets ✅
 
 | Item | Status | Verified by |

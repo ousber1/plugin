@@ -10,6 +10,39 @@
             form.querySelector('input[name="quantity"]').addEventListener('change', submit);
         });
 
+        // v3.8 cart gift wrap (and any small form): submit when a box is ticked
+        document.querySelectorAll('form[data-autosubmit-change]').forEach(function (form) {
+            form.addEventListener('change', () => form.submit());
+        });
+
+        // v3.8 checkout: city shortcuts and the step bar that follows the sections
+        document.querySelectorAll('[data-city-chip]').forEach(function (chip) {
+            chip.addEventListener('click', function () {
+                const f = document.querySelector('[data-city]');
+                if (!f) return;
+                f.value = chip.getAttribute('data-city-chip');
+                f.dispatchEvent(new Event('change', { bubbles: true }));
+                document.querySelectorAll('[data-city-chip]').forEach(c => c.classList.toggle('active', c === chip));
+            });
+        });
+        const steps = document.querySelectorAll('[data-step-link]');
+        if (steps.length && 'IntersectionObserver' in window) {
+            const io = new IntersectionObserver(function (entries) {
+                entries.forEach(function (en) {
+                    if (!en.isIntersecting) return;
+                    const id = en.target.id;
+                    let reached = true;
+                    steps.forEach(function (s) {
+                        const on = s.getAttribute('data-step-link') === id;
+                        s.classList.toggle('is-current', on);
+                        s.classList.toggle('is-done', reached && !on && s.getAttribute('data-step-link') !== '');
+                        if (on) reached = false;
+                    });
+                });
+            }, { rootMargin: '-30% 0px -60% 0px' });
+            steps.forEach(function (s) { const t = s.getAttribute('data-step-link') && document.getElementById(s.getAttribute('data-step-link')); if (t) io.observe(t); });
+        }
+
         // live shipping / totals for a city (cart estimator and checkout city field)
         function liveTotals(url, city) {
             if (!city || city.length < 2 || typeof window.bwaFetch !== 'function') return;

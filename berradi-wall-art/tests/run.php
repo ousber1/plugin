@@ -4103,6 +4103,25 @@ $t->test('emeraude preset, new layouts, home design, hero style and block option
     }
 });
 
+$t->section('v3.8 boutique cart/checkout, Studio administration');
+$t->test('v3.8 admin look setting and new texts in both languages', function (TestRunner $t): void {
+    \App\Services\SettingsService::set('admin_style', '', 'theme', 'string');
+    $t->equals('studio', admin_style(), 'Studio by default');
+    \App\Services\SettingsService::set('admin_style', 'classic', 'theme', 'string');
+    $t->equals('classic', admin_style(), 'Classique when chosen');
+    \App\Services\SettingsService::set('admin_style', 'weird', 'theme', 'string');
+    $t->equals('studio', admin_style(), 'unknown value falls back to Studio');
+    \App\Services\SettingsService::set('admin_style', 'studio', 'theme', 'string');
+    foreach (['cart.summary_title', 'cart.trust_title', 'cart.count_many', 'cart.wrap_add', 'checkout.step_info', 'checkout.address_title', 'checkout.main_cities', 'admin.welcome_sub', 'appearance.admin_style_studio'] as $k) {
+        foreach (['fr', 'ar'] as $l) {
+            Translator::setLocale($l);
+            $t->assert(__($k) !== $k && __($k) !== '', "{$l}: {$k}");
+        }
+    }
+    Translator::setLocale('fr');
+    $t->equals('3 articles dans votre panier', __('cart.count_many', ['n' => 3]));
+});
+
 $demo->remove();
 
 exit($t->finish());

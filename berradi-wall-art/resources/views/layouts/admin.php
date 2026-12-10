@@ -5,7 +5,7 @@
     <?= $this->insert('partials/head', ['title' => ($title ?? '') . ' · Admin', 'noindex' => true, 'extraCss' => ['css/admin.css']]) ?>
     <?= $this->section('head') ?>
 </head>
-<body class="admin-body">
+<body class="admin-body admin-<?= e(admin_style()) ?>">
     <?= $this->insert('partials/admin_sidebar') ?>
     <div class="admin-main">
         <header class="admin-topbar">
@@ -17,6 +17,7 @@
                 </button>
             <?php endif; ?>
             <div class="<?= app()->router()->has('admin.palette') ? '' : 'ms-auto ' ?>d-flex align-items-center gap-3">
+                <a class="btn btn-sm admin-shop-btn d-none d-md-inline-flex" href="<?= e(route('home')) ?>" target="_blank" rel="noopener"><?= e(__('admin.view_store')) ?><i class="bi bi-box-arrow-up-right ms-2"></i></a>
                 <span class="lang-switch d-none d-sm-inline">
                     <a href="<?= e(route('locale.switch', ['locale' => 'fr'])) ?>" class="<?= locale() === 'fr' ? 'active' : '' ?>">FR</a>
                     <a href="<?= e(route('locale.switch', ['locale' => 'ar'])) ?>" class="<?= locale() === 'ar' ? 'active' : '' ?>">ع</a>

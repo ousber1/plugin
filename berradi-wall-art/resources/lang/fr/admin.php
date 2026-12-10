@@ -446,4 +446,6 @@ return [
     'palette_empty' => 'Aucun résultat',
     'palette_hint' => '↑↓ pour choisir · Entrée pour ouvrir · Échap pour fermer',
     'nav_confirmation' => 'Confirmation',
+    'welcome_sub' => 'Voici un aperçu de votre boutique aujourd’hui.',
+    'welcome_script' => 'Créez, personnalisez, offrez !',
 ];

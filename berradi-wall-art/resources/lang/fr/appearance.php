@@ -401,4 +401,9 @@ return [
     'preset_emeraude_text' => 'Vert profond, or et crème : bandeau de confiance, diaporama, fiche produit en 3 colonnes.',
     'lo_titles_lines' => 'Filets dorés de chaque côté (titres centrés)',
     'lo_card_boutique' => 'Boutique (prix en grand + bouton panier carré)',
+    'admin_style' => 'Apparence de l’administration',
+    'admin_style_studio' => 'Studio',
+    'admin_style_studio_help' => 'Menu bleu nuit, couleur violette, cartes colorées.',
+    'admin_style_classic' => 'Classique',
+    'admin_style_classic_help' => 'Menu noir et doré, plus sobre.',
 ];

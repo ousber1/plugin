@@ -169,6 +169,21 @@ $accentContrast = Theme::contrast($current['accent'], $current['bg']);
             </div>
         </div>
     </div>
+    <?php $adminStyle = admin_style(); ?>
+    <div class="admin-card mb-4">
+        <div class="card-header"><h2><i class="bi bi-layout-sidebar me-2"></i><?= e(__('appearance.admin_style')) ?></h2></div>
+        <div class="card-body">
+            <div class="d-flex flex-wrap gap-3">
+                <?php foreach (['studio', 'classic'] as $as): ?>
+                    <label class="admin-style-pick<?= $adminStyle === $as ? ' is-on' : '' ?>">
+                        <input class="form-check-input" type="radio" name="admin_style" value="<?= $as ?>" <?= $adminStyle === $as ? 'checked' : '' ?>>
+                        <span class="asp-swatch asp-<?= $as ?>"><i></i><b></b></span>
+                        <span><strong><?= e(__('appearance.admin_style_' . $as)) ?></strong><small class="d-block text-muted-bwa"><?= e(__('appearance.admin_style_' . $as . '_help')) ?></small></span>
+                    </label>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </div>
     <div class="d-flex flex-wrap gap-2">
         <button class="btn btn-bwa" type="submit"><?= e(__('appearance.save_theme')) ?></button>
         <button class="btn btn-outline-bwa" type="submit" name="reset" value="1"><?= e(__('appearance.reset_custom')) ?></button>

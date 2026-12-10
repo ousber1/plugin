@@ -190,6 +190,8 @@ final class AppearanceController extends Controller
         foreach ($values as $k => $v) {
             SettingsService::set($k, $v, 'theme', 'string');
         }
+        // v3.8: look of the administration (Studio or Classique)
+        SettingsService::set('admin_style', $this->request->str('admin_style') === 'classic' ? 'classic' : 'studio', 'theme', 'string');
         // v3.0: home page and hero of the theme
         SettingsService::set('home_source', $this->request->str('home_source') === 'theme' ? 'theme' : 'auto', 'theme', 'string');
         $heroFollows = \App\Services\ThemeHomes::heroFollowsTheme();

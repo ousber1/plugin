@@ -33,19 +33,21 @@ if ($finance) {
     $tiles[] = ['bi-piggy-bank', __('admin.kpi_profit_month'), money($kpis['profit_month']['profit']), __('admin.kpi_estimated')];
 }
 ?>
-<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
-    <div>
+<div class="dash-hello mb-4">
+    <div class="dash-hello-text">
         <div class="eyebrow"><?= e(format_date(date('Y-m-d'))) ?></div>
-        <h2 class="mb-0"><?= e(__('admin.welcome', ['name' => (string) ($user['name'] ?? '')])) ?></h2>
+        <h2 class="mb-0"><span class="dash-wave" aria-hidden="true">👋</span><?= e(__('admin.welcome', ['name' => (string) ($user['name'] ?? '')])) ?></h2>
+        <p class="dash-hello-sub"><?= e(__('admin.welcome_sub')) ?></p>
     </div>
-    <?php if ($quick): ?>
-        <div class="d-flex flex-wrap gap-2">
-            <?php foreach ($quick as [$r, $icon, $label]): ?>
-                <a class="btn btn-sm btn-outline-bwa" href="<?= e(route($r)) ?>"><i class="bi <?= e($icon) ?> me-1"></i><?= e($label) ?></a>
-            <?php endforeach; ?>
-        </div>
-    <?php endif; ?>
+    <p class="dash-hello-script" aria-hidden="true"><?= e(__('admin.welcome_script')) ?></p>
 </div>
+<?php if ($quick): ?>
+    <div class="dash-quick mb-4">
+        <?php foreach ($quick as [$r, $icon, $label]): ?>
+            <a class="dash-quick-btn" href="<?= e(route($r)) ?>"><i class="bi <?= e($icon) ?>"></i><span><?= e($label) ?></span></a>
+        <?php endforeach; ?>
+    </div>
+<?php endif; ?>
 
 <?php if ($pendingMigrations > 0): ?>
     <div class="alert alert-warning d-flex justify-content-between align-items-center flex-wrap gap-2">
@@ -61,8 +63,9 @@ if ($finance) {
 <?php endif; ?>
 
 <div class="kpi-grid mb-4">
-    <?php foreach ($tiles as [$icon, $label, $value, $sub]): ?>
-        <div class="kpi-tile">
+    <?php foreach ($tiles as $ti => [$icon, $label, $value, $sub]): ?>
+        <div class="kpi-tile kpi-c<?= $ti % 6 ?>">
+            <span class="kpi-ico" aria-hidden="true"><i class="bi <?= e($icon) ?>"></i></span>
             <div class="kpi-label"><i class="bi <?= e($icon) ?>"></i><?= e($label) ?></div>
             <div class="kpi-value"><?= e($value) ?></div>
             <?php if ($sub): ?><div class="kpi-sub"><?= e($sub) ?></div><?php endif; ?>

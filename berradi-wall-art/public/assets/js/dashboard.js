@@ -7,7 +7,9 @@
     const el = document.getElementById('dashboard-data');
     if (!el) return;
     const data = JSON.parse(el.textContent || '{}');
-    const MARK = '#A98B52', MARK_HOVER = '#7C623A', NEG = '#6F6A62', INK = '#292929', MUTED = '#6F6A62', GRID = '#EEEBE5';
+    // v3.8: the "Studio" admin look uses a violet mark (#7C3AED, ≥3:1 on white)
+    const STUDIO = document.body.classList.contains('admin-studio');
+    const MARK = STUDIO ? '#7C3AED' : '#A98B52', MARK_HOVER = STUDIO ? '#5B21B6' : '#7C623A', NEG = '#6F6A62', INK = STUDIO ? '#1D1F3A' : '#292929', MUTED = '#6F6A62', GRID = STUDIO ? '#EEEBF7' : '#EEEBE5';
     const rtl = document.documentElement.dir === 'rtl';
     const nf = new Intl.NumberFormat(document.documentElement.lang === 'ar' ? 'ar-MA' : 'fr-MA', { maximumFractionDigits: 0 });
     const money = (v) => nf.format(v) + ' ' + (data.currency || 'DH');

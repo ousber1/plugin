@@ -38,10 +38,10 @@ if ($customer !== null && \App\Services\Marketing\Loyalty::enabled()) {
 <?php endforeach; ?>
 <form method="post" action="<?= e(route('cart.coupon')) ?>" class="mb-3">
     <?= csrf_field() ?>
-    <label class="form-label" for="coupon"><?= e(__('cart.code_any')) ?></label>
+    <label class="<?= !empty($compact) ? 'visually-hidden' : 'form-label' ?>" for="coupon"><?= e(__('cart.code_any')) ?></label>
     <div class="input-group">
         <input class="form-control" id="coupon" name="code" maxlength="50" autocomplete="off" style="text-transform:uppercase" placeholder="<?= e(__('cart.code_any_ph')) ?>">
-        <button class="btn btn-outline-bwa" type="submit"><?= e(__('shop.apply')) ?></button>
+        <button class="btn <?= !empty($compact) ? 'btn-bwa' : 'btn-outline-bwa' ?>" type="submit"><?= e(__('shop.apply')) ?></button>
     </div>
 </form>
 <?php if ($points !== null): ?>
