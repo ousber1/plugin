@@ -18,4 +18,5 @@ return [
     'help' => 'معلومات',
     // v3.6
     'all_categories' => 'كل الفئات',
+    'business' => 'الشركات',
 ];

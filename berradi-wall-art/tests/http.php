@@ -4526,4 +4526,22 @@ $t->test('v3.9 boutique home: top bar, menu drop-downs, hero, Instagram strip, n
     $h->get('/lang/fr');
 });
 
+$t->test('v4.0 "Signature Business" theme: business header, quote button, business hero, home sections', function (TestRunner $t) use ($o): void {
+    $o->get('/lang/fr');
+    $o->get('/?theme_preview=signature');
+    $t->equals(200, $o->status);
+    foreach (['theme-signature', 'hdr-business', 'hdr-boutique', 'home-signature', 'header-quote', 'Demander un devis', 'Facture entreprise', 'hs-biz', 'hb-logo', 'Votre logo ici',
+        'moment de votre entreprise', 'Votre commande en 4 étapes', 'Questions fréquentes des entreprises', 'href="/business/quote"', 'Entreprises'] as $s) {
+        $t->contains($s, $o->body, $s);
+    }
+    $t->assert(!str_contains($o->body, 'clients satisfaits'), 'no invented figure');
+    $o->get('/lang/ar');
+    $o->get('/?theme_preview=signature');
+    $t->contains('اطلب عرض سعر', $o->body, 'Arabic quote button');
+    $o->get('/lang/fr');
+    $o->get('/shop?theme_preview=signature');
+    $t->equals(200, $o->status);
+    $t->contains('header-quote', $o->body, 'quote button on every page');
+});
+
 exit($t->finish());

@@ -24,6 +24,8 @@ final class Blocks
         'credit-card', 'tag', 'percent', 'rocket-takeoff', 'tree', 'flower1', 'moon-stars', 'cup-hot', 'building', 'briefcase',
         'magic', 'stars', 'arrow-repeat', 'recycle', 'check2-circle', 'bag-heart', 'lightning-charge', 'hourglass-split', 'trophy',
         'shield-lock', 'chat-heart', 'brightness-high', 'globe2', 'instagram', 'facebook',
+        // v4.0 business
+        'file-earmark-text', 'bounding-box-circles', 'receipt', 'person-badge', 'easel', 'grid', 'upload',
     ];
 
     /** @var array<string,array<string,mixed>>|null */

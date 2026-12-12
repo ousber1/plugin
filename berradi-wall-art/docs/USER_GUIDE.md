@@ -550,6 +550,20 @@ publiez ou programmez. La page **Inspiration** montre automatiquement les photos
   réécrire), « Supprimer » l'efface définitivement.
 * Rôle nécessaire : permission « Répondre au chat en direct » (Support et Responsable des ventes par défaut).
 
+## 12 octovicies. Thème « Signature Business » : cadeaux d'affaires personnalisés (v4.0)
+
+**Essayer puis activer** : *Apparence → Thème* → **Signature Business** → *Aperçu*, puis *Appliquer*.
+
+- **En haut** : bandeau pro, votre téléphone, bouton **Demander un devis** (il mène au formulaire de devis de
+  l'*Espace entreprises* ; il n'apparaît que si l'espace entreprises est activé).
+- **Grand bandeau** : tant que vous n'avez pas écrit vos textes dans *Apparence → Hero d'accueil*, il affiche des
+  textes pour les entreprises. Si vous avez déjà des textes (par ex. pour les particuliers), modifiez-les ou videz
+  les champs pour retrouver les textes entreprise. Les 3 photos viennent de vos produits ; ajoutez une image dans
+  le hero pour la mettre en grand.
+- **Logos clients** : la bande « Ils nous ont confié leurs cadeaux » reste cachée tant que vous n'avez pas ajouté de
+  logos (*Pages → Nouvelle page d'accueil* → bloc *Logos*). N'ajoutez que de vrais clients, avec leur accord.
+- Occasions, étapes, FAQ : tous les textes se modifient comme les autres pages d'accueil.
+
 ## 12 septvicies. Accueil « Émeraude & or » comme la maquette complète (v3.9)
 
 Rien à faire si votre boutique utilise déjà **Émeraude & or** : la nouvelle mise en page apparaît après l'envoi du

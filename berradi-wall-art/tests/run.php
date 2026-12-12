@@ -3603,7 +3603,7 @@ $t->test('v3.1: 15 home pages (7 new), home page preview for staff only, 8 new b
     $B = \App\Services\PageBuilder\Blocks::class;
     $S = \App\Services\SettingsService::class;
     $W = \App\Services\Marketing\Widgets::class;
-    $t->equals(16, count($H::DESIGNS), '16 home pages (v3.6: boutique)');
+    $t->equals(17, count($H::DESIGNS), '17 home pages (v4.0: signature)');
     foreach (['photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'] as $design) {
         $t->assert(in_array($design, $H::DESIGNS, true), "{$design}: listed");
         $t->assert(\App\Core\Translator::has('appearance.lo_home_' . $design), "{$design}: name");
@@ -4143,6 +4143,33 @@ $t->test('home sections, CTA points, Instagram strip, footer guarantees', functi
     }
     Translator::setLocale('fr');
     $t->equals('Paiement à la livraison', __('common.tb_cod'));
+});
+
+$t->section('v4.0 Signature Business theme');
+$t->test('preset, business header, hero style, home sections and texts', function (TestRunner $t): void {
+    $T = \App\Services\Theme::class;
+    $p = $T::PRESETS['signature'];
+    $t->equals('business', $p['header']);
+    $t->equals('signature', $p['home']);
+    $t->equals('business', $p['hero']);
+    $t->assert(in_array('business', \App\Services\HeroStudio::STYLES, true), 'hero style listed');
+    $types = array_column(\App\Services\ThemeHomes::spec('signature'), 0);
+    $t->equals(['home_hero', 'trust_badges', 'logos', 'features', 'products', 'steps', 'cta', 'categories', 'reviews_carousel', 'accordion', 'contact_cards'], $types, 'home sections');
+    foreach (\App\Services\ThemeHomes::spec('signature') as $e) {
+        foreach (($e[1]['items'] ?? []) as $it) {
+            if (isset($it['icon'])) {
+                $t->assert(in_array($it['icon'], \App\Services\PageBuilder\Blocks::ICONS, true), 'icon ' . $it['icon']);
+            }
+        }
+    }
+    foreach (['appearance.preset_signature', 'appearance.lo_header_business', 'appearance.lo_home_signature', 'appearance.lo_hero_business', 'hero.style_business', 'hero.biz_title', 'hero.biz_points', 'common.ask_quote', 'common.tb_biz_quote', 'nav.business'] as $k) {
+        foreach (['fr', 'ar'] as $l) {
+            Translator::setLocale($l);
+            $t->assert(__($k) !== $k && __($k) !== '', "{$l}: {$k}");
+        }
+    }
+    Translator::setLocale('fr');
+    $t->equals(3, count(array_filter(explode("\n", __('hero.biz_points')))), 'three hero points');
 });
 
 $demo->remove();

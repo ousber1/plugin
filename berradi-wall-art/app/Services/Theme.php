@@ -128,6 +128,11 @@ final class Theme
             'fonts' => 'manrope', 'font_ar' => 'cairo', 'buttons' => 'pill', 'cards' => 'round', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
             'header' => 'boxed', 'card' => 'gallery', 'product' => 'centered', 'details' => 'accordion', 'footer_layout' => 'split', 'spacing' => 'normal', 'buybox' => 'shadow', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'plain',
             'menu' => 'pill', 'sections' => 'cards', 'home' => 'photo', 'hero' => 'mosaic', 'hero_tone' => 'accent', 'width' => 'normal'],
+        // v4.0 corporate gifts: ink navy, brass and ivory; quote button in the header, business hero with a photo collage
+        'signature' => ['accent' => '#d4a24c', 'primary' => '#14213d', 'bg' => '#f7f5f0', 'text' => '#141b2b', 'muted' => '#5d6578', 'line' => '#e4e0d6',
+            'fonts' => 'fraunces_worksans', 'font_ar' => 'readex', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
+            'header' => 'business', 'card' => 'boutique', 'product' => 'studio', 'details' => 'tabs', 'footer_layout' => 'boutique', 'spacing' => 'normal', 'buybox' => 'card', 'photo' => 'square', 'hover' => 'lift', 'motion' => 'on', 'texture' => 'none', 'titles' => 'bar',
+            'menu' => 'underline', 'sections' => 'flat', 'home' => 'signature', 'hero' => 'business', 'hero_tone' => 'primary', 'width' => 'wide'],
         // ---------------- v2.9 professional
         'corporate' => ['accent' => '#1f6feb', 'primary' => '#0b1f3a', 'bg' => '#ffffff', 'text' => '#152238', 'muted' => '#5b6b82', 'line' => '#e2e8f0',
             'fonts' => 'outfit', 'font_ar' => 'readex', 'buttons' => 'rounded', 'cards' => 'soft', 'nav' => 'light', 'footer' => 'dark', 'caps' => '0',
@@ -174,7 +179,7 @@ final class Theme
 
     /** Page structure options (not colours): header, product cards, product page, details, footer, spacing. */
     public const LAYOUT = [
-        'header' => ['classic', 'centered', 'compact', 'split', 'minimal', 'boxed', 'bold', 'boutique'],
+        'header' => ['classic', 'centered', 'compact', 'split', 'minimal', 'boxed', 'bold', 'boutique', 'business'],
         'card' => ['classic', 'overlay', 'bordered', 'marketplace', 'minimal', 'polaroid', 'framed', 'gallery', 'boutique'],
         'product' => ['classic', 'thumbs_left', 'grid', 'stacked', 'wide', 'centered', 'showcase', 'marketplace', 'studio'],
         'buybox' => ['plain', 'card', 'shadow'],
@@ -281,7 +286,7 @@ final class Theme
     {
         $t = self::current();
         return 'theme-' . $t['key'] . ' nav-' . $t['nav'] . ' footer-' . $t['footer'] . ' btn-' . $t['buttons'] . ' cards-' . $t['cards']
-            . ' hdr-' . $t['header'] . ' card-' . $t['card'] . ' pdp-' . $t['product'] . ' ftr-' . $t['footer_layout'] . ' space-' . $t['spacing'] . ' buybox-' . $t['buybox']
+            . ' hdr-' . $t['header'] . ($t['header'] === 'business' ? ' hdr-boutique' : '') . ' card-' . $t['card'] . ' pdp-' . $t['product'] . ' ftr-' . $t['footer_layout'] . ' space-' . $t['spacing'] . ' buybox-' . $t['buybox']
             . ' photo-' . ($t['photo'] ?? 'square') . ' hover-' . ($t['hover'] ?? 'swap') . ' motion-' . ($t['motion'] ?? 'on')
             . ' tex-' . ($t['texture'] ?? 'none') . ' ttl-' . ($t['titles'] ?? 'plain')
             . ' menu-' . ($t['menu'] ?? 'plain') . ' sec-' . ($t['sections'] ?? 'flat') . ' home-' . ThemeHomes::currentDesign() . ' width-' . ($t['width'] ?? 'normal');

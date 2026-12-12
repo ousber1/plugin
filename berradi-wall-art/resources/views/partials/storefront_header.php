@@ -24,7 +24,10 @@ foreach ([1, 2] as $n) {
     }
 }
 // v3.6 "boutique" header: trust bar on top, universes grouped in a "Toutes les catégories" button, "Accueil" link
-$boutique = $installed && (\App\Services\Theme::current()['header'] ?? '') === 'boutique';
+$boutique = $installed && in_array(\App\Services\Theme::current()['header'] ?? '', ['boutique', 'business'], true);
+// v4.0 "business" header: same layout, business points on top, "Demander un devis" button, "Entreprises" in the menu
+$biz = $boutique && (\App\Services\Theme::current()['header'] ?? '') === 'business';
+$quoteUrl = $biz && $router->has('business.quote') && \App\Services\Sales\Business::enabled() ? route('business.quote') : '';
 $tagLinks = function (array $tags, string $route, int $max = 12): string {
     $html = '';
     foreach (array_slice($tags, 0, $max) as $t) {
@@ -38,10 +41,17 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
     <div class="container d-flex justify-content-between align-items-center gap-3">
         <?php if ($boutique): ?>
             <ul class="topbar-trust">
+                <?php if ($biz): ?>
+                    <li><i class="bi bi-briefcase" aria-hidden="true"></i><?= e(__('common.tb_biz_gifts')) ?></li>
+                    <li class="d-none d-md-flex"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><?= e(__('common.tb_biz_quote')) ?></li>
+                    <li class="d-none d-lg-flex"><i class="bi bi-receipt" aria-hidden="true"></i><?= e(__('common.tb_biz_invoice')) ?></li>
+                    <li class="d-none d-xl-flex"><i class="bi bi-truck" aria-hidden="true"></i><?= e(__('common.tb_delivery')) ?></li>
+                <?php else: ?>
                 <li><i class="bi bi-truck" aria-hidden="true"></i><?= e(__('common.tb_delivery')) ?></li>
                 <li class="d-none d-md-flex"><i class="bi bi-cash-coin" aria-hidden="true"></i><?= e(__('common.tb_cod')) ?></li>
                 <li class="d-none d-lg-flex"><i class="bi bi-stars" aria-hidden="true"></i><?= e(__('common.tb_custom')) ?></li>
                 <li class="d-none d-xl-flex"><i class="bi bi-award" aria-hidden="true"></i><?= e(__('common.tb_quality')) ?></li>
+                <?php endif; ?>
             </ul>
         <?php else: ?>
             <span class="d-none d-md-inline"><?= e(__('common.topbar_message')) ?></span>
@@ -50,7 +60,7 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
             <?php if ($installed && \App\Services\Marketing\Widgets::on('store_hours') && ($hours = \App\Services\Marketing\Widgets::storeHours()) !== null): ?>
                 <span class="store-hours <?= $hours['open'] ? 'is-open' : 'is-closed' ?>"><span class="dot" aria-hidden="true"></span><strong><?= e(__($hours['open'] ? 'widgets.open_now' : 'widgets.closed_now')) ?></strong><span class="d-none d-sm-inline"> · <?= e($hours['text']) ?></span></span>
             <?php endif; ?>
-            <?php if ($phone !== '' && !$boutique): ?>
+            <?php if ($phone !== '' && (!$boutique || $biz)): ?>
                 <a href="tel:<?= e(preg_replace('/[^0-9+]/', '', $phone)) ?>"><i class="bi bi-telephone me-1"></i><span dir="ltr"><?= e($phone) ?></span></a>
             <?php endif; ?>
             <?php if ($installed && \App\Services\Marketing\Widgets::on('accessibility')): ?>
@@ -115,6 +125,9 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
                 <?php endif; ?>
                 <?php if ($router->has('wishlist.index')): $wishCount = $installed ? \App\Services\Sales\Wishlist::count() : 0; ?>
                     <a class="header-action" href="<?= e(route('wishlist.index')) ?>"><i class="bi bi-heart"></i><span><?= e(__('wish.short')) ?></span><span class="cart-badge<?= $wishCount > 0 ? '' : ' d-none' ?>" data-wish-count><?= $wishCount ?></span></a>
+                <?php endif; ?>
+                <?php if ($quoteUrl !== ''): ?>
+                    <a class="btn header-quote d-none d-lg-inline-flex" href="<?= e($quoteUrl) ?>"><i class="bi bi-file-earmark-text" aria-hidden="true"></i><?= e(__('common.ask_quote')) ?></a>
                 <?php endif; ?>
                 <?php if ($router->has('cart.index')): ?>
                     <a class="header-action" href="<?= e(route('cart.index')) ?>"><i class="bi bi-basket"></i><span><?= e(__('nav.cart')) ?></span><span class="cart-badge<?= $cartCount > 0 ? '' : ' d-none' ?>" data-cart-count><?= $cartCount ?></span></a>
@@ -219,7 +232,7 @@ $tagLinks = function (array $tags, string $route, int $max = 12): string {
                         </div>
                     </li>
                 <?php endforeach; ?>
-                <?php foreach ($boutique ? [['shop.index', 'nav.shop', 'bi-shop'], ['shop.offers', 'shop.offers', 'bi-percent'], ['|', '', ''], ['page.about', 'nav.about', 'bi-info-circle']] : [['builder.index', 'nav.custom', 'bi-camera'], ['shop.offers', 'shop.offers', 'bi-percent'], ['page.contact', 'nav.contact', 'bi-chat-dots']] as [$r, $label, $icon]): if ($r === '|') { echo '<li class="cat-sep d-none d-xl-block" aria-hidden="true"></li>'; continue; } if (!$router->has($r)) continue; ?>
+                <?php foreach ($boutique ? array_merge([['shop.index', 'nav.shop', 'bi-shop']], $biz && \App\Services\Sales\Business::enabled() ? [['business.index', 'nav.business', 'bi-briefcase']] : [], [['shop.offers', 'shop.offers', 'bi-percent'], ['|', '', ''], ['page.about', 'nav.about', 'bi-info-circle']]) : [['builder.index', 'nav.custom', 'bi-camera'], ['shop.offers', 'shop.offers', 'bi-percent'], ['page.contact', 'nav.contact', 'bi-chat-dots']] as [$r, $label, $icon]): if ($r === '|') { echo '<li class="cat-sep d-none d-xl-block" aria-hidden="true"></li>'; continue; } if (!$router->has($r)) continue; ?>
                     <li><a class="cat-link<?= $r === 'shop.offers' ? ' is-accent' : '' ?>" href="<?= e(route($r)) ?>"><i class="bi <?= $r === 'shop.offers' && $boutique ? 'bi-gift' : $icon ?> <?= $r === 'shop.offers' && $boutique ? 'me-1' : 'd-xl-none me-2' ?>"></i><?= e(__($label)) ?></a></li>
                 <?php endforeach; ?>
                 <?php if ($router->has('order.track')): ?><li class="d-md-none"><a class="cat-link" href="<?= e(route('order.track')) ?>"><i class="bi bi-truck me-2"></i><?= e(__('nav.track')) ?></a></li><?php endif; ?>

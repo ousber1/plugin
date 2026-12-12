@@ -4,6 +4,21 @@ All notable changes to BERRADI WALL ART. Versions follow [semantic versioning](h
 Database changes are applied by *Maintenance → Update* (or `php bin/console migrate`); they only add tables,
 columns and indexes.
 
+## [4.0.0] — 2026-12-12
+
+### Added — theme "Signature Business" for personalised corporate gifts
+- New theme in *Apparence → Thème*: ink navy, brass and ivory, Fraunces + Work Sans (Readex Pro in Arabic).
+- **Header "Entreprise"**: business points on top (*Cadeaux d’affaires · Devis gratuit · Facture entreprise ·
+  Livraison*), your phone, a brass **Demander un devis** button on every page, *Entreprises* in the menu.
+- **Hero "Entreprise"**: business title and texts (used until you write your own in *Hero d’accueil*), quote button
+  first, three check points, collage of three real product photos with a *Votre logo ici* mark, the real number of
+  products and your real review score (only when you have reviews).
+- **Home page "Cadeaux d’affaires"**: business trust strip, your client logos (hidden until you add them),
+  six occasions for companies, best sellers carousel, 4-step process, *Votre marque sur chaque cadeau* banner with
+  the quote button, catalogue tiles, reviews, business FAQ and contact cards. Every text is editable.
+- Each part also works on its own: header *Entreprise*, hero *Entreprise* and home *Cadeaux d’affaires* can be
+  picked in any theme. New icons for page-builder blocks (invoice, logo, upload…).
+
 ## [3.9.0] — 2026-12-10
 
 ### Changed — "Émeraude & or" home page laid out like the full mock-up

@@ -21,7 +21,9 @@ final class ThemeHomes
         // v3.1
         'photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express',
         // v3.6
-        'boutique'];
+        'boutique',
+        // v4.0
+        'signature'];
 
     /** Hero colours of a theme: dark (main colour), soft (tinted background), accent. */
     public const HERO_TONES = ['primary', 'soft', 'accent'];
@@ -222,6 +224,45 @@ final class ThemeHomes
                 ['reviews_carousel', ['title' => $T('Ils nous font confiance', 'يثقون بنا'), 'count' => 9], ['bg' => 'none', 'align' => 'center']],
                 ['photo_wall', ['title' => $T('Inspirez-vous sur Instagram', 'استلهم من إنستغرام'), 'subtitle' => $T('Partagez vos moments avec nous', 'شاركونا لحظاتكم'), 'source' => 'products', 'columns' => '7', 'gap' => true, 'button' => ''], ['align' => 'center', 'pt' => 's']],
                 ['newsletter', ['title' => $T('Restez informé', 'ابق على اطلاع'), 'text' => $T('Inscrivez-vous à notre newsletter et soyez informé de nos nouveautés et offres exclusives.', 'اشترك في نشرتنا لتصلك جديدنا وعروضنا الحصرية.')], ['bg' => 'none', 'pt' => 's', 'pb' => 'm']],
+            ],
+            // v4.0 corporate gifts: business hero, client logos (yours), occasions for companies, best sellers,
+            // 4-step process, your-brand banner, catalogue, reviews, business FAQ, contacts
+            'signature' => [
+                ['home_hero'],
+                ['trust_badges', ['look' => 'strip', 'items' => [
+                    ['icon' => 'file-earmark-text', 'title' => $T('Devis gratuit', 'عرض سعر مجاني'), 'text' => $T('Réponse rapide et détaillée', 'رد سريع ومفصل')],
+                    ['icon' => 'bounding-box-circles', 'title' => $T('Votre logo, vos couleurs', 'شعاركم وألوانكم'), 'text' => $T('Gravure ou impression', 'نقش أو طباعة')],
+                    ['icon' => 'receipt', 'title' => $T('Facture entreprise', 'فاتورة للشركة'), 'text' => $T('Au nom de votre société', 'باسم شركتكم')],
+                    ['icon' => 'truck', 'title' => $T('Livraison partout au Maroc', 'التوصيل لكل المغرب'), 'text' => $T('Suivi de chaque commande', 'تتبع كل طلب')],
+                ]], ['bg' => 'white', 'pt' => 's', 'pb' => 's', 'align' => 'center']],
+                ['logos', ['title' => $T('Ils nous ont confié leurs cadeaux', 'وثقوا بنا في هداياهم'), 'grayscale' => true], ['pt' => 's', 'pb' => 's']],
+                ['features', ['title' => $T('Un cadeau pour chaque *moment de votre entreprise*', 'هدية لكل *مناسبة في شركتكم*'), 'look' => 'cards', 'columns' => '3', 'items' => [
+                    ['icon' => 'person-badge', 'title' => $T('Kits d’accueil collaborateurs', 'هدايا استقبال الموظفين'), 'text' => $T('Mug, carnet, gourde… à vos couleurs pour bien accueillir chaque recrue.', 'كوب، دفتر، قارورة… بألوانكم لاستقبال كل موظف جديد.'), 'url' => '/business'],
+                    ['icon' => 'hand-thumbs-up', 'title' => $T('Clients & partenaires', 'العملاء والشركاء'), 'text' => $T('Des attentions gravées à leur nom pour dire merci et fidéliser.', 'هدايا منقوشة بأسمائهم للشكر والوفاء.'), 'url' => '/business'],
+                    ['icon' => 'easel', 'title' => $T('Séminaires & salons', 'الندوات والمعارض'), 'text' => $T('Objets utiles et soignés qui font parler de votre marque.', 'أغراض مفيدة ومتقنة تعرّف بعلامتكم.'), 'url' => '/business'],
+                    ['icon' => 'stars', 'title' => $T('Fin d’année, Ramadan & Aïd', 'نهاية السنة ورمضان والعيد'), 'text' => $T('Coffrets cadeaux préparés pour toutes vos équipes.', 'علب هدايا محضرة لكل فرقكم.'), 'url' => '/business'],
+                    ['icon' => 'trophy', 'title' => $T('Récompenses & départs', 'المكافآت والتوديع'), 'text' => $T('Trophées, plaques et cadeaux gravés qui marquent le moment.', 'جوائز ولوحات وهدايا منقوشة تخلد اللحظة.'), 'url' => '/business'],
+                    ['icon' => 'building', 'title' => $T('Décoration de vos bureaux', 'تزيين مكاتبكم'), 'text' => $T('Tableaux et signalétique à l’image de votre entreprise.', 'لوحات وتشوير بصورة شركتكم.'), 'url' => '/business'],
+                ]], ['align' => 'center']],
+                ['products', ['title' => $T('Les favoris des entreprises', 'المفضلة لدى الشركات'), 'subtitle' => $T('Nos produits les plus commandés, personnalisables à votre logo', 'منتجاتنا الأكثر طلبا، قابلة للتخصيص بشعاركم'), 'source' => 'best_seller', 'count' => 8, 'columns' => '4', 'display' => 'slider', 'link' => true], ['bg' => 'white', 'align' => 'center']],
+                ['steps', ['title' => $T('Votre commande en 4 étapes', 'طلبكم في 4 خطوات'), 'subtitle' => $T('Un interlocuteur unique, du devis à la livraison.', 'محاور واحد من عرض السعر إلى التوصيل.'), 'look' => 'cards', 'items' => [
+                    ['icon' => 'grid', 'title' => $T('Choisissez', 'اختاروا'), 'text' => $T('Les produits et les quantités.', 'المنتجات والكميات.')],
+                    ['icon' => 'upload', 'title' => $T('Envoyez votre logo', 'أرسلوا شعاركم'), 'text' => $T('Avec vos couleurs et vos textes.', 'مع ألوانكم ونصوصكم.')],
+                    ['icon' => 'patch-check', 'title' => $T('Validez la maquette', 'وافقوا على النموذج'), 'text' => $T('Nous produisons après votre accord.', 'ننتج بعد موافقتكم.')],
+                    ['icon' => 'truck', 'title' => $T('Recevez', 'استلموا'), 'text' => $T('Livraison partout au Maroc, avec facture.', 'توصيل لكل المغرب مع فاتورة.')],
+                ]], ['align' => 'center']],
+                ['cta', ['eyebrow' => $T('Sur mesure', 'حسب الطلب'), 'title' => $T('Votre marque, *sur chaque cadeau*', 'علامتكم *على كل هدية*'), 'text' => $T('Envoyez-nous votre logo et vos quantités : nous vous répondons avec un devis détaillé.', 'أرسلوا لنا شعاركم والكميات: نرد عليكم بعرض سعر مفصل.'),
+                    'points' => $T("Gravure laser\nImpression couleur\nCoffrets à vos couleurs", "نقش بالليزر\nطباعة بالألوان\nعلب بألوانكم"),
+                    'button' => $T('Demander un devis gratuit', 'اطلبوا عرض سعر مجاني'), 'url' => '/business/quote'], ['bg' => 'none', 'pt' => 's', 'pb' => 's']],
+                ['categories', ['title' => $T('Explorez le catalogue', 'تصفحوا الكتالوج'), 'subtitle' => $T('Tous nos produits sont personnalisables', 'كل منتجاتنا قابلة للتخصيص'), 'look' => 'tiles', 'count' => 8], ['align' => 'center']],
+                ['reviews_carousel', ['title' => $T('Ils en parlent', 'آراء عملائنا'), 'count' => 9], ['bg' => 'white', 'align' => 'center']],
+                ['accordion', ['title' => $T('Questions fréquentes des entreprises', 'أسئلة الشركات المتكررة'), 'source' => 'custom', 'items' => [
+                    ['question' => $T('Comment obtenir un devis ?', 'كيف أحصل على عرض سعر؟'), 'answer' => $T('Remplissez le formulaire de devis avec les produits, les quantités et votre logo. Nous vous répondons avec un devis détaillé.', 'املؤوا استمارة عرض السعر بالمنتجات والكميات وشعاركم. نرد عليكم بعرض مفصل.')],
+                    ['question' => $T('Puis-je voir le rendu avant la production ?', 'هل يمكنني رؤية النتيجة قبل الإنتاج؟'), 'answer' => $T('Oui. Nous vous envoyons une maquette et nous ne lançons la production qu’après votre accord.', 'نعم. نرسل لكم نموذجا ولا نبدأ الإنتاج إلا بعد موافقتكم.')],
+                    ['question' => $T('Recevrai-je une facture au nom de mon entreprise ?', 'هل سأحصل على فاتورة باسم شركتي؟'), 'answer' => $T('Oui, indiquez la raison sociale et l’ICE de votre société lors de la commande.', 'نعم، أدخلوا اسم الشركة ورقم ICE عند الطلب.')],
+                    ['question' => $T('Livrez-vous dans tout le Maroc ?', 'هل توصلون لكل المغرب؟'), 'answer' => $T('Oui, chaque commande est livrée et suivie jusqu’à votre adresse.', 'نعم، كل طلب يوصل ويتتبع حتى عنوانكم.')],
+                ]], ['width' => 'narrow']],
+                ['contact_cards', ['title' => $T('Parlons de votre projet', 'لنتحدث عن مشروعكم'), 'look' => 'cards'], ['bg' => 'white', 'align' => 'center']],
             ],
             default => array_map(fn ($t) => [$t], ['home_hero', 'home_trust', 'home_universes', 'home_gifts', 'home_custom', 'home_collections', 'home_best',
                 'home_offers', 'home_new', 'home_categories', 'home_how', 'home_reviews', 'home_gallery', 'home_faq', 'home_newsletter']),

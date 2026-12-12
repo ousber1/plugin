@@ -399,6 +399,12 @@ return [
     'lo_hero_slides' => 'Diaporama boutique',
     'preset_emeraude' => 'Émeraude & or',
     'preset_emeraude_text' => 'Vert profond, or et crème : bandeau de confiance, diaporama, fiche produit en 3 colonnes.',
+    // v4.0
+    'lo_header_business' => 'Entreprise (bandeau pro + bouton « Demander un devis »)',
+    'lo_home_signature' => 'Cadeaux d’affaires',
+    'lo_hero_business' => 'Entreprise (collage photos)',
+    'preset_signature' => 'Signature Business',
+    'preset_signature_text' => 'Bleu nuit, laiton et ivoire : cadeaux d’affaires personnalisés, bouton devis, collage photos, FAQ entreprises.',
     'lo_titles_lines' => 'Filets dorés de chaque côté (titres centrés)',
     'lo_card_boutique' => 'Boutique (prix en grand + bouton panier carré)',
     'admin_style' => 'Apparence de l’administration',

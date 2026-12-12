@@ -101,4 +101,15 @@ return [
     'slide_cta' => 'Je personnalise',
     'style_slides' => 'Diaporama boutique',
     'style_slides_text' => 'Grand titre à gauche, photo produit à droite, une diapositive par produit.',
+    // v4.0
+    'style_business' => 'Entreprise',
+    'style_business_text' => 'Texte pour les entreprises et bouton devis à gauche, collage de 3 photos avec « Votre logo ici » à droite.',
+    'biz_eyebrow' => 'Cadeaux d’affaires personnalisés',
+    'biz_title' => 'Des cadeaux qui portent *votre marque*',
+    'biz_subtitle' => 'Collaborateurs, clients, événements : nous personnalisons vos cadeaux à votre logo et à vos couleurs, du devis à la livraison.',
+    'biz_btn1' => 'Demander un devis',
+    'biz_btn2' => 'Voir le catalogue',
+    'biz_points' => "Votre logo gravé ou imprimé\nMaquette avant production\nFacture au nom de votre société",
+    'biz_logo_here' => 'Votre logo ici',
+    'biz_products' => 'produits à personnaliser',
 ];

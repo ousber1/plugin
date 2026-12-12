@@ -13,7 +13,7 @@ namespace App\Services;
  */
 final class HeroStudio
 {
-    public const STYLES = ['classic', 'gallery', 'wall', 'editorial', 'spotlight', 'mosaic', 'gifts', 'slides'];
+    public const STYLES = ['classic', 'gallery', 'wall', 'editorial', 'spotlight', 'mosaic', 'gifts', 'slides', 'business'];
     public const SOURCES = ['best', 'new', 'featured', 'promo', 'picked', 'category'];
     public const TONES = ['dark', 'light', 'gold', 'custom'];
     public const HEIGHTS = ['compact', 'normal', 'tall'];

@@ -281,6 +281,14 @@ Legend: ✅ done and verified by an executed test · 🟡 done, verified manuall
 | Rating breakdown counts approved reviews only | ✅ | integration |
 | 8 new blocks render (FR / AR, live / preview); gift finder targets the filtered shop; empty "shop the look" hidden | ✅ | integration + HTTP + Playwright |
 
+## v4.0: theme "Signature Business" (corporate gifts) ✅
+
+| Item | Status | Verified by |
+|---|---|---|
+| Preset, header *Entreprise* (quote button, business points, *Entreprises* link), hero *Entreprise*, home *Cadeaux d’affaires*; labels FR/AR | ✅ | integration + HTTP |
+| Hero uses business texts only when the owner has none; real photos, product count and review score only | ✅ | HTTP + Playwright (1440 / 390 px) |
+| Client logos hidden until added; icons all in the block icon list | ✅ | integration |
+
 ## v3.9: "Émeraude & or" home page like the full mock-up ✅
 
 | Item | Status | Verified by |
