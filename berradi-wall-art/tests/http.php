@@ -3944,8 +3944,8 @@ $t->test('v3.1 home pages: picker of 15 home pages, staff preview, admin bar, th
     $o->post('/admin/appearance/theme', ['preset' => 'classic', 'reset' => '1', 'hero_follow' => '1', 'home_source' => 'auto'], '/admin/appearance/theme');
     $o->get('/admin/appearance/theme');
     $t->contains('id="home-picker"', $o->body, 'home page picker');
-    $t->contains('16 pages d’accueil prêtes', $o->body);
-    $t->equals(17, substr_count($o->body, 'type="radio" name="home"'), 'follow the theme + 16 home pages');
+    $t->contains('17 pages d’accueil prêtes', $o->body);
+    $t->equals(18, substr_count($o->body, 'type="radio" name="home"'), 'follow the theme + 17 home pages');
     foreach (['photo', 'laser', 'promo', 'story', 'business', 'lookbook', 'express'] as $d) {
         $t->contains('?home_preview=' . $d, $o->body, "{$d}: preview link");
     }
