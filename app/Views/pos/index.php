@@ -222,6 +222,7 @@ $cfg = [
       <button class="btn btn-outline-dark" type="button" data-print="80"><i class="bi bi-printer"></i> Ticket 80 mm</button>
       <button class="btn btn-outline-dark" type="button" data-print="58"><i class="bi bi-printer"></i> Ticket 58 mm</button>
       <a class="btn btn-outline-dark" id="doneA4" target="_blank" href="#"><i class="bi bi-file-earmark-text"></i> Bon A4</a>
+      <a class="btn btn-outline-dark" id="doneSlip" target="_blank" href="#"><i class="bi bi-bag-check"></i> Bon de retrait / acompte</a>
       <a class="btn btn-outline-secondary" id="doneShow" href="#"><i class="bi bi-eye"></i> Détail</a>
     </div>
   </div>

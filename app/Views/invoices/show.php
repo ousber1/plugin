@@ -15,6 +15,7 @@ $typeLabel = \App\Services\InvoiceService::TYPES[$inv['invoice_type']] ?? 'Factu
       <?php if (can('invoices.validate')): ?><form method="post" action="<?= e(url('invoices/' . $inv['id'] . '/validate')) ?>" data-confirm="Valider la facture ? Elle recevra son numéro définitif et ne pourra plus être modifiée."><?= csrf_field() ?><button class="btn btn-accent"><i class="bi bi-check2-circle"></i> Valider la facture</button></form><?php endif; ?>
       <?php if (can('invoices.edit')): ?><form method="post" action="<?= e(url('invoices/' . $inv['id'] . '/delete')) ?>" data-confirm="Supprimer ce brouillon ?"><?= csrf_field() ?><button class="btn btn-outline-danger" title="Supprimer le brouillon"><i class="bi bi-trash"></i></button></form><?php endif; ?>
     <?php else: ?>
+      <?php if ($st !== 'cancelled' && can('pos.access')): ?><a class="btn btn-outline-dark" href="<?= e(url('order-slips/create', ['invoice' => $inv['id']])) ?>"><i class="bi bi-bag-check"></i> Bon de retrait / acompte</a><?php endif; ?>
       <a class="btn btn-outline-secondary" href="<?= e(url('documents/invoice/' . $inv['id'] . '/pdf')) ?>" target="_blank"><i class="bi bi-file-earmark-pdf"></i> PDF</a>
       <a class="btn btn-outline-secondary" href="<?= e(url('documents/invoice/' . $inv['id'] . '/pdf', ['download' => 1])) ?>" title="Télécharger"><i class="bi bi-download"></i></a>
       <div class="dropdown"><button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-send"></i> Envoyer</button>

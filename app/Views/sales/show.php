@@ -9,6 +9,7 @@ $cost = (float) $sale['cost_total']; $net = (float) $sale['total'] - (float) $sa
     <?php \App\Core\View::partial('production_launch', ['type' => 'sale', 'id' => $sale['id'], 'allowed' => $sale['status'] === 'completed']); ?>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/receipt')) ?>" target="hoc_receipt"><i class="bi bi-printer"></i> Ticket</a>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/print')) ?>" target="_blank"><i class="bi bi-file-earmark-text"></i> Bon A4</a>
+    <?php if (in_array($sale['status'], ['completed', 'partially_refunded'], true)): ?><a class="btn btn-outline-dark" href="<?= e(url('order-slips/create', ['sale' => $sale['id']])) ?>"><i class="bi bi-bag-check"></i> Bon de retrait / acompte</a><?php endif; ?>
     <?php if (!empty($invoice)): ?><a class="btn btn-outline-dark" href="<?= e(url('invoices/' . $invoice['id'])) ?>"><i class="bi bi-file-earmark-ruled"></i> Facture <?= e($invoice['number'] ?? '') ?></a><?php endif; ?>
     <?php if (!empty($canInvoice)): ?>
       <?php if ($sale['is_walk_in']): ?><button class="btn btn-accent" data-bs-toggle="collapse" data-bs-target="#customerBox"><i class="bi bi-file-earmark-ruled"></i> Établir une facture</button>

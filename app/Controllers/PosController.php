@@ -199,6 +199,7 @@ final class PosController extends Controller
             'receipt_url' => url('sales/' . $r['id'] . '/receipt'),
             'a4_url'      => url('sales/' . $r['id'] . '/print'),
             'show_url'    => url('sales/' . $r['id']),
+            'slip_url'    => url('order-slips/create', ['sale' => $r['id']]),
             'stamps'      => array_map(static fn($st) => $st + ['url' => url('stamps/' . $st['id'])], $r['stamps'] ?? []),
         ]]);
     }

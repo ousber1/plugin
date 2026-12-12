@@ -630,7 +630,8 @@
         $('doneChange').innerHTML = 'Monnaie à rendre<strong>' + money(d.sale.change) + '</strong>';
         $('doneDue').classList.toggle('d-none', !(d.sale.due > 0));
         $('doneDue').textContent = 'Reste dû par le client : ' + money(d.sale.due) + ' (ajouté à son compte).';
-        $('doneA4').href = d.sale.a4_url; $('doneShow').href = d.sale.show_url;
+        $('doneA4').href = d.sale.a4_url; $('doneShow').href = d.sale.show_url; $('doneSlip').href = d.sale.slip_url;
+        $('doneSlip').classList.toggle('btn-accent', d.sale.due > 0); $('doneSlip').classList.toggle('btn-outline-dark', !(d.sale.due > 0));
         clearCart();
         bs('doneModal').show();
         if (prefs.autoPrint) { printReceipt(CFG.config.receiptWidth); }

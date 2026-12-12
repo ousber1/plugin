@@ -12,6 +12,7 @@ use App\Controllers\ActivityLogController;
 use App\Controllers\AnalyticsController;
 use App\Controllers\BackupController;
 use App\Controllers\StampController;
+use App\Controllers\OrderSlipController;
 use App\Controllers\ExportController;
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
@@ -259,6 +260,15 @@ $router->post('pos/quote',                [PosController::class, 'quote'],      
 $router->get('sales',                [SaleController::class, 'index'],       ['auth', 'can:pos.access']);
 $router->get('sales/export',         [SaleController::class, 'export'],      ['auth', 'can:pos.access']);
 $router->get('sales/{id}',           [SaleController::class, 'show'],        ['auth', 'can:pos.access']);
+// --- Bons de retrait / reçus d'acompte ----------------------------------
+$router->get('order-slips',               [OrderSlipController::class, 'index'],   ['auth', 'can:pos.access']);
+$router->get('order-slips/create',        [OrderSlipController::class, 'create'],  ['auth', 'can:pos.access']);
+$router->post('order-slips',              [OrderSlipController::class, 'store'],   ['auth', 'can:pos.access']);
+$router->get('order-slips/{id}',          [OrderSlipController::class, 'show'],    ['auth', 'can:pos.access']);
+$router->get('order-slips/{id}/print',    [OrderSlipController::class, 'print'],   ['auth', 'can:pos.access']);
+$router->get('order-slips/{id}/ticket',   [OrderSlipController::class, 'ticket'],  ['auth', 'can:pos.access']);
+$router->post('order-slips/{id}/collect', [OrderSlipController::class, 'collect'], ['auth', 'can:pos.access']);
+$router->post('order-slips/{id}/cancel',  [OrderSlipController::class, 'cancel'],  ['auth', 'can:pos.cancel']);
 $router->get('sales/{id}/receipt',   [SaleController::class, 'receipt'],     ['auth', 'can:pos.access']);
 $router->get('sales/{id}/print',     [SaleController::class, 'printA4'],     ['auth', 'can:pos.access']);
 $router->post('sales/{id}/cancel',   [SaleController::class, 'cancel'],      ['auth', 'can:pos.cancel']);

@@ -202,7 +202,7 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
   les administrateurs continuent de travailler, page 503 —, conservation du journal et des notifications)
 
 ## Phase 9 — Tests ✅
-- Suite de tests sans dépendance `php tests/run.php` ([TESTING.md](TESTING.md)) : 105 tests, ~1 100 assertions (avec le registre des cachets)
+- Suite de tests sans dépendance `php tests/run.php` ([TESTING.md](TESTING.md)) : 109 tests, ~1 200 assertions (avec le registre des cachets et les bons de retrait)
 - Base de test dédiée `*_test` recréée à chaque exécution ; journaux et sauvegardes de test isolés (`storage/logs/tests`, `storage/backups/tests`)
 - Unitaires : utilitaires, calcul POS, CSV, découpage SQL, protections de déploiement, routes
 - Intégration : authentification, stock, POS, devis/factures/avoirs, PDF, production, achats, finances, rapports, sauvegarde/restauration, acomptes, m², packs, remise à zéro, tâches planifiées
@@ -241,3 +241,12 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Fiche de commande imprimable / PDF à faire signer : identité, texte, justificatifs, déclaration sur l'honneur (modifiable dans Paramètres › Cachets), remise
 - Point de vente : produits marqués « Cachet / tampon » (fiche produit) → vente refusée au client comptoir, fiche créée automatiquement au registre (texte repris de la précision de la ligne) avec lien direct après l'encaissement
 - Tests : 9 tests (règles par type, expiration, dérogation, vente POS, envoi réel de fichier, PDF, droits)
+
+## Ajout — Bons de retrait / reçus d'acompte ✅
+- Document remis au client quand une commande demande un délai ou qu'un acompte est versé (menu « Bons de retrait », bouton « Bon de retrait / acompte » sur une vente, une facture et l'écran de fin de vente du POS)
+- Référence automatique `BR-AAAA-NNNN` (séquence annuelle) + code de retrait à 6 caractères + QR code
+- Montants toujours repris de la vente ou de la facture (prix total TTC, acompte versé, reste à payer) ; solde « en direct » mis à jour après chaque encaissement
+- Date de retrait prévue (jours ouvrés, dimanche exclu) et motif du délai ; conditions modifiables dans Paramètres › Documents
+- Impression A4 deux exemplaires (client + agence, signatures), PDF d'une page, ticket 80/58 mm, message WhatsApp
+- Retrait : refusé tant qu'un solde reste dû (sauf dérogation ; jamais pour un client comptoir), nom de la personne qui retire, annulation motivée ; recherche par numéro ou code
+- Tests : 4 tests (montants, numérotation, règles de retrait, source facture, pages, PDF, droits)

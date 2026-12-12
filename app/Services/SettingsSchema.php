@@ -74,6 +74,8 @@ final class SettingsSchema
                 'default_discount_percent' => ['Remise par défaut (%)', 'decimal', ['min' => 0, 'max' => 100, 'group' => 'documents', 'col' => 4]],
                 'default_payment_terms'    => ['Conditions de paiement par défaut', 'textarea', ['max' => 1000, 'group' => 'documents']],
                 'quotation_footer'         => ['Mentions en pied de devis', 'textarea', ['max' => 1000, 'group' => 'documents']],
+                'order_slip_days'          => ['Bon de retrait : délai de retrait proposé (jours ouvrés)', 'int', ['min' => 0, 'max' => 90, 'group' => 'documents', 'col' => 6]],
+                'order_slip_terms'         => ['Bon de retrait / reçu d\'acompte : conditions imprimées', 'textarea', ['max' => 1000, 'group' => 'documents']],
                 'invoice_footer'           => ['Mentions en pied de facture', 'textarea', ['max' => 1000, 'group' => 'documents']],
                 'amount_in_words'          => ['Afficher le montant en lettres sur les factures', 'bool', ['group' => 'documents']],
                 'default_deposit_percent'  => ['Acompte proposé par défaut (%)', 'int', ['min' => 1, 'max' => 99, 'group' => 'documents', 'col' => 4]],
