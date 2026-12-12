@@ -1,0 +1,27 @@
+<?php
+
+return [
+    'your_review' => 'Votre avis',
+    'rating' => 'Note',
+    'thanks' => 'Merci ! Votre avis sera publié après vérification.',
+    'review_title' => 'Donnez votre avis sur « :title »',
+    'title_ph' => 'Titre (facultatif)',
+    'body_ph' => 'Qualité d’impression, couleurs, emballage, livraison…',
+    'send' => 'Publier mon avis',
+    'moderated' => 'Publié après modération.',
+    'pending' => 'À modérer (:n)',
+    'approved' => 'Publiés',
+    'verified' => 'Achat vérifié',
+    'none' => 'Aucun avis.',
+    'help' => 'Seuls les clients ayant reçu leur commande peuvent laisser un avis. Les avis « mis en avant » apparaissent sur la page d’accueil.',
+    'a_approve' => 'Publier',
+    'a_unapprove' => 'Retirer',
+    'a_feature' => 'Mettre en avant',
+    'a_unfeature' => 'Ne plus mettre en avant',
+    'photo_label' => 'Ajouter une photo de votre produit (facultatif)',
+    'photo_help' => 'JPG, PNG ou WebP, 8 Mo max. Elle sera publiée avec votre avis après validation ; les données de localisation de la photo sont supprimées.',
+    'customer_photos' => 'Photos de nos clients (:n)',
+    'photo_by' => 'Photo de :name',
+    'a_remove_photo' => 'Retirer la photo',
+    'remove_photo_confirm' => 'Retirer la photo de cet avis ? L’avis est conservé.',
+];

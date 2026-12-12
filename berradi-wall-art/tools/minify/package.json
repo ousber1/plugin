@@ -1,0 +1,6 @@
+{
+  "name": "bwa-minify",
+  "private": true,
+  "description": "Release-time minification of public/assets (not shipped)",
+  "dependencies": { "csso": "5.0.5", "terser": "5.31.0" }
+}
