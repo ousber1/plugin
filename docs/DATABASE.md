@@ -12,6 +12,7 @@ Sources : [`database/schema.sql`](../database/schema.sql) (structure) et [`datab
 | **Référentiels** | `units`, `taxes`, `payment_methods`, `categories`, `price_lists`, `customer_groups` |
 | **CRM** | `customers`, `customer_files` (fichiers de travail et justificatifs légaux typés : `doc_type`, `doc_number`, `expires_at`), `customer_prices`, `loyalty_transactions` |
 | **Bons de retrait** | `order_slips` (référence BR, code de retrait, montants figés à l'émission, date prévue, retrait / annulation) |
+| **Auto nesting** | `nesting_materials` (supports et tarifs, matière de stock liée), `nesting_projects` (projet NST, réglages, statistiques, version), `nesting_items` (visuels, positions JSON), `nesting_exports`, `nesting_production_logs` |
 | **Cachets** | `stamp_orders` (registre : identité légale, demandeur, validation, remise), `stamp_order_documents` (justificatifs présentés) |
 | **Fournisseurs & achats** | `suppliers`, `supplier_material_prices`, `purchase_orders`, `purchase_order_items`, `purchase_invoices`, `purchase_invoice_items`, `supplier_payments`, `supplier_returns`, `supplier_return_items` |
 | **Catalogue** | `products`, `product_prices`, `product_materials` (nomenclature), `materials`, `packs`, `pack_items` |
@@ -66,6 +67,7 @@ applique les mêmes migrations sur une nouvelle base. Les scripts sont rejouable
 | `2026_12_10_006_avance` | `notification_settings.send_email`, `notifications.email_pending` (file d'envoi e-mail), permissions `data.export` et `analytics.view` (Administrateur, Manager), paramètres `backup_include_files`, `cron_token` (jeton aléatoire), `scheduler_last_run`, `log_retention_days`, `notification_retention_days`, `maintenance_mode`, `maintenance_message` ; paramètres de sauvegarde regroupés dans l'onglet « Sauvegardes & tâches » |
 | `2026_12_11_007_cachets` | `customer_files.doc_type / doc_number / expires_at`, `products.requires_legal_docs`, tables `stamp_orders` et `stamp_order_documents`, séquence `CAC`, permissions `stamps.view`, `stamps.manage`, `stamps.verify` (rôles ayant `pos.access`) et `stamps.override` (administrateur), paramètres `stamp_block_walk_in`, `stamp_require_docs`, `stamp_require_requester_cin`, `stamp_declaration` |
 | `2026_12_12_008_bons_retrait` | table `order_slips`, séquence `BR`, paramètres `order_slip_days`, `order_slip_terms` |
+| `2026_12_14_010_auto_nesting` | tables `nesting_materials`, `nesting_projects`, `nesting_items`, `nesting_exports`, `nesting_production_logs` ; supports « Film DTF 30 cm » et « Vinyle adhésif 100 cm » ; séquence `NST` ; permissions `nesting.view`, `nesting.manage`, `nesting.produce`, `nesting.settings` ; paramètres `nesting_*` (voir `docs/NESTING.md`) |
 | `2026_12_13_009_bons_retrait_manuels` | `order_slips.is_manual`, `deposit_method_id`, `final_payment`, `final_method_id` (bons sans ticket ni facture) |
 | `2026_12_04_003_production_erp` | `production_orders.materials_deducted_at` (nomenclature déduite une seule fois), notifications `production_new`, `production_ready`, `design_validation` |
 

@@ -9,6 +9,17 @@ $cost = (float) $sale['cost_total']; $net = (float) $sale['total'] - (float) $sa
     <?php \App\Core\View::partial('production_launch', ['type' => 'sale', 'id' => $sale['id'], 'allowed' => $sale['status'] === 'completed']); ?>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/receipt')) ?>" target="hoc_receipt"><i class="bi bi-printer"></i> Ticket</a>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/print')) ?>" target="_blank"><i class="bi bi-file-earmark-text"></i> Bon A4</a>
+    <?php if (can('nesting.view') && $sale['status'] !== 'cancelled'): $nest = \App\Services\NestingService::linked('sale_id', (int) $sale['id']); ?>
+    <div class="dropdown"><button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-grid-1x2"></i> Auto nesting<?= $nest ? ' <span class="badge text-bg-secondary">' . count($nest) . '</span>' : '' ?></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <?php if (can('nesting.manage')): foreach (['dtf' => ['DTF (rouleau 30 cm)', 'bi-printer'], 'sticker' => ['Sticker / vinyle', 'bi-scissors']] as $nk => [$nl, $ni]): ?>
+          <li><form method="post" action="<?= e(url('nesting/from-sale/' . $sale['id'], ['type' => $nk])) ?>"><?= csrf_field() ?><button class="dropdown-item"><i class="bi <?= $ni ?>"></i> Nouveau projet <?= e($nl) ?></button></form></li>
+        <?php endforeach; endif; ?>
+        <?php if ($nest): ?><li><hr class="dropdown-divider"></li><li><h6 class="dropdown-header">Projets liés</h6></li>
+          <?php foreach ($nest as $np): ?><li><a class="dropdown-item" href="<?= e(url('nesting/' . $np['id'])) ?>"><?= e($np['number']) ?> — <?= e($np['name']) ?> <span class="text-body-secondary small"><?= e(\App\Services\NestingService::STATUSES[$np['status']][0]) ?></span></a></li><?php endforeach; ?>
+        <?php endif; ?>
+      </ul></div>
+    <?php endif; ?>
     <?php if (in_array($sale['status'], ['completed', 'partially_refunded'], true)): ?><a class="btn btn-outline-dark" href="<?= e(url('order-slips/create', ['sale' => $sale['id']])) ?>"><i class="bi bi-bag-check"></i> Bon de retrait / acompte</a><?php endif; ?>
     <?php if (!empty($invoice)): ?><a class="btn btn-outline-dark" href="<?= e(url('invoices/' . $invoice['id'])) ?>"><i class="bi bi-file-earmark-ruled"></i> Facture <?= e($invoice['number'] ?? '') ?></a><?php endif; ?>
     <?php if (!empty($canInvoice)): ?>

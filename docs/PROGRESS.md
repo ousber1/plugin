@@ -251,3 +251,15 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Retrait : refusé tant qu'un solde reste dû (sauf dérogation ; jamais pour un client comptoir), nom de la personne qui retire, annulation motivée ; recherche par numéro ou code
 - Tests : 4 tests (montants, numérotation, règles de retrait, source facture, pages, PDF, droits)
 - Bon **manuel** (« Nouveau bon manuel ») : sans ticket ni facture — client (ou comptoir), prix total et acompte saisis (boutons 30/50/100 %), mode de paiement ; l'acompte en espèces entre dans la caisse ouverte, le solde est encaissé au moment du retrait (mouvement de caisse), 2 tests supplémentaires
+
+## Ajout — Auto nesting DTF & sticker ✅
+- Menu Production : DTF Auto Nesting, Sticker Auto Nesting, Projets d'imbrication, Calculateur matière, Historique de production (guide complet : `docs/NESTING.md`)
+- Moteur réel MaxRects (`assets/js/nesting/engine.js`) : rotation 0/90°, espacement, marges, longueur max, modes Rapide / Équilibré (2e passe : compactage + réinsertion) / Optimisation maximale ; calcul dans un Web Worker
+- Éditeur Canvas : rouleau à l'échelle, règles en cm, zoom, déplacement de la vue, sélection (clic, Maj, cadre), glisser sans chevauchement (aimant 1 mm), rotation, duplication, suppression, réorganisation, annuler / rétablir, zones non utilisées, placés / restants
+- Envoi PNG (transparence, résolution pHYs), SVG et PDF (convertis par le navigateur, original conservé) ; contrôle serveur du type réel, du SVG et des dimensions
+- Sticker : mi-chair / pleine chair, fond perdu, décalage, contour automatique sur la transparence (ou rectangle, arrondi, ellipse)
+- Exports à la taille réelle : PDF (tons directs CutContour / Thru-cut), PNG et TIFF au dpi choisi (transparence, densité inscrite), SVG en cm, SVG / PDF de découpe seule ; tout le rouleau ou la sélection
+- Calculs : longueur, surface, chute, utilisation, coût (support, encre, impression, frais), coût / exemplaire, prix, marge — recalculés par le serveur (fait foi)
+- Intégration : projets liés au client, à la vente et à l'ordre de production (boutons « Auto nesting »), import des fichiers de la commande, validation de production = déduction du stock + coût réel de l'ordre + historique, annulation motivée ; verrou de version contre les écrasements
+- Tests : 13 tests PHP (disposition refusée, coûts calculés à la main, production / annulation, envois réels, droits, remise à zéro) + 62 assertions du moteur JavaScript ; dimensions d'export mesurées au pixel
+

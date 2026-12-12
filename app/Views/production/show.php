@@ -22,6 +22,17 @@ $docLinks = ['quotation' => ['Devis', 'quotations/'], 'sales_order' => ['Bon de 
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-secondary" href="<?= e(url('production/' . $o['id'] . '/print')) ?>" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Bon de fabrication</a>
     <?php if ($canEdit && !$closed): ?><a class="btn btn-outline-dark" href="<?= e(url('production/' . $o['id'] . '/edit')) ?>"><i class="bi bi-pencil"></i> Modifier</a><?php endif; ?>
+    <?php if (can('nesting.view')): $nest = \App\Services\NestingService::linked('production_order_id', (int) $o['id']); ?>
+    <div class="dropdown"><button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-grid-1x2"></i> Auto nesting<?= $nest ? ' <span class="badge text-bg-secondary">' . count($nest) . '</span>' : '' ?></button>
+      <ul class="dropdown-menu dropdown-menu-end">
+        <?php if (can('nesting.manage')): foreach (['dtf' => ['DTF (rouleau 30 cm)', 'bi-printer'], 'sticker' => ['Sticker / vinyle', 'bi-scissors']] as $nk => [$nl, $ni]): ?>
+          <li><form method="post" action="<?= e(url('nesting/from-production/' . $o['id'], ['type' => $nk])) ?>"><?= csrf_field() ?><button class="dropdown-item"><i class="bi <?= $ni ?>"></i> Nouveau projet <?= e($nl) ?></button></form></li>
+        <?php endforeach; endif; ?>
+        <?php if ($nest): ?><li><hr class="dropdown-divider"></li><li><h6 class="dropdown-header">Projets liés</h6></li>
+          <?php foreach ($nest as $np): ?><li><a class="dropdown-item" href="<?= e(url('nesting/' . $np['id'])) ?>"><?= e($np['number']) ?> — <?= e($np['name']) ?> <span class="text-body-secondary small"><?= e(\App\Services\NestingService::STATUSES[$np['status']][0]) ?></span></a></li><?php endforeach; ?>
+        <?php endif; ?>
+      </ul></div>
+    <?php endif; ?>
     <?php if (can('design.manage') && !$closed): ?><a class="btn btn-outline-dark" href="<?= e(url('design/create', ['production' => $o['id']])) ?>"><i class="bi bi-palette"></i> Commande de design</a><?php endif; ?>
   </div>
 </div>

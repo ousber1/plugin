@@ -13,6 +13,7 @@ use App\Controllers\AnalyticsController;
 use App\Controllers\BackupController;
 use App\Controllers\StampController;
 use App\Controllers\OrderSlipController;
+use App\Controllers\NestingController;
 use App\Controllers\ExportController;
 use App\Controllers\AuthController;
 use App\Controllers\DashboardController;
@@ -381,6 +382,36 @@ $router->post('machines/{id}/downtime/end',    [MachineController::class, 'downt
 $router->post('machines/{id}/usage',           [MachineController::class, 'usageStore'],      ['auth', 'can:production.status']);
 
 // Production
+// Auto nesting DTF & sticker
+$router->get('nesting',                                  [NestingController::class, 'index'],            ['auth', 'can:nesting.view']);
+$router->get('nesting/dtf',                              [NestingController::class, 'dtf'],              ['auth', 'can:nesting.view']);
+$router->get('nesting/sticker',                          [NestingController::class, 'sticker'],          ['auth', 'can:nesting.view']);
+$router->get('nesting/history',                          [NestingController::class, 'history'],          ['auth', 'can:nesting.view']);
+$router->get('nesting/calculator',                       [NestingController::class, 'calculator'],       ['auth', 'can:nesting.view']);
+$router->post('nesting/calculator',                      [NestingController::class, 'fromCalculator'],   ['auth', 'can:nesting.manage']);
+$router->get('nesting/materials',                        [NestingController::class, 'materials'],        ['auth', 'can:nesting.settings']);
+$router->post('nesting/materials',                       [NestingController::class, 'materialStore'],    ['auth', 'can:nesting.settings']);
+$router->post('nesting/materials/{id}',                  [NestingController::class, 'materialUpdate'],   ['auth', 'can:nesting.settings']);
+$router->post('nesting/create',                          [NestingController::class, 'store'],            ['auth', 'can:nesting.manage']);
+$router->post('nesting/from-production/{id}',            [NestingController::class, 'fromProduction'],   ['auth', 'can:nesting.manage']);
+$router->post('nesting/from-sale/{id}',                  [NestingController::class, 'fromSale'],         ['auth', 'can:nesting.manage']);
+$router->get('nesting/items/{id}/file',                  [NestingController::class, 'file'],             ['auth', 'can:nesting.view']);
+$router->get('nesting/{id}',                             [NestingController::class, 'show'],             ['auth', 'can:nesting.view']);
+$router->get('nesting/{id}/data',                        [NestingController::class, 'data'],             ['auth', 'can:nesting.view']);
+$router->get('nesting/{id}/sources',                     [NestingController::class, 'sources'],          ['auth', 'can:nesting.view']);
+$router->get('nesting/{id}/sources/{slug}/{id2}',        [NestingController::class, 'source'],           ['auth', 'can:nesting.view']);
+$router->post('nesting/{id}/save',                       [NestingController::class, 'save'],             ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/items',                      [NestingController::class, 'upload'],           ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/placeholders',               [NestingController::class, 'placeholder'],      ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/items/{id2}/duplicate',      [NestingController::class, 'duplicateItem'],    ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/items/{id2}/delete',         [NestingController::class, 'deleteItem'],       ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/exports',                    [NestingController::class, 'export'],           ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/produce',                    [NestingController::class, 'produce'],          ['auth', 'can:nesting.produce']);
+$router->post('nesting/{id}/productions/{id2}/cancel',   [NestingController::class, 'cancelProduction'], ['auth', 'can:nesting.produce']);
+$router->post('nesting/{id}/duplicate',                  [NestingController::class, 'duplicate'],        ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/archive',                    [NestingController::class, 'archive'],          ['auth', 'can:nesting.manage']);
+$router->post('nesting/{id}/delete',                     [NestingController::class, 'delete'],           ['auth', 'can:nesting.manage']);
+
 $router->get('production',                         [ProductionController::class, 'index'],       ['auth', 'can:production.view']);
 $router->get('production/kanban',                  [ProductionController::class, 'kanban'],      ['auth', 'can:production.view']);
 $router->get('production/calendar',                [ProductionController::class, 'calendar'],    ['auth', 'can:production.view']);

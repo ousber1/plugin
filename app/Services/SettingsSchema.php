@@ -23,6 +23,7 @@ final class SettingsSchema
             'pos' => ['Point de vente', 'bi-cart3'],
             'stamps' => ['Cachets', 'bi-patch-check'],
             'stock' => ['Stock & production', 'bi-box-seam'],
+            'nesting' => ['Auto nesting', 'bi-grid-1x2'],
             'pdf' => ['Impression & PDF', 'bi-printer'],
             'appearance' => ['Apparence', 'bi-palette'],
             'notifications' => ['Notifications', 'bi-bell'],
@@ -99,6 +100,14 @@ final class SettingsSchema
                 'drawer_auto_cash'       => ['Ouvrir le tiroir automatiquement après une vente en espèces', 'bool', ['group' => 'drawer']],
                 'loyalty_enabled'        => ['Programme de fidélité actif', 'bool', ['group' => 'loyalty']],
                 'points_per_amount'      => ['Points gagnés par tranche de 100 DH', 'decimal', ['min' => 0, 'max' => 1000, 'group' => 'loyalty', 'col' => 6]],
+            ],
+            'nesting' => [
+                'nesting_default_dpi'   => ['Résolution d\'export par défaut (dpi)', 'int', ['min' => 72, 'max' => 1200, 'group' => 'nesting', 'col' => 4, 'help' => '300 dpi convient au DTF et au vinyle imprimé.']],
+                'nesting_min_dpi'       => ['Alerte résolution faible sous (dpi)', 'int', ['min' => 36, 'max' => 600, 'group' => 'nesting', 'col' => 4, 'help' => 'Un visuel agrandi au-delà de ce seuil est signalé en rouge.']],
+                'nesting_max_upload_mb' => ['Taille max d\'un fichier (Mo)', 'int', ['min' => 1, 'max' => 512, 'group' => 'nesting', 'col' => 4, 'help' => 'Limitée aussi par upload_max_filesize / post_max_size de PHP.']],
+                'nesting_time_budget'   => ['Durée de l\'optimisation maximale (s)', 'int', ['min' => 1, 'max' => 30, 'group' => 'nesting', 'col' => 4]],
+                'nesting_spot_kiss'     => ['Ton direct découpe mi-chair', 'text', ['max' => 60, 'group' => 'nesting', 'col' => 4, 'help' => 'Nom reconnu par votre RIP / traceur (ex. CutContour).']],
+                'nesting_spot_die'      => ['Ton direct découpe pleine chair', 'text', ['max' => 60, 'group' => 'nesting', 'col' => 4, 'help' => 'Ex. Thru-cut, PerfCutContour.']],
             ],
             'stock' => [
                 'auto_deduct_sales'       => ['Déduire automatiquement le stock lors des ventes', 'bool', ['group' => 'stock']],
