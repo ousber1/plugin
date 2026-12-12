@@ -19,7 +19,8 @@ final class OrderSlipController extends Controller
         LEFT JOIN sales s ON s.id = o.sale_id LEFT JOIN invoices i ON i.id = o.invoice_id';
 
     /** Reste à payer à jour, calculé en SQL pour la liste. */
-    private const LIVE_BALANCE = "CASE WHEN o.sale_id IS NOT NULL AND s.status IN ('completed','partially_refunded') THEN GREATEST(0, s.total - s.paid_amount)
+    private const LIVE_BALANCE = "CASE WHEN o.is_manual = 1 THEN GREATEST(0, o.total - o.deposit - o.final_payment)
+        WHEN o.sale_id IS NOT NULL AND s.status IN ('completed','partially_refunded') THEN GREATEST(0, s.total - s.paid_amount)
         WHEN o.invoice_id IS NOT NULL AND i.status NOT IN ('draft','cancelled') THEN GREATEST(0, i.balance_due) ELSE o.balance END";
 
     public function index(): void
@@ -58,6 +59,10 @@ final class OrderSlipController extends Controller
 
     public function create(): void
     {
+        if (Request::int('manual') === 1) {
+            $this->createManual();
+            return;
+        }
         $saleId = Request::int('sale') ?: null;
         $invoiceId = Request::int('invoice') ?: null;
         if ($existing = ($saleId || $invoiceId) ? OrderSlipService::openFor($saleId, $invoiceId) : null) {
@@ -74,8 +79,28 @@ final class OrderSlipController extends Controller
             'breadcrumbs' => [['Bons de retrait', 'order-slips'], ['Nouveau', null]]]);
     }
 
+    /** Bon manuel (sans ticket ni facture) : choix du client puis saisie des montants. */
+    private function createManual(): void
+    {
+        $customerId = Request::int('customer') ?: (int) old('customer_id', 0);
+        $customer = $customerId ? $this->db->fetch('SELECT * FROM customers WHERE id = ? AND deleted_at IS NULL', [$customerId]) : null;
+        $this->view('order_slips/manual', ['title' => 'Nouveau bon de retrait manuel', 'customer' => $customer,
+            'walkInId' => OrderSlipService::walkInId(), 'methods' => OrderSlipService::methods(),
+            'defaultDate' => OrderSlipService::defaultDate(),
+            'breadcrumbs' => [['Bons de retrait', 'order-slips'], ['Nouveau (manuel)', null]]]);
+    }
+
     public function store(): void
     {
+        if (Request::post('manual')) {
+            try {
+                $id = OrderSlipService::createManual($_POST);
+            } catch (\DomainException $e) {
+                $this->fail($e->getMessage(), 'order-slips/create', ['manual' => 1, 'customer' => Request::int('customer_id')]);
+            }
+            Session::flash('success', 'Bon de retrait établi : imprimez-le et remettez-le au client.');
+            $this->redirect('order-slips/' . $id, ['print' => 1]);
+        }
         $saleId = Request::int('sale_id') ?: null;
         $invoiceId = Request::int('invoice_id') ?: null;
         try {
@@ -115,7 +140,8 @@ final class OrderSlipController extends Controller
         return [
             'o' => $o, 'customer' => $this->db->fetch('SELECT * FROM customers WHERE id = ?', [$o['customer_id']]),
             'ref' => $o['sale_id'] ? 'Ticket ' . $this->db->fetchColumn('SELECT number FROM sales WHERE id = ?', [$o['sale_id']])
-                : ($o['invoice_id'] ? 'Facture ' . $this->db->fetchColumn('SELECT number FROM invoices WHERE id = ?', [$o['invoice_id']]) : ''),
+                : ($o['invoice_id'] ? 'Facture ' . $this->db->fetchColumn('SELECT number FROM invoices WHERE id = ?', [$o['invoice_id']])
+                : ($o['deposit_method_id'] ? 'Acompte : ' . $this->db->fetchColumn('SELECT name FROM payment_methods WHERE id = ?', [$o['deposit_method_id']]) : '')),
             'qr' => DocumentRenderer::qr($o['number']),
             'creator' => $this->db->fetchColumn('SELECT full_name FROM users WHERE id = ?', [$o['created_by']]),
         ];
@@ -151,7 +177,7 @@ final class OrderSlipController extends Controller
     public function collect(int $id): void
     {
         try {
-            OrderSlipService::collect($id, Request::string('collected_name'), (bool) Request::post('allow_unpaid'));
+            OrderSlipService::collect($id, Request::string('collected_name'), (bool) Request::post('allow_unpaid'), Request::int('settle_method_id') ?: null);
         } catch (\DomainException $e) {
             $this->fail($e->getMessage(), 'order-slips/' . $id);
         }

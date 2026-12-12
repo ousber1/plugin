@@ -3,7 +3,8 @@ use App\Services\OrderSlipService;
 $tabs = ['open' => 'À retirer', 'late' => 'En retard', 'collected' => 'Retirés', 'cancelled' => 'Annulés', 'all' => 'Tous']; ?>
 <div class="hoc-page-head">
   <div><h1 class="h3 fw-bold mb-1"><i class="bi bi-bag-check"></i> <?= e($title) ?></h1>
-    <p class="text-body-secondary mb-0">Commandes en délai ou avec acompte. Scannez le QR du bon ou saisissez son code pour l'ouvrir. Pour établir un bon : ouvrez le ticket ou la facture › « Bon de retrait / acompte ».</p></div>
+    <p class="text-body-secondary mb-0">Commandes en délai ou avec acompte. Scannez le QR du bon ou saisissez son code pour l'ouvrir. Pour établir un bon : ouvrez le ticket ou la facture › « Bon de retrait / acompte », ou créez un bon manuel.</p></div>
+  <a class="btn btn-dark" href="<?= e(url('order-slips/create', ['manual' => 1])) ?>"><i class="bi bi-plus-lg"></i> Nouveau bon manuel</a>
 </div>
 <div class="row g-3 mb-3">
   <div class="col-6 col-lg-3"><div class="card card-body h-100"><div class="small text-body-secondary">À retirer</div><div class="fs-3 fw-bold"><?= (int) $counts['open'] ?></div></div></div>
@@ -25,7 +26,7 @@ $tabs = ['open' => 'À retirer', 'late' => 'En retard', 'collected' => 'Retirés
   <?php if (!$rows): ?><tr><td colspan="7"><div class="hoc-empty"><i class="bi bi-bag"></i>Aucun bon.</div></td></tr><?php endif; ?>
   <?php foreach ($rows as $r): [$sl, $sc] = OrderSlipService::STATUSES[$r['status']]; $late = $r['status'] === 'open' && $r['expected_date'] && $r['expected_date'] < date('Y-m-d'); ?>
     <tr>
-      <td class="text-nowrap"><a class="fw-semibold" href="<?= e(url('order-slips/' . $r['id'])) ?>"><?= e($r['number']) ?></a><div class="small text-body-secondary"><code><?= e($r['pickup_code']) ?></code> · <?= e($r['sale_number'] ?? $r['invoice_number'] ?? '') ?></div></td>
+      <td class="text-nowrap"><a class="fw-semibold" href="<?= e(url('order-slips/' . $r['id'])) ?>"><?= e($r['number']) ?></a><div class="small text-body-secondary"><code><?= e($r['pickup_code']) ?></code> · <?= e($r['sale_number'] ?? $r['invoice_number'] ?? ((int) $r['is_manual'] ? 'Manuel' : '')) ?></div></td>
       <td><?= (int) $r['is_walk_in'] === 1 ? e($r['contact_name'] ?: 'Client comptoir') : e(\App\Services\CustomerService::displayName($r)) ?><div class="small text-body-secondary"><?= e($r['contact_phone'] ?? '') ?></div></td>
       <td class="text-nowrap <?= $late ? 'text-danger fw-semibold' : '' ?>"><?= $r['expected_date'] ? e(format_date($r['expected_date'])) : '<span class="text-body-secondary">Dès que prêt</span>' ?><?= $late ? '<div class="small">En retard</div>' : '' ?></td>
       <td class="text-end text-nowrap"><?= e(money($r['total'])) ?></td>

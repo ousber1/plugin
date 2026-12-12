@@ -202,7 +202,7 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
   les administrateurs continuent de travailler, page 503 —, conservation du journal et des notifications)
 
 ## Phase 9 — Tests ✅
-- Suite de tests sans dépendance `php tests/run.php` ([TESTING.md](TESTING.md)) : 109 tests, ~1 200 assertions (avec le registre des cachets et les bons de retrait)
+- Suite de tests sans dépendance `php tests/run.php` ([TESTING.md](TESTING.md)) : 111 tests, ~1 240 assertions (avec le registre des cachets et les bons de retrait)
 - Base de test dédiée `*_test` recréée à chaque exécution ; journaux et sauvegardes de test isolés (`storage/logs/tests`, `storage/backups/tests`)
 - Unitaires : utilitaires, calcul POS, CSV, découpage SQL, protections de déploiement, routes
 - Intégration : authentification, stock, POS, devis/factures/avoirs, PDF, production, achats, finances, rapports, sauvegarde/restauration, acomptes, m², packs, remise à zéro, tâches planifiées
@@ -250,3 +250,4 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Impression A4 deux exemplaires (client + agence, signatures), PDF d'une page, ticket 80/58 mm, message WhatsApp
 - Retrait : refusé tant qu'un solde reste dû (sauf dérogation ; jamais pour un client comptoir), nom de la personne qui retire, annulation motivée ; recherche par numéro ou code
 - Tests : 4 tests (montants, numérotation, règles de retrait, source facture, pages, PDF, droits)
+- Bon **manuel** (« Nouveau bon manuel ») : sans ticket ni facture — client (ou comptoir), prix total et acompte saisis (boutons 30/50/100 %), mode de paiement ; l'acompte en espèces entre dans la caisse ouverte, le solde est encaissé au moment du retrait (mouvement de caisse), 2 tests supplémentaires

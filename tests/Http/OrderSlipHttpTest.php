@@ -69,4 +69,40 @@ final class OrderSlipHttpTest extends TestCase
         $d->login('t_designer');
         $this->assertSame(403, $d->get('order-slips')->status, 'Réservé aux utilisateurs du POS');
     }
+
+    public function testManualSlipThroughThePages(): void
+    {
+        Fixtures::openCash();
+        $c = Fixtures::customer(['phone' => '0662000000']);
+        $h = new Http();
+        $h->login('t_cashier');
+        $this->assertContains('manual=1', $h->get('order-slips')->body, 'Bouton « Nouveau bon manuel »');
+        $this->assertSame(200, $h->get('order-slips/create?manual=1')->status);
+        $this->assertContains('Client comptoir', $h->body);
+        $h->get('order-slips/create?manual=1&customer=' . $c);
+        $this->assertSame(200, $h->status);
+        $this->assertContains('name="total"', $h->body);
+        $h->post('order-slips', ['manual' => '1', 'customer_id' => $c, 'total' => '800', 'deposit' => '300', 'deposit_method_id' => Fixtures::methodId('cash'),
+            'description' => 'Panneau Dibond 1×1 m', 'expected_date' => date('Y-m-d', strtotime('+2 days'))]);
+        $this->assertSame(302, $h->status);
+        preg_match('#order-slips/(\d+)#', $h->location(), $m);
+        $o = OrderSlipService::find((int) $m[1]);
+        $this->assertSame(1, (int) $o['is_manual']);
+        $this->assertContains('Bon manuel', $h->get('order-slips/' . $o['id'])->body);
+        $this->assertContains('settle_method_id', $h->body, 'Encaissement du solde au retrait');
+        $h->get('order-slips/' . $o['id'] . '/print');
+        foreach (['800,00', '300,00', '500,00', 'Trois cents dirhams', 'Acompte : '] as $needle) {
+            $this->assertContains($needle, $h->body, 'A4 : ' . $needle);
+        }
+        $h->get('order-slips/' . $o['id']);
+        $h->post('order-slips/' . $o['id'] . '/collect', ['collected_name' => 'M. Test', 'settle_method_id' => Fixtures::methodId('cash')]);
+        $o = OrderSlipService::find($o['id']);
+        $this->assertSame('collected', $o['status']);
+        $this->assertMoney(500, $o['final_payment']);
+        $this->assertContains('Manuel', $h->get('order-slips?status=collected')->body);
+
+        // Erreur de saisie : retour au formulaire avec message
+        $h->post('order-slips', ['manual' => '1', 'customer_id' => $c, 'total' => '100', 'deposit' => '500', 'deposit_method_id' => Fixtures::methodId('cash'), 'description' => 'X']);
+        $this->assertContains('manual=1', $h->location());
+    }
 }

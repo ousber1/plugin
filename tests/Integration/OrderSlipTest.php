@@ -97,4 +97,53 @@ final class OrderSlipTest extends TestCase
         $this->assertThrows(fn() => OrderSlipService::create(null, null, []), \DomainException::class);
         $this->assertThrows(fn() => OrderSlipService::create(999999, null, []), \DomainException::class, 'introuvable');
     }
+
+    /** Bon manuel : montants saisis, acompte et solde encaissés sur le bon, mouvements de caisse en espèces. */
+    public function testManualSlipWithCashDepositAndSettlement(): void
+    {
+        $session = Fixtures::openCash();
+        $cash = \App\Services\CashService::expectedCash($session);
+        $c = Fixtures::customer(['phone' => '0677000000']);
+        $base = ['customer_id' => $c, 'total' => '1 500,00', 'deposit' => '500', 'deposit_method_id' => Fixtures::methodId('cash'),
+            'description' => 'Enseigne lumineuse 2×0,5 m', 'expected_date' => date('Y-m-d', strtotime('+5 days'))];
+        $this->assertThrows(fn() => OrderSlipService::createManual(['customer_id' => 0] + $base), \DomainException::class, 'client');
+        $this->assertThrows(fn() => OrderSlipService::createManual(['total' => '0'] + $base), \DomainException::class, 'prix total');
+        $this->assertThrows(fn() => OrderSlipService::createManual(['deposit' => '2000'] + $base), \DomainException::class, 'acompte');
+        $this->assertThrows(fn() => OrderSlipService::createManual(['description' => ''] + $base), \DomainException::class, 'travaux');
+        $this->assertThrows(fn() => OrderSlipService::createManual(['deposit_method_id' => 0] + $base), \DomainException::class, 'mode de paiement');
+
+        $id = OrderSlipService::createManual($base);
+        $o = OrderSlipService::find($id);
+        $this->assertMatches('/^BR-\d{4}-\d{4}$/', $o['number'], 'Référence automatique');
+        $this->assertSame(1, (int) $o['is_manual']);
+        $this->assertMoney(1500, $o['total']);
+        $this->assertMoney(500, $o['deposit']);
+        $this->assertMoney(1000, $o['balance']);
+        $this->assertSame('0677000000', $o['contact_phone']);
+        $this->assertMoney($cash + 500, \App\Services\CashService::expectedCash($session), 'Acompte en espèces entré en caisse');
+        $this->assertSame('REÇU D\'ACOMPTE & BON DE RETRAIT', OrderSlipService::title($o));
+
+        // Retrait : solde encaissé au moment du retrait
+        $this->assertThrows(fn() => OrderSlipService::collect($id, 'Client'), \DomainException::class, 'Reste à payer');
+        OrderSlipService::collect($id, 'M. Client', false, Fixtures::methodId('cash'));
+        $o = OrderSlipService::find($id);
+        $this->assertSame('collected', $o['status']);
+        $this->assertMoney(1000, $o['final_payment']);
+        $this->assertMoney(0, OrderSlipService::live($o)['balance']);
+        $this->assertMoney($cash + 1500, \App\Services\CashService::expectedCash($session), 'Solde entré en caisse');
+
+        // Client comptoir : contact obligatoire, retrait impossible sans encaisser le solde
+        $walk = ['customer_id' => OrderSlipService::walkInId(), 'deposit_method_id' => Fixtures::methodId('card')] + $base;
+        $this->assertThrows(fn() => OrderSlipService::createManual($walk), \DomainException::class, 'Client comptoir');
+        $w = OrderSlipService::createManual(['contact_name' => 'Youssef', 'contact_phone' => '0600112233'] + $walk);
+        $this->assertMoney($cash + 1500, \App\Services\CashService::expectedCash($session), 'Carte : pas d\'espèces');
+        $this->assertThrows(fn() => OrderSlipService::collect($w, 'Youssef', true), \DomainException::class, 'Client comptoir');
+
+        // Commande payée intégralement : date de retrait obligatoire
+        $this->assertThrows(fn() => OrderSlipService::createManual(['deposit' => '1500', 'expected_date' => ''] + $base), \DomainException::class, 'date de retrait');
+        $full = OrderSlipService::createManual(['deposit' => '1500'] + $base);
+        $this->assertSame('BON DE RETRAIT', OrderSlipService::title(OrderSlipService::find($full)));
+        OrderSlipService::collect($full, 'Client');
+        $this->assertSame('collected', OrderSlipService::find($full)['status']);
+    }
 }
