@@ -9,6 +9,7 @@ $cost = (float) $sale['cost_total']; $net = (float) $sale['total'] - (float) $sa
     <?php \App\Core\View::partial('production_launch', ['type' => 'sale', 'id' => $sale['id'], 'allowed' => $sale['status'] === 'completed']); ?>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/receipt')) ?>" target="hoc_receipt"><i class="bi bi-printer"></i> Ticket</a>
     <a class="btn btn-outline-secondary" href="<?= e(url('sales/' . $sale['id'] . '/print')) ?>" target="_blank"><i class="bi bi-file-earmark-text"></i> Bon A4</a>
+    <?php if ($sale['status'] !== 'cancelled') { \App\Core\View::partial('imposition_launch', ['source' => 'sale', 'id' => (int) $sale['id'], 'items' => $items]); } ?>
     <?php if (can('nesting.view') && $sale['status'] !== 'cancelled'): $nest = \App\Services\NestingService::linked('sale_id', (int) $sale['id']); ?>
     <div class="dropdown"><button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-grid-1x2"></i> Auto nesting<?= $nest ? ' <span class="badge text-bg-secondary">' . count($nest) . '</span>' : '' ?></button>
       <ul class="dropdown-menu dropdown-menu-end">

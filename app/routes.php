@@ -13,6 +13,7 @@ use App\Controllers\AnalyticsController;
 use App\Controllers\BackupController;
 use App\Controllers\StampController;
 use App\Controllers\OrderSlipController;
+use App\Controllers\ImpositionController;
 use App\Controllers\NestingController;
 use App\Controllers\ExportController;
 use App\Controllers\AuthController;
@@ -382,6 +383,31 @@ $router->post('machines/{id}/downtime/end',    [MachineController::class, 'downt
 $router->post('machines/{id}/usage',           [MachineController::class, 'usageStore'],      ['auth', 'can:production.status']);
 
 // Production
+// Smart imposition (feuilles)
+$router->get('imposition',                                  [ImpositionController::class, 'index'],          ['auth', 'can:imposition.view']);
+$router->post('imposition/create',                          [ImpositionController::class, 'store'],          ['auth', 'can:imposition.manage']);
+$router->post('imposition/locale',                          [ImpositionController::class, 'locale'],         ['auth', 'can:imposition.view']);
+$router->get('imposition/papers',                           [ImpositionController::class, 'papers'],         ['auth', 'can:imposition.settings']);
+$router->post('imposition/papers',                          [ImpositionController::class, 'paperStore'],     ['auth', 'can:imposition.settings']);
+$router->post('imposition/papers/{id}',                     [ImpositionController::class, 'paperUpdate'],    ['auth', 'can:imposition.settings']);
+$router->post('imposition/from-production/{id}',            [ImpositionController::class, 'fromProduction'], ['auth', 'can:imposition.manage']);
+$router->post('imposition/from-sale/{id}',                  [ImpositionController::class, 'fromSale'],       ['auth', 'can:imposition.manage']);
+$router->get('imposition/items/{id}/file',                  [ImpositionController::class, 'file'],           ['auth', 'can:imposition.view']);
+$router->get('imposition/{id}',                             [ImpositionController::class, 'show'],           ['auth', 'can:imposition.view']);
+$router->get('imposition/{id}/sources',                     [ImpositionController::class, 'sources'],        ['auth', 'can:imposition.view']);
+$router->get('imposition/{id}/sources/{slug}/{id2}',        [ImpositionController::class, 'source'],         ['auth', 'can:imposition.view']);
+$router->post('imposition/{id}/save',                       [ImpositionController::class, 'save'],           ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/items',                      [ImpositionController::class, 'upload'],         ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/placeholders',               [ImpositionController::class, 'placeholder'],    ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/items/{id2}/back',           [ImpositionController::class, 'uploadBack'],     ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/items/{id2}/back-delete',    [ImpositionController::class, 'deleteBack'],     ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/items/{id2}/duplicate',      [ImpositionController::class, 'duplicateItem'],  ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/items/{id2}/delete',         [ImpositionController::class, 'deleteItem'],     ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/exports',                    [ImpositionController::class, 'export'],         ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/status',                     [ImpositionController::class, 'status'],         ['auth', 'can:imposition.view']);
+$router->post('imposition/{id}/duplicate',                  [ImpositionController::class, 'duplicate'],      ['auth', 'can:imposition.manage']);
+$router->post('imposition/{id}/delete',                     [ImpositionController::class, 'delete'],         ['auth', 'can:imposition.manage']);
+
 // Auto nesting DTF & sticker
 $router->get('nesting',                                  [NestingController::class, 'index'],            ['auth', 'can:nesting.view']);
 $router->get('nesting/dtf',                              [NestingController::class, 'dtf'],              ['auth', 'can:nesting.view']);

@@ -50,11 +50,12 @@ final class ResetService
         'production' => [
             'label' => 'Production, design et livraisons',
             'icon'  => 'bi-gear-wide-connected',
-            'desc'  => 'Bons de production, commandes de design, fichiers et révisions, consommations, temps machine, bons de livraison, projets d\'auto nesting DTF / sticker et leur historique (les supports et tarifs sont conservés).',
+            'desc'  => 'Bons de production, commandes de design, fichiers et révisions, consommations, temps machine, bons de livraison, projets d\'auto nesting DTF / sticker et leur historique, projets de Smart imposition et leurs exports (les supports, papiers et tarifs sont conservés).',
             'tables' => ['production_status_history', 'production_files', 'design_revisions', 'design_orders', 'material_consumption', 'machine_usage',
                 'production_order_items', 'production_orders', 'delivery_status_history', 'delivery_items', 'deliveries',
-                'nesting_production_logs', 'nesting_exports', 'nesting_items', 'nesting_projects'],
-            'sequences' => ['production', 'design', 'delivery', 'nesting_project'],
+                'nesting_production_logs', 'nesting_exports', 'nesting_items', 'nesting_projects',
+                'imposition_exports', 'imposition_positions', 'imposition_sheets', 'imposition_items', 'imposition_projects'],
+            'sequences' => ['production', 'design', 'delivery', 'nesting_project', 'imposition_project'],
         ],
         'stamps' => [
             'label' => 'Registre des cachets',
@@ -76,7 +77,7 @@ final class ResetService
     private const PROTECTED = ['users', 'roles', 'permissions', 'role_permissions', 'user_permissions', 'settings', 'customers', 'suppliers',
         'products', 'materials', 'machines', 'packs', 'pack_items', 'categories', 'units', 'taxes', 'payment_methods', 'price_lists',
         'customer_groups', 'document_sequences', 'document_templates', 'cash_registers', 'stock_locations', 'schema_migrations',
-        'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials'];
+        'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials', 'imposition_papers'];
 
     /** Nombre de lignes par groupe (aperçu avant confirmation). */
     public static function counts(): array

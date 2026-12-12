@@ -13,6 +13,7 @@ Sources : [`database/schema.sql`](../database/schema.sql) (structure) et [`datab
 | **CRM** | `customers`, `customer_files` (fichiers de travail et justificatifs légaux typés : `doc_type`, `doc_number`, `expires_at`), `customer_prices`, `loyalty_transactions` |
 | **Bons de retrait** | `order_slips` (référence BR, code de retrait, montants figés à l'émission, date prévue, retrait / annulation) |
 | **Auto nesting** | `nesting_materials` (supports et tarifs, matière de stock liée), `nesting_projects` (projet NST, réglages, statistiques, version), `nesting_items` (visuels, positions JSON), `nesting_exports`, `nesting_production_logs` |
+| **Smart imposition** | `imposition_papers` (papiers, prix réels, matière de stock liée), `imposition_projects` (projet IMP, feuille, repères, recto / verso, découpe, coûts, statut, consommation, version), `imposition_items` (visuels recto / verso), `imposition_sheets` (montages, tirages), `imposition_positions` (poses x / y / rotation / verrou), `imposition_exports` ; `users.locale` (fr / ar) |
 | **Cachets** | `stamp_orders` (registre : identité légale, demandeur, validation, remise), `stamp_order_documents` (justificatifs présentés) |
 | **Fournisseurs & achats** | `suppliers`, `supplier_material_prices`, `purchase_orders`, `purchase_order_items`, `purchase_invoices`, `purchase_invoice_items`, `supplier_payments`, `supplier_returns`, `supplier_return_items` |
 | **Catalogue** | `products`, `product_prices`, `product_materials` (nomenclature), `materials`, `packs`, `pack_items` |
@@ -69,6 +70,7 @@ applique les mêmes migrations sur une nouvelle base. Les scripts sont rejouable
 | `2026_12_12_008_bons_retrait` | table `order_slips`, séquence `BR`, paramètres `order_slip_days`, `order_slip_terms` |
 | `2026_12_14_010_auto_nesting` | tables `nesting_materials`, `nesting_projects`, `nesting_items`, `nesting_exports`, `nesting_production_logs` ; supports « Film DTF 30 cm » et « Vinyle adhésif 100 cm » ; séquence `NST` ; permissions `nesting.view`, `nesting.manage`, `nesting.produce`, `nesting.settings` ; paramètres `nesting_*` (voir `docs/NESTING.md`) |
 | `2026_12_13_009_bons_retrait_manuels` | `order_slips.is_manual`, `deposit_method_id`, `final_payment`, `final_method_id` (bons sans ticket ni facture) |
+| `2026_12_15_011_smart_imposition` | tables `imposition_papers`, `imposition_projects`, `imposition_items`, `imposition_sheets`, `imposition_positions`, `imposition_exports` ; colonne `users.locale` ; papiers SRA3 / A3 / A4 / A2 ; séquence `IMP` ; permissions `imposition.view`, `imposition.manage`, `imposition.approve`, `imposition.produce`, `imposition.settings` ; paramètres `imposition_default_dpi`, `imposition_min_dpi`, `imposition_max_upload_mb`, `imposition_time_budget` (voir `docs/IMPOSITION.md`) |
 | `2026_12_04_003_production_erp` | `production_orders.materials_deducted_at` (nomenclature déduite une seule fois), notifications `production_new`, `production_ready`, `design_validation` |
 
 ## Règles comptables des documents (Phase 5)

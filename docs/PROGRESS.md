@@ -263,3 +263,18 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Intégration : projets liés au client, à la vente et à l'ordre de production (boutons « Auto nesting »), import des fichiers de la commande, validation de production = déduction du stock + coût réel de l'ordre + historique, annulation motivée ; verrou de version contre les écrasements
 - Tests : 13 tests PHP (disposition refusée, coûts calculés à la main, production / annulation, envois réels, droits, remise à zéro) + 62 assertions du moteur JavaScript ; dimensions d'export mesurées au pixel
 
+
+## Ajout — Smart imposition (feuilles) ✅
+- Menu Production : Smart imposition, Papiers & formats ; boutons « Smart imposition » sur l'ordre de production et la vente (guide complet : `docs/IMPOSITION.md`)
+- 10 types : visuel unique, plusieurs visuels, cartes de visite, flyers & brochures, stickers & étiquettes, invitations, attestations, affiches, format personnalisé, recto / verso (préréglages modifiables)
+- Feuilles A4, A3, SRA3, A5, A6, A2 ou libres ; marges, zone imprimable, gouttière, fond perdu, décalage des traits de coupe, position des repères — en mm
+- Visuels PDF, PNG, JPG, TIFF, SVG (taille lue dans le fichier, fond perdu inclus reconnu), verso séparé ou page 2 d'un PDF, gabarits sans fichier ; contrôle serveur du type réel et des SVG actifs
+- Moteur réel (`assets/js/imposition/impose.js`) : grilles portrait / paysage / mixtes + MaxRects, rotation 90°, tailles mélangées, montages multiples (« gang » ou séquentiel), quantités exactes, modes Rapide / Équilibré / Utilisation maximale, Web Worker
+- Éditeur à l'échelle : zoom, vue, sélection, déplacement manuel contrôlé, rotation, verrouillage, duplication, suppression, recalcul, réinitialisation, annuler / rétablir, onglets de feuilles, aperçu verso + guides d'alignement
+- Repères : traits de coupe, fond perdu, repérage, gamme couleur, identification, guides de massicot — jamais sur un visuel
+- Découpe mi-chair / pleine chair, tracés vectoriels réels (contour de transparence, rectangle, arrondi, ellipse) en calque séparé
+- Exports à la taille exacte : PDF multi-pages (calques impression / découpe), PNG et TIFF au dpi choisi, SVG en mm, PDF / SVG de découpe ; jointure au dossier de production
+- Coûts : papier (prix réel par feuille ou paquet), impression et encre par face, calage, main-d'œuvre, gâche, finition, prix suggéré ou imposé, bénéfice, marge — recalculés par le serveur
+- Statuts Brouillon → En cours → À valider → Validé → Exporté → En production → Terminé / Annulé ; consommation unique du papier (stock + coût + historique de l'ordre), remise en stock à l'annulation, verrou de version
+- Interface française et **arabe** (droite → gauche), au choix de chaque utilisateur
+- Tests : 14 tests PHP (contrôle serveur, coûts calculés à la main, feuilles multiples, lien commande, consommation unique, envois réels, droits, arabe) + 4 382 assertions du moteur (essais d'acceptation T1–T9) ; dimensions d'export mesurées

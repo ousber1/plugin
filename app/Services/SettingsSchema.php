@@ -24,6 +24,7 @@ final class SettingsSchema
             'stamps' => ['Cachets', 'bi-patch-check'],
             'stock' => ['Stock & production', 'bi-box-seam'],
             'nesting' => ['Auto nesting', 'bi-grid-1x2'],
+            'imposition' => ['Smart imposition', 'bi-grid-3x3-gap'],
             'pdf' => ['Impression & PDF', 'bi-printer'],
             'appearance' => ['Apparence', 'bi-palette'],
             'notifications' => ['Notifications', 'bi-bell'],
@@ -100,6 +101,12 @@ final class SettingsSchema
                 'drawer_auto_cash'       => ['Ouvrir le tiroir automatiquement après une vente en espèces', 'bool', ['group' => 'drawer']],
                 'loyalty_enabled'        => ['Programme de fidélité actif', 'bool', ['group' => 'loyalty']],
                 'points_per_amount'      => ['Points gagnés par tranche de 100 DH', 'decimal', ['min' => 0, 'max' => 1000, 'group' => 'loyalty', 'col' => 6]],
+            ],
+            'imposition' => [
+                'imposition_default_dpi'   => ['Résolution d\'export par défaut (dpi)', 'int', ['min' => 72, 'max' => 1200, 'group' => 'imposition', 'col' => 3, 'help' => '300 dpi pour l\'impression offset / numérique.']],
+                'imposition_min_dpi'       => ['Alerte résolution faible sous (dpi)', 'int', ['min' => 36, 'max' => 600, 'group' => 'imposition', 'col' => 3, 'help' => 'Un visuel sous ce seuil à son format fini est signalé.']],
+                'imposition_max_upload_mb' => ['Taille max d\'un fichier (Mo)', 'int', ['min' => 1, 'max' => 512, 'group' => 'imposition', 'col' => 3, 'help' => 'Limitée aussi par upload_max_filesize / post_max_size de PHP.']],
+                'imposition_time_budget'   => ['Durée du mode « utilisation maximale » (s)', 'int', ['min' => 1, 'max' => 30, 'group' => 'imposition', 'col' => 3]],
             ],
             'nesting' => [
                 'nesting_default_dpi'   => ['Résolution d\'export par défaut (dpi)', 'int', ['min' => 72, 'max' => 1200, 'group' => 'nesting', 'col' => 4, 'help' => '300 dpi convient au DTF et au vinyle imprimé.']],

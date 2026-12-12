@@ -20,6 +20,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Base de données](docs/DATABASE.md)
 - [Sécurité](docs/SECURITY.md)
 - [Auto nesting DTF & sticker](docs/NESTING.md)
+- [Smart imposition (feuilles)](docs/IMPOSITION.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 

@@ -36,6 +36,8 @@ $menu = [
     ['route' => 'production', 'icon' => 'bi-gear-wide-connected', 'label' => 'Ordres de production', 'perm' => 'production.view', 'match' => 'production', 'exclude' => ['production/kanban', 'production/calendar', 'production/consumption']],
     ['route' => 'production/kanban', 'icon' => 'bi-kanban', 'label' => 'Kanban', 'perm' => 'production.view', 'match' => 'production/kanban'],
     ['route' => 'production/calendar', 'icon' => 'bi-calendar3', 'label' => 'Calendrier', 'perm' => 'production.view', 'match' => 'production/calendar'],
+    ['route' => 'imposition', 'icon' => 'bi-grid-3x3-gap', 'label' => 'Smart imposition', 'perm' => 'imposition.view', 'match' => 'imposition', 'exclude' => ['imposition/papers']],
+    ['route' => 'imposition/papers', 'icon' => 'bi-file-earmark-ruled', 'label' => 'Papiers & formats', 'perm' => 'imposition.settings', 'match' => 'imposition/papers'],
     ['route' => 'nesting/dtf', 'icon' => 'bi-grid-1x2', 'label' => 'DTF Auto Nesting', 'perm' => 'nesting.view', 'match' => 'nesting/dtf'],
     ['route' => 'nesting/sticker', 'icon' => 'bi-scissors', 'label' => 'Sticker Auto Nesting', 'perm' => 'nesting.view', 'match' => 'nesting/sticker'],
     ['route' => 'nesting', 'icon' => 'bi-folder2-open', 'label' => 'Projets d\'imbrication', 'perm' => 'nesting.view', 'match' => 'nesting', 'exclude' => ['nesting/dtf', 'nesting/sticker', 'nesting/calculator', 'nesting/materials', 'nesting/history']],

@@ -355,5 +355,8 @@
     throw new Error('Format inconnu.');
   }
 
-  root.HocExport = { run: run, CM_PT: CM_PT };
+  root.HocExport = { run: run, CM_PT: CM_PT,
+    // Outils binaires partagés (Smart imposition)
+    util: { crc32: crc32, u32be: u32be, ascii: ascii, latin1: latin1, needStreams: needStreams, deflater: deflater, deflate: deflate,
+      concat: concat, nextFrame: nextFrame, chunk: chunk, pixels: pixels, num: num, esc: esc, blobToDataUrl: blobToDataUrl } };
 })(typeof self !== 'undefined' ? self : this);

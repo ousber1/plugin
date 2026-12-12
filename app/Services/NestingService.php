@@ -222,7 +222,7 @@ final class NestingService
             $sourcePath = BASE_PATH . '/storage/uploads/' . $source;
             if (str_ends_with($source, '.svg')) {
                 $head = (string) file_get_contents($sourcePath, false, null, 0, 16384);
-                if (!preg_match('/<svg[\s>]/i', $head) || preg_match('/<\?php/i', $head)) {
+                if (!preg_match('/<svg[\s>]/i', $head) || !ImpositionService::svgSafe((string) file_get_contents($sourcePath))) {
                     throw new \DomainException('Le fichier n\'est pas une image SVG valide.');
                 }
                 $mime = 'image/svg+xml';

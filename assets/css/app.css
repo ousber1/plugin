@@ -372,3 +372,53 @@ button.hoc-step-btn:hover .hoc-step-dot { border-color: #ff3d00; }
 .nest-start-card { border: 1px solid var(--hoc-border); border-radius: var(--hoc-radius); background: var(--hoc-surface); padding: 1.25rem; height: 100%; }
 .nest-roll-icon { width: 54px; height: 54px; border-radius: 14px; display: grid; place-items: center; font-size: 1.5rem; background: var(--hoc-black); color: #fff; box-shadow: inset 0 -3px 0 var(--hoc-accent); }
 .nest-roll-icon.is-sticker { background: var(--hoc-accent); box-shadow: none; }
+
+/* =====================================================================
+   Smart imposition — feuille, onglets, modes (réutilise l'espace nesting)
+   ===================================================================== */
+.imp-stage canvas { position: absolute; left: 0; top: 0; width: 100%; }
+.imp-stage.is-manual canvas { cursor: crosshair; }
+.imp-stagebar { position: absolute; top: 0; left: 0; right: 0; z-index: 2; display: flex; align-items: center; gap: .4rem; flex-wrap: wrap;
+  padding: .35rem .5rem; background: var(--hoc-surface); border-bottom: 1px solid var(--hoc-border); }
+.imp-tabs { display: flex; align-items: center; gap: .25rem; overflow-x: auto; max-width: 100%; scrollbar-width: thin; }
+.imp-tab { display: inline-flex; align-items: baseline; gap: .3rem; padding: .2rem .55rem; border: 1px solid var(--hoc-border); border-radius: 8px;
+  background: transparent; color: inherit; font-size: .8rem; white-space: nowrap; line-height: 1.4; }
+.imp-tab span { color: var(--hoc-accent); font-weight: 700; }
+.imp-tab small { color: var(--bs-secondary-color); font-size: .7rem; }
+.imp-tab:hover { border-color: color-mix(in srgb, var(--hoc-accent) 50%, var(--hoc-border)); }
+.imp-tab.is-active { background: var(--hoc-black); border-color: var(--hoc-black); color: #fff; }
+.imp-tab.is-active small { color: rgba(255,255,255,.7); }
+[data-bs-theme="dark"] .imp-tab.is-active { background: #fafafa; border-color: #fafafa; color: #0b0b0c; }
+[data-bs-theme="dark"] .imp-tab.is-active small { color: #52525b; }
+.imp-tab-add { color: var(--hoc-accent); }
+.imp-runs { display: inline-flex; align-items: center; gap: .3rem; margin-inline-start: .35rem; font-size: .75rem; color: var(--bs-secondary-color); white-space: nowrap; }
+.imp-runs input { width: 5.2rem; padding: .1rem .35rem; font-size: .8rem; border: 1px solid var(--hoc-border); border-radius: 6px; background: var(--hoc-surface); color: inherit; }
+.imp-sel { position: absolute; left: .6rem; bottom: .6rem; z-index: 3; max-width: calc(100% - 380px); padding: .3rem .6rem; border-radius: 8px;
+  background: color-mix(in srgb, var(--hoc-surface) 92%, transparent); border: 1px solid var(--hoc-border); font-variant-numeric: tabular-nums;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.imp-sel:empty { display: none; }
+.imp-stage .nest-warn { top: 3rem; }
+.imp-stage .nest-busy { top: 3rem; }
+.imp-cost-table td { padding: .2rem .25rem; }
+.imp-presets .btn { font-size: .72rem; padding: .1rem .4rem; }
+.imp-app .accordion-body .form-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
+.imp-modes { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: .6rem; }
+.imp-mode { display: flex; flex-direction: column; align-items: flex-start; gap: .2rem; text-align: start; padding: .85rem; border-radius: var(--hoc-radius);
+  border: 1px solid var(--hoc-border); background: var(--hoc-surface); color: inherit; transition: border-color .15s, box-shadow .15s, transform .15s; }
+.imp-mode i { font-size: 1.35rem; width: 42px; height: 42px; border-radius: 11px; display: grid; place-items: center; margin-bottom: .25rem;
+  background: var(--hoc-black); color: #fff; box-shadow: inset 0 -3px 0 var(--hoc-accent); }
+[data-bs-theme="dark"] .imp-mode i { background: #fafafa; color: #0b0b0c; }
+.imp-mode small { font-size: .74rem; line-height: 1.3; }
+.imp-mode:hover, .imp-mode:focus-visible { border-color: var(--hoc-accent); box-shadow: 0 6px 18px color-mix(in srgb, var(--hoc-accent) 18%, transparent); transform: translateY(-1px); }
+/* Arabe : sens de lecture droite → gauche (la feuille reste dans le repère physique) */
+.imp-app[dir="rtl"] .imp-stage, .imp-app[dir="rtl"] .imp-stage canvas { direction: ltr; }
+.imp-app[dir="rtl"] .imp-stagebar { direction: rtl; }
+.imp-app[dir="rtl"] .nest-toasts { right: auto; left: .6rem; }
+.imp-app[dir="rtl"] .imp-sel { left: auto; right: .6rem; }
+.imp-app[dir="rtl"] .nest-busy { right: auto; left: .6rem; }
+.imp-app[dir="rtl"] .accordion-button::after { margin-left: 0; margin-right: auto; }
+.imp-app[dir="rtl"] .form-switch { padding-left: 0; padding-right: 2.5em; }
+.imp-app[dir="rtl"] .form-switch .form-check-input { float: right; margin-left: 0; margin-right: -2.5em; }
+.imp-app[dir="rtl"] .dropdown-menu { text-align: right; }
+.imp-index[dir="rtl"] .form-select { background-position: left .75rem center; padding-left: 2.25rem; padding-right: .75rem; }
+@media (max-width: 991.98px) { .imp-sel { max-width: calc(100% - 1.2rem); bottom: auto; top: 3rem; } }

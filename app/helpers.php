@@ -72,6 +72,12 @@ function can(string $permission): bool
     return Auth::can($permission);
 }
 
+/** Libellé traduit (français / arabe) : voir App\Core\Lang et app/Lang/. */
+function t(string $key, array $replace = []): string
+{
+    return \App\Core\Lang::get($key, $replace);
+}
+
 function auth_user(): ?array
 {
     return Auth::user();
