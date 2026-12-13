@@ -97,6 +97,16 @@ final class QuotationController extends Controller
         } catch (\DomainException $e) {
             $this->fail($e->getMessage(), 'quotations/create');
         }
+        // Devis établi depuis la messagerie WhatsApp : lien pour les statistiques « ventes via WhatsApp »
+        if (($wa = Request::int('wa_conversation')) > 0 && can('whatsapp.view')) {
+            try {
+                \App\Services\WhatsApp\WaInbox::require($wa);
+                \App\Services\WhatsApp\WaInbox::linkDocument($wa, 'quotation', $id);
+                \App\Services\WhatsApp\WaInbox::event($wa, 'quotation', 'Devis créé depuis la conversation');
+            } catch (\DomainException) {
+                // conversation inaccessible : devis conservé sans lien
+            }
+        }
         Session::flash('success', 'Devis enregistré. Vérifiez l\'aperçu puis envoyez-le au client.');
         $this->redirect('quotations/' . $id);
     }

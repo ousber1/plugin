@@ -19,6 +19,7 @@ $cfg = [
 ?>
 <form method="post" action="<?= e($action) ?>" id="docForm" novalidate>
   <?= csrf_field() ?>
+  <?php if (($waConv = (int) ($_GET['wa'] ?? $_POST['wa_conversation'] ?? 0)) > 0): ?><input type="hidden" name="wa_conversation" value="<?= $waConv ?>"><?php endif; ?>
   <input type="hidden" name="items_json" id="itemsJson" value="">
   <div class="row g-3">
     <div class="col-xl-9">

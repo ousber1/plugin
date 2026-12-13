@@ -64,6 +64,14 @@ final class ResetService
             'tables' => ['ai_usage_logs', 'ai_design_approvals', 'ai_design_versions', 'ai_generation_jobs', 'ai_design_templates', 'ai_design_assets', 'ai_design_projects'],
             'sequences' => ['ai_design_project'],
         ],
+        'whatsapp' => [
+            'label' => 'Messagerie WhatsApp',
+            'icon'  => 'bi-whatsapp',
+            'desc'  => 'Conversations, messages, pièces jointes, notes, relances, historique et évènements reçus de Meta (le compte WhatsApp, les modèles, les automatisations, les étiquettes et les agents sont conservés). Les fichiers reçus restent dans storage/whatsapp.',
+            'tables' => ['wa_message_status', 'wa_attachments', 'wa_messages', 'wa_notes', 'wa_followups', 'wa_conversation_tags', 'wa_conversation_events',
+                'wa_conversation_documents', 'wa_conversations', 'wa_contacts', 'wa_webhook_events'],
+            'sequences' => [],
+        ],
         'stamps' => [
             'label' => 'Registre des cachets',
             'icon'  => 'bi-patch-check',
@@ -84,7 +92,8 @@ final class ResetService
     private const PROTECTED = ['users', 'roles', 'permissions', 'role_permissions', 'user_permissions', 'settings', 'customers', 'suppliers',
         'products', 'materials', 'machines', 'packs', 'pack_items', 'categories', 'units', 'taxes', 'payment_methods', 'price_lists',
         'customer_groups', 'document_sequences', 'document_templates', 'cash_registers', 'stock_locations', 'schema_migrations',
-        'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials', 'imposition_papers', 'ai_providers', 'ai_models'];
+        'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials', 'imposition_papers', 'ai_providers', 'ai_models',
+        'wa_accounts', 'wa_templates', 'wa_automations', 'wa_tags', 'wa_agents'];
 
     /** Nombre de lignes par groupe (aperçu avant confirmation). */
     public static function counts(): array
@@ -185,6 +194,13 @@ final class ResetService
                 }
                 if ($loyalty) {
                     $result['tables']['customers (points)'] = $db->query('UPDATE customers SET loyalty_points = 0 WHERE loyalty_points <> 0')->rowCount();
+                }
+                // Liens WhatsApp vers des documents supprimés (les numéros d'ordre repartent de 1)
+                $docTables = ['quotation' => 'quotations', 'sales_order' => 'sales_orders', 'invoice' => 'invoices'];
+                $gone = array_keys(array_intersect($docTables, array_keys($wipe)));
+                if ($gone && !isset($wipe['wa_conversation_documents'])) {
+                    $in = implode(',', array_fill(0, count($gone), '?'));
+                    $result['tables']['wa_conversation_documents'] = $db->query("DELETE FROM wa_conversation_documents WHERE entity_type IN ({$in})", $gone)->rowCount();
                 }
                 // Notifications liées aux pièces supprimées
                 $types = array_map(static fn($t) => rtrim(preg_replace('/(ies)$/', 'y', $t) ?? $t, 's'), array_keys($wipe));

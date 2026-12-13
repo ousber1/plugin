@@ -64,6 +64,10 @@ $menu = [
     ['route' => 'ai/usage', 'icon' => 'bi-speedometer2', 'label' => t('ai.menu.usage'), 'perm' => 'ai.manage', 'match' => 'ai/usage'],
     ['route' => 'ai/providers', 'icon' => 'bi-plug', 'label' => t('ai.menu.providers'), 'perm' => 'ai.manage', 'match' => 'ai/providers'],
     ['section' => 'Commercial'],
+    ['section' => 'WhatsApp'],
+    ['route' => 'whatsapp', 'icon' => 'bi-whatsapp', 'label' => t('wa.inbox'), 'perm' => 'whatsapp.view', 'match' => 'whatsapp', 'exclude' => ['whatsapp/dashboard', 'whatsapp/settings'], 'badge' => 'wa'],
+    ['route' => 'whatsapp/dashboard', 'icon' => 'bi-graph-up-arrow', 'label' => t('wa.dashboard'), 'perm' => 'whatsapp.analytics', 'match' => 'whatsapp/dashboard'],
+    ['route' => 'whatsapp/settings', 'icon' => 'bi-sliders', 'label' => t('wa.settings'), 'perm' => 'whatsapp.manage', 'match' => 'whatsapp/settings'],
     ['route' => 'customers', 'icon' => 'bi-people', 'label' => 'Clients', 'perm' => 'customers.view', 'match' => 'customers'],
     ['route' => 'stamps', 'icon' => 'bi-patch-check', 'label' => 'Registre des cachets', 'perm' => 'stamps.view', 'match' => 'stamps'],
     ['route' => 'suppliers', 'icon' => 'bi-truck', 'label' => 'Fournisseurs', 'perm' => 'suppliers.view', 'match' => 'suppliers'],
@@ -141,6 +145,9 @@ $breadcrumbs ??= ($current !== '' && ($title ?? '') !== '') ? [[$title, null]] :
           $active = $isActive($item); ?>
           <a href="<?= e(url($item['route'])) ?>" class="hoc-nav-link<?= $active ? ' active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?> title="<?= e($item['label']) ?>">
             <i class="bi <?= e($item['icon']) ?>"></i><span><?= e($item['label']) ?></span>
+            <?php if (($item['badge'] ?? '') === 'wa'): $waUnread = \App\Services\WhatsApp\WaInbox::safeUnreadTotal(); ?>
+              <span class="hoc-badge ms-auto<?= $waUnread ? '' : ' d-none' ?>" id="hocWaCount" style="position:static"><?= $waUnread > 99 ? '99+' : $waUnread ?></span>
+            <?php endif; ?>
           </a>
         <?php endif;
       endforeach; ?>

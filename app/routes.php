@@ -55,6 +55,9 @@ use App\Controllers\CalculatorController;
 use App\Controllers\DesignController;
 use App\Controllers\MachineController;
 use App\Controllers\ProductionController;
+use App\Controllers\WhatsAppController;
+use App\Controllers\WhatsAppSettingsController;
+use App\Controllers\WhatsAppWebhookController;
 
 // --- Authentification ---------------------------------------------------
 $router->get('login',  [AuthController::class, 'showLogin'], ['guest']);
@@ -594,3 +597,58 @@ $router->get('debts/customers',  [DebtController::class, 'customers'], ['auth', 
 $router->get('debts/suppliers',  [DebtController::class, 'suppliers'], ['auth', 'can:purchases.view']);
 $router->get('reports',          [ReportController::class, 'index'],   ['auth', 'can:reports.view']);
 $router->get('reports/{slug}',   [ReportController::class, 'show'],    ['auth', 'can:reports.view']);
+
+// Messagerie WhatsApp unifiée (API WhatsApp Cloud de Meta)
+
+// Webhook public : signature HMAC de Meta au lieu de la session et du jeton CSRF
+$router->get('whatsapp/webhook',  [WhatsAppWebhookController::class, 'verify'],  ['webhook']);
+$router->post('whatsapp/webhook', [WhatsAppWebhookController::class, 'receive'], ['webhook']);
+
+$waView = ['auth', 'can:whatsapp.view'];
+$waReply = ['auth', 'can:whatsapp.reply'];
+$router->get('whatsapp',                                     [WhatsAppController::class, 'index'],          $waView);
+$router->get('whatsapp/dashboard',                           [WhatsAppController::class, 'dashboard'],      ['auth', 'can:whatsapp.analytics']);
+$router->get('whatsapp/media/{id}',                          [WhatsAppController::class, 'media'],          $waView);
+$router->get('whatsapp/api/conversations',                   [WhatsAppController::class, 'conversations'],  $waView);
+$router->get('whatsapp/api/poll',                            [WhatsAppController::class, 'poll'],           $waView);
+$router->get('whatsapp/api/conversations/{id}/messages',     [WhatsAppController::class, 'messages'],       $waView);
+$router->get('whatsapp/api/conversations/{id}/panel',        [WhatsAppController::class, 'panel'],          $waView);
+$router->get('whatsapp/api/conversations/{id}/history',      [WhatsAppController::class, 'history'],        $waView);
+$router->get('whatsapp/api/conversations/{id}/draft-text',   [WhatsAppController::class, 'draftText'],      $waView);
+$router->post('whatsapp/api/conversations/{id}/read',        [WhatsAppController::class, 'read'],           $waView);
+$router->post('whatsapp/api/conversations/{id}/unread',      [WhatsAppController::class, 'unread'],         $waView);
+$router->post('whatsapp/api/conversations/{id}/send',        [WhatsAppController::class, 'send'],           $waReply);
+$router->post('whatsapp/api/conversations/{id}/send-file',   [WhatsAppController::class, 'sendFile'],       $waReply);
+$router->post('whatsapp/api/conversations/{id}/send-template', [WhatsAppController::class, 'sendTemplate'], $waReply);
+$router->post('whatsapp/api/conversations/{id}/send-document', [WhatsAppController::class, 'sendDocument'], $waReply);
+$router->post('whatsapp/api/conversations/{id}/convert-quotation', [WhatsAppController::class, 'convertQuotation'], $waReply);
+$router->post('whatsapp/api/conversations/{id}/assign',      [WhatsAppController::class, 'assign'],         $waReply);
+$router->post('whatsapp/api/conversations/{id}/status',      [WhatsAppController::class, 'status'],         $waReply);
+$router->post('whatsapp/api/conversations/{id}/priority',    [WhatsAppController::class, 'priority'],       $waReply);
+$router->post('whatsapp/api/conversations/{id}/tags',        [WhatsAppController::class, 'tags'],           $waReply);
+$router->post('whatsapp/api/conversations/{id}/notes',       [WhatsAppController::class, 'note'],           $waReply);
+$router->post('whatsapp/api/conversations/{id}/notes/{id2}/delete', [WhatsAppController::class, 'deleteNote'], $waReply);
+$router->post('whatsapp/api/conversations/{id}/followups',   [WhatsAppController::class, 'followup'],       $waReply);
+$router->post('whatsapp/api/conversations/{id}/followups/{id2}/done', [WhatsAppController::class, 'followupDone'], $waReply);
+$router->post('whatsapp/api/conversations/{id}/consent',     [WhatsAppController::class, 'consent'],        $waReply);
+$router->post('whatsapp/api/conversations/{id}/customer',    [WhatsAppController::class, 'linkCustomer'],   $waReply);
+$router->post('whatsapp/api/conversations/{id}/customer/create', [WhatsAppController::class, 'createCustomer'], $waReply);
+$router->post('whatsapp/api/conversations/{id}/ai/analyze',  [WhatsAppController::class, 'analyze'],        $waReply);
+$router->post('whatsapp/api/conversations/{id}/ai/quotation', [WhatsAppController::class, 'draftQuotation'], $waReply);
+$router->post('whatsapp/api/messages/{id}/retry',            [WhatsAppController::class, 'retry'],          $waReply);
+$router->post('whatsapp/api/messages/{id}/forward',          [WhatsAppController::class, 'forward'],        $waReply);
+$router->post('whatsapp/api/start',                          [WhatsAppController::class, 'start'],          $waReply);
+$router->post('whatsapp/locale',                             [WhatsAppController::class, 'locale'],         $waView);
+$router->post('whatsapp/api/me',                             [WhatsAppController::class, 'me'],             $waView);
+
+$waManage = ['auth', 'can:whatsapp.manage'];
+$router->get('whatsapp/settings',                            [WhatsAppSettingsController::class, 'index'],         $waManage);
+$router->post('whatsapp/settings/account',                   [WhatsAppSettingsController::class, 'saveAccount'],   $waManage);
+$router->post('whatsapp/settings/account/{id}/test',         [WhatsAppSettingsController::class, 'testAccount'],   $waManage);
+$router->post('whatsapp/settings/account/{id}/templates',    [WhatsAppSettingsController::class, 'syncTemplates'], $waManage);
+$router->post('whatsapp/settings/automations/{slug}',        [WhatsAppSettingsController::class, 'saveAutomation'], $waManage);
+$router->post('whatsapp/settings/tags',                      [WhatsAppSettingsController::class, 'saveTag'],       $waManage);
+$router->post('whatsapp/settings/tags/{id}/delete',          [WhatsAppSettingsController::class, 'deleteTag'],     $waManage);
+$router->post('whatsapp/settings/agents',                    [WhatsAppSettingsController::class, 'saveAgents'],    $waManage);
+$router->post('whatsapp/settings/general',                   [WhatsAppSettingsController::class, 'saveGeneral'],   $waManage);
+$router->post('whatsapp/settings/events/{id}/retry',         [WhatsAppSettingsController::class, 'retryEvent'],    $waManage);

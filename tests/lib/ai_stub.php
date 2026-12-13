@@ -33,6 +33,11 @@ function png(int $w, int $h, bool $alpha = false, array $rgb = [40, 120, 200]): 
 }
 function bearer(array $h): bool { return ($h['authorization'] ?? '') === 'Bearer ' . KEY; }
 
+/* ---------------- WhatsApp Cloud API (Graph) ---------------- */
+if (preg_match('#^/(v\d{2}\.\d|wa-media)/#', (string) $path)) {
+    require __DIR__ . '/wa_stub.php';
+}
+
 /* ---------------- OpenAI ---------------- */
 if ($path === '/v1/models' && !isset($h['anthropic-version'])) {
     bearer($h) ?: out(401, ['error' => ['message' => 'Incorrect API key provided']]);
@@ -85,6 +90,11 @@ if ($path === '/v1/messages') {
                        : ['headline' => 'Offre spéciale ' . $i, 'body' => 'Impression professionnelle de qualité à Casablanca.', 'cta' => 'Appelez-nous au [téléphone]', 'hashtags' => ['#impression']];
         }
         $text = json_encode(['variants' => $v], JSON_UNESCAPED_UNICODE);
+    } elseif ($schema && isset($schema['properties']['intent'])) {
+        $text = json_encode(['intent' => 'quote_request', 'language' => 'darija', 'summary' => 'Le client veut 500 cartes de visite et une bâche 200×100 cm.',
+            'urgency' => 'normal', 'items' => [['product' => 'Cartes de visite', 'quantity' => 500, 'width_cm' => 8.5, 'height_cm' => 5.5, 'material' => 'couché 350 g', 'finishing' => 'pelliculage mat', 'keywords' => ['carte', 'visite']],
+            ['product' => 'Bâche', 'quantity' => 1, 'width_cm' => 200, 'height_cm' => 100, 'material' => 'bâche 440 g', 'finishing' => 'oeillets', 'keywords' => ['bâche']]],
+            'deadline' => 'samedi', 'missing_info' => ['recto-verso ?'], 'suggested_reply' => 'Merci ! Nous préparons votre devis, il vous sera envoyé après vérification.'], JSON_UNESCAPED_UNICODE);
     } elseif ($schema && isset($schema['properties']['palette'])) {
         $text = json_encode(['names' => [['name' => 'Atlas Print', 'rationale' => 'Ancrage marocain']], 'palette' => [['name' => 'Bleu Majorelle', 'hex' => '#2F4BA0', 'role' => 'principale']],
             'typography' => [['role' => 'titres', 'font' => 'Cairo', 'reason' => 'latin + arabe']], 'taglines' => ['Imprimer vos idées'], 'concept' => 'Concept', 'logo_prompts' => ['Flat vector mark of an atlas mountain']], JSON_UNESCAPED_UNICODE);

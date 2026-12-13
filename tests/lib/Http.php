@@ -42,6 +42,12 @@ final class Http
         return $this->request('POST', $path, http_build_query($data), $headers + ['Content-Type' => 'application/x-www-form-urlencoded']);
     }
 
+    /** POST d'un corps brut (webhooks) : ni session ni jeton CSRF ajoutés. */
+    public function raw(string $path, string $body, array $headers = []): self
+    {
+        return $this->request('POST', $path, $body, $headers + ['Content-Type' => 'application/json']);
+    }
+
     /** POST AJAX JSON (en-tête X-CSRF-Token). */
     public function json(string $path, array $payload, bool $csrf = true): self
     {

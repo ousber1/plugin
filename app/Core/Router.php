@@ -54,7 +54,8 @@ final class Router
             }
             $params = array_filter($matches, 'is_string', ARRAY_FILTER_USE_KEY);
             $this->runMiddleware($r['middleware']);
-            if ($method === 'POST' && !Csrf::verifyRequest()) {
+            // 'webhook' : appel serveur à serveur (Meta) authentifié par signature HMAC, pas par jeton CSRF
+            if ($method === 'POST' && !in_array('webhook', $r['middleware'], true) && !Csrf::verifyRequest()) {
                 $this->csrfFailure();
             }
             [$class, $action] = $r['handler'];

@@ -295,3 +295,10 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Fiche de suivi A5 de l'ordre de production avec QR code ; page publique `/t/<jeton>` (avancement, livraisons, sans prix).
 - E-mails automatiques aux clients (étapes de production choisies, expédition, livraison avec PDF), file `customer_emails`, envoi après la page + tâche planifiée, échecs notifiés ; envoi manuel.
 - Réutilise les tables `deliveries` existantes (aucun doublon). Tests : 7 nouveaux (SMTP de test réel). Doc : `docs/LIVRAISON_SUIVI.md`.
+
+## Ajout — Messagerie WhatsApp unifiée ✅
+- Boîte de réception en 3 colonnes (conversations / discussion / client & POS), API Cloud officielle de Meta, webhook signé et idempotent, médias, statuts envoyé / distribué / lu / échec, modèles approuvés, fenêtre de 24 h, nouveaux essais automatiques.
+- Actions POS : fiche client (création / rattachement), devis pré-rempli, envoi PDF devis / facture / bon de commande, conversion devis → commande, production, paiements, historique d'achats.
+- Gestion : attribution, transfert, statut, priorité, notes, étiquettes, relances, non-lu, historique ; visibilité par agent.
+- 9 automatisations (consentement obligatoire, modèle hors 24 h, jamais deux fois) ; assistant IA (FR / AR / darija) en brouillon seulement ; tableau de bord (délai de réponse, devis et ventes issus de WhatsApp, agents).
+- Interface FR / AR (RTL), mobile, mode sombre, raccourcis clavier. Tests : 13 (doublure de l'API Graph). Doc : `docs/WHATSAPP.md`.

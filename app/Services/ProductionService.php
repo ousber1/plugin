@@ -191,6 +191,8 @@ final class ProductionService
         } catch (\Throwable $e) {
             \App\Core\Logger::error('E-mail client (production ' . $id . ') : ' . $e->getMessage());
         }
+        // Message WhatsApp au client (si automatisation active et consentement donné)
+        \App\Services\WhatsApp\WaAutomation::productionStatus($id, $to);
     }
 
     public static function history(int $id, ?string $from, string $to, ?string $note): void

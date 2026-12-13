@@ -196,7 +196,7 @@ if ($needsHttp) {
 }
 // Doublure des API d'IA (OpenAI, Anthropic, Replicate, remove.bg) pour les tests du module IA
 $stubProc = null;
-if (array_filter(array_keys($tests), static fn($c) => str_contains($c, '\\Ai'))) {
+if (array_filter(array_keys($tests), static fn($c) => str_contains($c, '\\Ai') || str_contains($c, 'WhatsApp'))) {
     $sock = @stream_socket_server('tcp://127.0.0.1:0');
     $stubPort = $sock ? (int) substr(strrchr((string) stream_socket_get_name($sock, false), ':'), 1) : 8798;
     if ($sock) {

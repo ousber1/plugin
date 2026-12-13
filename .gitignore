@@ -8,6 +8,7 @@
 /storage/uploads/*
 /storage/cache/*
 /storage/sessions/*
+/storage/whatsapp/
 !/storage/**/.gitkeep
 
 # Divers

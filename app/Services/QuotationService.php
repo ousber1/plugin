@@ -177,7 +177,7 @@ final class QuotationService
         if (!$q || in_array($q['status'], ['refused', 'expired', 'converted'], true)) {
             throw new \DomainException('Seul un devis en cours ou accepté peut être converti.');
         }
-        return $db->transaction(function (Database $db) use ($q): int {
+        $soId = $db->transaction(function (Database $db) use ($q): int {
             $soId = $db->insert('sales_orders', [
                 'number' => DocumentNumber::next('sales_order'), 'customer_id' => $q['customer_id'], 'quotation_id' => $q['id'], 'user_id' => Auth::id(),
                 'status' => 'confirmed', 'order_date' => date('Y-m-d'),
@@ -194,6 +194,9 @@ final class QuotationService
             AuditLog::log('convert', 'quotations', 'sales_order', $soId, 'Bon de commande créé depuis le devis ' . $q['number']);
             return $soId;
         });
+        // Confirmation WhatsApp au client (si automatisation active et consentement donné)
+        \App\Services\WhatsApp\WaAutomation::orderConfirmation($soId);
+        return $soId;
     }
 
     /** Conversion en vente au comptoir : le devis est placé en attente au POS. */
