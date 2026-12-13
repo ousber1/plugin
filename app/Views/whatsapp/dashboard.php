@@ -73,7 +73,7 @@ $max = max(1, ...array_map(static fn($d) => max($d['in'], $d['out']), $daily ?: 
   <div class="col-xl-5">
     <div class="card border-0 shadow-sm h-100"><div class="card-body">
       <h2 class="h6 fw-bold"><?= e(t('wa.agent_perf')) ?></h2>
-      <div class="table-responsive"><table class="table table-sm align-middle mb-0">
+      <div class="table-responsive"><table class="table table-sm align-middle mb-0 wa-agents-table">
         <thead><tr class="small text-body-secondary"><th><?= e(t('wa.agent')) ?></th><th class="text-end"><?= e(t('wa.messages')) ?></th><th class="text-end"><?= e(t('wa.conversations')) ?></th>
           <th class="text-end"><?= e(t('wa.k_response')) ?></th><th class="text-end"><?= e(t('wa.open_now')) ?></th><th class="text-end"><?= e(t('wa.quotations')) ?></th></tr></thead>
         <tbody>

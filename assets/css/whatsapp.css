@@ -224,3 +224,6 @@
 /* Filtres de la liste : grille 2 colonnes (libellés lisibles sur colonne étroite) */
 .wa-filters { display: grid; grid-template-columns: 1fr 1fr; gap: .25rem; }
 .wa-filters .form-select { min-width: 0; padding-inline-end: 1.75rem; }
+/* Tableau des agents : en-têtes compacts, chiffres jamais coupés */
+.table.wa-agents-table thead th { font-size: .68rem; white-space: normal; line-height: 1.2; letter-spacing: .02em; vertical-align: bottom; }
+.wa-agents-table td.text-end, .wa-agents-table th.text-end { white-space: nowrap; }
