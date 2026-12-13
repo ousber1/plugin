@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<phpunit bootstrap="./vendor/autoload.php"
+         colors="true"
+         convertErrorsToExceptions="true"
+         convertNoticesToExceptions="true"
+         convertWarningsToExceptions="true">
+
+    <php>
+        <!-- Report deprecations but do not fail the test run because of them -->
+        <env name="SYMFONY_DEPRECATIONS_HELPER" value="max[total]=999999"/>
+    </php>
+
+    <testsuites>
+        <testsuite name="HTTPlug unit tests">
+            <directory suffix="Test.php">./tests</directory>
+        </testsuite>
+    </testsuites>
+
+    <groups>
+        <exclude>
+            <group>NothingInstalled</group>
+        </exclude>
+    </groups>
+</phpunit>

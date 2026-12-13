@@ -278,3 +278,13 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Statuts Brouillon → En cours → À valider → Validé → Exporté → En production → Terminé / Annulé ; consommation unique du papier (stock + coût + historique de l'ordre), remise en stock à l'annulation, verrou de version
 - Interface française et **arabe** (droite → gauche), au choix de chaque utilisateur
 - Tests : 14 tests PHP (contrôle serveur, coûts calculés à la main, feuilles multiples, lien commande, consommation unique, envois réels, droits, arabe) + 4 382 assertions du moteur (essais d'acceptation T1–T9) ; dimensions d'export mesurées
+
+## Ajout — Assistant design IA ✅
+- Menu « Assistant design IA » (13 entrées) ; bouton « Design IA » sur la vente, l'ordre de production et la demande de design (guide complet : `docs/AI_DESIGN.md`)
+- Fournisseurs modulaires : OpenAI (images, retouche avec masque, transparence), Anthropic (textes, SDK officiel), Replicate (agrandissement, détourage, restauration), remove.bg (détourage) ; clés chiffrées jamais renvoyées au navigateur, test de connexion, état et échecs sur 24 h, modèles et tarifs modifiables
+- Outils : générateur (brief, 12 styles, palette, format, prompt modifiable, variantes, favoris, comparaison), retouche d'image (10 opérations IA + retouches locales, avant / après, jamais d'écrasement), logo & identité (planche, logos, vectorisation automatique signalée « à redessiner », déclinaisons), studio réseaux sociaux (textes en calques modifiables FR / AR), photo produit (produit conservé au pixel près), rédacteur (11 types, FR / AR / darija / EN)
+- Éditeur Fabric.js aux dimensions physiques (fond perdu, zone de sécurité, textes latins et arabes, formes, images, calques, alignement, annuler / rétablir, version contrôlée) ; contrôle d'impression PRÊT / ATTENTION / ERREUR (DPI effectif réel) ; exports PDF (TrimBox / BleedBox, traits de coupe), PNG, TIFF, JPG, SVG mesurés ; aucune conversion CMJN annoncée
+- Modèles (recherche, catégories, favoris, entreprise, duplication) ; validation client par lien sécurisé ou WhatsApp (aperçu filigrané seul), accord = verrouillage, déverrouillage motivé, production refusée sans accord (dérogation motivée) avec fichier joint à l'ordre de production
+- Tâches asynchrones (exécution détachée, suivi, reprise par le cron), budgets jour / mois et limite par employé vérifiés avant l'appel, journal d'usage et coûts réels / estimés par fournisseur, opération, employé, client, projet ; prix client conseillé
+- Interface française et arabe ; remise à zéro (groupe dédié, clés conservées)
+- Tests : 13 tests PHP contre une doublure des 4 API + vérification navigateur de chaque outil et des exports

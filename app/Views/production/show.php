@@ -22,7 +22,7 @@ $docLinks = ['quotation' => ['Devis', 'quotations/'], 'sales_order' => ['Bon de 
   <div class="d-flex flex-wrap gap-2">
     <a class="btn btn-outline-secondary" href="<?= e(url('production/' . $o['id'] . '/print')) ?>" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Bon de fabrication</a>
     <?php if ($canEdit && !$closed): ?><a class="btn btn-outline-dark" href="<?= e(url('production/' . $o['id'] . '/edit')) ?>"><i class="bi bi-pencil"></i> Modifier</a><?php endif; ?>
-    <?php \App\Core\View::partial('imposition_launch', ['source' => 'production', 'id' => (int) $o['id'], 'items' => $items]); ?>
+    <?php \App\Core\View::partial('imposition_launch', ['source' => 'production', 'id' => (int) $o['id'], 'items' => $items]); \App\Core\View::partial('ai_launch', ['source' => 'production', 'id' => (int) $o['id']]); ?>
     <?php if (can('nesting.view')): $nest = \App\Services\NestingService::linked('production_order_id', (int) $o['id']); ?>
     <div class="dropdown"><button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false"><i class="bi bi-grid-1x2"></i> Auto nesting<?= $nest ? ' <span class="badge text-bg-secondary">' . count($nest) . '</span>' : '' ?></button>
       <ul class="dropdown-menu dropdown-menu-end">

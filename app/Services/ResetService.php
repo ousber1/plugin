@@ -57,6 +57,13 @@ final class ResetService
                 'imposition_exports', 'imposition_positions', 'imposition_sheets', 'imposition_items', 'imposition_projects'],
             'sequences' => ['production', 'design', 'delivery', 'nesting_project', 'imposition_project'],
         ],
+        'ai' => [
+            'label' => 'Assistant design IA',
+            'icon'  => 'bi-stars',
+            'desc'  => 'Projets de design IA, fichiers générés, versions, validations client, tâches et journal d\'usage IA, modèles de mise en page (les fournisseurs, clés d\'API et modèles d\'IA sont conservés).',
+            'tables' => ['ai_usage_logs', 'ai_design_approvals', 'ai_design_versions', 'ai_generation_jobs', 'ai_design_templates', 'ai_design_assets', 'ai_design_projects'],
+            'sequences' => ['ai_design_project'],
+        ],
         'stamps' => [
             'label' => 'Registre des cachets',
             'icon'  => 'bi-patch-check',
@@ -77,7 +84,7 @@ final class ResetService
     private const PROTECTED = ['users', 'roles', 'permissions', 'role_permissions', 'user_permissions', 'settings', 'customers', 'suppliers',
         'products', 'materials', 'machines', 'packs', 'pack_items', 'categories', 'units', 'taxes', 'payment_methods', 'price_lists',
         'customer_groups', 'document_sequences', 'document_templates', 'cash_registers', 'stock_locations', 'schema_migrations',
-        'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials', 'imposition_papers'];
+        'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials', 'imposition_papers', 'ai_providers', 'ai_models'];
 
     /** Nombre de lignes par groupe (aperçu avant confirmation). */
     public static function counts(): array

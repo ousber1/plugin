@@ -13,6 +13,7 @@ $cur = $d['status'] === 'revision' ? 1 : array_search($d['status'], $steps, true
     <div class="text-body-secondary"><?= e($d['title']) ?> · <a href="<?= e(url('customers/' . $customer['id'])) ?>"><?= e($customer['company_name'] ?: $customer['name']) ?></a> · <?= e(DC::TYPES[$d['design_type']] ?? '') ?></div></div>
   <div class="d-flex flex-wrap gap-2">
     <?php if ($d['production_order_id']): ?><a class="btn btn-outline-secondary" href="<?= e(url('production/' . $d['production_order_id'])) ?>"><i class="bi bi-gear-wide-connected"></i> <?= e($d['po_number']) ?></a><?php endif; ?>
+    <?php \App\Core\View::partial('ai_launch', ['source' => 'design', 'id' => (int) $d['id']]); ?>
     <?php if ($manage && !$closed): ?><a class="btn btn-outline-dark" href="<?= e(url('design/' . $d['id'] . '/edit')) ?>"><i class="bi bi-pencil"></i> Modifier</a><?php endif; ?>
   </div>
 </div>

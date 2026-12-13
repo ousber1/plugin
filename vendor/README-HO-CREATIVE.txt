@@ -7,4 +7,11 @@ dans chaque dossier :
   - masterminds/html5, sabberworm/php-css-parser ... MIT
   - chillerlan/php-qrcode .......................... MIT / Apache-2.0
   - chillerlan/php-settings-container .............. MIT
+Assistant design IA (ajouté) : composer require anthropic-ai/sdk:^1.20
+  - anthropic-ai/sdk ............................... MIT
+  - guzzlehttp/guzzle, guzzlehttp/psr7, promises .... MIT
+  - php-http/discovery, psr/*, ralouphie/getallheaders, symfony/deprecation-contracts,
+    open-telemetry/api|context, standard-webhooks ... MIT / Apache-2.0
+  Bibliothèques navigateur chargées depuis cdn.jsdelivr.net : fabric@5.3.0 (MIT),
+  imagetracerjs@1.2.6 (domaine public), pdfjs-dist, utif, pako (déjà utilisées).
 Le dossier est protégé par .htaccess (aucun accès web).

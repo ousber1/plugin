@@ -192,6 +192,30 @@ if ($needsHttp) {
     Tests\Http::$base = $base;
     $out($color("Serveur de test : {$base}\n", 'grey'));
 }
+// Doublure des API d'IA (OpenAI, Anthropic, Replicate, remove.bg) pour les tests du module IA
+$stubProc = null;
+if (array_filter(array_keys($tests), static fn($c) => str_contains($c, '\\Ai'))) {
+    $sock = @stream_socket_server('tcp://127.0.0.1:0');
+    $stubPort = $sock ? (int) substr(strrchr((string) stream_socket_get_name($sock, false), ':'), 1) : 8798;
+    if ($sock) {
+        fclose($sock);
+    }
+    $stubProc = proc_open([PHP_BINARY, '-S', '127.0.0.1:' . $stubPort, BASE_PATH . '/tests/lib/ai_stub.php'],
+        [0 => ['pipe', 'r'], 1 => ['file', $logDir . '/ai_stub.log', 'a'], 2 => ['file', $logDir . '/ai_stub.log', 'a']], $stubPipes, BASE_PATH);
+    for ($i = 0; $i < 100; $i++) {
+        if (@fsockopen('127.0.0.1', $stubPort, $errno, $errstr, 0.1)) {
+            break;
+        }
+        usleep(100000);
+    }
+    putenv('HOC_AI_STUB=http://127.0.0.1:' . $stubPort);
+    register_shutdown_function(static function () use (&$stubProc): void {
+        if (is_resource($stubProc)) {
+            proc_terminate($stubProc);
+            proc_close($stubProc);
+        }
+    });
+}
 $stopServer = static function () use (&$serverProc): void {
     if (is_resource($serverProc)) {
         proc_terminate($serverProc);

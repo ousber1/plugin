@@ -14,6 +14,8 @@ use App\Controllers\BackupController;
 use App\Controllers\StampController;
 use App\Controllers\OrderSlipController;
 use App\Controllers\ImpositionController;
+use App\Controllers\AiController;
+use App\Controllers\AiPublicController;
 use App\Controllers\NestingController;
 use App\Controllers\ExportController;
 use App\Controllers\AuthController;
@@ -407,6 +409,55 @@ $router->post('imposition/{id}/exports',                    [ImpositionControlle
 $router->post('imposition/{id}/status',                     [ImpositionController::class, 'status'],         ['auth', 'can:imposition.view']);
 $router->post('imposition/{id}/duplicate',                  [ImpositionController::class, 'duplicate'],      ['auth', 'can:imposition.manage']);
 $router->post('imposition/{id}/delete',                     [ImpositionController::class, 'delete'],         ['auth', 'can:imposition.manage']);
+
+// --- Assistant de design IA ------------------------------------------------
+$router->get('ai',                                [AiController::class, 'home'],          ['auth', 'can:ai.view']);
+$router->get('ai/projects',                       [AiController::class, 'projects'],      ['auth', 'can:ai.view']);
+$router->post('ai/projects',                      [AiController::class, 'store'],         ['auth', 'can:ai.generate']);
+$router->get('ai/projects/{id}',                  [AiController::class, 'show'],          ['auth', 'can:ai.view']);
+$router->get('ai/projects/{id}/editor',           [AiController::class, 'editor'],        ['auth', 'can:ai.view']);
+$router->post('ai/projects/{id}/settings',        [AiController::class, 'settings'],      ['auth', 'can:ai.generate']);
+$router->post('ai/projects/{id}/scene',           [AiController::class, 'scene'],         ['auth', 'can:ai.generate']);
+$router->post('ai/projects/{id}/duplicate',       [AiController::class, 'duplicate'],     ['auth', 'can:ai.generate']);
+$router->post('ai/projects/{id}/delete',          [AiController::class, 'delete'],        ['auth', 'can:ai.generate']);
+$router->post('ai/projects/{id}/upload',          [AiController::class, 'upload'],        ['auth', 'can:ai.generate']);
+$router->post('ai/projects/{id}/main',            [AiController::class, 'setMain'],       ['auth', 'can:ai.generate']);
+$router->get('ai/projects/{id}/check',            [AiController::class, 'check'],         ['auth', 'can:ai.view']);
+$router->post('ai/projects/{id}/versions',        [AiController::class, 'versionStore'],  ['auth', 'can:ai.generate']);
+$router->post('ai/projects/{id}/send',            [AiController::class, 'send'],          ['auth', 'can:ai.approve']);
+$router->post('ai/projects/{id}/decision',        [AiController::class, 'decision'],      ['auth', 'can:ai.approve']);
+$router->post('ai/projects/{id}/unlock',          [AiController::class, 'unlock'],        ['auth', 'can:ai.approve']);
+$router->post('ai/projects/{id}/production',      [AiController::class, 'production'],    ['auth', 'can:ai.approve']);
+$router->post('ai/projects/{id}/template',        [AiController::class, 'templateStore'], ['auth', 'can:ai.generate']);
+$router->get('ai/assets/{id}/file',               [AiController::class, 'file'],          ['auth', 'can:ai.view']);
+$router->post('ai/assets/{id}/favorite',          [AiController::class, 'favorite'],      ['auth', 'can:ai.generate']);
+$router->post('ai/assets/{id}/delete',            [AiController::class, 'deleteAsset'],   ['auth', 'can:ai.generate']);
+$router->post('ai/jobs',                          [AiController::class, 'dispatch'],      ['auth', 'can:ai.generate']);
+$router->post('ai/jobs/{id}/run',                 [AiController::class, 'run'],           ['auth', 'can:ai.generate']);
+$router->get('ai/jobs/{id}',                      [AiController::class, 'job'],           ['auth', 'can:ai.view']);
+$router->post('ai/prompt',                        [AiController::class, 'prompt'],        ['auth', 'can:ai.generate']);
+$router->post('ai/from/{slug}/{id}',              [AiController::class, 'fromOrder'],     ['auth', 'can:ai.generate']);
+$router->get('ai/editor',                         [AiController::class, 'editorHome'],    ['auth', 'can:ai.view']);
+$router->get('ai/templates',                      [AiController::class, 'templates'],     ['auth', 'can:ai.view']);
+$router->get('ai/templates/{id}/thumb',           [AiController::class, 'templateThumb'], ['auth', 'can:ai.view']);
+$router->post('ai/templates/{id}/use',            [AiController::class, 'templateUse'],   ['auth', 'can:ai.generate']);
+$router->post('ai/templates/{id}/{slug}',         [AiController::class, 'templateAction'],['auth', 'can:ai.generate']);
+$router->get('ai/approvals',                      [AiController::class, 'approvals'],     ['auth', 'can:ai.view']);
+$router->get('ai/usage',                          [AiController::class, 'usage'],         ['auth', 'can:ai.manage']);
+$router->post('ai/usage/budgets',                 [AiController::class, 'saveBudgets'],   ['auth', 'can:ai.manage']);
+$router->get('ai/providers',                      [AiController::class, 'providers'],     ['auth', 'can:ai.manage']);
+$router->post('ai/providers/{id}',                [AiController::class, 'providerSave'],  ['auth', 'can:ai.manage']);
+$router->post('ai/providers/{id}/test',           [AiController::class, 'providerTest'],  ['auth', 'can:ai.manage']);
+$router->post('ai/models',                        [AiController::class, 'modelSave'],     ['auth', 'can:ai.manage']);
+$router->post('ai/models/{id}',                   [AiController::class, 'modelSave'],     ['auth', 'can:ai.manage']);
+$router->post('ai/models/{id}/delete',            [AiController::class, 'modelDelete'],   ['auth', 'can:ai.manage']);
+$router->post('ai/locale',                        [AiController::class, 'locale'],        ['auth', 'can:ai.view']);
+$router->get('ai/{slug}',                         [AiController::class, 'tool'],          ['auth', 'can:ai.view']);
+
+// Validation client d'un design (lien sécurisé, sans connexion)
+$router->get('a/{slug}',                          [AiPublicController::class, 'show']);
+$router->get('a/{slug}/preview',                  [AiPublicController::class, 'preview']);
+$router->post('a/{slug}/decision',                [AiPublicController::class, 'decision']);
 
 // Auto nesting DTF & sticker
 $router->get('nesting',                                  [NestingController::class, 'index'],            ['auth', 'can:nesting.view']);
