@@ -188,7 +188,7 @@ final class DocumentRenderer
     }
 
     /** HTML autonome → PDF (dompdf, sans ressource externe). Utilisé aussi par les relevés et rapports. */
-    public static function pdfFromHtml(string $html, string $orientation = 'portrait'): string
+    public static function pdfFromHtml(string $html, string $orientation = 'portrait', ?string $paper = null): string
     {
         require_once BASE_PATH . '/vendor/autoload.php';
         $cache = BASE_PATH . '/storage/cache/dompdf';
@@ -205,10 +205,10 @@ final class DocumentRenderer
         $options->set('chroot', [BASE_PATH . '/vendor/dompdf/dompdf']);
         $pdf = new \Dompdf\Dompdf($options);
         $pdf->loadHtml($html, 'UTF-8');
-        $pdf->setPaper((string) Settings::get('paper_size', 'A4'), $orientation === 'landscape' ? 'landscape' : 'portrait');
+        $pdf->setPaper($paper ?? (string) Settings::get('paper_size', 'A4'), $orientation === 'landscape' ? 'landscape' : 'portrait');
         $pdf->render();
         $canvas = $pdf->getCanvas();
-        [$x, $y] = $orientation === 'landscape' ? [770, 570] : [520, 815];
+        [$x, $y] = $paper === 'A5' ? [360, 572] : ($orientation === 'landscape' ? [770, 570] : [520, 815]);
         $canvas->page_text($x, $y, 'Page {PAGE_NUM} / {PAGE_COUNT}', $pdf->getFontMetrics()->getFont('DejaVu Sans'), 7, [0.45, 0.45, 0.45]);
         return $pdf->output();
     }

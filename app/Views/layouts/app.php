@@ -17,6 +17,7 @@ $menu = [
     ['route' => 'pos', 'icon' => 'bi-cart3', 'label' => 'Point de vente', 'perm' => 'pos.access', 'match' => 'pos'],
     ['route' => 'sales', 'icon' => 'bi-receipt', 'label' => 'Historique des ventes', 'perm' => 'pos.access', 'match' => 'sales'],
     ['route' => 'order-slips', 'icon' => 'bi-bag-check', 'label' => 'Bons de retrait', 'perm' => 'pos.access', 'match' => 'order-slips'],
+    ['route' => 'deliveries', 'icon' => 'bi-truck', 'label' => 'Bons de livraison', 'perm' => 'deliveries.view', 'match' => 'deliveries'],
     ['route' => 'cash', 'icon' => 'bi-cash-stack', 'label' => 'Caisse', 'perm' => 'cash.view', 'match' => 'cash'],
     ['section' => 'Documents'],
     ['route' => 'quotations', 'icon' => 'bi-file-earmark-text', 'label' => 'Devis', 'perm' => 'quotations.view', 'match' => 'quotations'],

@@ -168,6 +168,8 @@ function status_map(string $domain): array
         'payment' => ['valid' => ['Valide', 'success'], 'cancelled' => ['Annulé', 'dark']],
         'sales_order' => ['pending' => ['En attente', 'warning'], 'confirmed' => ['Confirmé', 'info'], 'in_production' => ['En production', 'primary'],
             'ready' => ['Prêt', 'success'], 'delivered' => ['Livré', 'success'], 'completed' => ['Terminé', 'dark'], 'cancelled' => ['Annulé', 'danger']],
+        'delivery' => ['to_prepare' => ['À préparer', 'secondary'], 'ready' => ['Préparé', 'secondary'], 'in_delivery' => ['En livraison', 'primary'], 'delivered' => ['Livré', 'success'],
+            'installation_planned' => ['Installation planifiée', 'info'], 'installed' => ['Installé', 'success'], 'cancelled' => ['Annulé', 'danger']],
         'inventory' => ['draft' => ['Brouillon', 'secondary'], 'validated' => ['Validé', 'success'], 'cancelled' => ['Annulé', 'dark']],
         default => [],
     };

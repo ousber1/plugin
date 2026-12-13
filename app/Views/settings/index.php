@@ -226,6 +226,24 @@ $genericTabs = ['business', 'currency', 'documents', 'pos', 'stock', 'pdf', 'app
             </tbody>
           </table>
         </div>
+        <?php $ceSt = \App\Services\CustomerMailService::productionStatuses(); ?>
+        <div class="card-body border-top">
+          <h2 class="h6 fw-bold mb-1"><i class="bi bi-envelope-paper"></i> E-mails automatiques aux clients</h2>
+          <p class="small text-body-secondary">Envoyés à l'adresse de la fiche client (jamais au client comptoir), avec un lien de suivi. Un seul e-mail par étape et par commande. Configurez d'abord l'onglet E-mail.</p>
+          <div class="form-check form-switch mb-2"><input class="form-check-input" type="checkbox" role="switch" id="ce_on" name="customer_email_enabled" value="1" <?= setting('customer_email_enabled', true) ? 'checked' : '' ?>><label class="form-check-label fw-semibold" for="ce_on">Avertir les clients par e-mail</label></div>
+          <div class="small fw-semibold mt-2 mb-1">Ordres de production : étapes qui déclenchent un e-mail</div>
+          <div class="d-flex flex-wrap gap-3 mb-2"><?php foreach (\App\Services\TrackingService::CUSTOMER_STEPS as $code => [$lbl]): ?>
+            <div class="form-check"><input class="form-check-input" type="checkbox" id="ces_<?= e($code) ?>" name="customer_email_statuses[]" value="<?= e($code) ?>" <?= in_array($code, $ceSt, true) ? 'checked' : '' ?>><label class="form-check-label" for="ces_<?= e($code) ?>"><?= e($lbl) ?></label></div>
+          <?php endforeach; ?></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="ce_dn" name="customer_email_delivery" value="1" <?= setting('customer_email_delivery', true) ? 'checked' : '' ?>><label class="form-check-label" for="ce_dn">Bons de livraison : e-mail au départ en livraison et à la livraison</label></div>
+          <div class="form-check"><input class="form-check-input" type="checkbox" id="ce_pdf" name="customer_email_attach_pdf" value="1" <?= setting('customer_email_attach_pdf', true) ? 'checked' : '' ?>><label class="form-check-label" for="ce_pdf">Joindre le bon de livraison en PDF</label></div>
+          <?php if (!empty($customerEmails)): ?>
+          <div class="small fw-semibold mt-3 mb-1">Derniers e-mails clients</div>
+          <div class="table-responsive"><table class="table table-sm small mb-0"><tbody>
+            <?php foreach ($customerEmails as $m): ?><tr><td class="text-nowrap"><?= e(format_date($m['sent_at'] ?? $m['created_at'], true)) ?></td><td><?= e($m['subject']) ?></td><td><?= e($m['to_email']) ?></td>
+              <td><span class="badge text-bg-<?= ['sent' => 'success', 'failed' => 'danger', 'pending' => 'secondary', 'skipped' => 'warning'][$m['status']] ?>"><?= e(['sent' => 'Envoyé', 'failed' => 'Échec', 'pending' => 'En attente', 'skipped' => 'Non envoyé'][$m['status']]) ?></span><?= $m['error'] && $m['status'] !== 'sent' ? ' <span class="text-danger">' . e($m['error']) . '</span>' : '' ?></td></tr><?php endforeach; ?>
+          </tbody></table></div><?php endif; ?>
+        </div>
         <div class="card-footer bg-transparent d-flex justify-content-between align-items-center">
           <span class="small text-body-secondary">L'administrateur reçoit toujours toutes les notifications. Les e-mails partent avec les tâches planifiées (Sauvegardes &amp; tâches) vers les utilisateurs destinataires.</span>
           <button class="btn btn-dark"><i class="bi bi-check2"></i> Enregistrer</button>

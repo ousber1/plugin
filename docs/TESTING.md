@@ -7,7 +7,7 @@ elle tourne partout où l'application tourne, y compris sur un hébergement mutu
 php tests/run.php
 ```
 
-Résultat attendu : `151 tests, ~2940 assertions — OK` en moins d'une minute. Le code de sortie vaut `1`
+Résultat attendu : `158 tests, ~3085 assertions — OK` en moins d'une minute. Le code de sortie vaut `1`
 en cas d'échec (utilisable en intégration continue).
 
 ## ⚠️ Base de test

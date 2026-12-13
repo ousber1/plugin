@@ -9,6 +9,7 @@ $billed = (bool) array_filter($invoices, static fn($i) => $i['status'] !== 'canc
     <?php if (can('quotations.send')): ?><div class="dropdown"><button class="btn btn-outline-dark dropdown-toggle" data-bs-toggle="dropdown"><i class="bi bi-send"></i> Envoyer</button>
       <ul class="dropdown-menu dropdown-menu-end"><li><button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#mailModal"><i class="bi bi-envelope"></i> Par e-mail</button></li>
         <li><button class="dropdown-item" data-bs-toggle="modal" data-bs-target="#waModal"><i class="bi bi-whatsapp"></i> Par WhatsApp</button></li></ul></div><?php endif; ?>
+    <?php if (!in_array($so['status'], ['cancelled', 'pending'], true) && can('deliveries.manage')): ?><a class="btn btn-outline-dark" href="<?= e(url('deliveries/create', ['from' => 'sales_order', 'id' => $so['id']])) ?>"><i class="bi bi-truck"></i> Bon de livraison</a><?php endif; ?>
     <?php if (!$billed && $so['status'] !== 'cancelled' && can('invoices.create')): ?><form method="post" action="<?= e(url('sales-orders/' . $so['id'] . '/invoice')) ?>"><?= csrf_field() ?><button class="btn btn-accent"><i class="bi bi-file-earmark-ruled"></i> Facturer</button></form><?php endif; ?>
   </div>
 </div>

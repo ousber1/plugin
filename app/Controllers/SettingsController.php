@@ -57,6 +57,7 @@ final class SettingsController extends Controller
         if ($tab === 'notifications') {
             $data['notificationSettings'] = $this->db->fetchAll('SELECT * FROM notification_settings ORDER BY id');
             $data['roles'] = $this->db->fetchAll('SELECT id, name FROM roles ORDER BY id');
+            $data['customerEmails'] = $this->db->fetchAll('SELECT * FROM customer_emails ORDER BY id DESC LIMIT 15');
         }
         $this->view('settings/index', $data);
     }
@@ -380,6 +381,11 @@ final class SettingsController extends Controller
                 ], 'id = :id', ['id' => $ns['id']]);
             }
         });
+        $st = array_values(array_intersect((array) ($_POST['customer_email_statuses'] ?? []), array_keys(\App\Services\TrackingService::CUSTOMER_STEPS)));
+        Settings::set('customer_email_enabled', Request::post('customer_email_enabled') ? '1' : '0', 'notifications', 'bool');
+        Settings::set('customer_email_statuses', $st, 'notifications', 'json');
+        Settings::set('customer_email_delivery', Request::post('customer_email_delivery') ? '1' : '0', 'notifications', 'bool');
+        Settings::set('customer_email_attach_pdf', Request::post('customer_email_attach_pdf') ? '1' : '0', 'notifications', 'bool');
         AuditLog::log('update', 'settings', 'notification_settings', null, 'Paramètres des notifications modifiés');
         Session::flash('success', 'Paramètres des notifications enregistrés.');
         $this->redirect('settings/notifications');

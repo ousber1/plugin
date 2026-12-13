@@ -21,6 +21,7 @@ $cost = (float) $sale['cost_total']; $net = (float) $sale['total'] - (float) $sa
         <?php endif; ?>
       </ul></div>
     <?php endif; ?>
+    <?php if (in_array($sale['status'], ['completed', 'partially_refunded'], true) && can('deliveries.manage')): ?><a class="btn btn-outline-dark" href="<?= e(url('deliveries/create', ['from' => 'sale', 'id' => $sale['id']])) ?>"><i class="bi bi-truck"></i> Bon de livraison</a><?php endif; ?>
     <?php if (in_array($sale['status'], ['completed', 'partially_refunded'], true)): ?><a class="btn btn-outline-dark" href="<?= e(url('order-slips/create', ['sale' => $sale['id']])) ?>"><i class="bi bi-bag-check"></i> Bon de retrait / acompte</a><?php endif; ?>
     <?php if (!empty($invoice)): ?><a class="btn btn-outline-dark" href="<?= e(url('invoices/' . $invoice['id'])) ?>"><i class="bi bi-file-earmark-ruled"></i> Facture <?= e($invoice['number'] ?? '') ?></a><?php endif; ?>
     <?php if (!empty($canInvoice)): ?>

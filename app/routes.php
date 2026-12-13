@@ -13,6 +13,8 @@ use App\Controllers\AnalyticsController;
 use App\Controllers\BackupController;
 use App\Controllers\StampController;
 use App\Controllers\OrderSlipController;
+use App\Controllers\DeliveryNoteController;
+use App\Controllers\TrackingController;
 use App\Controllers\ImpositionController;
 use App\Controllers\AiController;
 use App\Controllers\AiPublicController;
@@ -265,6 +267,17 @@ $router->get('sales',                [SaleController::class, 'index'],       ['a
 $router->get('sales/export',         [SaleController::class, 'export'],      ['auth', 'can:pos.access']);
 $router->get('sales/{id}',           [SaleController::class, 'show'],        ['auth', 'can:pos.access']);
 // --- Bons de retrait / reçus d'acompte ----------------------------------
+// Bons de livraison
+$router->get('deliveries',               [DeliveryNoteController::class, 'index'],   ['auth', 'can:deliveries.view']);
+$router->get('deliveries/create',        [DeliveryNoteController::class, 'create'],  ['auth', 'can:deliveries.manage']);
+$router->post('deliveries',              [DeliveryNoteController::class, 'store'],   ['auth', 'can:deliveries.manage']);
+$router->get('deliveries/{id}',          [DeliveryNoteController::class, 'show'],    ['auth', 'can:deliveries.view']);
+$router->get('deliveries/{id}/print',    [DeliveryNoteController::class, 'print'],   ['auth', 'can:deliveries.view']);
+$router->post('deliveries/{id}/ship',    [DeliveryNoteController::class, 'ship'],    ['auth', 'can:deliveries.manage']);
+$router->post('deliveries/{id}/deliver', [DeliveryNoteController::class, 'deliver'], ['auth', 'can:deliveries.manage']);
+$router->post('deliveries/{id}/email',   [DeliveryNoteController::class, 'email'],   ['auth', 'can:deliveries.manage']);
+$router->post('deliveries/{id}/cancel',  [DeliveryNoteController::class, 'cancel'],  ['auth', 'can:deliveries.cancel']);
+
 $router->get('order-slips',               [OrderSlipController::class, 'index'],   ['auth', 'can:pos.access']);
 $router->get('order-slips/create',        [OrderSlipController::class, 'create'],  ['auth', 'can:pos.access']);
 $router->post('order-slips',              [OrderSlipController::class, 'store'],   ['auth', 'can:pos.access']);
@@ -302,6 +315,7 @@ $router->post('documents/{slug}/{id}/revoke',   [DocumentController::class, 'rev
 
 // --- Consultation publique (lien sécurisé envoyé au client) -------------
 $router->get('d/{slug}',         [PublicDocumentController::class, 'show']);
+$router->get('t/{slug}',         [TrackingController::class, 'show']);
 $router->get('d/{slug}/html',    [PublicDocumentController::class, 'html']);
 $router->get('d/{slug}/pdf',     [PublicDocumentController::class, 'pdf']);
 $router->post('d/{slug}/accept', [PublicDocumentController::class, 'accept']);
@@ -501,6 +515,8 @@ $router->post('production/files/{id}/delete',      [ProductionController::class,
 $router->get('production/{id}',                    [ProductionController::class, 'show'],        ['auth', 'can:production.view']);
 $router->get('production/{id}/edit',               [ProductionController::class, 'edit'],        ['auth', 'can:production.edit']);
 $router->get('production/{id}/print',              [ProductionController::class, 'print'],       ['auth', 'can:production.view']);
+$router->get('production/{id}/sheet',              [ProductionController::class, 'sheet'],       ['auth', 'can:production.view']);
+$router->post('production/{id}/email',             [ProductionController::class, 'email'],       ['auth', 'can:production.status']);
 $router->post('production/{id}',                   [ProductionController::class, 'update'],      ['auth', 'can:production.edit']);
 $router->post('production/{id}/status',            [ProductionController::class, 'status'],      ['auth', 'can:production.status']);
 $router->post('production/{id}/assign',            [ProductionController::class, 'assign'],      ['auth', 'can:production.edit']);

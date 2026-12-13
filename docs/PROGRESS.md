@@ -288,3 +288,10 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Tâches asynchrones (exécution détachée, suivi, reprise par le cron), budgets jour / mois et limite par employé vérifiés avant l'appel, journal d'usage et coûts réels / estimés par fournisseur, opération, employé, client, projet ; prix client conseillé
 - Interface française et arabe ; remise à zéro (groupe dédié, clés conservées)
 - Tests : 13 tests PHP contre une doublure des 4 API + vérification navigateur de chaque outil et des exports
+
+## Ajout — Bons de livraison, fiche de suivi A5 (QR) et e-mails clients ✅
+- Générateur de bons de livraison BL- depuis facture, ticket, bon de commande, ordre de production ou saisie manuelle ; livraisons partielles contrôlées.
+- Impression A4 / A5 / PDF sans prix, QR code de suivi, signatures ; statuts Préparé → En livraison → Livré (réceptionnaire) ; lien avec la production.
+- Fiche de suivi A5 de l'ordre de production avec QR code ; page publique `/t/<jeton>` (avancement, livraisons, sans prix).
+- E-mails automatiques aux clients (étapes de production choisies, expédition, livraison avec PDF), file `customer_emails`, envoi après la page + tâche planifiée, échecs notifiés ; envoi manuel.
+- Réutilise les tables `deliveries` existantes (aucun doublon). Tests : 7 nouveaux (SMTP de test réel). Doc : `docs/LIVRAISON_SUIVI.md`.

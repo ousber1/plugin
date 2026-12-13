@@ -22,6 +22,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Auto nesting DTF & sticker](docs/NESTING.md)
 - [Smart imposition (feuilles)](docs/IMPOSITION.md)
 - [Assistant design IA](docs/AI_DESIGN.md)
+- [Bons de livraison, suivi QR et e-mails clients](docs/LIVRAISON_SUIVI.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 

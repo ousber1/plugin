@@ -48,6 +48,7 @@ final class Scheduler
                     ? BackupService::create('automatic', (bool) Settings::get('backup_include_files', false), 'Sauvegarde automatique (' . $trigger . ')')['filename']
                     : 'non due',
                 'Notifications par e-mail'    => static fn() => NotificationService::sendPendingEmails() . ' envoyée(s)',
+                'E-mails aux clients'         => static fn() => CustomerMailService::processPending(),
                 'IA : tâches en attente'      => static fn() => \App\Services\Ai\AiJobs::processPending(),
                 'IA : fichiers temporaires'   => static fn() => \App\Services\Ai\AiDesign::cleanup(),
                 'Nettoyage'                   => static fn() => self::cleanup(),

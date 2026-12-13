@@ -235,6 +235,10 @@ final class ProductionController extends Controller
                 'sale' => $o['sale_id'] ? $this->db->fetch('SELECT id, number, total FROM sales WHERE id = ?', [$o['sale_id']]) : null,
             ],
             'revenue' => $this->revenue($o),
+            'trackUrl' => \App\Services\TrackingService::productionUrl($id),
+            'emails' => \App\Services\CustomerMailService::history('production_order', $id),
+            'customerEmail' => \App\Services\CustomerMailService::customerEmail((int) $o['customer_id']),
+            'deliveries' => $this->db->fetchAll('SELECT id, number, status, delivery_date FROM deliveries WHERE production_order_id = ? ORDER BY id DESC', [$id]),
             'materials' => $this->db->fetchAll('SELECT m.id, m.code, m.name, m.stock_quantity, u.symbol FROM materials m JOIN units u ON u.id = m.unit_id WHERE m.deleted_at IS NULL AND m.is_active = 1 ORDER BY m.name'),
             'machines' => $this->machines(), 'users' => $this->users(), 'scripts' => [asset('js/production.js')],
             'breadcrumbs' => [['Production', 'production'], [$o['number'], null]],
@@ -402,6 +406,53 @@ final class ProductionController extends Controller
             'items' => $this->db->fetchAll('SELECT poi.*, mt.name AS material_name, ma.name AS machine_name FROM production_order_items poi LEFT JOIN materials mt ON mt.id = poi.material_id LEFT JOIN machines ma ON ma.id = poi.machine_id WHERE poi.production_order_id = ? ORDER BY poi.sort_order, poi.id', [$id]),
             'files' => $this->db->fetchAll('SELECT original_name, file_type FROM production_files WHERE production_order_id = ?', [$id]),
         ], 'print');
+    }
+
+    /** Fiche de suivi A5 avec QR code (atelier + client). ?pdf=1 pour le PDF A5. */
+    public function sheet(int $id): void
+    {
+        $o = $this->db->fetch(self::SELECT . ' WHERE po.id = ? AND po.deleted_at IS NULL', [$id]);
+        if (!$o) {
+            $this->redirect('production');
+        }
+        $url = \App\Services\TrackingService::productionUrl($id);
+        $data = [
+            'title' => 'Fiche de suivi ' . $o['number'], 'o' => $o, 'trackUrl' => $url,
+            'qr' => \App\Services\DocumentRenderer::qr($url),
+            'customer' => $this->db->fetch('SELECT full_name AS name, company_name, phone, whatsapp, is_walk_in FROM customers WHERE id = ?', [$o['customer_id']]),
+            'items' => $this->db->fetchAll('SELECT poi.*, mt.name AS material_name, ma.name AS machine_name, un.symbol AS unit_symbol FROM production_order_items poi
+                LEFT JOIN materials mt ON mt.id = poi.material_id LEFT JOIN machines ma ON ma.id = poi.machine_id LEFT JOIN units un ON un.id = poi.unit_id
+                WHERE poi.production_order_id = ? ORDER BY poi.sort_order, poi.id', [$id]),
+            'refs' => array_filter([
+                $o['sales_order_id'] ? 'BC ' . $this->db->fetchColumn('SELECT number FROM sales_orders WHERE id = ?', [$o['sales_order_id']]) : null,
+                $o['invoice_id'] ? 'Facture ' . $this->db->fetchColumn('SELECT number FROM invoices WHERE id = ?', [$o['invoice_id']]) : null,
+                $o['sale_id'] ? 'Ticket ' . $this->db->fetchColumn('SELECT number FROM sales WHERE id = ?', [$o['sale_id']]) : null,
+                $o['quotation_id'] ? 'Devis ' . $this->db->fetchColumn('SELECT number FROM quotations WHERE id = ?', [$o['quotation_id']]) : null,
+            ]),
+        ];
+        if (Request::get('pdf')) {
+            $pdf = \App\Services\DocumentRenderer::pdfFromHtml(\App\Core\View::render('production/sheet', $data + ['forPdf' => true], null), 'portrait', 'A5');
+            header('Content-Type: application/pdf');
+            header('Content-Disposition: inline; filename="suivi-' . preg_replace('/[^A-Za-z0-9._-]/', '-', $o['number']) . '.pdf"');
+            header('Content-Length: ' . strlen($pdf));
+            header('Cache-Control: private, no-store');
+            echo $pdf;
+            exit;
+        }
+        echo \App\Core\View::render('production/sheet', $data + ['forPdf' => false], null);
+        exit;
+    }
+
+    /** Envoi immédiat de l'avancement au client par e-mail. */
+    public function email(int $id): void
+    {
+        try {
+            \App\Services\CustomerMailService::sendManual('production_order', $id, Request::string('to'));
+        } catch (\DomainException $e) {
+            $this->fail($e->getMessage(), 'production/' . $id);
+        }
+        Session::flash('success', 'Avancement envoyé par e-mail au client.');
+        $this->redirect('production/' . $id);
     }
 
     /* ------------------------------------------------------------------

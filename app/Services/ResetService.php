@@ -52,7 +52,7 @@ final class ResetService
             'icon'  => 'bi-gear-wide-connected',
             'desc'  => 'Bons de production, commandes de design, fichiers et révisions, consommations, temps machine, bons de livraison, projets d\'auto nesting DTF / sticker et leur historique, projets de Smart imposition et leurs exports (les supports, papiers et tarifs sont conservés).',
             'tables' => ['production_status_history', 'production_files', 'design_revisions', 'design_orders', 'material_consumption', 'machine_usage',
-                'production_order_items', 'production_orders', 'delivery_status_history', 'delivery_items', 'deliveries',
+                'production_order_items', 'production_orders', 'delivery_status_history', 'delivery_items', 'deliveries', 'customer_emails',
                 'nesting_production_logs', 'nesting_exports', 'nesting_items', 'nesting_projects',
                 'imposition_exports', 'imposition_positions', 'imposition_sheets', 'imposition_items', 'imposition_projects'],
             'sequences' => ['production', 'design', 'delivery', 'nesting_project', 'imposition_project'],

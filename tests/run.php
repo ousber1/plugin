@@ -129,6 +129,8 @@ if ((require BASE_PATH . '/app/bootstrap.php') !== true) {
 }
 if (!$opts['list']) {
     Tests\Fixtures::createUsers();
+    // Pas de serveur e-mail pendant les tests : les e-mails aux clients ne sont activés que par les tests qui les vérifient
+    App\Core\Settings::set('customer_email_enabled', false, 'notifications', 'bool');
     App\Core\Settings::flush();
 }
 

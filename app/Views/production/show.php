@@ -20,7 +20,9 @@ $docLinks = ['quotation' => ['Devis', 'quotations/'], 'sales_order' => ['Bon de 
       <span class="badge text-bg-<?= e($pri[$o['priority']][1]) ?><?= $o['priority'] === 'high' ? ' text-dark' : '' ?> fs-6"><?= e($pri[$o['priority']][0]) ?></span></h1>
     <div class="text-body-secondary"><?= e($o['title']) ?> · <a href="<?= e(url('customers/' . $customer['id'])) ?>"><?= e($customer['company_name'] ?: $customer['name']) ?></a></div></div>
   <div class="d-flex flex-wrap gap-2">
+    <a class="btn btn-dark" href="<?= e(url('production/' . $o['id'] . '/sheet', ['auto' => 1])) ?>" target="_blank" rel="noopener"><i class="bi bi-qr-code"></i> Fiche de suivi A5</a>
     <a class="btn btn-outline-secondary" href="<?= e(url('production/' . $o['id'] . '/print')) ?>" target="_blank" rel="noopener"><i class="bi bi-printer"></i> Bon de fabrication</a>
+    <?php if (can('deliveries.manage') && $o['status'] !== 'cancelled'): ?><a class="btn btn-outline-dark" href="<?= e(url('deliveries/create', ['from' => 'production', 'id' => $o['id']])) ?>"><i class="bi bi-truck"></i> Bon de livraison</a><?php endif; ?>
     <?php if ($canEdit && !$closed): ?><a class="btn btn-outline-dark" href="<?= e(url('production/' . $o['id'] . '/edit')) ?>"><i class="bi bi-pencil"></i> Modifier</a><?php endif; ?>
     <?php \App\Core\View::partial('imposition_launch', ['source' => 'production', 'id' => (int) $o['id'], 'items' => $items]); \App\Core\View::partial('ai_launch', ['source' => 'production', 'id' => (int) $o['id']]); ?>
     <?php if (can('nesting.view')): $nest = \App\Services\NestingService::linked('production_order_id', (int) $o['id']); ?>
@@ -157,6 +159,23 @@ $docLinks = ['quotation' => ['Devis', 'quotations/'], 'sales_order' => ['Bon de 
       <?php if ($canEdit): ?><form method="post" action="<?= e(url('production/' . $o['id'] . '/assign')) ?>" class="mt-3"><?= csrf_field() ?><label class="form-label small mb-1" for="assign">Assigné à</label>
         <div class="input-group input-group-sm"><select class="form-select" id="assign" name="assigned_to"><option value="">— Non assigné —</option><?php foreach ($users as $u): ?><option value="<?= (int) $u['id'] ?>" <?= (int) $o['assigned_to'] === (int) $u['id'] ? 'selected' : '' ?>><?= e($u['full_name']) ?></option><?php endforeach; ?></select><button class="btn btn-outline-dark">OK</button></div></form>
       <?php else: ?><div class="hoc-mini"><span>Assigné à</span><span><?= e($o['assignee'] ?? '—') ?></span></div><?php endif; ?>
+    </div></div>
+
+    <?php $emailStatus = ['pending' => ['En attente', 'secondary'], 'sent' => ['Envoyé', 'success'], 'failed' => ['Échec', 'danger'], 'skipped' => ['Non envoyé', 'warning']]; ?>
+    <div class="card mb-3"><div class="card-header fw-semibold"><i class="bi bi-qr-code"></i> Suivi client</div><div class="card-body">
+      <div class="input-group input-group-sm mb-2"><input class="form-control" id="trackLink" value="<?= e($trackUrl) ?>" readonly aria-label="Lien de suivi">
+        <button class="btn btn-outline-secondary" type="button" onclick="navigator.clipboard && navigator.clipboard.writeText(document.getElementById('trackLink').value); this.innerHTML='<i class=&quot;bi bi-check2&quot;></i>';" aria-label="Copier le lien"><i class="bi bi-clipboard"></i></button>
+        <a class="btn btn-outline-secondary" href="<?= e($trackUrl) ?>" target="_blank" rel="noopener" aria-label="Ouvrir la page de suivi"><i class="bi bi-box-arrow-up-right"></i></a></div>
+      <?php $wa = preg_replace('/\D+/', '', (string) ($customer['whatsapp'] ?: $customer['phone'])); if ($wa !== ''): if (str_starts_with($wa, '0')) { $wa = '212' . substr($wa, 1); } ?>
+        <a class="btn btn-sm btn-success w-100 mb-2" target="_blank" rel="noopener" href="https://wa.me/<?= e($wa) ?>?text=<?= rawurlencode('Bonjour, suivez l\'avancement de votre commande ' . $o['number'] . ' : ' . $trackUrl) ?>"><i class="bi bi-whatsapp"></i> Envoyer le suivi par WhatsApp</a><?php endif; ?>
+      <?php if ($canStatus): ?><form method="post" action="<?= e(url('production/' . $o['id'] . '/email')) ?>" class="input-group input-group-sm mb-2"><?= csrf_field() ?>
+        <input type="email" class="form-control" name="to" value="<?= e($customerEmail ?? '') ?>" placeholder="adresse@client.ma" aria-label="E-mail du client"><button class="btn btn-outline-dark"><i class="bi bi-envelope"></i> Envoyer</button></form><?php endif; ?>
+      <div class="form-text mb-2"><?= $customerEmail ? 'Le client est averti automatiquement par e-mail aux étapes choisies (Paramètres › Notifications).' : 'Pas d\'e-mail dans la fiche client : aucun avis automatique.' ?></div>
+      <?php if ($emails): ?><ul class="list-unstyled small mb-0"><?php foreach ($emails as $m): [$el, $ec] = $emailStatus[$m['status']]; ?>
+        <li class="mb-1"><span class="badge text-bg-<?= e($ec) ?>"><?= e($el) ?></span> <?= e($m['subject']) ?> <span class="text-body-secondary">· <?= e(format_date($m['sent_at'] ?? $m['created_at'], true)) ?></span><?= $m['status'] === 'failed' ? '<div class="text-danger">' . e($m['error']) . '</div>' : '' ?></li>
+      <?php endforeach; ?></ul><?php endif; ?>
+      <?php if ($deliveries): ?><div class="border-top pt-2 mt-2 small"><div class="fw-semibold mb-1">Bons de livraison</div>
+        <?php foreach ($deliveries as $d): ?><div><a href="<?= e(url('deliveries/' . $d['id'])) ?>"><?= e($d['number']) ?></a> · <?= e(format_date($d['delivery_date'])) ?> <?= status_badge('delivery', $d['status']) ?></div><?php endforeach; ?></div><?php endif; ?>
     </div></div>
 
     <?php if (can('products.view_cost')): ?>

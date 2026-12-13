@@ -56,7 +56,8 @@ final class ProductionService
                 $row[$k] = (int) $data[$k] ?: null;
             }
         }
-        return $db->transaction(function (Database $db) use ($id, $row, $lines): int {
+        $isNew = !$id;
+        $newId = $db->transaction(function (Database $db) use ($id, $row, $lines): int {
             if ($id) {
                 $before = $db->fetch('SELECT * FROM production_orders WHERE id = ? AND deleted_at IS NULL FOR UPDATE', [$id]);
                 if (!$before) {
@@ -76,6 +77,7 @@ final class ProductionService
             }
             $row += ['number' => DocumentNumber::next('production'), 'status' => 'order', 'created_by' => Auth::id()];
             $row['deadline'] ??= date('Y-m-d 18:00:00', strtotime('+' . (int) Settings::get('default_deadline_days', 3) . ' days'));
+            $row['tracking_token'] = bin2hex(random_bytes(16));
             $id = $db->insert('production_orders', $row);
             foreach ($lines as $i => $l) {
                 $db->insert('production_order_items', $l + ['production_order_id' => $id, 'sort_order' => $i]);
@@ -86,6 +88,14 @@ final class ProductionService
                 'production/' . $id, 'info', null, self::PRODUCTION_ROLE, null, 'production_order', $id);
             return $id;
         });
+        if ($isNew) {
+            try {
+                CustomerMailService::productionStatus((int) $newId, 'order');
+            } catch (\Throwable $e) {
+                \App\Core\Logger::error('E-mail client (production ' . $newId . ') : ' . $e->getMessage());
+            }
+        }
+        return (int) $newId;
     }
 
     /** Lignes nettoyées (dimensions en cm, quantité > 0). */
@@ -132,13 +142,13 @@ final class ProductionService
         if (!isset(status_map('production')[$to])) {
             throw new \DomainException('Statut inconnu.');
         }
-        $db->transaction(function (Database $db) use ($id, $to, $note): void {
+        $changed = $db->transaction(function (Database $db) use ($id, $to, $note): ?array {
             $o = $db->fetch('SELECT * FROM production_orders WHERE id = ? AND deleted_at IS NULL FOR UPDATE', [$id]);
             if (!$o) {
                 throw new \DomainException('Ordre de production introuvable.');
             }
             if ($o['status'] === $to) {
-                return;
+                return null;
             }
             if (in_array($o['status'], ['completed', 'cancelled'], true) && !Auth::can('production.edit')) {
                 throw new \DomainException('Seul un responsable peut rouvrir un ordre terminé ou annulé.');
@@ -168,7 +178,19 @@ final class ProductionService
                     $db->query("UPDATE sales_orders SET status = ? WHERE id = ? AND status NOT IN ('completed','cancelled','delivered')", [$map[$to], $o['sales_order_id']]);
                 }
             }
+            return $o;
         });
+        if ($changed === null) {
+            return;
+        }
+        // Après validation de la transaction : avis interne et e-mail au client (en file, envoyé après la page)
+        NotificationService::create('production_status', $changed['number'] . ' : ' . status_map('production')[$to][0], $changed['title'], 'production/' . $id, 'info',
+            null, null, null, 'production_order', $id);
+        try {
+            CustomerMailService::productionStatus($id, $to);
+        } catch (\Throwable $e) {
+            \App\Core\Logger::error('E-mail client (production ' . $id . ') : ' . $e->getMessage());
+        }
     }
 
     public static function history(int $id, ?string $from, string $to, ?string $note): void
