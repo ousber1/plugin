@@ -302,3 +302,10 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Gestion : attribution, transfert, statut, priorité, notes, étiquettes, relances, non-lu, historique ; visibilité par agent.
 - 9 automatisations (consentement obligatoire, modèle hors 24 h, jamais deux fois) ; assistant IA (FR / AR / darija) en brouillon seulement ; tableau de bord (délai de réponse, devis et ventes issus de WhatsApp, agents).
 - Interface FR / AR (RTL), mobile, mode sombre, raccourcis clavier. Tests : 13 (doublure de l'API Graph). Doc : `docs/WHATSAPP.md`.
+
+## Ajout — Contrôle des fichiers d'impression (preflight) ✅
+- Dépôt glisser-déposer PDF / PNG / JPG / TIFF / SVG avec progression ; analyse en PHP pur (boîtes PDF, polices, images et ppp effectif, RVB / CMJN / tons directs, surimpression, transparence, traits, liens, fichiers endommagés, multipage).
+- 9 profils de production modifiables ; profil par produit ; note sur 100, erreurs / avertissements / contrôles réussis.
+- Corrections en nouvelle version (original jamais modifié) : fond perdu miroir ou agrandi, TrimBox, ppp, niveaux de gris ; CMJN seulement avec Imagick + profil ICC et confirmation.
+- Aperçu avec repères, rapport PDF, validation / refus / demande de correction, dérogation motivée, blocage de l'ordre de production, fichier validé joint à la production, historique.
+- Interface FR / AR (RTL), mobile, mode sombre. Tests : 13. Doc : `docs/PREFLIGHT.md`.

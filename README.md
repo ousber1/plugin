@@ -24,6 +24,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Assistant design IA](docs/AI_DESIGN.md)
 - [Bons de livraison, suivi QR et e-mails clients](docs/LIVRAISON_SUIVI.md)
 - [Messagerie WhatsApp unifiée](docs/WHATSAPP.md)
+- [Contrôle des fichiers d'impression (preflight)](docs/PREFLIGHT.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 

@@ -9,6 +9,7 @@
 /storage/cache/*
 /storage/sessions/*
 /storage/whatsapp/
+/storage/preflight/
 !/storage/**/.gitkeep
 
 # Divers

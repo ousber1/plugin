@@ -153,6 +153,10 @@ final class ProductionService
             if (in_array($o['status'], ['completed', 'cancelled'], true) && !Auth::can('production.edit')) {
                 throw new \DomainException('Seul un responsable peut rouvrir un ordre terminé ou annulé.');
             }
+            // Contrôle des fichiers : pas de fabrication tant qu'un fichier lié comporte des erreurs bloquantes
+            if ($to !== 'cancelled') {
+                \App\Services\Preflight\PreflightService::assertProductionAllowed($id, $to);
+            }
             $upd = ['status' => $to];
             $idx = array_search($to, self::FLOW, true);
             if ($o['started_at'] === null && $idx !== false && $idx >= array_search('production', self::FLOW, true)) {

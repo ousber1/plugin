@@ -55,6 +55,7 @@ use App\Controllers\CalculatorController;
 use App\Controllers\DesignController;
 use App\Controllers\MachineController;
 use App\Controllers\ProductionController;
+use App\Controllers\PreflightController;
 use App\Controllers\WhatsAppController;
 use App\Controllers\WhatsAppSettingsController;
 use App\Controllers\WhatsAppWebhookController;
@@ -402,6 +403,27 @@ $router->post('machines/{id}/downtime/end',    [MachineController::class, 'downt
 $router->post('machines/{id}/usage',           [MachineController::class, 'usageStore'],      ['auth', 'can:production.status']);
 
 // Production
+// Smart File Preflight (contrôle des fichiers d'impression)
+$router->get('preflight',                                   [PreflightController::class, 'index'],              ['auth', 'can:preflight.view']);
+$router->post('preflight',                                  [PreflightController::class, 'store'],              ['auth', 'can:preflight.inspect']);
+$router->post('preflight/locale',                           [PreflightController::class, 'locale'],             ['auth', 'can:preflight.view']);
+$router->get('preflight/profiles',                          [PreflightController::class, 'profiles'],           ['auth', 'can:preflight.settings']);
+$router->post('preflight/profiles',                         [PreflightController::class, 'profileStore'],       ['auth', 'can:preflight.settings']);
+$router->post('preflight/profiles/{id}',                    [PreflightController::class, 'profileUpdate'],      ['auth', 'can:preflight.settings']);
+$router->post('preflight/rules',                            [PreflightController::class, 'rules'],              ['auth', 'can:preflight.settings']);
+$router->post('preflight/from-file/{id}',                   [PreflightController::class, 'fromProductionFile'], ['auth', 'can:preflight.inspect']);
+$router->get('preflight/{id}',                              [PreflightController::class, 'show'],               ['auth', 'can:preflight.view']);
+$router->get('preflight/{id}/file/{id2}',                   [PreflightController::class, 'file'],               ['auth', 'can:preflight.view']);
+$router->get('preflight/{id}/thumb/{id2}',                  [PreflightController::class, 'thumb'],              ['auth', 'can:preflight.view']);
+$router->post('preflight/{id}/thumb/{id2}',                 [PreflightController::class, 'thumb'],              ['auth', 'can:preflight.view']);
+$router->get('preflight/{id}/report',                       [PreflightController::class, 'report'],             ['auth', 'can:preflight.view']);
+$router->post('preflight/{id}/replace',                     [PreflightController::class, 'replace'],            ['auth', 'can:preflight.inspect']);
+$router->post('preflight/{id}/correct',                     [PreflightController::class, 'correct'],            ['auth', 'can:preflight.inspect']);
+$router->post('preflight/{id}/update',                      [PreflightController::class, 'update'],             ['auth', 'can:preflight.inspect']);
+$router->post('preflight/{id}/reinspect',                   [PreflightController::class, 'reinspect'],          ['auth', 'can:preflight.inspect']);
+$router->post('preflight/{id}/decide',                      [PreflightController::class, 'decide'],             ['auth', 'can:preflight.approve']);
+$router->post('preflight/{id}/cancel',                      [PreflightController::class, 'cancel'],             ['auth', 'can:preflight.approve']);
+
 // Smart imposition (feuilles)
 $router->get('imposition',                                  [ImpositionController::class, 'index'],          ['auth', 'can:imposition.view']);
 $router->post('imposition/create',                          [ImpositionController::class, 'store'],          ['auth', 'can:imposition.manage']);

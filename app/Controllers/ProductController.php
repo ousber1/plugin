@@ -200,6 +200,7 @@ final class ProductController extends Controller
             'units'      => $this->db->fetchAll('SELECT id, name, symbol FROM units WHERE is_active = 1 ORDER BY sort_order'),
             'taxes'      => $this->db->fetchAll('SELECT id, name, rate FROM taxes WHERE is_active = 1 OR id = ? ORDER BY rate DESC', [(int) ($values['tax_id'] ?? 0)]),
             'machines'   => $this->db->fetchAll('SELECT id, name FROM machines WHERE deleted_at IS NULL AND is_active = 1 ORDER BY name'),
+            'preflightProfiles' => $this->preflightProfiles(),
             'priceLists' => $this->db->fetchAll('SELECT id, name FROM price_lists WHERE is_active = 1 AND id <> 1 ORDER BY id'),
             'supplier'   => !empty($values['supplier_id']) ? $this->db->fetch('SELECT id, code, name FROM suppliers WHERE id = ?', [$values['supplier_id']]) : null,
             'material'   => !empty($values['material_id']) ? $this->db->fetch('SELECT id, code, name FROM materials WHERE id = ?', [$values['material_id']]) : null,
@@ -329,6 +330,11 @@ final class ProductController extends Controller
             }
             $in[$k] = $in[$k] ?: null;
         }
+        // Profil de contrôle preflight (colonne présente après la migration preflight)
+        if ($this->preflightProfiles() !== []) {
+            $pp = Request::int('preflight_profile_id');
+            $in['preflight_profile_id'] = $pp && $this->db->fetchColumn('SELECT id FROM preflight_profiles WHERE id = ?', [$pp]) ? $pp : null;
+        }
         if ($in['tax_id'] === null) {
             $in['tax_id'] = (int) Settings::get('default_tax_id', 1);
         }
@@ -336,6 +342,19 @@ final class ProductController extends Controller
             $in[$k] = $in[$k] !== '' ? $in[$k] : null;
         }
         return $in;
+    }
+
+    private function preflightProfiles(): array
+    {
+        static $rows = null;
+        if ($rows === null) {
+            try {
+                $rows = $this->db->fetchAll('SELECT id, name FROM preflight_profiles WHERE is_active = 1 ORDER BY sort_order, name');
+            } catch (\Throwable) {
+                $rows = [];
+            }
+        }
+        return $rows;
     }
 
     /** Prix par liste (Pro, Gros, Contrat) et nomenclature matières. */

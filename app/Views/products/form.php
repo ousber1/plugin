@@ -93,6 +93,11 @@ $defaultTax = (int) setting('default_tax_id', 1);
         <div class="col-12"><label class="form-label" for="machine_id">Machine</label>
           <select class="form-select" id="machine_id" name="machine_id"><option value="0">— Aucune —</option>
             <?php foreach ($machines as $m): ?><option value="<?= (int) $m['id'] ?>" <?= (int) $v('machine_id') === (int) $m['id'] ? 'selected' : '' ?>><?= e($m['name']) ?></option><?php endforeach; ?></select></div>
+        <?php if (!empty($preflightProfiles)): ?>
+        <div class="col-12"><label class="form-label" for="preflight_profile_id"><?= e(t('pf.product_field')) ?></label>
+          <select class="form-select" id="preflight_profile_id" name="preflight_profile_id"><option value="0">— Aucun —</option>
+            <?php foreach ($preflightProfiles as $pp): ?><option value="<?= (int) $pp['id'] ?>" <?= (int) $v('preflight_profile_id') === (int) $pp['id'] ? 'selected' : '' ?>><?= e($pp['name']) ?></option><?php endforeach; ?></select></div>
+        <?php endif; ?>
         <div class="col-12"><label class="form-label">Matière principale</label><div class="hoc-lookup" data-lookup="<?= e(url('materials/lookup')) ?>">
           <input class="form-control" type="search" placeholder="Rechercher…" autocomplete="off" data-lookup-input value="<?= $material ? e($material['code'] . ' — ' . $material['name']) : '' ?>">
           <input type="hidden" name="material_id" data-lookup-value value="<?= (int) ($material['id'] ?? 0) ?: '' ?>"></div></div>
