@@ -100,6 +100,12 @@ final class Http
         return $this->post('login', ['identifier' => $username, 'password' => $password]);
     }
 
+    /** Fichier de cookies de la session (requêtes simultanées construites par un test). */
+    public function jarPath(): string
+    {
+        return $this->jar;
+    }
+
     public function data(): array
     {
         $d = json_decode($this->body, true);

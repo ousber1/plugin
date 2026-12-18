@@ -80,6 +80,13 @@ final class ResetService
             'tables' => ['stamp_order_documents', 'stamp_orders'],
             'sequences' => ['stamp'],
         ],
+        'bons' => [
+            'label' => 'Bons A5 (Bon Designer)',
+            'icon'  => 'bi-journal-richtext',
+            'desc'  => 'Bons A5 générés (original + duplicata), journaux de génération et historique d\'impression. Les modèles, le profil société et les séries sont conservés ; les compteurs ne reculent pas, pour ne jamais réutiliser un numéro déjà imprimé.',
+            'tables' => ['bon_print_history', 'bon_generated_pages', 'bon_generated_documents', 'bon_generation_logs'],
+            'sequences' => [],
+        ],
         'stock' => [
             'label' => 'Stock à zéro',
             'icon'  => 'bi-box-seam',
@@ -94,7 +101,8 @@ final class ResetService
         'products', 'materials', 'machines', 'packs', 'pack_items', 'categories', 'units', 'taxes', 'payment_methods', 'price_lists',
         'customer_groups', 'document_sequences', 'document_templates', 'cash_registers', 'stock_locations', 'schema_migrations',
         'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials', 'imposition_papers', 'preflight_profiles', 'ai_providers', 'ai_models',
-        'wa_accounts', 'wa_templates', 'wa_automations', 'wa_tags', 'wa_agents'];
+        'wa_accounts', 'wa_templates', 'wa_automations', 'wa_tags', 'wa_agents',
+        'bon_templates', 'bon_template_pages', 'bon_template_elements', 'bon_custom_fields', 'bon_numbering_series'];
 
     /** Nombre de lignes par groupe (aperçu avant confirmation). */
     public static function counts(): array

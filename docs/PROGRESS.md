@@ -309,3 +309,10 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Corrections en nouvelle version (original jamais modifié) : fond perdu miroir ou agrandi, TrimBox, ppp, niveaux de gris ; CMJN seulement avec Imagick + profil ICC et confirmation.
 - Aperçu avec repères, rapport PDF, validation / refus / demande de correction, dérogation motivée, blocage de l'ordre de production, fichier validé joint à la production, historique.
 - Interface FR / AR (RTL), mobile, mode sombre. Tests : 13. Doc : `docs/PREFLIGHT.md`.
+
+## Ajout — Bon Designer Pro (bons A5 en deux exemplaires) ✅
+- Chaque bon = exactement 2 pages A5 : original (copie société) puis duplicata (copie client), même numéro, mêmes données ; imposé par le moteur et par la base.
+- Profil société saisi une fois (FR / AR, ICE, IF, RC, logo, couleurs) ; concepteur visuel glisser-déposer en mm avec onglets page 1 / page 2, annuler / rétablir, synchronisation qui garde les réglages propres à chaque copie, contrôle automatique.
+- Champs personnalisés (13 types), tableau d'articles configurable avec calculs, montant en lettres, QR code et Code 128 ; 9 modèles prêts à l'emploi, export / import JSON.
+- Séries de numérotation verrouillées (aucun doublon, même en parallèle), lots jusqu'à 2 000 bons, bon rempli ou importé d'un devis / commande, impression original / duplicata / les deux, historique.
+- Moteur PDF en PHP pur (A5 exact, polices incorporées, arabe correct). Interface FR / AR (RTL), mobile. Tests : 16. Doc : `docs/BON_DESIGNER.md`.

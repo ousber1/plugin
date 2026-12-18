@@ -25,6 +25,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Bons de livraison, suivi QR et e-mails clients](docs/LIVRAISON_SUIVI.md)
 - [Messagerie WhatsApp unifiée](docs/WHATSAPP.md)
 - [Contrôle des fichiers d'impression (preflight)](docs/PREFLIGHT.md)
+- [Bon Designer Pro (bons A5 en deux exemplaires)](docs/BON_DESIGNER.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 
