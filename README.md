@@ -26,6 +26,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Messagerie WhatsApp unifiée](docs/WHATSAPP.md)
 - [Contrôle des fichiers d'impression (preflight)](docs/PREFLIGHT.md)
 - [Bon Designer Pro (bons A5 en deux exemplaires)](docs/BON_DESIGNER.md)
+- [Smart Numbering & Serial Designer Pro (billets et cartes numérotés)](docs/SERIAL_DESIGNER.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 

@@ -23,6 +23,11 @@ final class PdfWriter
     private array $images = [];
     private array $forms = [];
     private int $imgSeq = 0;
+    /** @var array<string,array{name:string,cmyk:float[]}> tons directs (Separation) */
+    private array $spots = [];
+    /** @var array<string,string> calques (groupes de contenu optionnel) : nom affiché => ressource */
+    private array $layers = [];
+    public string $producer = 'HO CREATIVE Bon Designer';
 
     public function __construct(private string $title = 'Document', private ?string $fontDir = null)
     {
@@ -142,16 +147,41 @@ final class PdfWriter
     }
 
     /** XObject de formulaire réutilisable (contenu en points, origine en bas à gauche). */
-    public function form(string $content, float $w, float $h): string
+    public function form(string $content, float $w, float $h, ?array $bbox = null): string
     {
         $name = 'X' . (count($this->forms) + 1);
-        $this->forms[$name] = ['content' => $content, 'w' => $w, 'h' => $h];
+        $this->forms[$name] = ['content' => $content, 'w' => $w, 'h' => $h, 'bbox' => $bbox];
         return $name;
     }
 
-    public function addPage(float $wPt, float $hPt, string $content): int
+    /**
+     * Ton direct (espace Separation, repli CMJN) : nom de ressource à utiliser avec « /CSn CS 1 SCN »
+     * (contour) ou « /CSn cs 1 scn » (fond). Exemple : CutContour pour les traceurs de découpe.
+     */
+    public function spot(string $name, array $cmyk = [0, 1, 0, 0]): string
     {
-        $this->pages[] = ['w' => $wPt, 'h' => $hPt, 'content' => $content];
+        $name = preg_replace('/[^A-Za-z0-9_-]/', '', $name) ?: 'Spot';
+        if (!isset($this->spots[$name])) {
+            $this->spots[$name] = ['name' => 'CS' . (count($this->spots) + 1), 'cmyk' => array_map('floatval', array_pad(array_slice($cmyk, 0, 4), 4, 0))];
+        }
+        return $this->spots[$name]['name'];
+    }
+
+    /** Calque PDF (OCG) : nom de ressource à utiliser avec « /OC /OCn BDC … EMC ». */
+    public function layer(string $name): string
+    {
+        if (!isset($this->layers[$name])) {
+            $this->layers[$name] = 'OC' . (count($this->layers) + 1);
+        }
+        return $this->layers[$name];
+    }
+
+    /**
+     * Page en points. $boxes (facultatif) : ['trim' => [x0, y0, x1, y1], 'bleed' => [...]] en points.
+     */
+    public function addPage(float $wPt, float $hPt, string $content, array $boxes = []): int
+    {
+        $this->pages[] = ['w' => $wPt, 'h' => $hPt, 'content' => $content, 'boxes' => $boxes];
         return count($this->pages);
     }
 
@@ -232,6 +262,25 @@ final class PdfWriter
 
         // Ressources partagées (le dictionnaire des formulaires est ajouté ensuite : les formulaires s'y réfèrent)
         $res = '/ProcSet[/PDF/Text/ImageB/ImageC]';
+        if ($this->spots) {
+            $cs = '';
+            foreach ($this->spots as $sn => $sp) {
+                [$c, $m, $y, $k] = $sp['cmyk'];
+                $fn = $add('<</FunctionType 2/Domain[0 1]/C0[0 0 0 0]/C1[' . self::n($c) . ' ' . self::n($m) . ' ' . self::n($y) . ' ' . self::n($k) . ']/N 1>>');
+                $cs .= '/' . $sp['name'] . ' ' . $add('[/Separation/' . $sn . '/DeviceCMYK ' . $fn . ' 0 R]') . ' 0 R';
+            }
+            $res .= '/ColorSpace<<' . $cs . '>>';
+        }
+        $ocgRefs = [];
+        if ($this->layers) {
+            $props = '';
+            foreach ($this->layers as $ln => $rn) {
+                $id = $add('<</Type/OCG/Name<FEFF' . strtoupper(bin2hex(mb_convert_encoding($ln, 'UTF-16BE', 'UTF-8'))) . '>>>');
+                $ocgRefs[] = $id;
+                $props .= '/' . $rn . ' ' . $id . ' 0 R';
+            }
+            $res .= '/Properties<<' . $props . '>>';
+        }
         if ($fontRefs) {
             $res .= '/Font<<' . implode('', array_map(static fn($n, $id) => '/' . $n . ' ' . $id . ' 0 R', array_keys($fontRefs), $fontRefs)) . '>>';
         }
@@ -241,7 +290,7 @@ final class PdfWriter
         }
         $baseRes = $add('<<' . $res . ($xo ? '/XObject<<' . implode('', $xo) . '>>' : '') . '>>');
         foreach ($this->forms as $n => $f) {
-            $xo[] = '/' . $n . ' ' . $stream('/Type/XObject/Subtype/Form/BBox[0 0 ' . self::n($f['w']) . ' ' . self::n($f['h']) . ']/Resources ' . $baseRes . ' 0 R', $f['content']) . ' 0 R';
+            $xo[] = '/' . $n . ' ' . $stream('/Type/XObject/Subtype/Form/BBox[' . ($f['bbox'] ? implode(' ', array_map(static fn($v) => self::n((float) $v), $f['bbox'])) : '0 0 ' . self::n($f['w']) . ' ' . self::n($f['h'])) . ']/Resources ' . $baseRes . ' 0 R', $f['content']) . ' 0 R';
         }
         $resId = $add('<<' . $res . ($xo ? '/XObject<<' . implode('', $xo) . '>>' : '') . '>>');
 
@@ -249,16 +298,24 @@ final class PdfWriter
         $kids = [];
         foreach ($this->pages as $p) {
             $c = $stream('', $p['content']);
+            $box = static fn(array $b): string => '[' . implode(' ', array_map(static fn($v) => self::n((float) $v), $b)) . ']';
+            $trim = isset($p['boxes']['trim']) ? $box($p['boxes']['trim']) : '[0 0 ' . self::n($p['w']) . ' ' . self::n($p['h']) . ']';
+            $bleed = isset($p['boxes']['bleed']) ? '/BleedBox' . $box($p['boxes']['bleed']) : '';
             $kids[] = $add('<</Type/Page/Parent ' . $pagesId . ' 0 R/MediaBox[0 0 ' . self::n($p['w']) . ' ' . self::n($p['h'])
-                . ']/TrimBox[0 0 ' . self::n($p['w']) . ' ' . self::n($p['h']) . ']/Resources ' . $resId . ' 0 R/Contents ' . $c . ' 0 R>>');
+                . ']/TrimBox' . $trim . $bleed . '/Resources ' . $resId . ' 0 R/Contents ' . $c . ' 0 R>>');
         }
         $realPages = $add('<</Type/Pages/Count ' . count($kids) . '/Kids[' . implode(' ', array_map(static fn($k) => $k . ' 0 R', $kids)) . ']>>');
         if ($realPages !== $pagesId) {
             throw new \LogicException('Numérotation des objets PDF incohérente.');
         }
-        $catalog = $add('<</Type/Catalog/Pages ' . $realPages . ' 0 R/ViewerPreferences<</PrintScaling/None/PickTrayByPDFSize true/DisplayDocTitle true>>>>');
+        $oc = '';
+        if ($ocgRefs) {
+            $list = implode(' ', array_map(static fn($i) => $i . ' 0 R', $ocgRefs));
+            $oc = '/OCProperties<</OCGs[' . $list . ']/D<</Order[' . $list . ']/ON[' . $list . ']>>>>';
+        }
+        $catalog = $add('<</Type/Catalog/Pages ' . $realPages . ' 0 R' . $oc . '/ViewerPreferences<</PrintScaling/None/PickTrayByPDFSize true/DisplayDocTitle true>>>>');
         $title = '<FEFF' . strtoupper(bin2hex(mb_convert_encoding($this->title, 'UTF-16BE', 'UTF-8'))) . '>';
-        $info = $add('<</Title' . $title . '/Producer(HO CREATIVE Bon Designer)/CreationDate(D:' . date('YmdHis') . ')>>');
+        $info = $add('<</Title' . $title . '/Producer(' . preg_replace('/[()\\\\]/', '', $this->producer) . ')/CreationDate(D:' . date('YmdHis') . ')>>');
 
         $out = "%PDF-1.7\n%\xE2\xE3\xCF\xD3\n";
         $offsets = [];

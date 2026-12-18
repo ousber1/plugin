@@ -23,9 +23,18 @@ final class BonRenderer
 
     private array $cache = [];
     private array $warnings = [];
+    /** Hauteur (mm) du repère de dessin : A5 pour les bons, format de la carte pour les autres modules. */
+    private float $pageH = self::H;
 
     public function __construct(private PdfWriter $pdf)
     {
+    }
+
+    /** Repère de dessin d'une autre hauteur (cartes, tickets…) : origine en haut à gauche, en mm. */
+    public function setPageHeight(float $mm): self
+    {
+        $this->pageH = max(1.0, $mm);
+        return $this;
     }
 
     public static function wPt(): float
@@ -149,9 +158,9 @@ final class BonRenderer
         return PdfWriter::n($mm * self::K);
     }
 
-    private static function y(float $mm): string
+    private function y(float $mm): string
     {
-        return PdfWriter::n((self::H - $mm) * self::K);
+        return PdfWriter::n(($this->pageH - $mm) * self::K);
     }
 
     /** Couleur (#rrggbb ou jeton brand / brand2 / accent) → "r g b" ou null. */
@@ -208,17 +217,17 @@ final class BonRenderer
             $x2 = $x + $w;
             $y1 = $y;
             $y2 = $y + $h;
-            $s .= self::x($x1 + $r) . ' ' . self::y($y1) . " m\n"
-                . self::x($x2 - $r) . ' ' . self::y($y1) . " l\n"
-                . self::x($x2 - $r + $r * $k) . ' ' . self::y($y1) . ' ' . self::x($x2) . ' ' . self::y($y1 + $r - $r * $k) . ' ' . self::x($x2) . ' ' . self::y($y1 + $r) . " c\n"
-                . self::x($x2) . ' ' . self::y($y2 - $r) . " l\n"
-                . self::x($x2) . ' ' . self::y($y2 - $r + $r * $k) . ' ' . self::x($x2 - $r + $r * $k) . ' ' . self::y($y2) . ' ' . self::x($x2 - $r) . ' ' . self::y($y2) . " c\n"
-                . self::x($x1 + $r) . ' ' . self::y($y2) . " l\n"
-                . self::x($x1 + $r - $r * $k) . ' ' . self::y($y2) . ' ' . self::x($x1) . ' ' . self::y($y2 - $r + $r * $k) . ' ' . self::x($x1) . ' ' . self::y($y2 - $r) . " c\n"
-                . self::x($x1) . ' ' . self::y($y1 + $r) . " l\n"
-                . self::x($x1) . ' ' . self::y($y1 + $r - $r * $k) . ' ' . self::x($x1 + $r - $r * $k) . ' ' . self::y($y1) . ' ' . self::x($x1 + $r) . ' ' . self::y($y1) . " c\nh\n";
+            $s .= self::x($x1 + $r) . ' ' . $this->y($y1) . " m\n"
+                . self::x($x2 - $r) . ' ' . $this->y($y1) . " l\n"
+                . self::x($x2 - $r + $r * $k) . ' ' . $this->y($y1) . ' ' . self::x($x2) . ' ' . $this->y($y1 + $r - $r * $k) . ' ' . self::x($x2) . ' ' . $this->y($y1 + $r) . " c\n"
+                . self::x($x2) . ' ' . $this->y($y2 - $r) . " l\n"
+                . self::x($x2) . ' ' . $this->y($y2 - $r + $r * $k) . ' ' . self::x($x2 - $r + $r * $k) . ' ' . $this->y($y2) . ' ' . self::x($x2 - $r) . ' ' . $this->y($y2) . " c\n"
+                . self::x($x1 + $r) . ' ' . $this->y($y2) . " l\n"
+                . self::x($x1 + $r - $r * $k) . ' ' . $this->y($y2) . ' ' . self::x($x1) . ' ' . $this->y($y2 - $r + $r * $k) . ' ' . self::x($x1) . ' ' . $this->y($y2 - $r) . " c\n"
+                . self::x($x1) . ' ' . $this->y($y1 + $r) . " l\n"
+                . self::x($x1) . ' ' . $this->y($y1 + $r - $r * $k) . ' ' . self::x($x1 + $r - $r * $k) . ' ' . $this->y($y1) . ' ' . self::x($x1 + $r) . ' ' . $this->y($y1) . " c\nh\n";
         } else {
-            $s .= self::x($x) . ' ' . self::y($y + $h) . ' ' . PdfWriter::n($w * self::K) . ' ' . PdfWriter::n($h * self::K) . " re\n";
+            $s .= self::x($x) . ' ' . $this->y($y + $h) . ' ' . PdfWriter::n($w * self::K) . ' ' . PdfWriter::n($h * self::K) . " re\n";
         }
         $s .= ($fill && $stroke ? 'B' : ($fill ? 'f' : 'S')) . "\nQ\n";
         return $s;
@@ -230,7 +239,7 @@ final class BonRenderer
             return '';
         }
         return "q\n" . $stroke . ' RG ' . PdfWriter::n($sw * self::K) . ' w ' . $this->dash($dash, $sw * self::K) . "\n"
-            . self::x($x1) . ' ' . self::y($y1) . ' m ' . self::x($x2) . ' ' . self::y($y2) . " l S\nQ\n";
+            . self::x($x1) . ' ' . $this->y($y1) . ' m ' . self::x($x2) . ' ' . $this->y($y2) . " l S\nQ\n";
     }
 
     // ------------------------------------------------------------------ Texte
@@ -367,7 +376,7 @@ final class BonRenderer
         $out = "q\n";
         // Repère local : origine en haut à gauche de la boîte (non tournée), y vers le bas
         $ox = $x * self::K;
-        $oy = (self::H - $y) * self::K;
+        $oy = ($this->pageH - $y) * self::K;
         $out .= $color . " rg\n";
         foreach ($lines as $i => $ln) {
             if ($ln === '') {
@@ -517,11 +526,11 @@ final class BonRenderer
         $rx = $w / 2;
         $ry = $h / 2;
         $s = "q\n" . ($fill ? $fill . " rg\n" : '') . ($stroke ? $stroke . ' RG ' . PdfWriter::n($sw * self::K) . " w\n" : '');
-        $s .= self::x($cx + $rx) . ' ' . self::y($cy) . " m\n"
-            . self::x($cx + $rx) . ' ' . self::y($cy + $ry * $k) . ' ' . self::x($cx + $rx * $k) . ' ' . self::y($cy + $ry) . ' ' . self::x($cx) . ' ' . self::y($cy + $ry) . " c\n"
-            . self::x($cx - $rx * $k) . ' ' . self::y($cy + $ry) . ' ' . self::x($cx - $rx) . ' ' . self::y($cy + $ry * $k) . ' ' . self::x($cx - $rx) . ' ' . self::y($cy) . " c\n"
-            . self::x($cx - $rx) . ' ' . self::y($cy - $ry * $k) . ' ' . self::x($cx - $rx * $k) . ' ' . self::y($cy - $ry) . ' ' . self::x($cx) . ' ' . self::y($cy - $ry) . " c\n"
-            . self::x($cx + $rx * $k) . ' ' . self::y($cy - $ry) . ' ' . self::x($cx + $rx) . ' ' . self::y($cy - $ry * $k) . ' ' . self::x($cx + $rx) . ' ' . self::y($cy) . " c\n";
+        $s .= self::x($cx + $rx) . ' ' . $this->y($cy) . " m\n"
+            . self::x($cx + $rx) . ' ' . $this->y($cy + $ry * $k) . ' ' . self::x($cx + $rx * $k) . ' ' . $this->y($cy + $ry) . ' ' . self::x($cx) . ' ' . $this->y($cy + $ry) . " c\n"
+            . self::x($cx - $rx * $k) . ' ' . $this->y($cy + $ry) . ' ' . self::x($cx - $rx) . ' ' . $this->y($cy + $ry * $k) . ' ' . self::x($cx - $rx) . ' ' . $this->y($cy) . " c\n"
+            . self::x($cx - $rx) . ' ' . $this->y($cy - $ry * $k) . ' ' . self::x($cx - $rx * $k) . ' ' . $this->y($cy - $ry) . ' ' . self::x($cx) . ' ' . $this->y($cy - $ry) . " c\n"
+            . self::x($cx + $rx * $k) . ' ' . $this->y($cy - $ry) . ' ' . self::x($cx + $rx) . ' ' . $this->y($cy - $ry * $k) . ' ' . self::x($cx + $rx) . ' ' . $this->y($cy) . " c\n";
         return $s . ($fill && $stroke ? 'B' : ($fill ? 'f' : 'S')) . "\nQ\n";
     }
 
@@ -566,9 +575,9 @@ final class BonRenderer
         }
         $s = "q\n";
         if ($fit === 'cover') {
-            $s .= self::x($x) . ' ' . self::y($y + $h) . ' ' . PdfWriter::n($w * self::K) . ' ' . PdfWriter::n($h * self::K) . " re W n\n";
+            $s .= self::x($x) . ' ' . $this->y($y + $h) . ' ' . PdfWriter::n($w * self::K) . ' ' . PdfWriter::n($h * self::K) . " re W n\n";
         }
-        $s .= PdfWriter::n($dw * self::K) . ' 0 0 ' . PdfWriter::n($dh * self::K) . ' ' . self::x($dx) . ' ' . self::y($dy + $dh) . ' cm /' . $name . " Do\nQ\n";
+        $s .= PdfWriter::n($dw * self::K) . ' 0 0 ' . PdfWriter::n($dh * self::K) . ' ' . self::x($dx) . ' ' . $this->y($dy + $dh) . ' cm /' . $name . " Do\nQ\n";
         return $s . $border;
     }
 
@@ -576,6 +585,9 @@ final class BonRenderer
     {
         if ($text === '') {
             return '';
+        }
+        if (!class_exists(\chillerlan\QRCode\QRCode::class)) {
+            require_once BASE_PATH . '/vendor/autoload.php';
         }
         try {
             $opt = new \chillerlan\QRCode\QROptions(['eccLevel' => \chillerlan\QRCode\Common\EccLevel::M, 'addQuietzone' => false]);
@@ -600,7 +612,7 @@ final class BonRenderer
                 while ($c < $n && $row[$c]) {
                     $c++;
                 }
-                $s .= self::x($ox + $start * $mod) . ' ' . self::y($oy + ($r + 1) * $mod) . ' ' . PdfWriter::n(($c - $start) * $mod * self::K) . ' ' . PdfWriter::n($mod * self::K + 0.01) . " re\n";
+                $s .= self::x($ox + $start * $mod) . ' ' . $this->y($oy + ($r + 1) * $mod) . ' ' . PdfWriter::n(($c - $start) * $mod * self::K) . ' ' . PdfWriter::n($mod * self::K + 0.01) . " re\n";
             }
         }
         return $s . "f\nQ\n";
@@ -620,7 +632,7 @@ final class BonRenderer
         $cx = $x + 10 * $mod;
         foreach ($widths as $i => $bw) {
             if ($i % 2 === 0) {
-                $s .= self::x($cx) . ' ' . self::y($y + $barH) . ' ' . PdfWriter::n($bw * $mod * self::K) . ' ' . PdfWriter::n($barH * self::K) . " re\n";
+                $s .= self::x($cx) . ' ' . $this->y($y + $barH) . ' ' . PdfWriter::n($bw * $mod * self::K) . ' ' . PdfWriter::n($barH * self::K) . " re\n";
             }
             $cx += $bw * $mod;
         }
@@ -814,8 +826,8 @@ final class BonRenderer
     private function check(float $x, float $y, float $s, array $ctx): string
     {
         return "q\n0 0 0 RG " . PdfWriter::n(0.35 * self::K) . " w 1 J 1 j\n"
-            . self::x($x + $s * 0.2) . ' ' . self::y($y + $s * 0.55) . ' m ' . self::x($x + $s * 0.42) . ' ' . self::y($y + $s * 0.78) . ' l '
-            . self::x($x + $s * 0.82) . ' ' . self::y($y + $s * 0.22) . " l S\nQ\n";
+            . self::x($x + $s * 0.2) . ' ' . $this->y($y + $s * 0.55) . ' m ' . self::x($x + $s * 0.42) . ' ' . $this->y($y + $s * 0.78) . ' l '
+            . self::x($x + $s * 0.82) . ' ' . $this->y($y + $s * 0.22) . " l S\nQ\n";
     }
 
     /** Bloc client / livraison / paiement : titre + lignes « Libellé : ______ ». */

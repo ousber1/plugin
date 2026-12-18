@@ -56,6 +56,10 @@ final class Request
             $route = preg_replace('#^/index\.php#', '', $path) ?? '';
         }
         $route = trim((string) $route, '/');
+        // Vérification publique des numéros (QR imprimés) : le jeton est sensible à la casse
+        if (preg_match('#^v/[A-Za-z0-9]{16,64}$#i', $route)) {
+            return 'v/' . substr($route, 2);
+        }
         // Seuls caractères autorisés dans une route
         return preg_match('#^[a-z0-9_\-/]*$#i', $route) ? strtolower($route) : '__invalid__';
     }

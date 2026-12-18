@@ -87,6 +87,14 @@ final class ResetService
             'tables' => ['bon_print_history', 'bon_generated_pages', 'bon_generated_documents', 'bon_generation_logs'],
             'sequences' => [],
         ],
+        'serial' => [
+            'label' => 'Production numérotée (séries)',
+            'icon'  => 'bi-123',
+            'desc'  => 'Lots de billets / cartes numérotés, numéros générés, QR et codes-barres, feuilles, journal de vérification, historique d\'impression et listes de données importées. Les modèles, types de produits, séries et plages réservées sont conservés : un numéro déjà attribué n\'est jamais réutilisé. Les PDF restent dans storage/serial (à purger depuis les paramètres du module).',
+            'tables' => ['serial_print_history', 'serial_verification_logs', 'serial_qr_codes', 'serial_barcode_records', 'serial_print_sheets', 'serial_generated_records',
+                'serial_production_batches', 'serial_import_rows', 'serial_import_batches'],
+            'sequences' => [],
+        ],
         'stock' => [
             'label' => 'Stock à zéro',
             'icon'  => 'bi-box-seam',
@@ -102,7 +110,8 @@ final class ResetService
         'customer_groups', 'document_sequences', 'document_templates', 'cash_registers', 'stock_locations', 'schema_migrations',
         'activity_logs', 'backups', 'expense_categories', 'cost_parameters', 'nesting_materials', 'imposition_papers', 'preflight_profiles', 'ai_providers', 'ai_models',
         'wa_accounts', 'wa_templates', 'wa_automations', 'wa_tags', 'wa_agents',
-        'bon_templates', 'bon_template_pages', 'bon_template_elements', 'bon_custom_fields', 'bon_numbering_series'];
+        'bon_templates', 'bon_template_pages', 'bon_template_elements', 'bon_custom_fields', 'bon_numbering_series',
+        'serial_products', 'serial_templates', 'serial_template_elements', 'serial_dynamic_fields', 'serial_numbering_series', 'serial_number_allocations'];
 
     /** Nombre de lignes par groupe (aperçu avant confirmation). */
     public static function counts(): array

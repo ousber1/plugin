@@ -10,6 +10,7 @@
 /storage/sessions/*
 /storage/whatsapp/
 /storage/preflight/
+/storage/serial/
 !/storage/**/.gitkeep
 
 # Divers

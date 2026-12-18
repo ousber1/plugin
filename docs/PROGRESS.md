@@ -316,3 +316,11 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Champs personnalisés (13 types), tableau d'articles configurable avec calculs, montant en lettres, QR code et Code 128 ; 9 modèles prêts à l'emploi, export / import JSON.
 - Séries de numérotation verrouillées (aucun doublon, même en parallèle), lots jusqu'à 2 000 bons, bon rempli ou importé d'un devis / commande, impression original / duplicata / les deux, historique.
 - Moteur PDF en PHP pur (A5 exact, polices incorporées, arabe correct). Interface FR / AR (RTL), mobile. Tests : 16. Doc : `docs/BON_DESIGNER.md`.
+
+## Ajout — Smart Numbering & Serial Designer Pro (production numérotée) ✅
+- 13 types de produits + types personnalisés ; concepteur en mm recto / verso (groupes, annuler / rétablir, souche, perforation, pli, fond perdu, contrôle automatique, aperçu PDF serveur) ; 9 modèles de départ, export / import JSON.
+- Séries : préfixe, suffixe, motif, pas, fin, formats décimal / lettres / alphanumérique, codes aléatoires uniques, aperçu des 20 premiers numéros ; plage réservée sous verrou, jamais réattribuée.
+- Données variables (Excel, CSV, clients, produits, saisie) avec correspondance des colonnes ; QR de vérification sans donnée client ; 6 symbologies de codes-barres contrôlées.
+- Imposition A4 / A3 / SRA3 / rouleau / libre, pile de coupe, placement manuel, traits de coupe, repères, tracés de découpe PDF + SVG ; lots de 100 000 traités par pas (pause, reprise, annulation, régénération), contrôle final avant téléchargement.
+- Vérification par caméra, lecteur USB ou page publique ; double utilisation impossible même en simultané ; journal et historique d'impression.
+- Interface FR / AR (RTL), mobile. Tests : 14. Doc : `docs/SERIAL_DESIGNER.md`.
