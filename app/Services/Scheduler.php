@@ -56,6 +56,7 @@ final class Scheduler
                 'IA : tâches en attente'      => static fn() => \App\Services\Ai\AiJobs::processPending(),
                 'IA : fichiers temporaires'   => static fn() => \App\Services\Ai\AiDesign::cleanup(),
                 'Production numérotée'        => static fn() => \App\Services\Serial\SerialProduction::processQueued(20),
+                'BAT : relances et échéances' => static fn() => \App\Services\Proof\ProofNotifier::runDue(),
                 'Nettoyage'                   => static fn() => self::cleanup(),
             ];
             foreach ($tasks as $label => $task) {

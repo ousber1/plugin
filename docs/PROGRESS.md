@@ -324,3 +324,12 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Imposition A4 / A3 / SRA3 / rouleau / libre, pile de coupe, placement manuel, traits de coupe, repères, tracés de découpe PDF + SVG ; lots de 100 000 traités par pas (pause, reprise, annulation, régénération), contrôle final avant téléchargement.
 - Vérification par caméra, lecteur USB ou page publique ; double utilisation impossible même en simultané ; journal et historique d'impression.
 - Interface FR / AR (RTL), mobile. Tests : 14. Doc : `docs/SERIAL_DESIGNER.md`.
+
+## Ajout — Client Proof Approval Pro (BAT client) ✅
+- Épreuve liée à l'ordre de production / bon de commande et à son client (jamais mélangé) ; fichiers PDF / PNG / JPG / TIFF / SVG validés (type réel, SVG sans script), stockage privé ; 11 catégories.
+- Versions figées avec empreinte SHA-256, comparaison côte à côte ou en rideau, version dépassée jamais approuvable, remplacement d'une version approuvée seulement avec motif (approbation retirée, production rebloquée).
+- Portail client sans compte (lien aléatoire de 48 caractères, seule son empreinte est stockée) : aperçu PDF / image / TIFF, zoom, plein écran, annotations (punaise, cadre, surligneur, flèche) avec réponses, approbation en deux étapes avec déclaration configurable FR / AR, demande de modifications, refus, code OTP optionnel, limitation des tentatives, expiration.
+- Certificat d'approbation PDF (version, empreinte, IP, déclaration) ; registre des décisions et journal par épreuve chaînés (altération détectée).
+- Notifications WhatsApp (modèles, consentement) et e-mail, relances 24 / 48 h, alerte d'échéance, escalade responsable, expiration, sans doublon ; arrêt dès la décision.
+- Production bloquée tant que la version actuelle n'est pas approuvée ; dérogation réservée (motif obligatoire, journalisée). Bouton « BAT client » sur l'ordre de production et le bon de commande.
+- Interface FR / AR (RTL), mobile. Tests : 5 (152 assertions). Doc : `docs/CLIENT_PROOFS.md`.

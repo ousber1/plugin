@@ -187,7 +187,7 @@ final class CustomerMailService
         $db->query("UPDATE customer_emails SET status = 'failed', error = ? WHERE id = ?", [$err, $id]);
         Logger::error('E-mail client non envoyé à ' . $m['to_email'] . ' : ' . $err);
         NotificationService::create('customer_email_failed', 'E-mail au client non envoyé', $m['subject'] . ' (' . $m['to_email'] . ') : ' . $err,
-            $m['entity_type'] === 'delivery' ? 'deliveries/' . $m['entity_id'] : 'production/' . $m['entity_id'], 'warning',
+            match ($m['entity_type']) { 'delivery' => 'deliveries/', 'client_proof' => 'proofs/', default => 'production/' } . $m['entity_id'], 'warning',
             null, null, 'customer_email_failed:' . $id, $m['entity_type'], (int) $m['entity_id']);
         return false;
     }
@@ -203,7 +203,10 @@ final class CustomerMailService
         $p = static fn(string $t) => '<p style="font-size:15px;line-height:1.55;margin:0 0 14px">' . $t . '</p>';
         $body = $p('Bonjour ' . $h($name) . ',');
 
-        if ($m['entity_type'] === 'production_order') {
+        if ($m['entity_type'] === 'client_proof') {
+            [$extra, $attachments] = \App\Services\Proof\ProofMail::compose($m);
+            $body .= $extra;
+        } elseif ($m['entity_type'] === 'production_order') {
             $po = $db->fetch('SELECT * FROM production_orders WHERE id = ?', [$m['entity_id']]);
             if (!$po) {
                 throw new \RuntimeException('Ordre de production supprimé.');
@@ -254,7 +257,7 @@ final class CustomerMailService
         return [Mailer::template((string) $m['subject'], $body), $attachments];
     }
 
-    private static function table(array $rows): string
+    public static function table(array $rows): string
     {
         $h = static fn($v) => htmlspecialchars((string) $v, ENT_QUOTES, 'UTF-8');
         $out = '<table style="border-collapse:collapse;margin:0 0 16px;font-size:14px">';
@@ -264,7 +267,7 @@ final class CustomerMailService
         return $out . '</table>';
     }
 
-    private static function button(string $href, string $label): string
+    public static function button(string $href, string $label): string
     {
         return '<p style="margin:0 0 18px"><a href="' . htmlspecialchars($href, ENT_QUOTES, 'UTF-8')
             . '" style="display:inline-block;background:#0b0b0c;color:#fff;padding:11px 20px;border-radius:8px;text-decoration:none;font-weight:600">'

@@ -22,6 +22,7 @@ final class WaAutomation
     public const VARIABLES = [
         'customer_name' => 'Nom du client', 'number' => 'Numéro du document', 'total' => 'Montant TTC', 'status' => 'Statut',
         'tracking_url' => 'Lien de suivi', 'balance' => 'Reste à payer', 'due_date' => 'Échéance', 'company' => 'Nom de l\'agence',
+        'proof_url' => 'Lien de validation (BAT)', 'version' => 'Version de la maquette', 'deadline' => 'Date limite de validation',
     ];
 
     public static function all(): array

@@ -61,6 +61,16 @@ $menu = [
     ['route' => 'bon-designer/documents', 'icon' => 'bi-file-earmark-pdf', 'label' => t('bd.menu.export'), 'perm' => 'bon.view', 'match' => 'bon-designer/documents'],
     ['route' => 'bon-designer/history', 'icon' => 'bi-printer', 'label' => t('bd.menu.history'), 'perm' => 'bon.view', 'match' => 'bon-designer/history'],
     ['route' => 'bon-designer/settings', 'icon' => 'bi-gear', 'label' => t('bd.menu.settings'), 'perm' => 'bon.settings', 'match' => 'bon-designer/settings'],
+    ['section' => t('cp.title')],
+    ['route' => 'proofs', 'icon' => 'bi-patch-check', 'label' => t('cp.menu.dashboard'), 'perm' => 'proofs.view'],
+    ['route' => 'proofs/create', 'icon' => 'bi-plus-circle', 'label' => t('cp.menu.create'), 'perm' => 'proofs.manage', 'match' => 'proofs/create'],
+    ['route' => 'proofs/list', 'icon' => 'bi-collection', 'label' => t('cp.menu.list'), 'perm' => 'proofs.view', 'query' => []],
+    ['route' => 'proofs/list', 'icon' => 'bi-hourglass-split', 'label' => t('cp.menu.waiting'), 'perm' => 'proofs.view', 'query' => ['status' => 'waiting']],
+    ['route' => 'proofs/list', 'icon' => 'bi-pencil-square', 'label' => t('cp.menu.revisions'), 'perm' => 'proofs.view', 'query' => ['status' => 'revisions']],
+    ['route' => 'proofs/list', 'icon' => 'bi-check2-circle', 'label' => t('cp.menu.approved'), 'perm' => 'proofs.view', 'query' => ['status' => 'approved']],
+    ['route' => 'proofs/list', 'icon' => 'bi-x-circle', 'label' => t('cp.menu.rejected'), 'perm' => 'proofs.view', 'query' => ['status' => 'rejected']],
+    ['route' => 'proofs/history', 'icon' => 'bi-journal-check', 'label' => t('cp.menu.history'), 'perm' => 'proofs.view', 'match' => 'proofs/history'],
+    ['route' => 'proofs/settings', 'icon' => 'bi-gear', 'label' => t('cp.menu.settings'), 'perm' => 'proofs.settings', 'match' => 'proofs/settings'],
     ['section' => t('sr.title')],
     ['route' => 'serial', 'icon' => 'bi-123', 'label' => t('sr.menu.dashboard'), 'perm' => 'serial.view'],
     ['route' => 'serial/products', 'icon' => 'bi-tags', 'label' => t('sr.menu.products'), 'perm' => 'serial.view', 'match' => 'serial/products'],
@@ -131,6 +141,11 @@ $visible = array_values(array_filter($visible, static function ($item, $i) use (
 }, ARRAY_FILTER_USE_BOTH));
 
 $isActive = static function (array $item) use ($current): bool {
+    // Entrée filtrée par paramètre (ex. BAT « En attente » = proofs/list?status=waiting)
+    if (array_key_exists('query', $item)) {
+        $want = $item['query']['status'] ?? '';
+        return $current === $item['route'] && (string) ($_GET['status'] ?? '') === $want;
+    }
     if (isset($item['match'])) {
         foreach ($item['exclude'] ?? [] as $ex) {
             if ($current === $ex || str_starts_with($current, $ex . '/')) {
@@ -168,7 +183,7 @@ $breadcrumbs ??= ($current !== '' && ($title ?? '') !== '') ? [[$title, null]] :
           <div class="hoc-nav-section"><?= e($item['section']) ?></div>
         <?php else:
           $active = $isActive($item); ?>
-          <a href="<?= e(url($item['route'])) ?>" class="hoc-nav-link<?= $active ? ' active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?> title="<?= e($item['label']) ?>">
+          <a href="<?= e(url($item['route'], $item['query'] ?? [])) ?>" class="hoc-nav-link<?= $active ? ' active' : '' ?>"<?= $active ? ' aria-current="page"' : '' ?> title="<?= e($item['label']) ?>">
             <i class="bi <?= e($item['icon']) ?>"></i><span><?= e($item['label']) ?></span>
             <?php if (($item['badge'] ?? '') === 'wa'): $waUnread = \App\Services\WhatsApp\WaInbox::safeUnreadTotal(); ?>
               <span class="hoc-badge ms-auto<?= $waUnread ? '' : ' d-none' ?>" id="hocWaCount" style="position:static"><?= $waUnread > 99 ? '99+' : $waUnread ?></span>

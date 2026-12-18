@@ -156,6 +156,8 @@ final class ProductionService
             // Contrôle des fichiers : pas de fabrication tant qu'un fichier lié comporte des erreurs bloquantes
             if ($to !== 'cancelled') {
                 \App\Services\Preflight\PreflightService::assertProductionAllowed($id, $to);
+                // Épreuve client (BAT) : pas de fabrication sans accord du client sur la version en cours
+                \App\Services\Proof\ProofService::assertProductionAllowed($id, $to);
             }
             $upd = ['status' => $to];
             $idx = array_search($to, self::FLOW, true);

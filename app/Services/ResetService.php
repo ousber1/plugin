@@ -95,6 +95,14 @@ final class ResetService
                 'serial_production_batches', 'serial_import_rows', 'serial_import_batches'],
             'sequences' => [],
         ],
+        'proofs' => [
+            'label' => 'Épreuves clients (BAT)',
+            'icon'  => 'bi-patch-check',
+            'desc'  => 'Épreuves, versions, fichiers, liens clients, commentaires, annotations, décisions et certificats, relances, avis et journal d\'audit des BAT. Les fichiers restent dans storage/proofs. À n\'utiliser que pour vider une base de démonstration : les accords des clients sont des preuves.',
+            'tables' => ['client_proof_audit_logs', 'client_proof_notifications', 'client_proof_reminders', 'client_proof_revisions', 'client_proof_comments',
+                'client_proof_annotations', 'client_proof_approvals', 'client_proof_tokens', 'client_proof_files', 'client_proof_versions', 'client_proofs', 'client_proof_access_attempts'],
+            'sequences' => ['client_proof', 'proof_certificate'],
+        ],
         'stock' => [
             'label' => 'Stock à zéro',
             'icon'  => 'bi-box-seam',

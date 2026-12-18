@@ -139,7 +139,8 @@ abstract class TestCase
             }
             return $e;
         }
-        throw new AssertionFailed('Une exception ' . $class . ' était attendue, aucune n\'a été levée.');
+        $at = debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS, 1)[0];
+        throw new AssertionFailed('Une exception ' . $class . ' était attendue, aucune n\'a été levée (ligne ' . ($at['line'] ?? '?') . ').');
     }
 
     protected function fail(string $message): never

@@ -11,6 +11,7 @@
 /storage/whatsapp/
 /storage/preflight/
 /storage/serial/
+/storage/proofs/
 !/storage/**/.gitkeep
 
 # Divers

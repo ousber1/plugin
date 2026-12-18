@@ -489,12 +489,13 @@ final class WhatsAppTest extends TestCase
         self::account();
         $this->inbound(self::phone(), 'À effacer');
         $tags = (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_tags');
+        $automations = (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_automations');
         ResetService::run(['whatsapp'], false);
         $this->assertSame(0, (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_conversations'));
         $this->assertSame(0, (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_messages'));
         $this->assertSame(1, (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_accounts'), 'Compte conservé');
         $this->assertSame($tags, (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_tags'), 'Étiquettes conservées');
-        $this->assertSame(9, (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_automations'), 'Automatisations conservées');
+        $this->assertSame($automations, (int) $this->db()->fetchColumn('SELECT COUNT(*) FROM wa_automations'), 'Automatisations conservées');
         $this->assertSame(WaMedia::SEND_TYPES['application/pdf'][0], 'document');
     }
 }
