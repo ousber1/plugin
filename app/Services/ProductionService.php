@@ -158,6 +158,8 @@ final class ProductionService
                 \App\Services\Preflight\PreflightService::assertProductionAllowed($id, $to);
                 // Épreuve client (BAT) : pas de fabrication sans accord du client sur la version en cours
                 \App\Services\Proof\ProofService::assertProductionAllowed($id, $to);
+                // Demande du portail client exigeant un BAT : pas de fabrication sans accord
+                \App\Services\Portal\PortalSync::assertProductionAllowed($id, $to);
             }
             $upd = ['status' => $to];
             $idx = array_search($to, self::FLOW, true);
@@ -199,6 +201,8 @@ final class ProductionService
         }
         // Message WhatsApp au client (si automatisation active et consentement donné)
         \App\Services\WhatsApp\WaAutomation::productionStatus($id, $to);
+        // Suivi en ligne du portail client
+        \App\Services\Portal\PortalSync::production($id, $to);
     }
 
     public static function history(int $id, ?string $from, string $to, ?string $note): void

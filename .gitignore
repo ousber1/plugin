@@ -12,6 +12,7 @@
 /storage/preflight/
 /storage/serial/
 /storage/proofs/
+/storage/portal/
 !/storage/**/.gitkeep
 
 # Divers

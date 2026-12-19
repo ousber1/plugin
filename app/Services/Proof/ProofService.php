@@ -490,6 +490,7 @@ final class ProofService
             $channels = ProofNotifier::customer($proofId, $event, (int) $v['id']);
         }
         ProofNotifier::schedule($proofId, (int) $v['id']);
+        \App\Services\Portal\PortalSync::proof($proofId, 'sent');
         return ['url' => $url, 'channels' => $channels];
     }
 
@@ -690,6 +691,7 @@ final class ProofService
             ProofNotifier::cancelReminders($proofId, null, $decision);
         }
         ProofNotifier::afterDecision($proofId, $versionId, $decision, $name, $comment);
+        \App\Services\Portal\PortalSync::proof($proofId, $decision);
         return $result['id'];
     }
 

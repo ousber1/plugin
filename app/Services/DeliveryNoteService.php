@@ -189,6 +189,7 @@ final class DeliveryNoteService
         AuditLog::log('status', 'delivery', 'delivery', $id, 'Bon ' . $dn['number'] . ' parti en livraison');
         self::advanceProduction($dn, 'delivery');
         CustomerMailService::delivery($id, 'delivery_shipped');
+        \App\Services\Portal\PortalSync::delivery($id, 'shipped');
     }
 
     /** Livraison confirmée : nom de la personne qui réceptionne obligatoire. */
@@ -221,6 +222,7 @@ final class DeliveryNoteService
             $db->query("UPDATE sales_orders SET status = 'delivered' WHERE id = ? AND status NOT IN ('delivered','completed','cancelled')", [$dn['sales_order_id']]);
         }
         CustomerMailService::delivery($id, 'delivery_delivered');
+        \App\Services\Portal\PortalSync::delivery($id, 'delivered');
     }
 
     public static function cancel(int $id, string $reason): void

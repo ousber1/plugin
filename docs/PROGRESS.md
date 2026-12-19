@@ -333,3 +333,13 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Notifications WhatsApp (modèles, consentement) et e-mail, relances 24 / 48 h, alerte d'échéance, escalade responsable, expiration, sans doublon ; arrêt dès la décision.
 - Production bloquée tant que la version actuelle n'est pas approuvée ; dérogation réservée (motif obligatoire, journalisée). Bouton « BAT client » sur l'ordre de production et le bon de commande.
 - Interface FR / AR (RTL), mobile. Tests : 5 (152 assertions). Doc : `docs/CLIENT_PROOFS.md`.
+
+## Ajout — Smart Order Portal Pro (portail de commande client) ✅
+- Espace client `/client` (FR / AR RTL, mobile) : inscription avec vérification, catalogue de 15 univers, configurateur avec estimation en direct calculée par le moteur de prix du POS, panier avec dépôt de fichiers et progression, livraison (retrait / ville / autre ville).
+- Suivi : 16 statuts, frise, QR code et page publique sans données personnelles ; devis accepté avec signature → un seul bon de commande ; refus, questions, annulation.
+- Fichiers versionnés (SHA-256, jamais modifiés) analysés par le preflight : résolution, proportions, RVB ; copiés dans l'ordre de fabrication au lancement.
+- Paiements déclarés par le client puis vérifiés par l'équipe → paiement POS ; production bloquée sans acompte (dérogation journalisée) et sans BAT approuvé.
+- Notifications portail / e-mail / WhatsApp sans doublon, modèles FR / darija modifiables, journal de chaque tentative, relances de devis.
+- Administration : tableau de bord KPI, demandes, fiche guidée (prochaine étape), paiements à vérifier, catalogue et constructeur du configurateur, comptes et invitations, modèles, réglages.
+- Paiement en ligne : interface prévue, aucun prestataire bancaire branché.
+- 7 tests (238 assertions) ; suite complète 225 tests verte ; retour arrière testé sur une copie de la base.

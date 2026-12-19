@@ -107,7 +107,7 @@ final class WaAutomation
      * Déclenche une automatisation pour un client. Retourne le résultat (« envoyé », ou la raison de l'absence d'envoi).
      * $ref identifie l'évènement (ex. « production:12:ready ») : jamais deux fois le même.
      */
-    public static function fire(string $code, int $customerId, string $ref, array $vars): string
+    public static function fire(string $code, int $customerId, string $ref, array $vars, ?string $text = null): string
     {
         $a = self::get($code);
         if (!$a || !$a['is_enabled'] || !WaAccounts::default()) {
@@ -124,8 +124,9 @@ final class WaAutomation
         $vars += self::baseVars($conv);
         $opt = ['automation_code' => $code, 'automation_ref' => mb_substr($ref, 0, 80), 'defer' => true];
         try {
-            if (WaInbox::inWindow($conv) && $a['message_text']) {
-                WaSender::sendText((int) $conv['id'], self::fill((string) $a['message_text'], $vars), $opt);
+            // $text : message déjà rédigé par l'appelant (ex. modèles du portail client en français / darija)
+            if (WaInbox::inWindow($conv) && ($text !== null || $a['message_text'])) {
+                WaSender::sendText((int) $conv['id'], $text ?? self::fill((string) $a['message_text'], $vars), $opt);
             } elseif ($a['template_name']) {
                 $tpl = Database::instance()->fetch("SELECT id FROM wa_templates WHERE account_id = ? AND name = ? AND language = ? AND status = 'APPROVED'",
                     [$conv['account_id'], $a['template_name'], $a['template_language']]);

@@ -187,7 +187,7 @@ final class CustomerMailService
         $db->query("UPDATE customer_emails SET status = 'failed', error = ? WHERE id = ?", [$err, $id]);
         Logger::error('E-mail client non envoyé à ' . $m['to_email'] . ' : ' . $err);
         NotificationService::create('customer_email_failed', 'E-mail au client non envoyé', $m['subject'] . ' (' . $m['to_email'] . ') : ' . $err,
-            match ($m['entity_type']) { 'delivery' => 'deliveries/', 'client_proof' => 'proofs/', default => 'production/' } . $m['entity_id'], 'warning',
+            match ($m['entity_type']) { 'delivery' => 'deliveries/', 'client_proof' => 'proofs/', 'portal_request' => 'portal/requests/', default => 'production/' } . $m['entity_id'], 'warning',
             null, null, 'customer_email_failed:' . $id, $m['entity_type'], (int) $m['entity_id']);
         return false;
     }
@@ -203,7 +203,9 @@ final class CustomerMailService
         $p = static fn(string $t) => '<p style="font-size:15px;line-height:1.55;margin:0 0 14px">' . $t . '</p>';
         $body = $p('Bonjour ' . $h($name) . ',');
 
-        if ($m['entity_type'] === 'client_proof') {
+        if ($m['entity_type'] === 'portal_request') {
+            $body .= \App\Services\Portal\PortalNotifier::composeMail($m);
+        } elseif ($m['entity_type'] === 'client_proof') {
             [$extra, $attachments] = \App\Services\Proof\ProofMail::compose($m);
             $body .= $extra;
         } elseif ($m['entity_type'] === 'production_order') {
