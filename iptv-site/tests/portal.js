@@ -105,15 +105,15 @@ async function pay(page, url, target) {
   await b.goto(BASE + '/account/plans');
   await b.click('summary:has-text("Were you referred")');
   await b.fill('[name=ref]', one("SELECT ref_code FROM users WHERE email = 'ben@example.test'").ref_code);
-  await Promise.all([b.waitForLoadState(), b.click('form[action$="referral-code"] button')]);
+  await Promise.all([b.waitForNavigation(), b.click('form[action$="referral-code"] button')]);
   ok((await b.content()).includes('not valid') && !one("SELECT referred_by FROM users WHERE email = 'ben@example.test'").referred_by, 'own referral code is refused');
   await b.click('summary:has-text("Were you referred")');
   await b.fill('[name=ref]', anaRef);
-  await Promise.all([b.waitForLoadState(), b.click('form[action$="referral-code"] button')]);
+  await Promise.all([b.waitForNavigation(), b.click('form[action$="referral-code"] button')]);
   ok(one("SELECT referred_by FROM users WHERE email = 'ben@example.test'").referred_by == g1.user_id, 'friend’s referral code is saved before the first purchase');
   await b.goto(BASE + '/account/referrals');
   await b.fill('[name=code]', 'ZZZZ-ZZZZ-ZZZZ');
-  await Promise.all([b.waitForLoadState(), b.click('#redeem button')]);
+  await Promise.all([b.waitForNavigation(), b.click('#redeem button')]);
   ok((await b.content()).includes('not valid'), 'unknown code is refused');
   await b.fill('[name=code]', shown.toLowerCase());
   await Promise.all([b.waitForURL(/\/order\//), b.click('#redeem button')]);
@@ -124,7 +124,7 @@ async function pay(page, url, target) {
   ok(one("SELECT reward_days FROM users WHERE email = 'ana@example.test'").reward_days == 0, 'a free gift redemption does not earn the referrer reward days');
   await b.goto(BASE + '/account/referrals');
   await b.fill('[name=code]', shown);
-  await Promise.all([b.waitForLoadState(), b.click('#redeem button')]);
+  await Promise.all([b.waitForNavigation(), b.click('#redeem button')]);
   ok((await b.content()).includes('already been used'), 'the same code cannot be used twice');
   ok(rows("SELECT id FROM notifications WHERE title = 'Your gift was redeemed'").length === 1, 'buyer is notified when the gift is used');
 
@@ -149,7 +149,7 @@ async function pay(page, url, target) {
   await adm.goto(BASE + '/admin/orders/' + g3.number);
   await adm.fill('[name=reason]', 'Customer asked');
   adm.once('dialog', (d) => d.accept());
-  await Promise.all([adm.waitForLoadState(), adm.click('button[value=refunded]')]);
+  await Promise.all([adm.waitForNavigation(), adm.click('button[value=refunded]')]);
   ok(one(`SELECT status FROM gift_codes WHERE order_id = ${g3.id}`).status === 'void', 'refunding an unused gift cancels its code');
   await adm.goto(BASE + '/admin/gifts');
   ok(await adm.locator('table tbody tr').count() === 3 && !(await adm.content()).includes(code2), 'admin gift list shows all codes without the full code');
@@ -170,9 +170,9 @@ async function pay(page, url, target) {
   ok((await adm.textContent('table')).includes('TV setup'), 'ticket appears in admin Support tickets');
   await adm.goto(BASE + '/admin/messages/' + tk.id);
   await adm.fill('[name=message]', 'Internal: check the line in the panel');
-  await Promise.all([adm.waitForLoadState(), adm.click('button[value=note]')]);
+  await Promise.all([adm.waitForNavigation(), adm.click('button[value=note]')]);
   await adm.fill('[name=message]', 'Please restart the app and try again.');
-  await Promise.all([adm.waitForLoadState(), adm.click('button[value=reply]')]);
+  await Promise.all([adm.waitForNavigation(), adm.click('button[value=reply]')]);
   ok(one(`SELECT status FROM messages WHERE id = ${tk.id}`).status === 'answered', 'staff reply marks the ticket answered');
   await b.goto(BASE + '/account');
   ok((await b.textContent('.p-two')).includes('New reply'), 'dashboard shows the ticket with “New reply”');
@@ -180,9 +180,9 @@ async function pay(page, url, target) {
   const thread = await b.textContent('.thread');
   ok(thread.includes('Please restart the app') && !thread.includes('Internal: check'), 'customer sees the reply but not the internal note');
   await b.fill('[name=message]', 'Thanks, it works now.');
-  await Promise.all([b.waitForLoadState(), b.click('form[action$="/reply"] button')]);
+  await Promise.all([b.waitForNavigation(), b.click('form[action$="/reply"] button')]);
   ok(one(`SELECT status FROM messages WHERE id = ${tk.id}`).status === 'open', 'customer reply reopens the ticket for staff');
-  await Promise.all([b.waitForLoadState(), b.click('form[action$="/close"] button')]);
+  await Promise.all([b.waitForNavigation(), b.click('form[action$="/close"] button')]);
   ok(one(`SELECT status FROM messages WHERE id = ${tk.id}`).status === 'closed', 'customer can close the ticket');
 
   console.log('Admin → Customer portal');
@@ -193,13 +193,13 @@ async function pay(page, url, target) {
   await adm.fill('[name="p[devices][0][url]"]', 'javascript:alert(1)');
   await adm.click('[data-rp] >> nth=0 >> [data-rp-add]');
   await adm.locator('[data-rp] >> nth=0 >> [data-rp-row]').last().locator('input').first().fill('Smart TV box');
-  await Promise.all([adm.waitForLoadState(), adm.click('.sticky-save button')]);
+  await Promise.all([adm.waitForNavigation(), adm.click('.sticky-save button')]);
   const cfg = JSON.parse(one("SELECT v FROM settings WHERE k = 'portal_json'").v);
   ok(cfg.release.version === '2.1.0' && cfg.devices[0].code === '1234567' && cfg.devices[0].url === '' && cfg.devices.length === 7, 'editor saves version, code and a new device; javascript: link dropped');
   await adm.goto(BASE + '/admin/portal?tab=dashboard');
   await adm.fill('[name="p[notice][title]"]', 'Maintenance tonight');
   await adm.fill('[name="p[web_player_url]"]', 'https://player.example.com/');
-  await Promise.all([adm.waitForLoadState(), adm.click('.sticky-save button')]);
+  await Promise.all([adm.waitForNavigation(), adm.click('.sticky-save button')]);
   await a.goto(BASE + '/account/devices');
   ok((await a.textContent('.rel-badge')).includes('v2.1.0') && await a.locator('.qr-box svg').count() === 1, 'Apps page shows the release badge and a generated QR code');
   ok(await a.inputValue('.copy-big input') === '1234567' && await a.locator('.dev-tab-list button').count() === 7, 'downloader code with copy button, and the new device tab');

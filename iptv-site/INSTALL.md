@@ -100,6 +100,20 @@ Customers land on a full-page dashboard: status cards, account details with hidd
 
 Every public page has a title, description, canonical URL, Open Graph/Twitter tags and JSON-LD: Organization, WebSite, Product/Offer per plan, FAQPage, BreadcrumbList and BlogPosting. Pages use clean URLs (`/pricing`, `/blog/your-post`), and private pages are `noindex` and disallowed in robots.txt.
 
+## 8c. SEO & growth tools (Admin → SEO & growth)
+- **SEO dashboard** — one site score, a full audit of every page (titles, descriptions, H1, image alt text, thin content, duplicate titles, broken internal links, noindex, sitemap/robots/HTTPS checks) with a "fix it" link for each problem. The audit also runs by itself once a week through the cron job.
+- **Titles & meta** — every page, plan page and blog post in one list. Each has a Rank-Math-style editor: focus keyword, SEO title, meta description, Google preview (desktop/phone), social-share preview, noindex switch and a live 0–100 score with checks in 5 groups.
+- **Redirects & 404s** — 301/302/307 redirects, 410 "gone" and 451 rules, patterns like `^/old-blog/(.*)$` → `/blog/$1`, CSV import. Every missing page that visitors hit is logged with hit counts so you can redirect it in one click. Admin, checkout and account paths can't be redirected by mistake.
+- **Broken links** — internal links are checked by the audit; external links are checked a few at a time by the cron job.
+- **SEO settings** — title template (`%title% | %site%`), default description and sharing image, verification codes (Google, Bing, Yandex, Pinterest, Baidu), sitemap contents, extra robots.txt rules, "block AI crawlers", IndexNow.
+- **Search Console (Google + Bing)**:
+  - *Google*: in Google Cloud Console create a project, enable **Google Search Console API** and **Site Verification API**, create an **OAuth client ID** (type "Web application") and paste the *Authorized JavaScript origin* and *Authorized redirect URI* shown on the page. Paste the Client ID and secret and click **Save & connect with Google**. After you click *Allow*, the site adds Google's verification tag, verifies ownership, adds the property and submits your sitemap automatically. Then you see clicks, impressions, CTR, position, top queries/pages/countries/devices and can inspect any URL. In Google Cloud → OAuth consent screen, **publish the app** — in "Testing" mode Google disconnects you after 7 days.
+  - *Bing*: in Bing Webmaster Tools → Settings → API access, generate an **API key** and paste it. The site adds itself to your Bing account, places the verification tag and `BingSiteAuth.xml`, verifies, submits the sitemap and shows Bing clicks and queries.
+  - *IndexNow* (Bing, Yandex, Seznam, Naver…): turned on by default. A key file is served automatically; published pages and posts are sent within a minute by the cron job, and you can submit any URLs by hand.
+- **Visitor statistics** (*Overview → Statistics*) — a StatCounter-style visitor log (each visit with country, device, browser, screen, source, pages and time), recent pageviews, popular/entry/exit pages, came-from, search keywords, downloads and outbound links, returning visitors, and system stats. **Click heatmap** shows where people click and how far they scroll, per page and device.
+- **Speed & optimization** — Google PageSpeed Insights (phone and computer, Core Web Vitals from real Chrome users), a server check (response time, compression, browser caching, page weight), **page cache** for signed-out visitors, lazy-loading images, HTML minify, WebP image copies and an image optimiser (originals kept), and database cleanup. Needs the PHP `gd` extension for images (cPanel → Select PHP Version → Extensions).
+- **User experience** — cookie-consent banner that holds Google Analytics and your custom tracking code until "Accept", popups (delay / scroll / exit-intent, page and device targeting, promo code to copy, view and click stats), sticky offer bar, WhatsApp/Telegram/email contact button, "someone just bought" notices from real orders only, back-to-top and reading progress, installable app (PWA) with an offline page, **maintenance mode** (503 for visitors, admins still see the site) and a custom 404 page.
+
 ## 9. Email
 By default the server's `mail()` is used. For better delivery, create a mailbox in cPanel (e.g. `no-reply@your-domain.com`) and enter its SMTP details in **Settings → Email**. Use host `mail.your-domain.com`, port 587 with STARTTLS or 465 with SSL.
 
@@ -109,4 +123,4 @@ By default the server's `mail()` is used. For better delivery, create a mailbox 
 - Only sell streams you are licensed to distribute.
 
 ## Updating
-Upload new files over the old ones, but keep `app/config.php`, `storage/` and `uploads/`. Do not upload the `install/` folder again. Database changes are applied automatically on the next page visit (you will see the new menu items in the admin).
+Upload new files over the old ones, but keep `app/config.php`, `storage/` and `uploads/`. Do not upload the `install/` folder again. Database changes are applied automatically on the next page visit (you will see the new menu items in the admin). The `storage/cache/` folder is created automatically; it holds the page cache and can be deleted at any time.

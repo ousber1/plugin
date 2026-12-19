@@ -1,3 +1,5 @@
 app/config.php
 storage/logs/*.log
 storage/cron.lock
+storage/cache/
+storage/originals/

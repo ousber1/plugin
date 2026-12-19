@@ -7,3 +7,5 @@ mysql -uroot iptvsite -e "DELETE FROM visits; DELETE FROM coupons; DELETE FROM p
 php tests/cli.php 'App\DB::q("UPDATE pages SET sections = ?, draft = NULL, status = \"published\" WHERE is_home = 1", [json_encode(App\Builder::homeTemplate())]);' 2>/dev/null
 rm -rf uploads/20*
 mysql -uroot iptvsite -e "DELETE FROM gift_codes; DELETE FROM message_replies; DELETE FROM settings WHERE k IN ('portal_json','ticket_categories');" 2>/dev/null
+mysql -uroot iptvsite -e "DELETE FROM redirects; DELETE FROM not_found; DELETE FROM events; DELETE FROM link_checks; DELETE FROM seo_log; UPDATE pages SET focus_kw = '', seo_score = NULL; UPDATE posts SET focus_kw = '', noindex = 0, og_image = '', seo_score = NULL; DELETE FROM settings WHERE k LIKE 'gsc\_%' OR k LIKE 'bing\_%' OR k LIKE 'indexnow\_%' OR k LIKE 'cookie\_%' OR k LIKE 'maint\_%' OR k LIKE 'ux\_%' OR k LIKE 'pwa\_%' OR k LIKE 'p404\_%' OR k LIKE 'opt\_%' OR k LIKE 'cache\_%' OR k LIKE 'seo\_%' OR k IN ('route_seo','popups_json','google_verify','robots_extra','robots_block_ai','heatmap_on','analytics_ip','psi_key','img_max_width','img_quality','analytics_id','support_whatsapp');" 2>/dev/null
+rm -rf storage/cache/*

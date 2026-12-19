@@ -108,11 +108,19 @@ final class Settings
             'analytics_dnt'         => '1',
             'analytics_exclude_ips' => '',
             'analytics_retention'   => '395',
+            'analytics_ip'          => '1',
+            'heatmap_on'            => '1',
+            // Speed & UX
+            'opt_lazy'              => '1',
+            'opt_lazy_skip'         => '1',
+            'ux_backtop'            => '1',
+            'ux_progress'           => '1',
+            'cookie_block'          => '1',
         ];
     }
 
     /** Keys stored encrypted at rest. */
-    public const SECRET_KEYS = ['nowp_api_key', 'nowp_ipn_secret', 'btcpay_api_key', 'btcpay_webhook_secret', 'megaott_token', 'smtp_pass', 'btcpay_pending_key'];
+    public const SECRET_KEYS = ['nowp_api_key', 'nowp_ipn_secret', 'btcpay_api_key', 'btcpay_webhook_secret', 'megaott_token', 'smtp_pass', 'btcpay_pending_key', 'gsc_client_secret', 'gsc_refresh', 'gsc_access', 'bing_api_key', 'psi_key'];
 
     public static function all(): array
     {

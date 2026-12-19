@@ -82,3 +82,36 @@ Not tested: real payment gateways, real MegaOTT, Cloudflare country headers, rea
 - Admin → Customer portal: saves version, downloader code and a new device; `javascript:` links dropped; QR code rendered; Start Watching locked without an active account.
 
 After these changes the other suites were rerun: e2e **93/93**, site builder **83/83**, BTCPay connect **14/14**, NOWPayments connect **10/10**. Bug found while testing: a dismissed notice reappeared because CSS overrode `hidden` (fixed).
+
+## SEO & growth tools (SEO audit, meta editor, redirects, statistics, heatmap, speed, UX, Search Console)
+
+`node tests/seo-tools.js http://127.0.0.1:8090 http://127.0.0.1:8091 <shots>` → **96 passed, 0 failed**.
+
+Google, Bing, IndexNow and PageSpeed were replaced by mocks in `tests/mock-server.php`, built from the official documentation: Google OAuth 2.0 (authorization-code flow with `access_type=offline`, token refresh, revoke), Search Console API (`sites.list/add`, `sitemaps.submit/list`, `searchanalytics.query`, `urlInspection.index.inspect`), Site Verification API (`getToken` with META, `webResource.insert`), Bing Webmaster JSON API (`GetUserSites`, `AddSite`, `VerifySite`, `SubmitFeed`, `SubmitUrlBatch`, `GetRankAndTrafficStats`, `GetQueryStats`), the IndexNow protocol and PageSpeed Insights v5. **None of them were tested against the real services** — that needs your own Google OAuth client, Bing API key and a public HTTPS site.
+
+Covered:
+- **SEO audit:** runs, saves and scores the site; the dashboard lists checks.
+- **Meta editor:** Google preview and length counters update while typing, focus keyword highlighted, live score re-calculated, desktop/phone preview; the saved title (through the title template) and description appear on the public page; robots meta has the rich-snippet directives.
+- **Redirects:** 301 keeps the query string; 410; pattern rule with `$1`; admin paths refused; 404s logged with hit counts and shown in the admin, with a sidebar badge.
+- **Page cache:** MISS then HIT; cached pages get a fresh analytics beacon and never contain form tokens; sign-in never cached; cleared after an admin change.
+- **Speed:** PageSpeed called with strategy and all categories, scores and suggestions shown; server self-test; HTML minify keeps the analytics markers; images lazy-loaded.
+- **Maintenance mode:** 503 + Retry-After for visitors, sign-in still works, admins see the real site and a warning banner.
+- **Cookie consent:** Google Analytics is held until Accept, then loads; the choice is remembered.
+- **Popups & engagement:** popup on the home page only, with promo code; sticky bar after scrolling; WhatsApp contact link; popup views/clicks and click rate recorded.
+- **Statistics & heatmap:** clicks, scroll depth and screen size recorded; heatmap painted over the page; visitor log sessions expand; all 10 statistics tabs load.
+- **Google Search Console:** shows the exact redirect URI; bad Client ID refused; consent URL has offline access, both scopes and a random state; client secret and refresh token stored encrypted; auto setup (verification tag → verified → property added → sitemap submitted); verification meta tag on the site; performance and URL inspection shown; an expired access token is refreshed; a forged OAuth state is refused; disconnect revokes the token.
+- **Bing:** wrong key refused and not saved; site added, verified and sitemap submitted; key encrypted; `BingSiteAuth.xml` and `msvalidate.01` served; queries shown.
+- **IndexNow:** key generated and its key file served (other key files 404); only own-site URLs submitted; same URLs sent to Bing; submissions logged. robots.txt blocks `/a/`; a rule that would hide the whole site needs confirmation.
+- **404 page and installable app:** custom 404 with helpful links; manifest only when the app is on; service worker skips private pages and has an offline page.
+- **Phone:** no sideways scroll on the SEO, statistics, speed and Search Console screens.
+- **Security & errors:** no secrets in the logs or the SEO log; no PHP warnings; no JavaScript errors.
+
+Also checked: every new admin screen (34 URLs including all tabs) loads without errors; `php cron.php` runs the IndexNow queue, external link checks and the weekly audit; a **fresh install from the ZIP** on a new database creates schema version 4 and all new screens work.
+
+All earlier suites were rerun after these changes: e2e **93/93**, site builder **83/83**, BTCPay connect **14/14**, NOWPayments connect **10/10**, customer portal **59/59**.
+
+Bugs found and fixed while testing:
+- The SEO editor's character counter clashed with the site-wide `data-count` counter (JavaScript error).
+- 404s from page and blog routes were not added to the 404 log.
+- Cached pages could get a doubled analytics marker.
+- Four older tests waited for "page loaded" instead of the form's navigation, which made them flaky on a faster server.

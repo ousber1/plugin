@@ -49,6 +49,25 @@ App\Settings::set(['cron_last_run' => now()]);
 // 5. Analytics retention.
 App\Analytics::purge();
 
+// 6. SEO housekeeping: send queued URLs to IndexNow, check a few external links,
+//    and run a full SEO audit once a week (results appear in Admin → SEO).
+foreach ([
+    'indexnow' => static fn() => App\SearchEngines::flushQueue(),
+    'links'    => static fn() => App\Controllers\AdminSeo::checkExternal(5),
+    'audit'    => static function () {
+        if (strtotime((string) setting('seo_audit_auto', '1970-01-01') . ' UTC') < time() - 7 * 86400) {
+            App\Settings::set(['seo_audit_auto' => now()]);
+            App\SeoTools::audit();
+        }
+    },
+] as $task => $fn) {
+    try {
+        $fn();
+    } catch (Throwable $e) {
+        App\Log::error('Cron ' . $task . ': ' . $e->getMessage());
+    }
+}
+
 flock($fp, LOCK_UN);
 if (PHP_SAPI === 'cli') {
     echo "ok, jobs processed: $processed\n";

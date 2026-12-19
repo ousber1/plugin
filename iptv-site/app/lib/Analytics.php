@@ -41,7 +41,7 @@ final class Analytics
             return;
         }
         $purpose = strtolower((string) ($_SERVER['HTTP_SEC_PURPOSE'] ?? $_SERVER['HTTP_PURPOSE'] ?? $_SERVER['HTTP_X_PURPOSE'] ?? ''));
-        if (str_contains($purpose, 'prefetch') || str_contains($purpose, 'preview') || isset($_GET['builder_preview'])) {
+        if (str_contains($purpose, 'prefetch') || str_contains($purpose, 'preview') || isset($_GET['builder_preview']) || isset($_GET['_hm'])) {
             return;
         }
         if (setting('analytics_dnt', '1') === '1' && (($_SERVER['HTTP_DNT'] ?? '') === '1' || ($_SERVER['HTTP_SEC_GPC'] ?? '') === '1')) {
@@ -92,7 +92,13 @@ final class Analytics
 
         $path = '/' . trim(substr((string) parse_url($_SERVER['REQUEST_URI'] ?? '/', PHP_URL_PATH), strlen(base_path())), '/');
         [$refHost, $source, $medium, $campaign] = ['', '', '', ''];
+        $refUrl = '';
         if ($isEntry) {
+            $r = (string) ($_SERVER['HTTP_REFERER'] ?? '');
+            $rh = strtolower((string) parse_url($r, PHP_URL_HOST));
+            if ($rh !== '' && $rh !== strtolower((string) parse_url(abs_url('/'), PHP_URL_HOST)) && preg_match('#^https?://#i', $r)) {
+                $refUrl = mb_substr((string) strtok($r, '#'), 0, 255);
+            }
             [$refHost, $source, $medium, $campaign] = self::source();
             $_SESSION['first_src'] = $_SESSION['first_src'] ?? mb_substr($source . ($medium && $medium !== 'direct' ? ' / ' . $medium : ''), 0, 80);
         }
@@ -108,7 +114,7 @@ final class Analytics
         self::$pv = DB::insert('visits', [
             'ts' => gmdate('Y-m-d H:i:s', $now), 'vid' => $vid, 'sid' => $sid, 'is_entry' => $isEntry, 'is_new' => $isNew,
             'path' => mb_substr($path, 0, 255), 'title' => mb_substr(Seo::title(), 0, 190),
-            'ref_host' => $refHost, 'source' => $source, 'medium' => $medium, 'campaign' => $campaign,
+            'ref_host' => $refHost, 'ref_url' => $refUrl, 'ip' => setting('analytics_ip', '1') === '1' ? anon_ip($ip) : '', 'source' => $source, 'medium' => $medium, 'campaign' => $campaign,
             'device' => $device, 'browser' => $browser, 'os' => $os, 'country' => $country, 'lang' => $lang,
             'user_id' => $user ? (int) $user['id'] : null,
         ]);
@@ -207,10 +213,56 @@ final class Analytics
         http_response_code(204);
     }
 
+    /**
+     * Beacon endpoint for in-page events: outbound links, downloads, clicks (heatmaps), popup
+     * views/clicks, screen size and scroll depth. Signed per page view; max 150 events per view.
+     */
+    public static function event(): void
+    {
+        http_response_code(204);
+        $pv = (int) ($_POST['pv'] ?? 0);
+        if ($pv <= 0 || !hash_equals(self::sig($pv), (string) ($_POST['s'] ?? ''))) {
+            return;
+        }
+        $v = DB::one('SELECT id, vid, path, device, screen FROM visits WHERE id = ? AND ts > ?', [$pv, gmdate('Y-m-d H:i:s', time() - 7200)]);
+        if (!$v) {
+            return;
+        }
+        $sc = (string) ($_POST['sc'] ?? '');
+        $sd = (int) ($_POST['sd'] ?? 0);
+        if (($v['screen'] === '' && preg_match('/^\d{3,5}x\d{3,5}$/', $sc)) || $sd > 0) {
+            DB::q('UPDATE visits SET screen = IF(screen = "" AND ? <> "", ?, screen), scroll = GREATEST(scroll, ?) WHERE id = ?', [$sc, preg_match('/^\d{3,5}x\d{3,5}$/', $sc) ? $sc : '', max(0, min(100, $sd)), $pv]);
+        }
+        $list = json_decode((string) ($_POST['e'] ?? '[]'), true);
+        if (!is_array($list) || !$list) {
+            return;
+        }
+        $have = (int) DB::val('SELECT COUNT(*) FROM events WHERE pv = ?', [$pv]);
+        $now  = now();
+        foreach (array_slice($list, 0, max(0, 150 - $have)) as $e) {
+            $type = (string) ($e['t'] ?? '');
+            if (!in_array($type, ['out', 'dl', 'clk', 'pv_pop', 'pc_pop', 'px_pop'], true)) {
+                continue;
+            }
+            $target = mb_substr(trim((string) ($e['h'] ?? '')), 0, 255);
+            if (in_array($type, ['out', 'dl'], true) && !preg_match('#^(https?://|/)#i', $target)) {
+                continue;
+            }
+            $dev = in_array($e['d'] ?? '', ['m', 't', 'd'], true) ? $e['d'] : 'd';
+            DB::insert('events', ['ts' => $now, 'pv' => $pv, 'vid' => $v['vid'], 'type' => $type, 'path' => $v['path'], 'target' => $target,
+                'x' => max(0, min(1000, (int) ($e['x'] ?? 0))), 'y' => max(0, min(100000, (int) ($e['y'] ?? 0))), 'device' => $dev]);
+        }
+    }
+
     /** Delete raw visits older than the retention period (cron). */
     public static function purge(): int
     {
         $days = max(30, (int) setting('analytics_retention', '395'));
-        return DB::q('DELETE FROM visits WHERE ts < ? LIMIT 20000', [gmdate('Y-m-d H:i:s', time() - $days * 86400)])->rowCount();
+        $cut = gmdate('Y-m-d H:i:s', time() - $days * 86400);
+        try {
+            DB::q('DELETE FROM events WHERE ts < ? LIMIT 20000', [$cut]);
+        } catch (\Throwable $e) {
+        }
+        return DB::q('DELETE FROM visits WHERE ts < ? LIMIT 20000', [$cut])->rowCount();
     }
 }

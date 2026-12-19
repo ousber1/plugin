@@ -128,3 +128,58 @@ function purpose_label(string $p, bool $short = false): string
 {
     return ['new' => $short ? 'New' : 'New account', 'renew' => 'Renewal', 'gift' => 'Gift'][$p] ?? ucfirst($p);
 }
+
+/** External service URL; tests may point these at a local mock through config `ext_urls`. */
+function ext_url(string $name): string
+{
+    $defaults = [
+        'google_auth'   => 'https://accounts.google.com/o/oauth2/v2/auth',
+        'google_token'  => 'https://oauth2.googleapis.com/token',
+        'google_revoke' => 'https://oauth2.googleapis.com/revoke',
+        'gsc'           => 'https://searchconsole.googleapis.com',
+        'siteverify'    => 'https://www.googleapis.com/siteVerification/v1',
+        'psi'           => 'https://pagespeedonline.googleapis.com/pagespeedonline/v5/runPagespeed',
+        'bing'          => 'https://ssl.bing.com/webmaster/api.svc/json',
+        'indexnow'      => 'https://api.indexnow.org/indexnow',
+    ];
+    return (string) ((CONFIG['ext_urls'] ?? [])[$name] ?? $defaults[$name]);
+}
+
+/** Anonymised IP for analytics: IPv4 last octet zeroed, IPv6 cut to /48. */
+function anon_ip(string $ip): string
+{
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV4)) {
+        return preg_replace('/\.\d+$/', '.0', $ip);
+    }
+    if (filter_var($ip, FILTER_VALIDATE_IP, FILTER_FLAG_IPV6)) {
+        $bin = inet_pton($ip);
+        return $bin === false ? '' : (string) inet_ntop(substr($bin, 0, 6) . str_repeat("\0", 10));
+    }
+    return '';
+}
+
+/** Small JSON file cache in storage/cache. */
+function cache_get(string $key, int $ttl): mixed
+{
+    $f = APP_ROOT . '/storage/cache/' . preg_replace('/[^a-z0-9_-]/i', '_', $key) . '.json';
+    if (!is_file($f) || ($ttl > 0 && filemtime($f) < time() - $ttl)) {
+        return null;
+    }
+    return json_decode((string) file_get_contents($f), true);
+}
+
+function cache_put(string $key, mixed $value): void
+{
+    $dir = APP_ROOT . '/storage/cache';
+    if (!is_dir($dir)) {
+        @mkdir($dir, 0775, true);
+    }
+    @file_put_contents($dir . '/' . preg_replace('/[^a-z0-9_-]/i', '_', $key) . '.json', json_encode($value, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE), LOCK_EX);
+}
+
+function cache_forget(string $prefix): void
+{
+    foreach (glob(APP_ROOT . '/storage/cache/' . preg_replace('/[^a-z0-9_-]/i', '_', $prefix) . '*.json') ?: [] as $f) {
+        @unlink($f);
+    }
+}

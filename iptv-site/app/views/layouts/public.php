@@ -81,7 +81,8 @@ $isActive = static function (string $href) use ($path): bool {
 </div>
 <?php endif; ?>
 <script src="<?= e(asset('js/app.js')) ?>" defer></script>
+<?php include __DIR__ . '/../partials/ux.php'; ?>
 <?php include __DIR__ . '/../partials/beacon.php'; ?>
-<?= empty($editor) ? (string) setting('body_code') : '' ?>
+<?php if (empty($editor) && (string) setting('body_code') !== '') : ?><?= App\Ux::consentRequired() ? '<template data-consent>' . setting('body_code') . '</template>' : (string) setting('body_code') ?><?php endif; ?>
 </body>
 </html>

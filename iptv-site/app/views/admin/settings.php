@@ -110,6 +110,8 @@ $chk = static fn(string $k, string $label) => '<label class="check"><input type=
     <?= $chk('analytics_enabled', 'Record visitor statistics') ?>
     <?= $chk('analytics_cookies', 'Use a first-party cookie to recognise returning visitors (random ID, no personal data). Off = daily anonymous counting.') ?>
     <?= $chk('analytics_dnt', 'Respect “Do Not Track” and Global Privacy Control browser signals') ?>
+    <?= $chk('analytics_ip', 'Store the anonymised IP address (last part removed) in the visitor log') ?>
+    <?= $chk('heatmap_on', 'Record clicks and scroll depth for heatmaps (positions only, never what is typed)') ?>
     <div class="row2"><label>Keep raw visit data for (days)<input type="number" name="analytics_retention" min="30" max="3650" value="<?= $v('analytics_retention') ?>"></label><label>Your current IP address<input readonly value="<?= e(client_ip()) ?>"></label></div>
     <label>Exclude IP addresses <small class="muted">(your own, your staff — separated by spaces or commas)</small><textarea name="analytics_exclude_ips" rows="2"><?= $v('analytics_exclude_ips') ?></textarea></label>
     <p class="muted small">Tip: mention analytics cookies in your Privacy Policy. Google Analytics can still be added in the SEO tab if you want both.</p>

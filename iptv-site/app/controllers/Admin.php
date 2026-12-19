@@ -3,6 +3,8 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
+use App\SearchEngines;
+
 use App\{Auth, Audit, Crypt, DB, Fulfillment, MegaOtt, Notify, Orders, Seo, Settings, View};
 
 /** Admin panel. Every action requires an admin session; POSTs are CSRF-checked by the router. */
@@ -19,6 +21,7 @@ final class Admin
                 'orders'  => (int) DB::val("SELECT COUNT(*) FROM orders WHERE status IN ('awaiting_review','partially_paid')"),
                 'jobs'    => (int) DB::val("SELECT COUNT(*) FROM jobs WHERE state IN ('needs_review','failed')"),
                 'messages'=> (int) DB::val('SELECT COUNT(*) FROM messages WHERE is_read = 0'),
+                'notfound'=> (int) DB::val('SELECT COUNT(*) FROM not_found WHERE is_bot = 0 AND hits >= 3'),
             ],
         ], 'admin');
     }
@@ -326,6 +329,9 @@ final class Admin
             DB::update('posts', $data, 'id = ?', [(int) $id]);
             $newId = (int) $id;
         }
+        if ($data['published']) {
+            SearchEngines::queue('/blog/' . $slug);
+        }
         flash('success', 'Post saved.');
         redirect('admin/posts/' . $newId);
     }
@@ -342,7 +348,7 @@ final class Admin
         $fields = [
             'general'      => ['site_name', 'tagline', 'referral_days', 'currency', 'support_email', 'support_whatsapp', 'telegram_url'],
             'appearance'   => ['accent', 'gold', 'theme_bg', 'theme_card', 'theme_font', 'theme_radius', 'header_style', 'nav_menu', 'header_cta_text', 'header_cta_url', 'footer_about', 'footer_menu', 'social_facebook', 'social_instagram', 'social_x', 'social_youtube', 'social_tiktok', 'announce_on', 'announce_text', 'announce_url', 'announce_color', 'chat_on', 'chat_text', 'chat_url', 'custom_css', 'head_code', 'body_code'],
-            'analytics'    => ['analytics_enabled', 'analytics_cookies', 'analytics_dnt', 'analytics_exclude_ips', 'analytics_retention'],
+            'analytics'    => ['analytics_enabled', 'analytics_cookies', 'analytics_dnt', 'analytics_ip', 'heatmap_on', 'analytics_exclude_ips', 'analytics_retention'],
             'home'         => ['hero_title', 'hero_subtitle', 'stat_channels', 'stat_vod', 'stat_quality', 'stat_devices', 'features', 'faq', 'devices', 'about_text'],
             'seo'          => ['seo_title', 'seo_description', 'seo_keywords', 'og_image', 'google_verify', 'analytics_id'],
             'legal'        => ['terms_text', 'privacy_text', 'refund_text'],
@@ -350,7 +356,7 @@ final class Admin
             'provisioning' => ['prov_mode', 'megaott_base', 'megaott_token', 'megaott_verified', 'megaott_country', 'megaott_adult', 'megaott_contact'],
             'email'        => ['mail_from', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_secure', 'reminder_days'],
         ][$tab] ?? [];
-        $checkboxes = ['pay_nowpayments', 'pay_btcpay', 'pay_manual', 'megaott_verified', 'megaott_adult', 'announce_on', 'chat_on', 'analytics_enabled', 'analytics_cookies', 'analytics_dnt'];
+        $checkboxes = ['pay_nowpayments', 'pay_btcpay', 'pay_manual', 'megaott_verified', 'megaott_adult', 'announce_on', 'chat_on', 'analytics_enabled', 'analytics_cookies', 'analytics_dnt', 'analytics_ip', 'heatmap_on'];
         $vals       = [];
         $warn       = [];
         foreach ($fields as $f) {

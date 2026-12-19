@@ -110,7 +110,10 @@ function range_picker(string $key, string $base, array $extra = []): string
     $opts = ['today' => 'Today', '7d' => '7 days', '30d' => '30 days', '90d' => '90 days', '12m' => '12 months'];
     $out = '<form class="range" method="get" action="' . e(url($base)) . '"><div class="seg">';
     foreach ($opts as $k => $l) {
-        $out .= '<a href="' . e(url($base . '?range=' . $k)) . '"' . ($k === $key ? ' aria-current="true"' : '') . '>' . e($l) . '</a>';
+        $out .= '<a href="' . e(url($base . '?' . http_build_query(['range' => $k] + $extra))) . '"' . ($k === $key ? ' aria-current="true"' : '') . '>' . e($l) . '</a>';
+    }
+    foreach ($extra as $ek => $ev) {
+        $out .= '<input type="hidden" name="' . e($ek) . '" value="' . e($ev) . '">';
     }
     $out .= '</div><input type="hidden" name="range" value="custom"><input type="date" name="from" value="' . e(query('from')) . '" aria-label="From"><input type="date" name="to" value="' . e(query('to')) . '" aria-label="To"><button class="btn btn-ghost btn-sm">Apply</button></form>';
     return $out;

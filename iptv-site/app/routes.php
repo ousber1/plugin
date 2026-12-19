@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 defined('APP') || exit;
 
-use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, AdminSite, AdminInsights, AdminPortal, BtcPayConnect, NowPaymentsConnect};
+use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, AdminSite, AdminInsights, AdminPortal, AdminSeo, AdminGrowth, BtcPayConnect, NowPaymentsConnect};
 
 return [
     // Public pages (SEO)
@@ -22,6 +22,11 @@ return [
     ['GET', '/blog/{slug}', [Pages::class, 'post']],
     ['GET', '/sitemap.xml', [Pages::class, 'sitemap']],
     ['GET', '/robots.txt', [Pages::class, 'robots']],
+    ['GET', '/BingSiteAuth.xml', [Pages::class, 'bingAuth']],
+    ['GET', '/manifest.webmanifest', [Pages::class, 'manifest']],
+    ['GET', '/sw.js', [Pages::class, 'serviceWorker']],
+    ['GET', '/offline', [Pages::class, 'offline']],
+    ['GET', '/{key}.txt', [Pages::class, 'indexNowKey']],
 
     // Auth
     ['GET', '/login', [AuthC::class, 'login']],
@@ -64,6 +69,8 @@ return [
 
     // Payment webhooks (signature-verified, no CSRF)
     ['POST', '/a/ping', [\App\Analytics::class, 'ping'], ['webhook' => true]],
+    ['POST', '/a/ev', [\App\Analytics::class, 'event'], ['webhook' => true]],
+    ['GET', '/a/recent', [Pages::class, 'recentSales']],
     ['POST', '/webhook/nowpayments', [Webhooks::class, 'nowpayments'], ['webhook' => true]],
     ['POST', '/webhook/btcpay', [Webhooks::class, 'btcpay'], ['webhook' => true]],
     ['POST', '/btcpay-connect/{state}', [BtcPayConnect::class, 'callback'], ['webhook' => true]],
@@ -119,6 +126,33 @@ return [
     ['GET', '/admin/export/{what}', [AdminInsights::class, 'export']],
     ['GET', '/admin/audit', [AdminInsights::class, 'audit']],
     ['GET', '/admin/system', [AdminInsights::class, 'system']],
+
+    // SEO & growth tools
+    ['GET', '/admin/seo', [AdminSeo::class, 'dashboard']],
+    ['POST', '/admin/seo/audit', [AdminSeo::class, 'runAudit']],
+    ['GET', '/admin/seo/meta', [AdminSeo::class, 'meta']],
+    ['GET', '/admin/seo/edit', [AdminSeo::class, 'edit']],
+    ['POST', '/admin/seo/edit', [AdminSeo::class, 'editSave']],
+    ['POST', '/admin/seo/analyze', [AdminSeo::class, 'analyze']],
+    ['GET', '/admin/seo/redirects', [AdminSeo::class, 'redirects']],
+    ['POST', '/admin/seo/redirects', [AdminSeo::class, 'redirectsAction']],
+    ['GET', '/admin/seo/links', [AdminSeo::class, 'links']],
+    ['POST', '/admin/seo/links', [AdminSeo::class, 'linksAction']],
+    ['GET', '/admin/seo/settings', [AdminSeo::class, 'settings']],
+    ['POST', '/admin/seo/settings', [AdminSeo::class, 'settingsSave']],
+    ['GET', '/admin/seo/search', [AdminSeo::class, 'search']],
+    ['POST', '/admin/seo/google/client', [AdminSeo::class, 'googleClient']],
+    ['POST', '/admin/seo/google/connect', [AdminSeo::class, 'googleConnect']],
+    ['GET', '/admin/seo/google/callback', [AdminSeo::class, 'googleCallback']],
+    ['POST', '/admin/seo/google/action', [AdminSeo::class, 'googleAction']],
+    ['POST', '/admin/seo/bing/action', [AdminSeo::class, 'bingAction']],
+    ['POST', '/admin/seo/indexnow', [AdminSeo::class, 'indexNowAction']],
+    ['GET', '/admin/stats', [AdminGrowth::class, 'stats']],
+    ['GET', '/admin/stats/heatmap', [AdminGrowth::class, 'heatmap']],
+    ['GET', '/admin/speed', [AdminGrowth::class, 'speed']],
+    ['POST', '/admin/speed', [AdminGrowth::class, 'speedAction']],
+    ['GET', '/admin/ux', [AdminGrowth::class, 'ux']],
+    ['POST', '/admin/ux', [AdminGrowth::class, 'uxSave']],
 
     // Custom builder pages (keep last)
     ['GET', '/{slug}', [Pages::class, 'custom']],

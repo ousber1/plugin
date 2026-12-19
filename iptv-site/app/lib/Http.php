@@ -16,7 +16,7 @@ final class Http
     /**
      * @return array{code:int, body:string, json:?array, error:string, errno:int}
      */
-    public static function request(string $method, string $url, array $headers = [], ?string $body = null, int $timeout = 20): array
+    public static function request(string $method, string $url, array $headers = [], ?string $body = null, int $timeout = 20, int $maxBytes = 2097152): array
     {
         $p     = parse_url($url);
         $host  = strtolower((string) ($p['host'] ?? ''));
@@ -34,9 +34,9 @@ final class Http
             CURLOPT_TIMEOUT        => $timeout,
             CURLOPT_SSL_VERIFYPEER => true,
             CURLOPT_SSL_VERIFYHOST => 2,
-            CURLOPT_HTTPHEADER     => array_merge(['Accept: application/json', 'User-Agent: StreamSite/1.0'], $headers),
+            CURLOPT_HTTPHEADER     => array_merge(self::hasHeader($headers, 'Accept') ? [] : ['Accept: application/json'], ['User-Agent: StreamSite/1.0'], $headers),
             CURLOPT_PROTOCOLS      => CURLPROTO_HTTPS | (in_array($host, $extra, true) ? CURLPROTO_HTTP : 0),
-            CURLOPT_MAXFILESIZE    => 2 * 1024 * 1024,
+            CURLOPT_MAXFILESIZE    => $maxBytes,
         ]);
         if ($body !== null) {
             curl_setopt($ch, CURLOPT_POSTFIELDS, $body);
@@ -49,6 +49,16 @@ final class Http
         $text = is_string($resp) ? $resp : '';
         $json = json_decode($text, true);
         return ['code' => $code, 'body' => $text, 'json' => is_array($json) ? $json : null, 'error' => $err, 'errno' => $errno];
+    }
+
+    private static function hasHeader(array $headers, string $name): bool
+    {
+        foreach ($headers as $h) {
+            if (stripos((string) $h, $name . ':') === 0) {
+                return true;
+            }
+        }
+        return false;
     }
 
     /** cURL errors where the request never reached the server (safe to retry). */

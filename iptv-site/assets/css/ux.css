@@ -1,0 +1,30 @@
+/* Visitor experience tools (scoped with ux- prefixes). */
+.ux-btn{display:inline-flex;align-items:center;justify-content:center;gap:.4rem;padding:.6rem 1.1rem;border-radius:999px;border:0;background:var(--accent,#3b82f6);color:#fff;font:inherit;font-weight:700;cursor:pointer;text-decoration:none;white-space:nowrap}
+.ux-btn:hover{filter:brightness(1.08)}.ux-btn-ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1px currentColor}.ux-btn-wide{width:100%;margin-top:.6rem}
+.ux-cookie{position:fixed;z-index:90;left:16px;right:16px;bottom:16px;max-width:760px;margin:auto;background:#111827;color:#f3f4f6;border:1px solid #273244;border-radius:16px;padding:16px 18px;display:flex;gap:14px;align-items:center;box-shadow:0 18px 50px rgba(0,0,0,.45);font-size:.92rem}
+.ux-cookie p{margin:0;flex:1}.ux-cookie a{color:#93c5fd}.ux-cookie-btns{display:flex;gap:8px;flex-wrap:wrap}
+.ux-cookie-left{right:auto;max-width:380px;flex-direction:column;align-items:stretch}
+@media (max-width:640px){.ux-cookie{flex-direction:column;align-items:stretch}.ux-cookie-btns .ux-btn{flex:1}}
+.ux-pop{position:fixed;inset:0;z-index:95;background:rgba(3,6,14,.66);display:grid;place-items:center;padding:16px;animation:uxfade .2s ease}
+.ux-pop-box{position:relative;width:min(440px,100%);max-height:calc(100vh - 32px);overflow:auto;background:#fff;color:#0f172a;border-radius:20px;padding:26px 24px 22px;text-align:center;box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.ux-pop-box h2{margin:.2rem 0 .5rem;font-size:1.45rem;line-height:1.2}.ux-pop-box p{color:#475569;margin:0 0 .6rem}
+.ux-pop-img{width:calc(100% + 48px);margin:-26px -24px 14px;max-width:none;border-radius:20px 20px 0 0;display:block;aspect-ratio:16/9;object-fit:cover}
+.ux-pop-x{position:absolute;top:8px;right:10px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(15,23,42,.08);font-size:1.4rem;line-height:1;cursor:pointer;color:#0f172a;z-index:1}
+.ux-pop-bottom{place-items:end center}.ux-pop-bottom .ux-pop-box{border-radius:20px 20px 0 0;margin-bottom:-16px}
+.ux-code{display:flex;gap:8px;justify-content:center;align-items:center;margin:.4rem 0}.ux-code code{font-size:1.1rem;font-weight:800;letter-spacing:.08em;padding:.45rem .8rem;border:2px dashed #94a3b8;border-radius:10px}
+.ux-sticky{position:fixed;z-index:80;left:0;right:0;bottom:0;display:flex;gap:10px;align-items:center;justify-content:center;padding:10px 46px 10px 16px;background:#0b1220;color:#fff;border-top:1px solid #1f2a3d;transform:translateY(110%);transition:transform .25s ease;font-weight:600}
+.ux-sticky.on{transform:none}.ux-sticky-x{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:0;color:#cbd5e1;font-size:1.4rem;cursor:pointer;width:34px;height:34px}
+body.ux-has-sticky .ux-top,body.ux-has-sticky .chat-fab,body.ux-has-sticky .ux-contact{bottom:84px}
+.ux-top{position:fixed;z-index:70;right:18px;bottom:96px;width:44px;height:44px;border-radius:50%;border:1px solid rgba(148,163,184,.35);background:rgba(15,23,42,.85);color:#fff;font-size:1.2rem;cursor:pointer;opacity:0;pointer-events:none;transition:opacity .2s}
+.ux-top.on{opacity:1;pointer-events:auto}
+.ux-progress{position:fixed;z-index:85;top:0;left:0;right:0;height:3px;background:var(--accent,#3b82f6);transform:scaleX(0);transform-origin:0 50%}
+[dir=rtl] .ux-progress{transform-origin:100% 50%}
+.ux-contact{position:fixed;z-index:75;left:18px;bottom:20px;display:flex;flex-direction:column;align-items:flex-start;gap:8px}
+.ux-contact-btn{border:0;border-radius:999px;padding:.7rem 1.1rem;background:#16a34a;color:#fff;font:inherit;font-weight:700;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.3)}
+.ux-contact-list{display:none;flex-direction:column;gap:6px}.ux-contact.open .ux-contact-list{display:flex}
+.ux-contact-list a{padding:.55rem .95rem;border-radius:999px;color:#fff;text-decoration:none;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25)}
+.ux-c-whatsapp{background:#16a34a}.ux-c-telegram{background:#0ea5e9}.ux-c-email{background:#475569}
+.ux-sale{position:fixed;z-index:72;left:18px;bottom:80px;max-width:300px;background:#fff;color:#0f172a;border-radius:14px;padding:12px 14px;box-shadow:0 14px 40px rgba(0,0,0,.35);display:flex;flex-direction:column;gap:2px;font-size:.9rem;transform:translateY(20px);opacity:0;transition:all .35s ease}
+.ux-sale.on{transform:none;opacity:1}.ux-sale small{color:#64748b}
+@keyframes uxfade{from{opacity:0}to{opacity:1}}
+@media (prefers-reduced-motion:reduce){.ux-pop,.ux-sale,.ux-sticky{animation:none;transition:none}}

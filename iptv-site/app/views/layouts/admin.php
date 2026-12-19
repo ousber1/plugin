@@ -1,7 +1,12 @@
 <?php defined('APP') || exit; require_once __DIR__ . '/../partials/icon.php';
 $nav = [
     'Overview' => [
-        'dashboard' => ['admin', 'Dashboard', 'home', 0], 'analytics' => ['admin/analytics', 'Visitor analytics', 'eye', 0], 'reports' => ['admin/reports', 'Sales reports', 'chart', 0],
+        'dashboard' => ['admin', 'Dashboard', 'home', 0], 'analytics' => ['admin/analytics', 'Visitor analytics', 'eye', 0], 'stats' => ['admin/stats', 'Visitor log & heatmaps', 'users', 0], 'reports' => ['admin/reports', 'Sales reports', 'chart', 0],
+    ],
+    'SEO & growth' => [
+        'seo' => ['admin/seo', 'SEO dashboard', 'star', 0], 'seo-meta' => ['admin/seo/meta', 'Titles & meta', 'doc', 0], 'searchconsole' => ['admin/seo/search', 'Search Console', 'globe', 0],
+        'redirects' => ['admin/seo/redirects', 'Redirects & 404', 'refresh', $counts['notfound'] ?? 0], 'seo-links' => ['admin/seo/links', 'Broken links', 'external', 0], 'seo-settings' => ['admin/seo/settings', 'SEO settings', 'cog', 0],
+        'speed' => ['admin/speed', 'Speed & optimization', 'bolt', 0], 'ux' => ['admin/ux', 'User experience', 'sparkle', 0],
     ],
     'Sales' => [
         'orders' => ['admin/orders', 'Orders', 'receipt', $counts['orders']], 'customers' => ['admin/customers', 'Customers', 'users', 0], 'subscriptions' => ['admin/subscriptions', 'Subscriptions', 'tv', 0],
@@ -47,6 +52,7 @@ if ($active === 'settings' && ($tab ?? '') === 'appearance') {
             <form method="post" action="<?= e(url('logout')) ?>"><?= App\Csrf::field() ?><button class="icon-btn" aria-label="Sign out"><?= icon('logout', 18) ?></button></form></div>
     </header>
     <main class="a-main" id="main">
+        <?php if (setting('maint_on', '0') === '1') : ?><div class="a-alert warn">Maintenance mode is on — visitors see the maintenance page. <a href="<?= e(url('admin/ux?tab=maint')) ?>">Turn it off</a></div><?php endif; ?>
         <?php include __DIR__ . '/../partials/flash.php'; ?>
         <?= $content ?>
     </main>

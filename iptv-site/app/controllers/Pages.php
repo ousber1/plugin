@@ -217,14 +217,23 @@ final class Pages
     {
         header('Content-Type: application/xml; charset=UTF-8');
         $urls = [];
+        $ov   = Seo::routeOverrides();
+        $legal = setting('sitemap_legal', '1') === '1';
         foreach (['' => '1.0', 'pricing' => '0.9', 'features' => '0.8', 'devices' => '0.8', 'faq' => '0.7', 'blog' => '0.7', 'about' => '0.5', 'contact' => '0.5', 'terms' => '0.2', 'privacy' => '0.2', 'refund-policy' => '0.2'] as $path => $prio) {
+            if (!empty($ov['/' . $path]['noindex']) || (!$legal && $prio === '0.2')) {
+                continue;
+            }
             $urls[] = [abs_url($path), null, $prio];
         }
-        foreach (DB::all("SELECT slug, updated_at FROM pages WHERE status = 'published' AND is_home = 0 AND noindex = 0") as $p) {
-            $urls[] = [abs_url($p['slug']), gmdate('Y-m-d', strtotime($p['updated_at'] . ' UTC')), '0.7'];
+        if (setting('sitemap_pages', '1') === '1') {
+            foreach (DB::all("SELECT slug, updated_at FROM pages WHERE status = 'published' AND is_home = 0 AND noindex = 0") as $p) {
+                $urls[] = [abs_url($p['slug']), gmdate('Y-m-d', strtotime($p['updated_at'] . ' UTC')), '0.7'];
+            }
         }
-        foreach (DB::all('SELECT slug, updated_at FROM posts WHERE published = 1') as $p) {
-            $urls[] = [abs_url('blog/' . $p['slug']), gmdate('Y-m-d', strtotime($p['updated_at'] . ' UTC')), '0.6'];
+        if (setting('sitemap_posts', '1') === '1') {
+            foreach (DB::all('SELECT slug, updated_at FROM posts WHERE published = 1 AND noindex = 0') as $p) {
+                $urls[] = [abs_url('blog/' . $p['slug']), gmdate('Y-m-d', strtotime($p['updated_at'] . ' UTC')), '0.6'];
+            }
         }
         echo '<?xml version="1.0" encoding="UTF-8"?>' . "\n" . '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' . "\n";
         foreach ($urls as [$loc, $mod, $prio]) {
@@ -237,6 +246,105 @@ final class Pages
     {
         header('Content-Type: text/plain; charset=UTF-8');
         $b = base_path();
-        echo "User-agent: *\nDisallow: $b/account\nDisallow: $b/admin\nDisallow: $b/checkout\nDisallow: $b/order\nDisallow: $b/install\nDisallow: $b/webhook\nDisallow: $b/btcpay-connect\nAllow: $b/\n\nSitemap: " . abs_url('sitemap.xml') . "\n";
+        $out = "User-agent: *\nDisallow: $b/account\nDisallow: $b/admin\nDisallow: $b/checkout\nDisallow: $b/order\nDisallow: $b/install\nDisallow: $b/webhook\nDisallow: $b/btcpay-connect\nDisallow: $b/a/\nAllow: $b/\n";
+        $extra = trim(str_replace("\r", '', (string) setting('robots_extra', '')));
+        if ($extra !== '') {
+            $out .= "\n" . mb_substr($extra, 0, 5000) . "\n";
+        }
+        if (setting('robots_block_ai', '0') === '1') {
+            foreach (['GPTBot', 'ChatGPT-User', 'CCBot', 'Google-Extended', 'anthropic-ai', 'ClaudeBot', 'Bytespider', 'PerplexityBot'] as $bot) {
+                $out .= "\nUser-agent: $bot\nDisallow: /\n";
+            }
+        }
+        echo $out . "\nSitemap: " . abs_url('sitemap.xml') . "\n";
+    }
+
+    /** Bing ownership file (filled automatically when Bing Webmaster Tools is connected). */
+    public static function bingAuth(): void
+    {
+        $code = (string) setting('bing_auth_code');
+        if ($code === '') {
+            self::notFound();
+            return;
+        }
+        header('Content-Type: application/xml; charset=UTF-8');
+        echo '<?xml version="1.0"?>' . "\n<users>\n\t<user>" . e($code) . "</user>\n</users>";
+    }
+
+    /** IndexNow key file: /{key}.txt */
+    public static function indexNowKey(string $key): void
+    {
+        $k = (string) setting('indexnow_key');
+        if ($k === '' || !hash_equals($k, $key)) {
+            self::notFound();
+            return;
+        }
+        header('Content-Type: text/plain; charset=UTF-8');
+        echo $k;
+    }
+
+    private static function notFound(): void
+    {
+        http_response_code(404);
+        Seo::noindex('Page not found');
+        View::render('pages/404', []);
+    }
+
+    /** Installable app (PWA) manifest. */
+    public static function manifest(): void
+    {
+        if (setting('pwa_on', '0') !== '1') {
+            self::notFound();
+            return;
+        }
+        $icon  = (string) setting('pwa_icon');
+        $icons = $icon !== '' ? [['src' => abs_url($icon), 'sizes' => '512x512', 'type' => 'image/png', 'purpose' => 'any maskable'], ['src' => abs_url($icon), 'sizes' => '192x192', 'type' => 'image/png']] : [['src' => abs_url('assets/img/favicon.svg'), 'sizes' => 'any', 'type' => 'image/svg+xml']];
+        header('Content-Type: application/manifest+json; charset=UTF-8');
+        echo json_encode([
+            'name' => (string) (setting('pwa_name') ?: setting('site_name')), 'short_name' => mb_substr((string) (setting('pwa_short') ?: setting('site_name')), 0, 12),
+            'start_url' => url('') . '?source=pwa', 'scope' => url(''), 'display' => 'standalone', 'background_color' => (string) setting('pwa_bg', '#0a0e17'),
+            'theme_color' => (string) setting('pwa_color', '#0a0e17'), 'description' => (string) setting('seo_description'), 'icons' => $icons,
+        ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    }
+
+    /** Service worker: caches static assets, shows an offline page; never caches account, admin or checkout pages. */
+    public static function serviceWorker(): void
+    {
+        header('Content-Type: application/javascript; charset=UTF-8');
+        header('Cache-Control: no-cache');
+        if (setting('pwa_on', '0') !== '1') {
+            echo "self.addEventListener('install',function(){self.skipWaiting()});self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.map(function(n){return caches.delete(n)}))}).then(function(){return self.registration.unregister()}))});";
+            return;
+        }
+        $v = substr(md5((string) setting('pwa_version', '1') . filemtime(APP_ROOT . '/assets/css/site.css')), 0, 8);
+        $base = json_encode(base_path());
+        echo "var C='site-$v',B=$base,OFF=B+'/offline';\n";
+        echo <<<'JS'
+self.addEventListener('install',function(e){e.waitUntil(caches.open(C).then(function(c){return c.addAll([OFF,B+'/assets/css/base.css',B+'/assets/css/site.css'])}).then(function(){return self.skipWaiting()}))});
+self.addEventListener('activate',function(e){e.waitUntil(caches.keys().then(function(k){return Promise.all(k.filter(function(n){return n!==C}).map(function(n){return caches.delete(n)}))}).then(function(){return self.clients.claim()}))});
+self.addEventListener('fetch',function(e){var r=e.request,u=new URL(r.url);if(r.method!=='GET'||u.origin!==location.origin)return;
+var p=u.pathname.slice(B.length);if(/^\/(admin|account|checkout|order|login|register|logout|a\/|webhook|install)/.test(p))return;
+if(/^\/(assets|uploads)\//.test(p)){e.respondWith(caches.match(r).then(function(m){return m||fetch(r).then(function(res){if(res.ok){var cp=res.clone();caches.open(C).then(function(c){c.put(r,cp)})}return res})}));return}
+if(r.mode==='navigate'){e.respondWith(fetch(r).catch(function(){return caches.match(OFF)}))}});
+JS;
+    }
+
+    public static function offline(): void
+    {
+        Seo::noindex('Offline');
+        View::render('pages/offline', [], 'auth');
+    }
+
+    /** Real recent paid orders for the optional "recent purchases" popups (no names, no emails). */
+    public static function recentSales(): void
+    {
+        header('Content-Type: application/json');
+        header('Cache-Control: public, max-age=300');
+        if (setting('ux_sales_on', '0') !== '1') {
+            echo '[]';
+            return;
+        }
+        $rows = DB::all("SELECT o.paid_at, p.name plan FROM orders o JOIN plans p ON p.id = o.plan_id WHERE o.status = 'paid' AND o.amount > 0 AND o.paid_at > ? ORDER BY o.paid_at DESC LIMIT 8", [gmdate('Y-m-d H:i:s', time() - 7 * 86400)]);
+        echo json_encode(array_map(static fn($r) => ['plan' => $r['plan'], 'ago' => max(60, time() - strtotime($r['paid_at'] . ' UTC'))], $rows));
     }
 }

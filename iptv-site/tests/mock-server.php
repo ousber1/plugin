@@ -90,4 +90,76 @@ if (str_starts_with($path, '/mo/')) {
         if ($m === 'POST') { $s['enabled'] = $mm[2] === '/activate'; $out(200, $view($s)); }
     }
 }
+// ---- Google OAuth (consent page simulates the user clicking "Allow")
+if ($m === 'GET' && $path === '/g/auth') {
+    $st['g_auth_q'] = $_GET; $save();
+    $to = ($_GET['redirect_uri'] ?? '') . '?' . http_build_query(($st['g_deny'] ?? false) ? ['error' => 'access_denied', 'state' => $_GET['state'] ?? ''] : ['code' => 'g_code_1', 'state' => $_GET['state'] ?? '', 'scope' => $_GET['scope'] ?? '']);
+    header('Content-Type: text/html');
+    echo '<h1>Sign in with Google (mock)</h1><a id="allow" href="' . htmlspecialchars($to, ENT_QUOTES) . '">Allow</a>'; exit;
+}
+if ($m === 'POST' && $path === '/g/token') {
+    if (($in['client_id'] ?? '') === '' || ($in['client_secret'] ?? '') !== 'GOCSPX-test-secret') { $out(401, ['error' => 'invalid_client', 'error_description' => 'The OAuth client was not found.']); }
+    if (($in['grant_type'] ?? '') === 'authorization_code') {
+        if (($in['code'] ?? '') !== 'g_code_1') { $out(400, ['error' => 'invalid_grant', 'error_description' => 'Bad Request']); }
+        $st['g_redirect_uri'] = $in['redirect_uri'] ?? '';
+        $out(200, ['access_token' => 'ya29.access1', 'expires_in' => 3599, 'refresh_token' => '1//refresh1', 'scope' => 'https://www.googleapis.com/auth/webmasters https://www.googleapis.com/auth/siteverification', 'token_type' => 'Bearer']);
+    }
+    if (($in['grant_type'] ?? '') === 'refresh_token' && ($in['refresh_token'] ?? '') === '1//refresh1') { $out(200, ['access_token' => 'ya29.access2', 'expires_in' => 3599, 'token_type' => 'Bearer']); }
+    $out(400, ['error' => 'invalid_grant']);
+}
+if ($m === 'POST' && $path === '/g/revoke') { $st['g_revoked'] = $in['token'] ?? ''; $out(200, []); }
+$gAuth = static function () use ($out) { if (!preg_match('#^Bearer ya29\.#', $_SERVER['HTTP_AUTHORIZATION'] ?? '')) { $out(401, ['error' => ['code' => 401, 'message' => 'Request had invalid authentication credentials.']]); } };
+// ---- Site Verification API
+if (str_starts_with($path, '/sv/')) {
+    $gAuth();
+    if ($m === 'POST' && $path === '/sv/token') { $st['sv_site'] = $in['site']['identifier'] ?? ''; $out(200, ['method' => 'META', 'token' => '<meta name="google-site-verification" content="mockVerify_AbC123-xyz" />']); }
+    if ($m === 'POST' && $path === '/sv/webResource') { $st['sv_verified'] = true; $out(200, ['id' => rawurlencode($in['site']['identifier'] ?? ''), 'site' => $in['site'], 'owners' => ['owner@example.test']]); }
+}
+// ---- Search Console API
+if (str_starts_with($path, '/gsc/')) {
+    $gAuth();
+    $st['gsc_sites'] = $st['gsc_sites'] ?? [];
+    if ($m === 'GET' && $path === '/gsc/webmasters/v3/sites') { $out(200, $st['gsc_sites'] ? ['siteEntry' => array_map(static fn($u) => ['siteUrl' => $u, 'permissionLevel' => 'siteOwner'], $st['gsc_sites'])] : []); }
+    if ($m === 'POST' && $path === '/gsc/v1/urlInspection/index:inspect') { $out(200, ['inspectionResult' => ['inspectionResultLink' => 'https://search.google.com/search-console/inspect', 'indexStatusResult' => ['verdict' => 'PASS', 'coverageState' => 'Submitted and indexed', 'robotsTxtState' => 'ALLOWED', 'indexingState' => 'INDEXING_ALLOWED', 'lastCrawlTime' => '2026-12-10T08:00:00Z', 'pageFetchState' => 'SUCCESSFUL', 'googleCanonical' => $in['inspectionUrl'] ?? '', 'crawledAs' => 'MOBILE'], 'mobileUsabilityResult' => ['verdict' => 'PASS']]]); }
+    if (preg_match('#^/gsc/webmasters/v3/sites/([^/]+)(/.*)?$#', $_SERVER['REQUEST_URI'], $mm)) {
+        $site = rawurldecode($mm[1]); $rest = $mm[2] ?? '';
+        if ($m === 'PUT' && $rest === '') { if (empty($st['sv_verified'])) { $out(403, ['error' => ['code' => 403, 'message' => 'User does not have sufficient permission for site.']]); } $st['gsc_sites'][] = $site; $out(200, []); }
+        if (!in_array($site, $st['gsc_sites'], true)) { $out(403, ['error' => ['code' => 403, 'message' => "User does not have sufficient permission for site '$site'."]]); }
+        if ($m === 'PUT' && str_starts_with($rest, '/sitemaps/')) { $st['gsc_sitemap'] = rawurldecode(substr($rest, 10)); $out(204, null); }
+        if ($m === 'GET' && $rest === '/sitemaps') { $out(200, isset($st['gsc_sitemap']) ? ['sitemap' => [['path' => $st['gsc_sitemap'], 'lastSubmitted' => '2026-12-18T10:00:00Z', 'isPending' => false, 'lastDownloaded' => '2026-12-18T11:00:00Z', 'warnings' => '0', 'errors' => '0', 'contents' => [['type' => 'web', 'submitted' => '24']]]]] : []); }
+        if ($m === 'POST' && $rest === '/searchAnalytics/query') {
+            $dim = $in['dimensions'][0] ?? 'date'; $rows = [];
+            if ($dim === 'date') { for ($i = 27; $i >= 0; $i--) { $rows[] = ['keys' => [gmdate('Y-m-d', time() - ($i + 2) * 86400)], 'clicks' => 10 + $i % 7, 'impressions' => 200 + $i * 3, 'ctr' => 0.05, 'position' => 8.4]; } }
+            if ($dim === 'query') { $rows = [['keys' => ['iptv subscription'], 'clicks' => 120, 'impressions' => 2400, 'ctr' => 0.05, 'position' => 6.2], ['keys' => ['best iptv service'], 'clicks' => 44, 'impressions' => 1900, 'ctr' => 0.023, 'position' => 11.8]]; }
+            if ($dim === 'page') { $rows = [['keys' => [$site], 'clicks' => 150, 'impressions' => 3000, 'ctr' => 0.05, 'position' => 7.1]]; }
+            if ($dim === 'country') { $rows = [['keys' => ['usa'], 'clicks' => 90, 'impressions' => 1500, 'ctr' => 0.06, 'position' => 7.0]]; }
+            if ($dim === 'device') { $rows = [['keys' => ['MOBILE'], 'clicks' => 200, 'impressions' => 4000, 'ctr' => 0.05, 'position' => 8.0]]; }
+            $out(200, ['rows' => $rows, 'responseAggregationType' => 'byProperty']);
+        }
+    }
+}
+// ---- Bing Webmaster JSON API (responses wrapped in "d")
+if (str_starts_with($path, '/bing/')) {
+    if (($_GET['apikey'] ?? '') !== 'BingKey1234567890abcdef') { $out(400, ['ErrorCode' => 3, 'Message' => 'ERROR!!! InvalidApiKey']); }
+    $name = substr($path, 6); $st['bing_sites'] = $st['bing_sites'] ?? [];
+    if ($m === 'GET' && $name === 'GetUserSites') { $out(200, ['d' => array_values($st['bing_sites'])]); }
+    if ($m === 'POST' && $name === 'AddSite') { $st['bing_sites'][$in['siteUrl']] = ['__type' => 'Site:#Microsoft.Bing.Webmaster.Api', 'AuthenticationCode' => 'B1NGAUTHCODE0123456789ABCDEF0123', 'DnsVerificationCode' => 'abc', 'IsInIndex' => false, 'IsVerified' => false, 'Url' => $in['siteUrl']]; $out(200, ['d' => null]); }
+    if ($m === 'POST' && $name === 'VerifySite') { if (isset($st['bing_sites'][$in['siteUrl']])) { $st['bing_sites'][$in['siteUrl']]['IsVerified'] = true; } $out(200, ['d' => true]); }
+    if ($m === 'POST' && $name === 'SubmitFeed') { $st['bing_feed'] = $in['feedUrl'] ?? ''; $out(200, ['d' => null]); }
+    if ($m === 'POST' && $name === 'SubmitUrlBatch') { $st['bing_urls'] = $in['urlList'] ?? []; $out(200, ['d' => null]); }
+    if ($m === 'GET' && $name === 'GetRankAndTrafficStats') { $d = []; for ($i = 13; $i >= 0; $i--) { $d[] = ['__type' => 'RankAndTrafficStats:#Microsoft.Bing.Webmaster.Api', 'Clicks' => 3 + $i % 4, 'Date' => '/Date(' . ((time() - $i * 86400) * 1000) . '-0700)/', 'Impressions' => 40 + $i]; } $out(200, ['d' => $d]); }
+    if ($m === 'GET' && $name === 'GetQueryStats') { $out(200, ['d' => [['__type' => 'QueryStats:#Microsoft.Bing.Webmaster.Api', 'AvgClickPosition' => 4, 'AvgImpressionPosition' => 6, 'Clicks' => 12, 'Date' => '/Date(' . (time() * 1000) . '-0700)/', 'Impressions' => 140, 'Query' => 'iptv plans']]]); }
+}
+// ---- IndexNow
+if ($m === 'POST' && $path === '/indexnow') { $st['indexnow'][] = $in; $out(preg_match('/^[a-f0-9]{32}$/', $in['key'] ?? '') ? 202 : 403, null); }
+// ---- PageSpeed Insights v5
+if ($m === 'GET' && $path === '/psi') {
+    $st['psi_q'] = $_SERVER['QUERY_STRING'];
+    $mob = ($_GET['strategy'] ?? '') === 'MOBILE';
+    $au = static fn($t, $s, $v, $extra = []) => ['title' => $t, 'score' => $s, 'displayValue' => $v, 'scoreDisplayMode' => 'numeric'] + $extra;
+    $out(200, ['id' => $_GET['url'] ?? '', 'loadingExperience' => ['overall_category' => 'AVERAGE', 'metrics' => ['LARGEST_CONTENTFUL_PAINT_MS' => ['percentile' => 2600, 'category' => 'AVERAGE'], 'INTERACTION_TO_NEXT_PAINT' => ['percentile' => 180, 'category' => 'FAST'], 'CUMULATIVE_LAYOUT_SHIFT_SCORE' => ['percentile' => 5, 'category' => 'FAST']]],
+        'lighthouseResult' => ['categories' => ['performance' => ['score' => $mob ? 0.74 : 0.95], 'accessibility' => ['score' => 0.92], 'best-practices' => ['score' => 1], 'seo' => ['score' => 1]],
+        'audits' => ['first-contentful-paint' => $au('First Contentful Paint', 0.8, '1.9 s'), 'largest-contentful-paint' => $au('Largest Contentful Paint', 0.55, '3.1 s'), 'total-blocking-time' => $au('Total Blocking Time', 0.9, '120 ms'), 'cumulative-layout-shift' => $au('Cumulative Layout Shift', 1, '0.01'), 'speed-index' => $au('Speed Index', 0.85, '2.4 s'),
+            'render-blocking-resources' => $au('Eliminate render-blocking resources', 0.4, 'Potential savings of 450 ms', ['details' => ['type' => 'opportunity']]), 'uses-optimized-images' => $au('Efficiently encode images', 0.6, 'Potential savings of 120 KiB', ['details' => ['type' => 'opportunity']])]]]);
+}
 $out(404, ['message' => 'mock: no route ' . $path]);

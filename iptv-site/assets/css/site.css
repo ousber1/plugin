@@ -95,3 +95,6 @@
   .brand-text small{display:none}
 }
 .stats{display:flex;flex-wrap:wrap;justify-content:center}.stats div{flex:1 1 180px;max-width:280px}
+
+.p404-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:1.4rem 0}
+.p404-links a{padding:.85rem 1rem;border-radius:12px;border:1px solid var(--line,rgba(148,163,184,.25));color:inherit;text-decoration:none;font-weight:600;text-align:left}

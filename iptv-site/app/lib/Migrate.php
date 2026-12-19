@@ -9,7 +9,7 @@ namespace App;
  */
 final class Migrate
 {
-    public const VERSION = 3;
+    public const VERSION = 4;
 
     public static function maybe(): void
     {
@@ -168,5 +168,82 @@ final class Migrate
             KEY buyer_id (buyer_id)
         ) $t");
         DB::q("ALTER TABLE orders MODIFY purpose ENUM('new','renew','gift') NOT NULL DEFAULT 'new'");
+    }
+
+    /** v4: SEO tools (redirects, 404 log, focus keywords), StatCounter-style events, link checks, search-engine log. */
+    private static function v4(): void
+    {
+        $t = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        DB::q("CREATE TABLE IF NOT EXISTS redirects (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            source VARCHAR(255) NOT NULL,
+            target VARCHAR(255) NOT NULL DEFAULT '',
+            code SMALLINT UNSIGNED NOT NULL DEFAULT 301,
+            is_regex TINYINT(1) NOT NULL DEFAULT 0,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            hits INT UNSIGNED NOT NULL DEFAULT 0,
+            last_hit DATETIME NULL,
+            note VARCHAR(190) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            UNIQUE KEY source (source)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS not_found (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            path VARCHAR(255) NOT NULL,
+            hits INT UNSIGNED NOT NULL DEFAULT 1,
+            referrer VARCHAR(255) NOT NULL DEFAULT '',
+            is_bot TINYINT(1) NOT NULL DEFAULT 0,
+            first_seen DATETIME NOT NULL,
+            last_seen DATETIME NOT NULL,
+            UNIQUE KEY path (path)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS events (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            ts DATETIME NOT NULL,
+            pv BIGINT UNSIGNED NOT NULL,
+            vid CHAR(16) NOT NULL,
+            type VARCHAR(16) NOT NULL,
+            path VARCHAR(255) NOT NULL,
+            target VARCHAR(255) NOT NULL DEFAULT '',
+            x SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            y INT UNSIGNED NOT NULL DEFAULT 0,
+            device VARCHAR(10) NOT NULL DEFAULT '',
+            KEY ts (ts),
+            KEY type_path (type, path),
+            KEY pv (pv)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS link_checks (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            url_hash CHAR(40) NOT NULL,
+            url VARCHAR(700) NOT NULL,
+            found_on VARCHAR(255) NOT NULL DEFAULT '',
+            is_external TINYINT(1) NOT NULL DEFAULT 0,
+            status SMALLINT NOT NULL DEFAULT 0,
+            error VARCHAR(190) NOT NULL DEFAULT '',
+            checked_at DATETIME NULL,
+            seen_at DATETIME NOT NULL,
+            UNIQUE KEY url_hash (url_hash)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS seo_log (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            ts DATETIME NOT NULL,
+            engine VARCHAR(20) NOT NULL,
+            action VARCHAR(40) NOT NULL,
+            urls INT UNSIGNED NOT NULL DEFAULT 0,
+            ok TINYINT(1) NOT NULL DEFAULT 0,
+            message VARCHAR(255) NOT NULL DEFAULT '',
+            KEY ts (ts)
+        ) $t");
+        if (!self::hasColumn('visits', 'screen')) {
+            DB::q("ALTER TABLE visits ADD screen VARCHAR(11) NOT NULL DEFAULT '' AFTER lang, ADD ref_url VARCHAR(255) NOT NULL DEFAULT '' AFTER ref_host,
+                ADD ip VARCHAR(45) NOT NULL DEFAULT '' AFTER screen, ADD scroll TINYINT UNSIGNED NOT NULL DEFAULT 0 AFTER dur");
+        }
+        if (!self::hasColumn('pages', 'focus_kw')) {
+            DB::q("ALTER TABLE pages ADD focus_kw VARCHAR(120) NOT NULL DEFAULT '' AFTER og_image, ADD seo_score TINYINT UNSIGNED NULL AFTER focus_kw");
+        }
+        if (!self::hasColumn('posts', 'focus_kw')) {
+            DB::q("ALTER TABLE posts ADD focus_kw VARCHAR(120) NOT NULL DEFAULT '' AFTER meta_description, ADD noindex TINYINT(1) NOT NULL DEFAULT 0 AFTER focus_kw,
+                ADD og_image VARCHAR(255) NOT NULL DEFAULT '' AFTER noindex, ADD seo_score TINYINT UNSIGNED NULL AFTER og_image");
+        }
     }
 }

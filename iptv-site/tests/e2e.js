@@ -148,7 +148,7 @@ const noErrors = () => execSync(`cat ${ROOT}/storage/logs/php-error.log ${ROOT}/
   console.log('Manual wallet transfer');
   let o5 = await checkout(page, 'premium', 'manual', 'new');
   ok(page.lastLocation.endsWith('/order/' + o5.number) && await page.locator('text=TTestWalletAddressForDemoOnly0001').count() + await page.locator('input[value="TTestWalletAddressForDemoOnly0001"]').count() > 0, 'wallet addresses shown');
-  await page.fill('[name=txid]', 'abc123def456abc123def456'); await Promise.all([page.waitForLoadState(), page.click('text=I have paid')]);
+  await page.fill('[name=txid]', 'abc123def456abc123def456'); await Promise.all([page.waitForNavigation(), page.click('text=I have paid')]);
   ok(rows(`SELECT status FROM orders WHERE id=${o5.id}`)[0].status === 'awaiting_review', 'TXID submitted → awaiting review (not active)');
   await page.screenshot({ path: SHOTS + '/order-verifying.png', fullPage: true });
 
@@ -181,20 +181,20 @@ const noErrors = () => execSync(`cat ${ROOT}/storage/logs/php-error.log ${ROOT}/
   await pa.goto(BASE + '/admin/orders/' + o5.number);
   await pa.fill('[name=reason]', 'TXID checked on explorer');
   pa.once('dialog', (d) => d.accept());
-  await Promise.all([pa.waitForLoadState(), pa.click('button[value=mark_paid]')]);
+  await Promise.all([pa.waitForNavigation(), pa.click('button[value=mark_paid]')]);
   const j5 = rows(`SELECT * FROM jobs WHERE order_id=${o5.id}`)[0];
   ok(rows(`SELECT status FROM orders WHERE id=${o5.id}`)[0].status === 'paid' && j5.state === 'succeeded', 'admin confirmation → paid and activated');
   ok(rows("SELECT COUNT(*) n FROM audit WHERE action='order_mark_paid'")[0].n == 1, 'confirmation recorded in the audit log');
   await pa.goto(BASE + '/admin/provider'.replace('/provider', '/settings?tab=provisioning'));
   // Regression: a valid https API base URL is accepted; a bad one is refused without losing the other fields.
-  const saveProv = async (base, country) => { await pa.goto(BASE + '/admin/settings?tab=provisioning'); await pa.fill('[name=megaott_base]', base); await pa.fill('[name=megaott_country]', country); await Promise.all([pa.waitForLoadState(), pa.locator('form:has([name=megaott_base]) button.btn-primary').first().click()]); return pa.content(); };
+  const saveProv = async (base, country) => { await pa.goto(BASE + '/admin/settings?tab=provisioning'); await pa.fill('[name=megaott_base]', base); await pa.fill('[name=megaott_country]', country); await Promise.all([pa.waitForNavigation(), pa.locator('form:has([name=megaott_base]) button.btn-primary').first().click()]); return pa.content(); };
   const setting = (k) => (rows(`SELECT v AS value FROM settings WHERE k='${k}'`)[0] || {}).value;
   let sv = await saveProv('https://megaott.net/api/v1/', 'US');
   ok(sv.includes('Settings saved') && setting('megaott_base') === 'https://megaott.net/api/v1', 'MegaOTT URL https://megaott.net/api/v1 is accepted');
   sv = await saveProv('http://megaott.net/api/v1?x=1', 'CA');
   ok(sv.includes('was not saved') && setting('megaott_base') === 'https://megaott.net/api/v1' && setting('megaott_country') === 'CA', 'bad URL refused, other fields still saved');
   await pa.goto(BASE + '/admin/settings?tab=provisioning');
-  await Promise.all([pa.waitForLoadState(), pa.click('button[value=test]')]);
+  await Promise.all([pa.waitForNavigation(), pa.click('button[value=test]')]);
   ok((await pa.content()).includes('Credit balance: 250'), 'Test connection shows the reseller credit');
   await pa.goto(BASE + '/admin'); await pa.screenshot({ path: SHOTS + '/admin-dashboard.png', fullPage: true });
   await pa.goto(BASE + '/admin/orders'); await pa.screenshot({ path: SHOTS + '/admin-orders.png' });
@@ -203,7 +203,7 @@ const noErrors = () => execSync(`cat ${ROOT}/storage/logs/php-error.log ${ROOT}/
   await pa.goto(BASE + '/admin/posts/new');
   await pa.fill('[name=title]', 'Best settings for smooth streaming'); await pa.fill('[name=body]', '## Use a wired connection\n\nEthernet is more stable than Wi-Fi.\n\n- Restart your router\n- Close other apps\n\n<script>alert(1)</script>');
   await pa.fill('[name=meta_description]', 'Five quick tips for smooth streaming on any device.'); await pa.check('[name=published]');
-  await Promise.all([pa.waitForLoadState(), pa.click('form button.btn-primary')]);
+  await Promise.all([pa.waitForNavigation(), pa.click('form button.btn-primary')]);
   await ctxA.close();
 
   console.log('Public pages & SEO');
@@ -224,7 +224,7 @@ const noErrors = () => execSync(`cat ${ROOT}/storage/logs/php-error.log ${ROOT}/
   await pp.goto(BASE + '/pricing'); await pp.screenshot({ path: SHOTS + '/pricing.png', fullPage: true });
   // Contact form
   await pp.goto(BASE + '/contact'); await pp.fill('[name=name]', 'Visitor'); await pp.fill('[name=email]', 'v@example.test'); await pp.fill('[name=message]', 'Do you support Apple TV devices?');
-  await Promise.all([pp.waitForLoadState(), pp.click('form button')]);
+  await Promise.all([pp.waitForNavigation(), pp.click('form button')]);
   ok(await pp.locator('.flash-success').count() === 1, 'contact form sends');
   await pub.close();
 

@@ -170,6 +170,7 @@ final class AdminSite
             }
             $upd += ['sections' => $json, 'draft' => null, 'status' => 'published'];
             Audit::log('page_published', $upd['slug'] ?? $p['slug'], [], (int) $u['id']);
+            \App\SearchEngines::queue($p['is_home'] ? '/' : '/' . ($upd['slug'] ?? $p['slug']));
         } else {
             $upd['draft'] = $json;
         }

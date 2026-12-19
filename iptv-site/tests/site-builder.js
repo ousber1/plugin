@@ -163,12 +163,12 @@ function png(w, h, rgb) {
   const file = { name: 'banner.png', mimeType: 'image/png', buffer: png(64, 40, [40, 90, 200]) };
   await a.goto(BASE + '/admin/media');
   await a.setInputFiles('input[name="file[]"]', [file]);
-  await Promise.all([a.waitForLoadState(), a.click('.upload-drop button')]);
+  await Promise.all([a.waitForNavigation(), a.click('.upload-drop button')]);
   const med = rows('SELECT * FROM media');
   ok(med.length === 1 && /^uploads\/\d{4}\/\d{2}\/banner-[a-f0-9]{8}\.png$/.test(med[0].path), 'image uploaded with a random safe file name');
   ok((await fetch(BASE + '/' + med[0].path)).status === 200, 'uploaded image is publicly reachable');
   await a.setInputFiles('input[name="file[]"]', [{ name: 'shell.php.png', mimeType: 'image/png', buffer: Buffer.from('<?php echo 1; ?>') }]);
-  await Promise.all([a.waitForLoadState(), a.click('.upload-drop button')]);
+  await Promise.all([a.waitForNavigation(), a.click('.upload-drop button')]);
   ok(rows('SELECT id FROM media').length === 1 && (await a.content()).includes('Only JPG, PNG, WebP and GIF'), 'a fake image (PHP code) is rejected');
   const csrfTok = await a.locator('input[name=_csrf]').first().inputValue();
   const up = await a.request.post(BASE + '/admin/media/upload', { headers: { 'X-CSRF-Token': csrfTok, Accept: 'application/json' }, multipart: { 'file[]': { name: 'logo.png', mimeType: 'image/png', buffer: png(120, 30, [255, 255, 255]) } } });
@@ -186,7 +186,7 @@ function png(w, h, rgb) {
   ok(fs.status === 200 && fsHtml.includes('<h1>Firestick setup</h1>'), 'published custom page is live at /firestick-setup');
   ok((await (await fetch(BASE + '/sitemap.xml')).text()).includes('/firestick-setup'), 'custom page added to the sitemap');
   await a.goto(BASE + '/admin/pages'); await a.fill('[name=title]', 'Admin'); await a.fill('[name=slug]', 'admin');
-  await Promise.all([a.waitForLoadState(), a.click('form:has([name=template]) button')]);
+  await Promise.all([a.waitForNavigation(), a.click('form:has([name=template]) button')]);
   ok(rows("SELECT id FROM pages WHERE slug = 'admin'").length === 0, 'reserved addresses (like /admin) are refused');
 
   console.log('Appearance');
@@ -195,7 +195,7 @@ function png(w, h, rgb) {
   await a.fill('[name=nav_menu]', 'Home|/\nPlans|/#plans\nFirestick|/firestick-setup');
   await a.selectOption('[name=theme_font]', 'Poppins');
   await a.setInputFiles('[name=logo_file]', { name: 'brand.png', mimeType: 'image/png', buffer: png(140, 36, [124, 92, 255]) });
-  await Promise.all([a.waitForLoadState(), a.click('.settings button.btn-primary')]);
+  await Promise.all([a.waitForNavigation(), a.click('.settings button.btn-primary')]);
   const hp = await (await fetch(BASE + '/', { headers: { 'User-Agent': 'curl-test' } })).text();
   ok(hp.includes('Summer sale: 20% off') && !hp.includes('javascript:alert'), 'announcement bar shown, unsafe link removed');
   ok(hp.includes('>Firestick</a>') && hp.includes('family=Poppins'), 'menu and font changes are applied');
@@ -204,7 +204,7 @@ function png(w, h, rgb) {
   console.log('Promo codes');
   await a.goto(BASE + '/admin/coupons');
   await a.fill('[name=code]', 'welcome10'); await a.fill('[name=value]', '10');
-  await Promise.all([a.waitForLoadState(), a.click('form:has([name=code]) button.btn-primary')]);
+  await Promise.all([a.waitForNavigation(), a.click('form:has([name=code]) button.btn-primary')]);
   ok(one("SELECT code FROM coupons").code === 'WELCOME10', 'promo code created (uppercased)');
   const cctx = await browser.newContext({ userAgent: UA }); const c = await cctx.newPage(); watch(c);
   await c.goto(BASE + '/?utm_source=partner');
@@ -225,7 +225,7 @@ function png(w, h, rgb) {
   ok(String(o.source).startsWith('partner'), 'order attributed to the visitor’s traffic source');
   await a.goto(BASE + '/admin/orders/' + o.number); await a.fill('[name=reason]', 'Checked');
   a.once('dialog', (d) => d.accept());
-  await Promise.all([a.waitForLoadState(), a.click('button[value=mark_paid]')]);
+  await Promise.all([a.waitForNavigation(), a.click('button[value=mark_paid]')]);
   ok(one("SELECT used FROM coupons").used == 1, 'promo use counted once the order is paid');
   await c.goto(BASE + '/checkout/' + plan.slug + '?coupon=WELCOME10');
   ok((await c.content()).includes('already used'), 'once-per-customer limit enforced');

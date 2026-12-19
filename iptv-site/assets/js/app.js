@@ -93,6 +93,8 @@
   }
 
   // Confirm buttons + character counters
+  $$('form[data-busy]').forEach(function (f) { f.addEventListener('submit', function () { var b = f.querySelector('button:not([type=button])'); if (b) { b.disabled = true; b.dataset.label = b.textContent; b.textContent = f.getAttribute('data-busy'); } }); });
+  $$('[data-copy-text]').forEach(function (b) { b.addEventListener('click', function () { if (navigator.clipboard) navigator.clipboard.writeText(b.getAttribute('data-copy-text')).then(function () { var t = b.textContent; b.textContent = 'Copied'; setTimeout(function () { b.textContent = t; }, 1500); }); }); });
   $$('[data-confirm]').forEach(function (b) { b.addEventListener('click', function (e) { if (!confirm(b.getAttribute('data-confirm'))) e.preventDefault(); }); });
   $$('[data-count]').forEach(function (i) {
     var max = +i.getAttribute('data-count'), s = document.createElement('small'); s.className = 'muted'; i.insertAdjacentElement('afterend', s);
