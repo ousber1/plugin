@@ -1,0 +1,33 @@
+# Test results
+
+Environment: PHP 8.x built-in server with a router that copies the `.htaccess` rules, MariaDB, and Chromium through Playwright. The site was installed fresh with the web installer.
+
+Payment gateways and MegaOTT were replaced by `tests/mock-server.php`, a fake server built from the documented request and response formats:
+- NOWPayments: `POST /invoice`, `GET /payment/{id}`, and the `x-nowpayments-sig` HMAC-SHA512 signature over the body with keys sorted.
+- BTCPay Greenfield: `POST /stores/{id}/invoices`, `GET /invoices/{id}`, and the `BTCPay-Sig` header (`sha256=` HMAC).
+- MegaOTT v1: `/user`, `/packages`, `/subscriptions`, `/subscriptions/by-username`, `/subscriptions/{id}`, and the `/extend` route.
+
+**Nothing was tested against real NOWPayments, BTCPay or MegaOTT accounts.**
+
+`node tests/e2e.js http://127.0.0.1:8090 http://127.0.0.1:8091 <shots>` → **91 passed, 0 failed**
+
+Covered:
+- **Registration and referrals:** register, log in, log out; a referral link connects the new customer; 30 days are credited once, on the friend's first paid order only.
+- **NOWPayments:** invoice created and the customer redirected; the success URL alone does not activate; an IPN with a bad signature is rejected; a signed IPN and a duplicate IPN produce exactly one job; one MegaOTT line is created; credentials are stored encrypted; the referral is credited.
+- **Customer panel:** order page shows activation; credentials are masked, revealed on request, and the M3U link is built.
+- **BTCPay renewal:** renews the selected account; a webhook with a bad signature is rejected; a redelivered webhook is ignored; extend is called once; the expiry moves; no extra account is created.
+- **Timeouts:**
+  - A create that times out (MegaOTT 502 after it created the line) is reconciled by username through cron, with no duplicate line.
+  - An extend that times out (504 after it extended) is confirmed by comparing the expiry, with no second extend.
+- **Manual wallet:** addresses are shown; submitting a TXID sets *awaiting review*; admin confirmation with a reason activates the order and writes an audit entry.
+- **Isolation between customers:** another customer gets 404 on an order page and its status JSON, and on a credential reveal. A reveal without a CSRF token is refused (419). A customer cannot open the admin panel or renew another customer's account.
+- **Admin:**
+  - All 18 admin screens load with no errors.
+  - Secrets never appear in the settings HTML.
+  - MegaOTT "Test connection" shows the credit balance.
+  - Blog editor: Markdown is rendered and HTML is escaped.
+- **SEO:** 11 public pages each have a title, a description longer than 40 characters, a canonical URL and exactly one H1. The sitemap includes the new post; BlogPosting and FAQ schema are present.
+- **Contact and mobile:** the contact form works. On iPhone 13 there is no sideways scroll on 3 public and 5 account pages, and the mobile menu opens.
+- **Errors:** no JavaScript errors; no PHP warnings, notices or uncaught errors.
+
+Not tested here: real Apache/LiteSpeed with `.htaccess`, real cPanel cron, real email delivery, live gateways and MegaOTT.

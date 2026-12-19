@@ -1,0 +1,90 @@
+# Streaming subscription website — install on cPanel shared hosting
+
+A complete PHP + MySQL website: home page and SEO pages, customer accounts, crypto checkout, automatic activation on MegaOTT, and an admin dashboard. No WordPress, Composer or Node needed.
+
+**Requirements:** PHP 8.1 or newer with these extensions: pdo_mysql, sodium, curl and mbstring. These are standard on cPanel; choose the version in **MultiPHP Manager**. You also need MySQL 5.7+ or MariaDB 10.3+, and an SSL certificate (cPanel AutoSSL is enough).
+
+## 1. Upload
+1. cPanel → **File Manager** → open `public_html` (or the folder of your domain/subdomain).
+2. **Upload** `iptv-site.zip`, right-click → **Extract**. Move the *contents* of the extracted `iptv-site/` folder into `public_html` so that `index.php` sits directly in `public_html`.
+3. Make sure hidden files are shown (Settings → *Show Hidden Files*) and that `.htaccess` was extracted.
+
+## 2. Database
+cPanel → **MySQL® Databases**:
+1. Create a database (e.g. `cpuser_stream`).
+2. Create a user with a strong password.
+3. **Add user to database** → *ALL PRIVILEGES*.
+
+## 3. Run the installer
+Open `https://your-domain.com/install/` and fill in:
+- Database name, user, password (host is usually `localhost`).
+- Site URL (`https://your-domain.com`), **site name** (your brand, e.g. the name you sell under), currency.
+- Admin name, email, password (10+ characters).
+- Keep “Add demo plans” ticked to start with 1/3/6/12-month plans you can edit.
+
+Then **delete the `install` folder** in File Manager.
+
+If the installer cannot write `app/config.php`, it shows the file content — create `app/config.php` in File Manager and paste it.
+
+## 4. Turn on HTTPS
+After SSL is active, edit `.htaccess` and remove the `#` in front of the two *Force HTTPS* lines.
+
+## 5. Cron job (required)
+cPanel → **Cron Jobs** → *Once Per Minute* (`* * * * *`):
+
+```
+php /home/CPANELUSER/public_html/cron.php >/dev/null 2>&1
+```
+
+Replace `CPANELUSER` with your cPanel username (shown in the right sidebar). If `php` is not found, use `/usr/local/bin/php`. The cron retries activations, expires unpaid orders after 48 h and sends expiry reminders.
+
+## 6. Crypto payments (Admin → Settings → Crypto payments)
+You can enable one or more methods.
+
+**NOWPayments** — BTC, USDT, ETH, LTC and 100+ coins:
+1. Create an account at nowpayments.io, add your payout wallet, and create an **API key**.
+2. In *Store settings → IPN*, generate an **IPN secret** and set the IPN callback URL to `https://your-domain.com/webhook/nowpayments`.
+3. Paste the API key and IPN secret, tick *Enable*, Save.
+
+**BTCPay Server** — Bitcoin / Lightning, self-hosted or with a host:
+1. In BTCPay → *Account → API keys*, create a key with `btcpay.store.cancreateinvoice` and `btcpay.store.canviewinvoices`.
+2. In *Store → Settings → Webhooks*, add `https://your-domain.com/webhook/btcpay` with the invoice events and copy the secret.
+3. Paste server URL, store ID, API key and webhook secret, tick *Enable*, Save.
+
+**Direct wallet transfer** — no third party. Add lines like `USDT (TRC20)|Txxxx…`. Customers paste their TXID. Check it on a block explorer, then click **Confirm payment & activate** on the order.
+
+A subscription is activated **only** after a verified payment: a signed webhook that is re-checked with the gateway API, with matching amount and currency, or your manual confirmation. Visiting the “success” page never activates anything.
+
+## 7. MegaOTT automatic activation (Admin → Settings → MegaOTT)
+1. In MegaOTT, create an API token with: `user_read, package_read, subscription_read, subscription_create, subscription_extend, subscription_activate, subscription_deactivate`.
+2. Paste the token → Save → **Test connection** (shows your credit) → **Load packages**.
+3. **Admin → Plans**: choose the MegaOTT package for each plan.
+4. Tick the confirmation box, choose **Live**, Save. Place one real test order and check the line in your MegaOTT panel.
+
+In **Manual** mode (the default), each paid order waits in **Activation queue**. Create the line in your panel, then enter the details there. The customer is notified.
+
+How activation stays safe:
+- **One job per paid order.** Duplicate webhooks create nothing extra.
+- **New lines:** the username is chosen before sending. If MegaOTT times out, the site looks the username up before trying again, so it never creates a duplicate line.
+- **Renewals:** extend the exact line the customer selected. The expiry is compared before and after, so a timeout never causes a double extension.
+- **Clear errors** (bad token, plan without a package) go to *Needs attention* with the reason.
+
+## 8. Your brand, content and SEO
+- **Settings → General:** site name, logo (upload to `assets/img/` then enter the path), colors, support email, WhatsApp, Telegram, referral reward days.
+- **Settings → Home page:** hero text, stats, features, FAQ, device guides, About text.
+- **Settings → SEO:** home title and description, social image, Google Search Console code, Analytics ID. Submit `https://your-domain.com/sitemap.xml` in Search Console.
+- **Settings → Legal:** your Terms, Privacy and Refund texts. Built-in templates are used until you add your own; have them reviewed.
+- **Blog (SEO):** guides with their own meta title and description. They are added to the sitemap automatically.
+
+Every public page has a title, description, canonical URL, Open Graph/Twitter tags and JSON-LD: Organization, WebSite, Product/Offer per plan, FAQPage, BreadcrumbList and BlogPosting. Pages use clean URLs (`/pricing`, `/blog/your-post`), and private pages are `noindex` and disallowed in robots.txt.
+
+## 9. Email
+By default the server's `mail()` is used. For better delivery, create a mailbox in cPanel (e.g. `no-reply@your-domain.com`) and enter its SMTP details in **Settings → Email**. Use host `mail.your-domain.com`, port 587 with STARTTLS or 465 with SSL.
+
+## Security notes
+- `app/`, `storage/` and dotfiles are blocked by `.htaccess`. Secrets (API keys, SMTP password, customers’ line passwords) are encrypted with the key in `app/config.php`. **Back up `app/config.php`**: without it, stored secrets cannot be decrypted.
+- Passwords are hashed. Every form has CSRF protection, logins and forms are rate-limited, and sensitive admin actions are written to the audit log.
+- Only sell streams you are licensed to distribute.
+
+## Updating
+Upload new files over the old ones, but keep `app/config.php` and `storage/`. Do not upload the `install/` folder again.

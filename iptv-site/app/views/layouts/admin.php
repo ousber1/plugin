@@ -1,0 +1,39 @@
+<?php defined('APP') || exit; require_once __DIR__ . '/../partials/icon.php';
+$nav = [
+    'dashboard' => ['admin', 'Dashboard', 'home', 0], 'orders' => ['admin/orders', 'Orders', 'receipt', $counts['orders']], 'customers' => ['admin/customers', 'Customers', 'users', 0],
+    'subscriptions' => ['admin/subscriptions', 'Subscriptions', 'tv', 0], 'jobs' => ['admin/jobs', 'Activation queue', 'queue', $counts['jobs']], 'plans' => ['admin/plans', 'Plans & Prices', 'card', 0],
+    'posts' => ['admin/posts', 'Blog (SEO)', 'doc', 0], 'messages' => ['admin/messages', 'Messages', 'mail', $counts['messages']], 'settings' => ['admin/settings', 'Settings', 'cog', 0],
+];
+?>
+<!doctype html>
+<html lang="en">
+<head>
+    <?php include __DIR__ . '/../partials/head.php'; ?>
+    <link rel="stylesheet" href="<?= e(asset('css/admin.css')) ?>">
+</head>
+<body class="adm" data-app>
+<aside class="a-side">
+    <div class="a-brand"><?php include __DIR__ . '/../partials/brand.php'; ?></div>
+    <nav>
+        <?php foreach ($nav as $k => [$href, $label, $ic, $badge]) : ?>
+            <a href="<?= e(url($href)) ?>" class="a-link<?= $k === $active ? ' current' : '' ?>"><?= icon($ic, 19) ?><span><?= e($label) ?></span><?php if ($badge) : ?><b class="badge"><?= (int) $badge ?></b><?php endif; ?></a>
+        <?php endforeach; ?>
+    </nav>
+</aside>
+<div class="a-body">
+    <header class="a-top">
+        <button class="icon-btn burger" type="button" data-sidebar-toggle aria-label="Menu"><?= icon('menu') ?></button>
+        <form class="a-search" method="get" action="<?= e(url('admin/orders')) ?>"><input type="search" name="q" placeholder="Search orders, customers, TXID…" aria-label="Search"></form>
+        <a class="btn btn-primary btn-sm" href="<?= e(url('')) ?>" target="_blank" rel="noopener">View site <?= icon('external', 16) ?></a>
+        <div class="a-user"><span class="avatar"><?= e(strtoupper(mb_substr((string) $user['name'], 0, 1))) ?></span><span><strong><?= e($user['name']) ?></strong><small>Administrator</small></span>
+            <form method="post" action="<?= e(url('logout')) ?>"><?= App\Csrf::field() ?><button class="icon-btn" aria-label="Sign out"><?= icon('logout', 18) ?></button></form></div>
+    </header>
+    <main class="a-main" id="main">
+        <?php include __DIR__ . '/../partials/flash.php'; ?>
+        <?= $content ?>
+    </main>
+</div>
+<div class="scrim" data-sidebar-close hidden></div>
+<script src="<?= e(asset('js/app.js')) ?>" defer></script>
+</body>
+</html>
