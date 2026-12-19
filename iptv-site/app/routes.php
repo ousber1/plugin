@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 defined('APP') || exit;
 
-use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, BtcPayConnect};
+use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, BtcPayConnect, NowPaymentsConnect};
 
 return [
     // Public pages (SEO)
@@ -64,6 +64,9 @@ return [
     ['POST', '/admin/btcpay/connect', [BtcPayConnect::class, 'start']],
     ['POST', '/admin/btcpay/store', [BtcPayConnect::class, 'chooseStore']],
     ['POST', '/admin/btcpay/disconnect', [BtcPayConnect::class, 'disconnect']],
+    ['POST', '/admin/nowpayments/connect', [NowPaymentsConnect::class, 'connect']],
+    ['POST', '/admin/nowpayments/test', [NowPaymentsConnect::class, 'test']],
+    ['POST', '/admin/nowpayments/disconnect', [NowPaymentsConnect::class, 'disconnect']],
 
     // Admin
     ['GET', '/admin', [Admin::class, 'dashboard']],

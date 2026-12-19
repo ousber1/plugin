@@ -74,6 +74,23 @@ final class NowPayments
         return ($r['code'] === 200 && is_array($r['json'])) ? $r['json'] : null;
     }
 
+    /**
+     * Checks an API key with GET /merchant/coins (read-only, x-api-key; lists the coins enabled in the account).
+     * @return string[]|string coin tickers, or an error message
+     */
+    public static function checkKey(string $key): array|string
+    {
+        $r = Http::request('GET', self::base() . '/merchant/coins', ['x-api-key: ' . $key]);
+        if ($r['code'] === 200 && is_array($r['json'])) {
+            $list = $r['json']['selectedCurrencies'] ?? $r['json']['currencies'] ?? [];
+            return array_values(array_filter(array_map(static fn($c) => is_array($c) ? (string) ($c['code'] ?? $c['currency'] ?? '') : (string) $c, (array) $list)));
+        }
+        if (in_array($r['code'], [401, 403], true)) {
+            return 'NOWPayments rejected this API key. Copy it again from Settings → Payments → API keys.';
+        }
+        return 'Could not reach NOWPayments (HTTP ' . $r['code'] . ($r['error'] ? ', ' . $r['error'] : '') . '). Try again in a minute.';
+    }
+
     /** Statuses that count as paid, per the admin setting ("finished" by default). */
     public static function paidStatuses(): array
     {

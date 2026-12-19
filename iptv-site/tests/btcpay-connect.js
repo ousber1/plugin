@@ -39,7 +39,7 @@ const mock = async (path, body) => (await fetch(MOCK + path, body ? { method: 'P
   ok(r.status() === 403, 'forged callback refused');
   // Several stores → picker
   await mock('/_ctl', { stores: [{ id: 'StoreA', name: 'Shop A' }, { id: 'StoreB', name: 'Shop B' }] });
-  await Promise.all([p.waitForURL(/api-keys\/authorize/), p.click('button:has-text("Reconnect")')]);
+  await Promise.all([p.waitForURL(/api-keys\/authorize/), p.locator('.connect-card:not(.np) button:has-text("Reconnect")').click()]);
   await Promise.all([p.waitForURL(/tab=payments/), p.click('#authorize')]);
   ok(await p.locator('select[name=store] option').count() === 2, 'store picker shown when there are several stores');
   await p.selectOption('select[name=store]', 'StoreB');
@@ -47,7 +47,7 @@ const mock = async (path, body) => (await fetch(MOCK + path, body ? { method: 'P
   ok(get('btcpay_store') === 'StoreB' && (await mock('/_state')).webhook.store === 'StoreB' && get('btcpay_pending_key') === '', 'chosen store saved, webhook on that store, temporary key cleared');
   // Disconnect
   p.once('dialog', (d) => d.accept());
-  await Promise.all([p.waitForURL(/tab=payments/), p.click('button:has-text("Disconnect")')]);
+  await Promise.all([p.waitForURL(/tab=payments/), p.locator('.connect-card:not(.np) button:has-text("Disconnect")').click()]);
   ok(get('btcpay_api_key') === '' && get('pay_btcpay') === '0' && (await mock('/_state')).revoked === true, 'disconnect clears settings and revokes the key');
   // Restore for other tests
   php(`App\\Settings::set(["btcpay_url"=>"http://127.0.0.1:8091","btcpay_store"=>"Store1","btcpay_api_key"=>"bt_test_key","btcpay_webhook_secret"=>"bt_wh_secret","pay_btcpay"=>"1"]);`);

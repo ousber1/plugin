@@ -11,6 +11,36 @@ $chk = static fn(string $k, string $label) => '<label class="check"><input type=
 <div class="a-title"><div><h1>Settings</h1><p>Branding, content, SEO, payments and activation.</p></div></div>
 <nav class="a-tabs"><?php foreach ($tabs as $k => $l) : ?><a href="<?= e(url('admin/settings?tab=' . $k)) ?>"<?= $tab === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?></nav>
 <?php if ($tab === 'payments') :
+    $npConnected = (string) App\Settings::get('nowp_api_key', '') !== '' && (string) App\Settings::get('nowp_ipn_secret', '') !== '';
+    $coins = array_filter(explode(',', (string) App\Settings::get('nowp_coins', ''))); ?>
+<section class="a-card connect-card np">
+    <div class="connect-head"><span class="k-ic violet"><?= icon('globe', 22) ?></span><div><h2>NOWPayments — connect</h2><p class="muted small">BTC, USDT, ETH, LTC and 100+ coins. Paste two keys from your NOWPayments account; the site checks them live and turns the method on.</p></div>
+        <?php if ($npConnected) : ?><span class="pill pill-ok">Connected</span><?php endif; ?></div>
+    <?php if ($npConnected) : ?>
+        <dl class="dl">
+            <div><dt>API key</dt><dd class="mono"><?= e(App\Crypt::mask((string) App\Settings::get('nowp_api_key'))) ?></dd></div>
+            <div><dt>Coins enabled</dt><dd><?= $coins ? e(strtoupper(implode(', ', array_slice($coins, 0, 12)))) . (count($coins) > 12 ? ' +' . (count($coins) - 12) . ' more' : '') : 'All coins in your NOWPayments settings' ?></dd></div>
+            <div><dt>Payment notifications</dt><dd>Sent automatically to <code><?= e(abs_url('webhook/nowpayments')) ?></code> with every invoice</dd></div>
+            <?php if ($t = App\Settings::get('nowp_checked_at')) : ?><div><dt>Last checked</dt><dd><?= e(fmt_date((string) $t, true)) ?></dd></div><?php endif; ?>
+        </dl>
+        <div class="connect-actions">
+            <form method="post" action="<?= e(url('admin/nowpayments/test')) ?>"><?= App\Csrf::field() ?><button class="btn btn-ghost btn-sm"><?= icon('refresh', 16) ?> Test connection</button></form>
+            <form method="post" action="<?= e(url('admin/nowpayments/disconnect')) ?>"><?= App\Csrf::field() ?><button class="btn btn-ghost btn-sm" data-confirm="Disconnect NOWPayments?">Disconnect</button></form>
+        </div>
+    <?php else : ?>
+        <ol class="np-steps">
+            <li><span>1</span><div><strong>Open your NOWPayments account</strong><small>Sign up or sign in, and add the wallet where you want to receive payouts.</small><a class="btn btn-ghost btn-sm" href="https://account.nowpayments.io/" target="_blank" rel="noopener noreferrer"><?= icon('external', 16) ?> Open NOWPayments</a></div></li>
+            <li><span>2</span><div><strong>Copy your keys</strong><small>In the NOWPayments dashboard settings, create an <b>API key</b> and generate an <b>IPN secret key</b> (instant payment notifications). You don't need to enter a callback URL there — the site sends it with every invoice.</small></div></li>
+            <li><span>3</span><div><strong>Paste them here and connect</strong>
+                <form class="form" method="post" action="<?= e(url('admin/nowpayments/connect')) ?>"><?= App\Csrf::field() ?>
+                    <div class="row2"><label>API key<input name="nowp_api_key" autocomplete="off" required placeholder="XXXXXXX-XXXXXXX-XXXXXXX-XXXXXXX"></label><label>IPN secret<input type="password" name="nowp_ipn_secret" autocomplete="new-password" required></label></div>
+                    <div class="btn-row"><button class="btn btn-primary"><?= icon('bolt', 18) ?> Connect NOWPayments</button></div>
+                </form></div></li>
+        </ol>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
+<?php if ($tab === 'payments') :
     $btConnected = (string) App\Settings::get('btcpay_api_key', '') !== '' && (string) App\Settings::get('btcpay_webhook_secret', '') !== '';
     $pending = json_decode((string) App\Settings::get('btcpay_pending_stores', ''), true) ?: []; ?>
 <section class="a-card connect-card">
@@ -63,7 +93,8 @@ $chk = static fn(string $k, string $label) => '<label class="check"><input type=
     <label>Privacy Policy<textarea name="privacy_text" rows="8"><?= $v('privacy_text') ?></textarea></label>
     <label>Refund Policy<textarea name="refund_text" rows="6"><?= $v('refund_text') ?></textarea></label>
 <?php elseif ($tab === 'payments') : ?>
-    <fieldset><legend>NOWPayments (BTC, USDT, ETH, LTC and 100+ coins)</legend>
+    <fieldset><legend>NOWPayments — advanced (manual setup)</legend>
+        <p class="hint">Easiest: use <strong>Connect NOWPayments</strong> above.</p>
         <?= $chk('pay_nowpayments', 'Enable NOWPayments') ?>
         <div class="row2"><?= $secret('nowp_api_key', 'API key') ?><?= $secret('nowp_ipn_secret', 'IPN secret key') ?></div>
         <label>Activate when status is<select name="nowp_accept"><option value="finished"<?= App\Settings::get('nowp_accept') === 'finished' ? ' selected' : '' ?>>finished (recommended)</option><option value="confirmed"<?= App\Settings::get('nowp_accept') === 'confirmed' ? ' selected' : '' ?>>confirmed or finished</option></select></label>

@@ -41,10 +41,12 @@ Replace `CPANELUSER` with your cPanel username (shown in the right sidebar). If 
 ## 6. Crypto payments (Admin → Settings → Crypto payments)
 You can enable one or more methods.
 
-**NOWPayments** — BTC, USDT, ETH, LTC and 100+ coins:
-1. Create an account at nowpayments.io, add your payout wallet, and create an **API key**.
-2. In *Store settings → IPN*, generate an **IPN secret** and set the IPN callback URL to `https://your-domain.com/webhook/nowpayments`.
-3. Paste the API key and IPN secret, tick *Enable*, Save.
+**NOWPayments** — BTC, USDT, ETH, LTC and 100+ coins (card *NOWPayments — connect*):
+1. Click **Open NOWPayments**, sign up or sign in, and add your payout wallet.
+2. In the NOWPayments dashboard, create an **API key** and generate an **IPN secret key**.
+3. Paste both into the card and click **Connect NOWPayments**. The site checks the key live with NOWPayments, saves both keys encrypted, shows your enabled coins and switches the method on.
+
+You don't have to enter a callback URL in NOWPayments: the site sends `https://your-domain.com/webhook/nowpayments` with every invoice. NOWPayments has no "Authorize" page like BTCPay, which is why you copy the two keys once. **Test connection** and **Disconnect** are on the same card.
 
 **BTCPay Server** — Bitcoin / Lightning, on your own server or with a BTCPay host:
 1. At the top of **Settings → Crypto payments**, enter your BTCPay address (e.g. `https://btcpay.yourdomain.com`) and click **Connect BTCPay**.

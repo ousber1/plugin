@@ -43,3 +43,16 @@ The test follows the authorize redirect and checks that only 4 permissions are r
 - Disconnect revokes the key.
 
 The authorize URL, the callback form fields (`apiKey`, `permissions[]`), `GET /api/v1/stores`, `POST /api/v1/stores/{id}/webhooks` and `DELETE /api/v1/api-keys/current` follow BTCPay's published swagger. **They were not tried against a real BTCPay server.**
+
+## NOWPayments connect
+
+`node tests/nowpayments-connect.js …` → **10 passed, 0 failed**.
+
+The test checks:
+- the link to the dashboard;
+- a wrong key is rejected and nothing is saved;
+- a valid key, checked live with `GET /merchant/coins`, saves the key and secret encrypted and enables the method;
+- the coin list is shown and the secrets are never printed;
+- Test connection and Disconnect work.
+
+This ran against the fake server. **The real NOWPayments API was not called.**

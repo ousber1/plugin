@@ -44,6 +44,8 @@ final class Settings
             'nowp_api_key'     => '',
             'nowp_ipn_secret'  => '',
             'nowp_accept'      => 'finished',
+            'nowp_coins'       => '',
+            'nowp_checked_at'  => '',
             'pay_btcpay'       => '0',
             'btcpay_url'       => '',
             'btcpay_store'     => '',

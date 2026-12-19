@@ -19,7 +19,8 @@ if ($path === '/_state') { $out(200, $st); }
 
 // ---- NOWPayments
 if (str_starts_with($path, '/np/v1/')) {
-    if (($_SERVER['HTTP_X_API_KEY'] ?? '') !== 'np_test_key') { $out(403, ['message' => 'Invalid api key']); }
+    if (!in_array($_SERVER['HTTP_X_API_KEY'] ?? '', ['np_test_key', $st['np_key'] ?? 'np_test_key'], true)) { $out(403, ['message' => 'Invalid api key']); }
+    if ($m === 'GET' && $path === '/np/v1/merchant/coins') { $out(200, ['selectedCurrencies' => ['btc', 'usdttrc20', 'eth', 'ltc', 'usdterc20']]); }
     if ($m === 'POST' && $path === '/np/v1/invoice') {
         $id = (string) random_int(4000000000, 4999999999);
         $st['np'][$id] = $in;
