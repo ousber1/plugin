@@ -338,18 +338,25 @@ final class Admin
         ][$tab] ?? [];
         $checkboxes = ['pay_nowpayments', 'pay_btcpay', 'pay_manual', 'megaott_verified', 'megaott_adult'];
         $vals       = [];
+        $warn       = [];
         foreach ($fields as $f) {
             if (in_array($f, $checkboxes, true)) {
                 $vals[$f] = post($f) ? '1' : '0';
                 continue;
             }
             $v = (string) ($_POST[$f] ?? '');
-            if (in_array($f, Settings::SECRET_KEYS, true) && $v === '') {
-                continue; // Blank keeps the stored secret.
+            if (in_array($f, Settings::SECRET_KEYS, true)) {
+                $v = trim($v);
+                if ($v === '') {
+                    continue; // Blank keeps the stored secret.
+                }
             }
-            if (in_array($f, ['btcpay_url', 'megaott_base'], true) && $v !== '' && !preg_match('#^https://[^\s/?#@]+(/[^\s?#]*)?$#', $v)) {
-                flash('error', 'URLs must start with https:// and contain no credentials or query string.');
-                redirect('admin/settings?tab=' . $tab);
+            if (in_array($f, ['btcpay_url', 'megaott_base'], true) && $v !== '') {
+                $v = rtrim(trim($v), '/');
+                if (!self::safeHttpsUrl($v)) {
+                    $warn[] = 'The address “' . mb_substr($v, 0, 80) . '” was not saved: it must start with https:// and contain no login, “?” or “#”.';
+                    continue; // Keep the old value, still save the other fields.
+                }
             }
             if (in_array($f, ['accent', 'gold'], true) && !preg_match('/^#[0-9a-fA-F]{6}$/', $v)) {
                 continue;
@@ -358,8 +365,19 @@ final class Admin
         }
         Settings::set($vals);
         Audit::log('settings_saved', $tab, ['keys' => array_values(array_diff(array_keys($vals), Settings::SECRET_KEYS))]);
-        flash('success', 'Settings saved.');
+        $warn ? flash('error', 'Other settings were saved. ' . implode(' ', $warn)) : flash('success', 'Settings saved.');
         redirect('admin/settings?tab=' . $tab);
+    }
+
+    /** https://host[/path] only — no credentials, query or fragment. */
+    private static function safeHttpsUrl(string $v): bool
+    {
+        if (preg_match('/\s/', $v) || filter_var($v, FILTER_VALIDATE_URL) === false) {
+            return false;
+        }
+        $p = parse_url($v);
+        return is_array($p) && strtolower($p['scheme'] ?? '') === 'https' && !empty($p['host'])
+            && !isset($p['user']) && !isset($p['pass']) && !isset($p['query']) && !isset($p['fragment']);
     }
 
     public static function providerAction(): void

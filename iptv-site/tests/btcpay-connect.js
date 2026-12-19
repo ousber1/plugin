@@ -30,7 +30,7 @@ const mock = async (path, body) => (await fetch(MOCK + path, body ? { method: 'P
   ok(php(`echo App\\DB::val("SELECT v FROM settings WHERE k='btcpay_api_key'");`).startsWith('enc1:'), 'API key stored encrypted');
   const st = await mock('/_state');
   ok(st.webhook && st.webhook.url === BASE + '/webhook/btcpay' && st.webhook.authorizedEvents.specificEvents.includes('InvoiceSettled') && st.webhook.store === 'Store1', 'webhook created with the right URL and events');
-  ok(await p.locator('.pill:has-text("Connected")').count() === 1 && !(await p.content()).includes('bt_test_key') && !(await p.content()).includes('bt_wh_secret'), 'shows Connected without printing secrets');
+  ok(await p.locator(".connect-card:has(h2:has-text(\"BTCPay\")) .pill:has-text(\"Connected\")").count() >= 1 && !(await p.content()).includes('bt_test_key') && !(await p.content()).includes('bt_wh_secret'), 'shows Connected without printing secrets');
   await p.screenshot({ path: SHOTS + '/btcpay-connected.png' });
   // Replay of the same callback link (single use)
   let r = await ctx.request.post(callback, { form: { apiKey: 'attackerKey' } });

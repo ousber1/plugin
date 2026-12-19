@@ -9,7 +9,7 @@ Payment gateways and MegaOTT were replaced by `tests/mock-server.php`, a fake se
 
 **Nothing was tested against real NOWPayments, BTCPay or MegaOTT accounts.**
 
-`node tests/e2e.js http://127.0.0.1:8090 http://127.0.0.1:8091 <shots>` → **91 passed, 0 failed**
+`node tests/e2e.js http://127.0.0.1:8090 http://127.0.0.1:8091 <shots>` → **93 passed, 0 failed** (includes the MegaOTT URL save regression check)
 
 Covered:
 - **Registration and referrals:** register, log in, log out; a referral link connects the new customer; 30 days are credited once, on the friend's first paid order only.

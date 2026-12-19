@@ -186,6 +186,14 @@ const noErrors = () => execSync(`cat ${ROOT}/storage/logs/php-error.log ${ROOT}/
   ok(rows(`SELECT status FROM orders WHERE id=${o5.id}`)[0].status === 'paid' && j5.state === 'succeeded', 'admin confirmation → paid and activated');
   ok(rows("SELECT COUNT(*) n FROM audit WHERE action='order_mark_paid'")[0].n == 1, 'confirmation recorded in the audit log');
   await pa.goto(BASE + '/admin/provider'.replace('/provider', '/settings?tab=provisioning'));
+  // Regression: a valid https API base URL is accepted; a bad one is refused without losing the other fields.
+  const saveProv = async (base, country) => { await pa.goto(BASE + '/admin/settings?tab=provisioning'); await pa.fill('[name=megaott_base]', base); await pa.fill('[name=megaott_country]', country); await Promise.all([pa.waitForLoadState(), pa.locator('form:has([name=megaott_base]) button.btn-primary').first().click()]); return pa.content(); };
+  const setting = (k) => (rows(`SELECT v AS value FROM settings WHERE k='${k}'`)[0] || {}).value;
+  let sv = await saveProv('https://megaott.net/api/v1/', 'US');
+  ok(sv.includes('Settings saved') && setting('megaott_base') === 'https://megaott.net/api/v1', 'MegaOTT URL https://megaott.net/api/v1 is accepted');
+  sv = await saveProv('http://megaott.net/api/v1?x=1', 'CA');
+  ok(sv.includes('was not saved') && setting('megaott_base') === 'https://megaott.net/api/v1' && setting('megaott_country') === 'CA', 'bad URL refused, other fields still saved');
+  await pa.goto(BASE + '/admin/settings?tab=provisioning');
   await Promise.all([pa.waitForLoadState(), pa.click('button[value=test]')]);
   ok((await pa.content()).includes('Credit balance: 250'), 'Test connection shows the reseller credit');
   await pa.goto(BASE + '/admin'); await pa.screenshot({ path: SHOTS + '/admin-dashboard.png', fullPage: true });
