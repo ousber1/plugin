@@ -1,0 +1,3 @@
+<?php defined('APP') || exit; if (App\Analytics::$pv) : $pv = (int) App\Analytics::$pv; ?>
+<script>(function(){var s=Date.now(),a=0,v=document.visibilityState==='visible',l=s,sent=0;function acc(){if(v){a+=Date.now()-l}l=Date.now()}document.addEventListener('visibilitychange',function(){acc();v=document.visibilityState==='visible';if(!v)send()});addEventListener('pagehide',function(){acc();send()});function send(){var t=Math.round(a/1000);if(t<1||t<=sent||!navigator.sendBeacon)return;sent=t;var f=new FormData();f.append('pv','<?= $pv ?>');f.append('s','<?= e(App\Analytics::sig($pv)) ?>');f.append('t',String(t));navigator.sendBeacon(<?= json_encode(url('a/ping')) ?>,f)}})();</script>
+<?php endif; ?>

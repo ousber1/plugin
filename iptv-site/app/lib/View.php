@@ -8,6 +8,9 @@ final class View
 {
     public static function render(string $template, array $vars = [], string $layout = 'public'): void
     {
+        if ($layout === 'public' || $layout === 'auth') {
+            Analytics::track();
+        }
         $content = self::partial($template, $vars);
         if ($layout === '') {
             echo $content;

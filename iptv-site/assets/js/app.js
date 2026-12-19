@@ -98,4 +98,39 @@
     var max = +i.getAttribute('data-count'), s = document.createElement('small'); s.className = 'muted'; i.insertAdjacentElement('afterend', s);
     var u = function () { s.textContent = i.value.length + ' / ' + max; s.style.color = i.value.length > max ? '#e0457b' : ''; }; i.addEventListener('input', u); u();
   });
+
+  // Builder sections: fade in on scroll
+  var rv = $$('.reveal');
+  if (rv.length) {
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) { es.forEach(function (en) { if (en.isIntersecting) { en.target.classList.add('in'); io.unobserve(en.target); } }); }, { rootMargin: '0px 0px -8% 0px' });
+      rv.forEach(function (el) { io.observe(el); });
+    } else rv.forEach(function (el) { el.classList.add('in'); });
+  }
+  // Header: denser background after scrolling
+  var hdr = $('[data-header]');
+  if (hdr) { var onS = function () { hdr.classList.toggle('scrolled', window.scrollY > 30); }; window.addEventListener('scroll', onS, { passive: true }); onS(); }
+  // Chat bubble close (remembered for this browser)
+  var cb = $('[data-chat-bubble]');
+  if (cb) {
+    try { if (localStorage.getItem('chatBubbleClosed') === '1') cb.hidden = true; } catch (e) {}
+    var cx = $('[data-chat-close]', cb);
+    if (cx) cx.addEventListener('click', function () { cb.hidden = true; try { localStorage.setItem('chatBubbleClosed', '1'); } catch (e) {} });
+  }
+
+  // Admin analytics: live visitors (polls every 15 s while the tab is visible)
+  var lv = $('[data-live]');
+  if (lv) {
+    var lc = $('[data-live-count]', lv), ll = $('[data-live-list]', lv);
+    var escH = function (t) { var d = document.createElement('div'); d.textContent = t; return d.innerHTML; };
+    var poll = function () {
+      if (document.visibilityState !== 'visible') return;
+      fetch(lv.getAttribute('data-live'), { credentials: 'same-origin', headers: { Accept: 'application/json' } }).then(function (r) { return r.json(); }).then(function (j) {
+        lc.textContent = j.count;
+        var h = ''; Object.keys(j.pages || {}).forEach(function (p) { h += '<li><span class="dot-s ok"></span><span><strong>' + escH(p) + '</strong><small class="muted">' + j.pages[p] + ' visitor(s)</small></span></li>'; });
+        ll.innerHTML = h || '<li class="muted">Nobody on the site right now.</li>';
+      }).catch(function () {});
+    };
+    setInterval(poll, 15000);
+  }
 })();

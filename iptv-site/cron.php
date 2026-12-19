@@ -44,6 +44,11 @@ foreach (array_filter(array_map('intval', explode(',', (string) setting('reminde
     }
 }
 
+App\Settings::set(['cron_last_run' => now()]);
+
+// 5. Analytics retention.
+App\Analytics::purge();
+
 flock($fp, LOCK_UN);
 if (PHP_SAPI === 'cli') {
     echo "ok, jobs processed: $processed\n";

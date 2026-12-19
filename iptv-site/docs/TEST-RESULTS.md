@@ -56,3 +56,16 @@ The test checks:
 - Test connection and Disconnect work.
 
 This ran against the fake server. **The real NOWPayments API was not called.**
+
+## Page builder, analytics, reports and promo codes
+
+`node tests/site-builder.js http://127.0.0.1:8090 <shots>` → **83 passed, 0 failed**. Covers:
+- Database migration from the previous version (new tables created, existing data kept, home page seeded once).
+- Builder: open, click-to-edit in the preview, edit text, add/duplicate/hide/delete/drag sections, repeaters, undo/redo, image upload and media library, device preview, draft vs publish, revision restore, per-page SEO, new custom pages, sitemap entries.
+- Safety: HTML typed into fields is escaped, `javascript:` links dropped, non-image uploads refused, `uploads/` blocks scripts, customers get 403 on builder and exports, builder save without a CSRF token returns 419.
+- Analytics: page views, sessions, new vs returning, UTM/search/social sources, bots and admins not counted, Do-Not-Track respected when turned on, the visit-time beacon signature, live visitors, order attributed to the traffic source, CSV exports with formula injection neutralised.
+- Promo codes: percent and fixed, plan limits, once per customer, usage counted only after payment.
+
+After these changes the earlier suites were rerun: e2e **93/93**, BTCPay connect **14/14**, NOWPayments connect **10/10**. Bugs found while testing: CSRF failures on JSON requests redirected instead of returning 419 (fixed), a test-only wallet seed was not restored between runs (fixed), chart date labels could overlap (fixed).
+
+Not tested: real payment gateways, real MegaOTT, Cloudflare country headers, real cPanel hosting.

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 defined('APP') || exit;
 
-use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, BtcPayConnect, NowPaymentsConnect};
+use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, AdminSite, AdminInsights, BtcPayConnect, NowPaymentsConnect};
 
 return [
     // Public pages (SEO)
@@ -58,6 +58,7 @@ return [
     ['POST', '/order/{number}/pay', [Checkout::class, 'payAgain']],
 
     // Payment webhooks (signature-verified, no CSRF)
+    ['POST', '/a/ping', [\App\Analytics::class, 'ping'], ['webhook' => true]],
     ['POST', '/webhook/nowpayments', [Webhooks::class, 'nowpayments'], ['webhook' => true]],
     ['POST', '/webhook/btcpay', [Webhooks::class, 'btcpay'], ['webhook' => true]],
     ['POST', '/btcpay-connect/{state}', [BtcPayConnect::class, 'callback'], ['webhook' => true]],
@@ -90,4 +91,24 @@ return [
     ['GET', '/admin/settings', [Admin::class, 'settings']],
     ['POST', '/admin/settings', [Admin::class, 'settingsSave']],
     ['POST', '/admin/provider', [Admin::class, 'providerAction']],
+    ['GET', '/admin/pages', [AdminSite::class, 'pages']],
+    ['POST', '/admin/pages', [AdminSite::class, 'pagesAction']],
+    ['GET', '/admin/pages/{id}/edit', [AdminSite::class, 'edit']],
+    ['POST', '/admin/pages/{id}/preview', [AdminSite::class, 'preview']],
+    ['POST', '/admin/pages/{id}/save', [AdminSite::class, 'save']],
+    ['POST', '/admin/pages/{id}/restore', [AdminSite::class, 'restore']],
+    ['GET', '/admin/media', [AdminSite::class, 'media']],
+    ['POST', '/admin/media/upload', [AdminSite::class, 'mediaUpload']],
+    ['POST', '/admin/media/delete', [AdminSite::class, 'mediaDelete']],
+    ['GET', '/admin/coupons', [AdminSite::class, 'coupons']],
+    ['POST', '/admin/coupons', [AdminSite::class, 'couponSave']],
+    ['GET', '/admin/analytics', [AdminInsights::class, 'analytics']],
+    ['GET', '/admin/analytics/live', [AdminInsights::class, 'live']],
+    ['GET', '/admin/reports', [AdminInsights::class, 'reports']],
+    ['GET', '/admin/export/{what}', [AdminInsights::class, 'export']],
+    ['GET', '/admin/audit', [AdminInsights::class, 'audit']],
+    ['GET', '/admin/system', [AdminInsights::class, 'system']],
+
+    // Custom builder pages (keep last)
+    ['GET', '/{slug}', [Pages::class, 'custom']],
 ];

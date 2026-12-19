@@ -14,6 +14,11 @@ final class Seo
         self::$page = array_merge(['title' => $title, 'description' => $description, 'path' => strtok($_SERVER['REQUEST_URI'] ?? '/', '?'), 'robots' => 'index,follow', 'type' => 'website', 'image' => ''], $opts);
     }
 
+    public static function title(): string
+    {
+        return (string) (self::$page['title'] ?? '');
+    }
+
     public static function noindex(string $title): void
     {
         self::set($title, '', ['robots' => 'noindex,nofollow']);

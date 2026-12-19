@@ -1,9 +1,23 @@
 <?php defined('APP') || exit; require_once __DIR__ . '/../partials/icon.php';
 $nav = [
-    'dashboard' => ['admin', 'Dashboard', 'home', 0], 'orders' => ['admin/orders', 'Orders', 'receipt', $counts['orders']], 'customers' => ['admin/customers', 'Customers', 'users', 0],
-    'subscriptions' => ['admin/subscriptions', 'Subscriptions', 'tv', 0], 'jobs' => ['admin/jobs', 'Activation queue', 'queue', $counts['jobs']], 'plans' => ['admin/plans', 'Plans & Prices', 'card', 0],
-    'posts' => ['admin/posts', 'Blog (SEO)', 'doc', 0], 'messages' => ['admin/messages', 'Messages', 'mail', $counts['messages']], 'settings' => ['admin/settings', 'Settings', 'cog', 0],
+    'Overview' => [
+        'dashboard' => ['admin', 'Dashboard', 'home', 0], 'analytics' => ['admin/analytics', 'Visitor analytics', 'eye', 0], 'reports' => ['admin/reports', 'Sales reports', 'chart', 0],
+    ],
+    'Sales' => [
+        'orders' => ['admin/orders', 'Orders', 'receipt', $counts['orders']], 'customers' => ['admin/customers', 'Customers', 'users', 0], 'subscriptions' => ['admin/subscriptions', 'Subscriptions', 'tv', 0],
+        'jobs' => ['admin/jobs', 'Activation queue', 'queue', $counts['jobs']], 'plans' => ['admin/plans', 'Plans & Prices', 'card', 0], 'coupons' => ['admin/coupons', 'Promo codes', 'gift', 0],
+    ],
+    'Website' => [
+        'pages' => ['admin/pages', 'Pages & builder', 'grid', 0], 'appearance' => ['admin/settings?tab=appearance', 'Appearance & menus', 'star', 0], 'media' => ['admin/media', 'Media library', 'box', 0],
+        'posts' => ['admin/posts', 'Blog (SEO)', 'doc', 0], 'messages' => ['admin/messages', 'Messages', 'mail', $counts['messages']],
+    ],
+    'System' => [
+        'settings' => ['admin/settings', 'Settings', 'cog', 0], 'audit' => ['admin/audit', 'Audit log', 'shield', 0], 'system' => ['admin/system', 'System status', 'monitor', 0],
+    ],
 ];
+if ($active === 'settings' && ($tab ?? '') === 'appearance') {
+    $active = 'appearance';
+}
 ?>
 <!doctype html>
 <html lang="en">
@@ -15,8 +29,11 @@ $nav = [
 <aside class="a-side">
     <div class="a-brand"><?php include __DIR__ . '/../partials/brand.php'; ?></div>
     <nav>
-        <?php foreach ($nav as $k => [$href, $label, $ic, $badge]) : ?>
-            <a href="<?= e(url($href)) ?>" class="a-link<?= $k === $active ? ' current' : '' ?>"><?= icon($ic, 19) ?><span><?= e($label) ?></span><?php if ($badge) : ?><b class="badge"><?= (int) $badge ?></b><?php endif; ?></a>
+        <?php foreach ($nav as $group => $items) : ?>
+            <p class="a-group"><?= e($group) ?></p>
+            <?php foreach ($items as $k => [$href, $label, $ic, $badge]) : ?>
+                <a href="<?= e(url($href)) ?>" class="a-link<?= $k === $active ? ' current' : '' ?>"<?= $k === $active ? ' aria-current="page"' : '' ?>><?= icon($ic, 19) ?><span><?= e($label) ?></span><?php if ($badge) : ?><b class="badge"><?= (int) $badge ?></b><?php endif; ?></a>
+            <?php endforeach; ?>
         <?php endforeach; ?>
     </nav>
 </aside>

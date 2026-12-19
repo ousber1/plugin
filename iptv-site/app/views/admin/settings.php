@@ -1,5 +1,5 @@
 <?php defined('APP') || exit;
-$tabs = ['general' => 'General', 'home' => 'Home page', 'seo' => 'SEO', 'legal' => 'Legal pages', 'payments' => 'Crypto payments', 'provisioning' => 'MegaOTT', 'email' => 'Email'];
+$tabs = ['general' => 'General', 'appearance' => 'Appearance & menus', 'home' => 'Content lists', 'seo' => 'SEO', 'analytics' => 'Analytics', 'legal' => 'Legal pages', 'payments' => 'Crypto payments', 'provisioning' => 'MegaOTT', 'email' => 'Email'];
 $tab = isset($tabs[$tab]) ? $tab : 'general';
 $v = static fn(string $k) => e(App\Settings::get($k, ''));
 $secret = static function (string $k, string $label) {
@@ -64,14 +64,57 @@ $chk = static fn(string $k, string $label) => '<label class="check"><input type=
     <?php endif; ?>
 </section>
 <?php endif; ?>
-<form class="a-card form settings" method="post" action="<?= e(url('admin/settings')) ?>"><?= App\Csrf::field() ?><input type="hidden" name="tab" value="<?= e($tab) ?>">
+<form class="a-card form settings" method="post" action="<?= e(url('admin/settings')) ?>" enctype="multipart/form-data"><?= App\Csrf::field() ?><input type="hidden" name="tab" value="<?= e($tab) ?>">
 <?php if ($tab === 'general') : ?>
     <div class="row2"><label>Site name<input name="site_name" value="<?= $v('site_name') ?>" required></label><label>Tagline<input name="tagline" value="<?= $v('tagline') ?>"></label></div>
-    <div class="row3"><label>Currency (ISO code)<input name="currency" value="<?= $v('currency') ?>" maxlength="3"></label><label>Accent color<input type="color" name="accent" value="<?= $v('accent') ?>"></label><label>Highlight color<input type="color" name="gold" value="<?= $v('gold') ?>"></label></div>
-    <label>Logo path <small class="muted">Upload your logo to <code>assets/img/</code> with cPanel File Manager, then enter e.g. <code>assets/img/logo.png</code>. Empty = text logo.</small><input name="logo_path" value="<?= $v('logo_path') ?>"></label>
+    <label>Currency (ISO code)<input name="currency" value="<?= $v('currency') ?>" maxlength="3"></label>
     <div class="row3"><label>Support email<input type="email" name="support_email" value="<?= $v('support_email') ?>"></label><label>WhatsApp number<input name="support_whatsapp" value="<?= $v('support_whatsapp') ?>" placeholder="+1 555 000 0000"></label><label>Telegram link<input name="telegram_url" value="<?= $v('telegram_url') ?>" placeholder="https://t.me/…"></label></div>
     <label>Referral reward (days per friend's first purchase, 0 = off)<input type="number" min="0" name="referral_days" value="<?= $v('referral_days') ?>"></label>
+<?php elseif ($tab === 'appearance') : $logo = (string) App\Settings::get('logo_path'); $fontsList = ['Plus Jakarta Sans', 'Inter', 'Poppins', 'Manrope', 'Outfit', 'Montserrat', 'Cairo', 'Tajawal', 'System']; ?>
+    <p class="hint">Change the look of the public site. The home page sections are edited visually in <a href="<?= e(url('admin/pages')) ?>">Pages & builder</a>.</p>
+    <fieldset><legend>Logo & colors</legend>
+        <div class="logo-row"><?php if ($logo !== '') : ?><img src="<?= e(url($logo)) ?>" alt="Current logo" class="logo-pv"><?php else : ?><span class="logo-pv empty">Text logo</span><?php endif; ?>
+            <label>Upload logo <small class="muted">(PNG/WebP with transparent background, about 280×72)</small><input type="file" name="logo_file" accept="image/png,image/webp,image/jpeg,image/gif"></label>
+            <?php if ($logo !== '') : ?><label class="check"><input type="checkbox" name="logo_remove" value="1"> Use text logo instead</label><?php endif; ?></div>
+        <div class="row4"><label>Accent (buttons, links)<input type="color" name="accent" value="<?= $v('accent') ?>"></label><label>Highlight (badges)<input type="color" name="gold" value="<?= $v('gold') ?>"></label><label>Page background<input type="color" name="theme_bg" value="<?= $v('theme_bg') ?>"></label><label>Card background<input type="color" name="theme_card" value="<?= $v('theme_card') ?>"></label></div>
+        <div class="row3"><label>Font<select name="theme_font"><?php foreach ($fontsList as $fo) : ?><option<?= App\Settings::get('theme_font') === $fo ? ' selected' : '' ?>><?= e($fo) ?></option><?php endforeach; ?></select></label>
+            <label>Corner roundness (px)<input type="number" name="theme_radius" min="0" max="28" value="<?= $v('theme_radius') ?>"></label>
+            <label>Header style<select name="header_style"><option value="floating"<?= App\Settings::get('header_style') === 'floating' ? ' selected' : '' ?>>Floating glass bar</option><option value="solid"<?= App\Settings::get('header_style') === 'solid' ? ' selected' : '' ?>>Solid full width</option></select></label></div>
+        <p class="muted small">Cairo and Tajawal support Arabic text.</p>
+    </fieldset>
+    <fieldset><legend>Header menu</legend>
+        <label>Menu links <small class="muted">one per line: Label|Link (e.g. Plans|/#plans, Blog|/blog, Setup|/firestick-setup)</small><textarea name="nav_menu" rows="6"><?= $v('nav_menu') ?></textarea></label>
+        <div class="row2"><label>Header button text<input name="header_cta_text" value="<?= $v('header_cta_text') ?>"></label><label>Header button link<input name="header_cta_url" value="<?= $v('header_cta_url') ?>"></label></div>
+    </fieldset>
+    <fieldset><legend>Footer</legend>
+        <label>Footer text<textarea name="footer_about" rows="2" placeholder="Defaults to your tagline"><?= $v('footer_about') ?></textarea></label>
+        <label>Footer links <small class="muted">one per line: Column|Label|Link</small><textarea name="footer_menu" rows="8"><?= $v('footer_menu') ?></textarea></label>
+        <div class="row3"><label>Facebook<input name="social_facebook" value="<?= $v('social_facebook') ?>" placeholder="https://"></label><label>Instagram<input name="social_instagram" value="<?= $v('social_instagram') ?>" placeholder="https://"></label><label>X / Twitter<input name="social_x" value="<?= $v('social_x') ?>" placeholder="https://"></label></div>
+        <div class="row2"><label>YouTube<input name="social_youtube" value="<?= $v('social_youtube') ?>" placeholder="https://"></label><label>TikTok<input name="social_tiktok" value="<?= $v('social_tiktok') ?>" placeholder="https://"></label></div>
+    </fieldset>
+    <fieldset><legend>Announcement bar</legend>
+        <?= $chk('announce_on', 'Show a bar at the top of every public page') ?>
+        <div class="row3"><label>Text<input name="announce_text" value="<?= $v('announce_text') ?>" maxlength="200" placeholder="e.g. 20% off yearly plans this week — code YEAR20"></label><label>Link (optional)<input name="announce_url" value="<?= $v('announce_url') ?>" placeholder="/#plans"></label><label>Color<input type="color" name="announce_color" value="<?= $v('announce_color') ?>"></label></div>
+    </fieldset>
+    <fieldset><legend>Floating support button</legend>
+        <?= $chk('chat_on', 'Show the round chat button in the bottom corner') ?>
+        <div class="row2"><label>Bubble text<input name="chat_text" value="<?= $v('chat_text') ?>" maxlength="80"></label><label>Opens<input name="chat_url" value="<?= $v('chat_url') ?>" placeholder="/contact, https://wa.me/15550000000 or https://t.me/yourname"></label></div>
+    </fieldset>
+    <fieldset><legend>Advanced</legend>
+        <label>Custom CSS<textarea name="custom_css" rows="5" class="mono" spellcheck="false" placeholder=".hero2 h1 { letter-spacing: -0.05em; }"><?= $v('custom_css') ?></textarea></label>
+        <label>Code in &lt;head&gt; <small class="muted">(pixels, live chat, verification tags — paste only code you trust)</small><textarea name="head_code" rows="4" class="mono" spellcheck="false"><?= $v('head_code') ?></textarea></label>
+        <label>Code before &lt;/body&gt;<textarea name="body_code" rows="4" class="mono" spellcheck="false"><?= $v('body_code') ?></textarea></label>
+    </fieldset>
+<?php elseif ($tab === 'analytics') : ?>
+    <p class="hint">Visitor statistics are stored in your own database. See them in <a href="<?= e(url('admin/analytics')) ?>">Visitor analytics</a>. Administrators and search-engine bots are never counted.</p>
+    <?= $chk('analytics_enabled', 'Record visitor statistics') ?>
+    <?= $chk('analytics_cookies', 'Use a first-party cookie to recognise returning visitors (random ID, no personal data). Off = daily anonymous counting.') ?>
+    <?= $chk('analytics_dnt', 'Respect “Do Not Track” and Global Privacy Control browser signals') ?>
+    <div class="row2"><label>Keep raw visit data for (days)<input type="number" name="analytics_retention" min="30" max="3650" value="<?= $v('analytics_retention') ?>"></label><label>Your current IP address<input readonly value="<?= e(client_ip()) ?>"></label></div>
+    <label>Exclude IP addresses <small class="muted">(your own, your staff — separated by spaces or commas)</small><textarea name="analytics_exclude_ips" rows="2"><?= $v('analytics_exclude_ips') ?></textarea></label>
+    <p class="muted small">Tip: mention analytics cookies in your Privacy Policy. Google Analytics can still be added in the SEO tab if you want both.</p>
 <?php elseif ($tab === 'home') : ?>
+    <p class="hint">The home page layout is now built in <a href="<?= e(url('admin/pages')) ?>">Pages & builder</a>. The lists below are still used by the FAQ, Devices and Features pages, and by builder sections that read from Settings.</p>
     <label>Hero title (H1)<input name="hero_title" value="<?= $v('hero_title') ?>"></label>
     <label>Hero subtitle<textarea name="hero_subtitle" rows="2"><?= $v('hero_subtitle') ?></textarea></label>
     <p class="muted small">Stats are shown only when filled. Only state numbers you can back up.</p>

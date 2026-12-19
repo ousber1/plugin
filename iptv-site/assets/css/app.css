@@ -113,3 +113,6 @@
 }
 .list span.pill,.list .end .pill{display:inline-flex}
 @media (min-width:901px){.body{background:linear-gradient(to right,#0a101d 250px,transparent 250px)}}
+.promo{margin:1rem 0;display:grid;gap:.35rem}.promo-row{display:flex;gap:.5rem}.promo-row input{flex:1;text-transform:uppercase}
+.promo-msg{margin:0;font-size:.85rem}.promo-msg.bad{color:#f87171}.promo-msg.good{color:var(--ok)}
+.summary .disc dd{color:var(--ok)}

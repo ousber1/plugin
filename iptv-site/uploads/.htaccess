@@ -1,0 +1,8 @@
+# Uploaded images only. Never execute scripts from this folder.
+Options -Indexes -ExecCGI
+<FilesMatch "\.(?i:php\d*|phtml|phar|pl|py|cgi|sh|asp|aspx|jsp|htm|html|shtml|svg|js)$">
+    Require all denied
+</FilesMatch>
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>

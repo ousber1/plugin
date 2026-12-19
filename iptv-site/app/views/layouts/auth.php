@@ -14,5 +14,6 @@
     </div>
     <p class="auth-foot muted"><a href="<?= e(url('')) ?>">← Back to <?= e(setting('site_name')) ?></a></p>
 </main>
+<?php include __DIR__ . "/../partials/beacon.php"; ?>
 </body>
 </html>

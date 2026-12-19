@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\{DB, Seo, View, Settings, Mailer, RateLimit, Auth};
+use App\{DB, Seo, View, Settings, Mailer, RateLimit, Auth, Builder};
 
 /** Public marketing pages, blog, sitemap and robots. */
 final class Pages
@@ -25,10 +25,10 @@ final class Pages
         }
     }
 
-    private static function faqSchema(): void
+    private static function faqSchema(?array $lines = null): void
     {
         $items = [];
-        foreach (Settings::lines('faq') as [$q, $a]) {
+        foreach ($lines ?? Settings::lines('faq') as [$q, $a]) {
             $items[] = ['@type' => 'Question', 'name' => $q, 'acceptedAnswer' => ['@type' => 'Answer', 'text' => $a]];
         }
         if ($items) {
@@ -38,11 +38,55 @@ final class Pages
 
     public static function home(): void
     {
+        $page = DB::one("SELECT * FROM pages WHERE is_home = 1 AND status = 'published' LIMIT 1");
+        if ($page && $page['sections']) {
+            Seo::set((string) (setting('seo_title') ?: setting('site_name')), (string) setting('seo_description'));
+            self::renderPage($page, json_decode((string) $page['sections'], true) ?: []);
+            return;
+        }
         $plans = self::plans();
         Seo::set((string) setting('site_name'), (string) setting('seo_description'));
         self::offerSchema($plans);
         self::faqSchema();
         View::render('pages/home', ['plans' => $plans, 'posts' => DB::all('SELECT slug, title, excerpt, published_at FROM posts WHERE published = 1 ORDER BY published_at DESC LIMIT 3')]);
+    }
+
+    /** Render a builder page (published or, for the editor, a draft). */
+    public static function renderPage(array $page, array $sections, bool $editor = false): void
+    {
+        $plans = self::plans();
+        if (!$page['is_home']) {
+            Seo::set($page['seo_title'] ?: $page['title'], $page['seo_description'], ['robots' => $page['noindex'] || $editor ? 'noindex,nofollow' : 'index,follow'] + ($page['og_image'] ? ['image' => $page['og_image']] : []));
+            Seo::breadcrumbs(['Home' => '', $page['title'] => $page['slug']]);
+        }
+        foreach ($sections as $s) {
+            if (($s['type'] ?? '') === 'plans' && empty($s['hidden'])) {
+                self::offerSchema($plans);
+                break;
+            }
+        }
+        if ($faq = Builder::faqItems($sections)) {
+            self::faqSchema($faq);
+        }
+        $first = $sections[0] ?? null;
+        View::render('pages/builder', [
+            'html'      => Builder::render($sections, ['plans' => $plans], $editor),
+            'overlay'   => $first && $first['type'] === 'hero' && empty($first['hidden']),
+            'editor'    => $editor,
+        ]);
+    }
+
+    /** Custom builder pages at /{slug}. */
+    public static function custom(string $slug): void
+    {
+        $page = DB::one("SELECT * FROM pages WHERE slug = ? AND status = 'published' AND is_home = 0", [$slug]);
+        if (!$page) {
+            http_response_code(404);
+            Seo::noindex('Page not found');
+            View::render('pages/404', []);
+            return;
+        }
+        self::renderPage($page, json_decode((string) $page['sections'], true) ?: []);
     }
 
     public static function pricing(): void
@@ -175,6 +219,9 @@ final class Pages
         $urls = [];
         foreach (['' => '1.0', 'pricing' => '0.9', 'features' => '0.8', 'devices' => '0.8', 'faq' => '0.7', 'blog' => '0.7', 'about' => '0.5', 'contact' => '0.5', 'terms' => '0.2', 'privacy' => '0.2', 'refund-policy' => '0.2'] as $path => $prio) {
             $urls[] = [abs_url($path), null, $prio];
+        }
+        foreach (DB::all("SELECT slug, updated_at FROM pages WHERE status = 'published' AND is_home = 0 AND noindex = 0") as $p) {
+            $urls[] = [abs_url($p['slug']), gmdate('Y-m-d', strtotime($p['updated_at'] . ' UTC')), '0.7'];
         }
         foreach (DB::all('SELECT slug, updated_at FROM posts WHERE published = 1') as $p) {
             $urls[] = [abs_url('blog/' . $p['slug']), gmdate('Y-m-d', strtotime($p['updated_at'] . ' UTC')), '0.6'];

@@ -6,7 +6,7 @@ namespace App;
 /** Orders: creation with an immutable plan snapshot, and the single atomic "mark paid" path. */
 final class Orders
 {
-    public static function create(array $user, array $plan, string $purpose, ?int $subscriptionId, string $gateway, string $nickname = ''): array
+    public static function create(array $user, array $plan, string $purpose, ?int $subscriptionId, string $gateway, string $nickname = '', ?array $promo = null): array
     {
         do {
             $number = 'ORD-' . random_code(8);
@@ -19,6 +19,8 @@ final class Orders
             'package_id'  => (string) $plan['package_id'],
             'connections' => (int) $plan['connections'],
             'nickname'    => mb_substr($nickname, 0, 80),
+            'coupon'      => $promo ? $promo['coupon']['code'] : null,
+            'discount'    => $promo ? (string) $promo['discount'] : '0',
             'captured_at' => now(),
         ];
         $id = DB::insert('orders', [
@@ -28,10 +30,13 @@ final class Orders
             'plan_snapshot'   => json_encode($snapshot),
             'purpose'         => $purpose,
             'subscription_id' => $subscriptionId,
-            'amount'          => $plan['price'],
+            'amount'          => $promo ? $promo['amount'] : $plan['price'],
+            'coupon_code'     => $promo ? $promo['coupon']['code'] : null,
+            'discount'        => $promo ? $promo['discount'] : 0,
             'currency'        => strtoupper((string) setting('currency', 'USD')),
             'status'          => 'pending',
             'gateway'         => $gateway,
+            'source'          => mb_substr((string) ($_SESSION['first_src'] ?? ''), 0, 80),
             'created_at'      => now(),
             'updated_at'      => now(),
         ]);
@@ -54,6 +59,7 @@ final class Orders
             return false;
         }
         Audit::log('order_paid', $order['number'], ['source' => $source], 0);
+        Coupons::redeemed($order['coupon_code'] ?? null);
         self::creditReferrer((int) $order['user_id']);
         Fulfillment::enqueue(DB::one('SELECT * FROM orders WHERE id = ?', [$order['id']]));
         return true;

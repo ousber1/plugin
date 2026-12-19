@@ -1,0 +1,131 @@
+<?php
+declare(strict_types=1);
+
+namespace App;
+
+/**
+ * Versioned, idempotent database upgrades. Runs automatically on the first request after an
+ * install or an update (cheap check against the cached `db_version` setting). Data is never dropped.
+ */
+final class Migrate
+{
+    public const VERSION = 2;
+
+    public static function maybe(): void
+    {
+        if ((int) Settings::get('db_version', '1') >= self::VERSION) {
+            return;
+        }
+        $lock = (string) DB::val("SELECT GET_LOCK('iptv_migrate', 10)");
+        if ($lock !== '1') {
+            return;
+        }
+        try {
+            Settings::flush();
+            $from = (int) Settings::get('db_version', '1');
+            for ($v = $from + 1; $v <= self::VERSION; $v++) {
+                self::{'v' . $v}();
+                Settings::set(['db_version' => (string) $v]);
+                Log::info("Database upgraded to version $v");
+            }
+        } finally {
+            DB::val("SELECT RELEASE_LOCK('iptv_migrate')");
+        }
+    }
+
+    private static function hasColumn(string $table, string $col): bool
+    {
+        return (bool) DB::val('SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?', [$table, $col]);
+    }
+
+    /** v2: page builder, media library, visitor analytics, coupons, order attribution. */
+    private static function v2(): void
+    {
+        $t = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        DB::q("CREATE TABLE IF NOT EXISTS pages (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            slug VARCHAR(120) NOT NULL,
+            title VARCHAR(190) NOT NULL,
+            seo_title VARCHAR(190) NOT NULL DEFAULT '',
+            seo_description VARCHAR(320) NOT NULL DEFAULT '',
+            og_image VARCHAR(255) NOT NULL DEFAULT '',
+            sections MEDIUMTEXT NULL,
+            draft MEDIUMTEXT NULL,
+            is_home TINYINT(1) NOT NULL DEFAULT 0,
+            status ENUM('published','draft') NOT NULL DEFAULT 'draft',
+            noindex TINYINT(1) NOT NULL DEFAULT 0,
+            created_at DATETIME NOT NULL,
+            updated_at DATETIME NOT NULL,
+            UNIQUE KEY slug (slug)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS page_revisions (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            page_id INT UNSIGNED NOT NULL,
+            sections MEDIUMTEXT NOT NULL,
+            user_id INT UNSIGNED NULL,
+            note VARCHAR(120) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            KEY page_id (page_id)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS media (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            path VARCHAR(255) NOT NULL,
+            name VARCHAR(190) NOT NULL,
+            mime VARCHAR(40) NOT NULL,
+            width INT UNSIGNED NOT NULL DEFAULT 0,
+            height INT UNSIGNED NOT NULL DEFAULT 0,
+            size INT UNSIGNED NOT NULL DEFAULT 0,
+            alt VARCHAR(190) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS visits (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            ts DATETIME NOT NULL,
+            vid CHAR(16) NOT NULL,
+            sid CHAR(16) NOT NULL,
+            is_entry TINYINT(1) NOT NULL DEFAULT 0,
+            is_new TINYINT(1) NOT NULL DEFAULT 0,
+            path VARCHAR(255) NOT NULL,
+            title VARCHAR(190) NOT NULL DEFAULT '',
+            ref_host VARCHAR(120) NOT NULL DEFAULT '',
+            source VARCHAR(80) NOT NULL DEFAULT '',
+            medium VARCHAR(40) NOT NULL DEFAULT '',
+            campaign VARCHAR(80) NOT NULL DEFAULT '',
+            device VARCHAR(10) NOT NULL DEFAULT '',
+            browser VARCHAR(24) NOT NULL DEFAULT '',
+            os VARCHAR(24) NOT NULL DEFAULT '',
+            country CHAR(2) NOT NULL DEFAULT '',
+            lang VARCHAR(8) NOT NULL DEFAULT '',
+            user_id INT UNSIGNED NULL,
+            dur SMALLINT UNSIGNED NOT NULL DEFAULT 0,
+            KEY ts (ts),
+            KEY sid (sid),
+            KEY vid (vid)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS coupons (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            code VARCHAR(40) NOT NULL,
+            type ENUM('percent','fixed') NOT NULL DEFAULT 'percent',
+            value DECIMAL(10,2) NOT NULL,
+            max_uses INT UNSIGNED NULL,
+            used INT UNSIGNED NOT NULL DEFAULT 0,
+            once_per_user TINYINT(1) NOT NULL DEFAULT 1,
+            new_only TINYINT(1) NOT NULL DEFAULT 0,
+            plan_ids VARCHAR(255) NOT NULL DEFAULT '',
+            starts_at DATETIME NULL,
+            ends_at DATETIME NULL,
+            active TINYINT(1) NOT NULL DEFAULT 1,
+            note VARCHAR(190) NOT NULL DEFAULT '',
+            created_at DATETIME NOT NULL,
+            UNIQUE KEY code (code)
+        ) $t");
+        if (!self::hasColumn('orders', 'coupon_code')) {
+            DB::q("ALTER TABLE orders ADD coupon_code VARCHAR(40) NULL AFTER amount, ADD discount DECIMAL(10,2) NOT NULL DEFAULT 0 AFTER coupon_code, ADD source VARCHAR(80) NOT NULL DEFAULT '' AFTER discount");
+        }
+        // Seed the home page from the built-in template (once).
+        if (!DB::val('SELECT id FROM pages WHERE is_home = 1')) {
+            $json = json_encode(Builder::homeTemplate(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
+            DB::insert('pages', ['slug' => 'home', 'title' => 'Home', 'sections' => $json, 'is_home' => 1, 'status' => 'published', 'created_at' => now(), 'updated_at' => now()]);
+        }
+    }
+}

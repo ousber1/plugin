@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 namespace App\Controllers;
 
-use App\{Auth, Audit, DB, Orders, RateLimit, Seo, View};
+use App\{Auth, Audit, Coupons, DB, Orders, RateLimit, Seo, View};
 use App\Payments\{Gateway, NowPayments, BtcPay, ManualWallet};
 
 /** Checkout → gateway redirect → order status page. Activation only after a verified payment. */
@@ -18,7 +18,9 @@ final class Checkout
         }
         Seo::noindex('Checkout');
         $renewable = DB::all("SELECT * FROM subscriptions WHERE user_id = ? AND status IN ('active','expired') AND provider_id IS NOT NULL ORDER BY expires_at", [$u['id']]);
-        View::render('account/checkout', ['user' => $u, 'active' => 'pricing', 'plan' => $plan, 'renewable' => $renewable, 'gateways' => Gateway::enabled(), 'target' => query('renew'), 'notes' => [], 'unread' => 0], 'account');
+        $code  = strtoupper(mb_substr(query('coupon'), 0, 40));
+        $promo = $code !== '' ? Coupons::check($code, $u, $plan, query('renew') !== '' ? 'renew' : 'new') : null;
+        View::render('account/checkout', ['user' => $u, 'active' => 'pricing', 'plan' => $plan, 'renewable' => $renewable, 'gateways' => Gateway::enabled(), 'target' => query('renew'), 'code' => $code, 'promo' => $promo, 'notes' => [], 'unread' => 0], 'account');
     }
 
     public static function create(string $slug): void
@@ -51,7 +53,15 @@ final class Checkout
             $subId   = (int) $sub['id'];
             $purpose = 'renew';
         }
-        $order = Orders::create($u, $plan, $purpose, $subId, $gw, post('nickname'));
+        $promo = null;
+        if (($code = strtoupper(trim(post('coupon')))) !== '') {
+            $promo = Coupons::check($code, $u, $plan, $purpose);
+            if (is_string($promo)) {
+                flash('error', $promo);
+                redirect('checkout/' . $slug);
+            }
+        }
+        $order = Orders::create($u, $plan, $purpose, $subId, $gw, post('nickname'), $promo);
         Audit::log('order_created', $order['number'], ['gateway' => $gw, 'purpose' => $purpose]);
         self::startPayment($order);
     }

@@ -8,7 +8,7 @@ use App\{Auth, Audit, Crypt, DB, Fulfillment, MegaOtt, Notify, Orders, Seo, Sett
 /** Admin panel. Every action requires an admin session; POSTs are CSRF-checked by the router. */
 final class Admin
 {
-    private static function render(string $tpl, string $active, array $vars = []): void
+    public static function render(string $tpl, string $active, array $vars = []): void
     {
         $u = Auth::requireAdmin();
         Seo::noindex('Admin');
@@ -25,35 +25,54 @@ final class Admin
 
     public static function dashboard(): void
     {
-        $since = gmdate('Y-m-d H:i:s', time() - 30 * 86400);
-        $prev  = gmdate('Y-m-d H:i:s', time() - 60 * 86400);
+        $_GET['range'] = in_array(query('range'), ['today', '7d', '30d', '90d', '12m'], true) ? query('range') : '30d';
+        [$since, $to, $label, $key, $prev] = AdminInsights::range();
         $sum   = static fn(string $from, string $to) => (float) DB::val("SELECT COALESCE(SUM(amount),0) FROM orders WHERE status = 'paid' AND paid_at BETWEEN ? AND ?", [$from, $to]);
         $cnt   = static fn(string $from, string $to) => (int) DB::val("SELECT COUNT(*) FROM orders WHERE status = 'paid' AND paid_at BETWEEN ? AND ?", [$from, $to]);
+        $vis   = static fn(string $from, string $to) => (int) DB::val('SELECT COUNT(DISTINCT vid) FROM visits WHERE ts BETWEEN ? AND ?', [$from, $to]);
         $daily = [];
-        for ($i = 29; $i >= 0; $i--) {
+        $days  = max(1, (int) round((strtotime($to . ' UTC') - strtotime($since . ' UTC')) / 86400));
+        for ($i = $days - 1; $i >= 0; $i--) {
             $d         = gmdate('Y-m-d', time() - $i * 86400);
-            $daily[$d] = ['rev' => 0.0, 'n' => 0];
+            $daily[$d] = ['rev' => 0.0, 'n' => 0, 'v' => 0];
         }
         foreach (DB::all("SELECT DATE(paid_at) d, SUM(amount) rev, COUNT(*) n FROM orders WHERE status = 'paid' AND paid_at >= ? GROUP BY DATE(paid_at)", [$since]) as $r) {
             if (isset($daily[$r['d']])) {
-                $daily[$r['d']] = ['rev' => (float) $r['rev'], 'n' => (int) $r['n']];
+                $daily[$r['d']]['rev'] = (float) $r['rev'];
+                $daily[$r['d']]['n']   = (int) $r['n'];
             }
         }
+        foreach (DB::all('SELECT DATE(ts) d, COUNT(DISTINCT vid) v FROM visits WHERE ts >= ? GROUP BY DATE(ts)', [$since]) as $r) {
+            if (isset($daily[$r['d']])) {
+                $daily[$r['d']]['v'] = (int) $r['v'];
+            }
+        }
+        $visitors = $vis($since, $to);
+        $ord      = $cnt($since, $to);
         self::render('dashboard', 'dashboard', [
-            'rev'      => $sum($since, now()),
+            'key'      => $key, 'label' => $label,
+            'rev'      => $sum($since, $to),
             'revPrev'  => $sum($prev, $since),
-            'ord'      => $cnt($since, now()),
+            'ord'      => $ord,
             'ordPrev'  => $cnt($prev, $since),
+            'visitors' => $visitors,
+            'visPrev'  => $vis($prev, $since),
+            'conv'     => $visitors ? $ord / $visitors * 100 : 0.0,
+            'live'     => (int) DB::val('SELECT COUNT(DISTINCT vid) FROM visits WHERE ts >= ?', [gmdate('Y-m-d H:i:s', time() - 300)]),
             'customers'=> (int) DB::val("SELECT COUNT(*) FROM users WHERE role = 'customer'"),
             'newCust'  => (int) DB::val("SELECT COUNT(*) FROM users WHERE role = 'customer' AND created_at >= ?", [$since]),
             'activeSubs' => (int) DB::val("SELECT COUNT(*) FROM subscriptions WHERE status = 'active'"),
             'expiring' => (int) DB::val("SELECT COUNT(*) FROM subscriptions WHERE status = 'active' AND expires_at BETWEEN ? AND ?", [now(), gmdate('Y-m-d H:i:s', time() + 7 * 86400)]),
+            'pendingPay' => (int) DB::val("SELECT COUNT(*) FROM orders WHERE status IN ('awaiting_review','partially_paid')"),
             'daily'    => $daily,
-            'byPlan'   => DB::all("SELECT JSON_UNQUOTE(JSON_EXTRACT(plan_snapshot, '$.name')) name, COUNT(*) n, SUM(amount) rev FROM orders WHERE status = 'paid' GROUP BY name ORDER BY rev DESC LIMIT 6"),
-            'byGateway'=> DB::all("SELECT gateway, COUNT(*) n FROM orders WHERE status = 'paid' GROUP BY gateway"),
+            'byPlan'   => DB::all("SELECT JSON_UNQUOTE(JSON_EXTRACT(plan_snapshot, '$.name')) name, COUNT(*) n, SUM(amount) rev FROM orders WHERE status = 'paid' AND paid_at >= ? GROUP BY name ORDER BY rev DESC LIMIT 6", [$since]),
+            'byGateway'=> DB::all("SELECT gateway, COUNT(*) n FROM orders WHERE status = 'paid' AND paid_at >= ? GROUP BY gateway", [$since]),
+            'sources'  => DB::all('SELECT source label, COUNT(*) n FROM visits WHERE ts >= ? AND is_entry = 1 GROUP BY source ORDER BY n DESC LIMIT 5', [$since]),
+            'topPages' => DB::all('SELECT path label, COUNT(*) n FROM visits WHERE ts >= ? GROUP BY path ORDER BY n DESC LIMIT 5', [$since]),
             'recent'   => DB::all('SELECT o.*, u.name uname, u.email FROM orders o JOIN users u ON u.id = o.user_id ORDER BY o.id DESC LIMIT 7'),
             'activity' => DB::all('SELECT * FROM audit ORDER BY id DESC LIMIT 8'),
             'review'   => DB::all("SELECT * FROM jobs WHERE state IN ('needs_review','failed') ORDER BY id DESC LIMIT 5"),
+            'newUsers' => DB::all("SELECT id, name, email, created_at FROM users WHERE role = 'customer' ORDER BY id DESC LIMIT 5"),
         ]);
     }
 
@@ -328,7 +347,9 @@ final class Admin
         Auth::requireAdmin();
         $tab    = post('tab', 'general');
         $fields = [
-            'general'      => ['site_name', 'tagline', 'referral_days', 'currency', 'support_email', 'support_whatsapp', 'telegram_url', 'accent', 'gold', 'logo_path'],
+            'general'      => ['site_name', 'tagline', 'referral_days', 'currency', 'support_email', 'support_whatsapp', 'telegram_url'],
+            'appearance'   => ['accent', 'gold', 'theme_bg', 'theme_card', 'theme_font', 'theme_radius', 'header_style', 'nav_menu', 'header_cta_text', 'header_cta_url', 'footer_about', 'footer_menu', 'social_facebook', 'social_instagram', 'social_x', 'social_youtube', 'social_tiktok', 'announce_on', 'announce_text', 'announce_url', 'announce_color', 'chat_on', 'chat_text', 'chat_url', 'custom_css', 'head_code', 'body_code'],
+            'analytics'    => ['analytics_enabled', 'analytics_cookies', 'analytics_dnt', 'analytics_exclude_ips', 'analytics_retention'],
             'home'         => ['hero_title', 'hero_subtitle', 'stat_channels', 'stat_vod', 'stat_quality', 'stat_devices', 'features', 'faq', 'devices', 'about_text'],
             'seo'          => ['seo_title', 'seo_description', 'seo_keywords', 'og_image', 'google_verify', 'analytics_id'],
             'legal'        => ['terms_text', 'privacy_text', 'refund_text'],
@@ -336,7 +357,7 @@ final class Admin
             'provisioning' => ['prov_mode', 'megaott_base', 'megaott_token', 'megaott_verified', 'megaott_country', 'megaott_adult', 'megaott_contact'],
             'email'        => ['mail_from', 'smtp_host', 'smtp_port', 'smtp_user', 'smtp_pass', 'smtp_secure', 'reminder_days'],
         ][$tab] ?? [];
-        $checkboxes = ['pay_nowpayments', 'pay_btcpay', 'pay_manual', 'megaott_verified', 'megaott_adult'];
+        $checkboxes = ['pay_nowpayments', 'pay_btcpay', 'pay_manual', 'megaott_verified', 'megaott_adult', 'announce_on', 'chat_on', 'analytics_enabled', 'analytics_cookies', 'analytics_dnt'];
         $vals       = [];
         $warn       = [];
         foreach ($fields as $f) {
@@ -358,10 +379,28 @@ final class Admin
                     continue; // Keep the old value, still save the other fields.
                 }
             }
-            if (in_array($f, ['accent', 'gold'], true) && !preg_match('/^#[0-9a-fA-F]{6}$/', $v)) {
+            if (in_array($f, ['accent', 'gold', 'theme_bg', 'theme_card', 'announce_color'], true) && !preg_match('/^#[0-9a-fA-F]{6}$/', $v)) {
                 continue;
             }
+            if (in_array($f, ['social_facebook', 'social_instagram', 'social_x', 'social_youtube', 'social_tiktok'], true) && $v !== '' && !preg_match('#^https://\S+$#', $v)) {
+                $warn[] = 'Social links must start with https://.';
+                continue;
+            }
+            if (in_array($f, ['header_cta_url', 'announce_url', 'chat_url'], true)) {
+                $v = \App\Builder::safeUrl($v);
+            }
+            if ($f === 'theme_radius' || $f === 'analytics_retention') {
+                $v = (string) max($f === 'analytics_retention' ? 30 : 0, min($f === 'analytics_retention' ? 3650 : 28, (int) $v));
+            }
             $vals[$f] = $v;
+        }
+        if ($tab === 'appearance') {
+            if (!empty($_FILES['logo_file']['name'])) {
+                $m = \App\Media::store($_FILES['logo_file'], 'Logo');
+                is_array($m) ? $vals['logo_path'] = $m['path'] : $warn[] = 'Logo not uploaded: ' . $m;
+            } elseif (post('logo_remove')) {
+                $vals['logo_path'] = '';
+            }
         }
         Settings::set($vals);
         Audit::log('settings_saved', $tab, ['keys' => array_values(array_diff(array_keys($vals), Settings::SECRET_KEYS))]);

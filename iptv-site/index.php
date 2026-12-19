@@ -13,4 +13,9 @@ if (!is_file(APP_ROOT . '/app/config.php')) {
 }
 
 require APP_ROOT . '/app/bootstrap.php';
+try {
+    App\Migrate::maybe();
+} catch (Throwable $e) {
+    App\Log::error('Migration failed: ' . $e->getMessage());
+}
 App\Router::dispatch(require APP_ROOT . '/app/routes.php');

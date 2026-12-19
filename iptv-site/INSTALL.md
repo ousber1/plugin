@@ -74,11 +74,22 @@ How activation stays safe:
 - **Clear errors** (bad token, plan without a package) go to *Needs attention* with the reason.
 
 ## 8. Your brand, content and SEO
-- **Settings → General:** site name, logo (upload to `assets/img/` then enter the path), colors, support email, WhatsApp, Telegram, referral reward days.
-- **Settings → Home page:** hero text, stats, features, FAQ, device guides, About text.
+- **Pages & builder (Admin → Website):** edit the home page visually, like Elementor. Click a section in the preview to edit it, drag sections to reorder them, add new ones (hero, feature cards, app showcase, pricing, comparison table, image + text, reviews, steps, stats, devices, support, FAQ, blog, call to action, video, text, spacer, custom HTML), hide or duplicate them, and switch between desktop, tablet and phone preview. **Save draft** keeps your changes private; **Publish** makes them live. Every publish is kept in **History** so you can go back. You can also create extra pages (for example `/sports`), each with its own SEO title, description and social image.
+- **Appearance & menus:** logo upload, colors, font, header style, header and footer menus, social links, announcement bar, chat bubble, custom CSS and code for the head/body.
+- **Media library:** upload JPG, PNG, WebP or GIF images (max 8 MB). They are stored in `uploads/`; keep that folder writable (permission 755).
+- **Promo codes (Admin → Sales):** percent or fixed discounts, limits per plan, per customer, new customers only, usage cap and expiry dates.
 - **Settings → SEO:** home title and description, social image, Google Search Console code, Analytics ID. Submit `https://your-domain.com/sitemap.xml` in Search Console.
 - **Settings → Legal:** your Terms, Privacy and Refund texts. Built-in templates are used until you add your own; have them reviewed.
 - **Blog (SEO):** guides with their own meta title and description. They are added to the sitemap automatically.
+
+The sample home page text and images are original placeholders. Replace them with your own photos and wording. The "Reviews" section ships hidden with example quotes; only publish real reviews from real customers.
+
+## 8b. Visitor analytics and reports
+- **Visitor analytics** is built in and runs on your own server (no third-party tracker): visitors, page views, sessions, visit time, bounce rate, conversion, live visitors, top pages, traffic sources (Google, social, AI assistants, referrals, UTM campaigns), devices, browsers, operating systems, countries, languages, landing pages, busiest hours and a sign-up → checkout → paid funnel. Each order records the traffic source that brought the customer.
+- Countries only appear when the site is behind Cloudflare (free plan) or your host sends a GeoIP country header.
+- Bots, admins, link prefetches and excluded IPs are not counted. In **Settings → Analytics** you can respect Do-Not-Track, exclude IPs, turn cookies off and set how long data is kept (the cron job deletes older data).
+- **Sales reports**: revenue by day, plan, payment method and source, plus CSV exports (orders, customers, subscriptions, visits, pages). Exports never contain passwords or keys and are written to the **Audit log**.
+- **System status** shows PHP version, required extensions, folder permissions, the last cron run and the error log.
 
 Every public page has a title, description, canonical URL, Open Graph/Twitter tags and JSON-LD: Organization, WebSite, Product/Offer per plan, FAQPage, BreadcrumbList and BlogPosting. Pages use clean URLs (`/pricing`, `/blog/your-post`), and private pages are `noindex` and disallowed in robots.txt.
 
@@ -91,4 +102,4 @@ By default the server's `mail()` is used. For better delivery, create a mailbox 
 - Only sell streams you are licensed to distribute.
 
 ## Updating
-Upload new files over the old ones, but keep `app/config.php` and `storage/`. Do not upload the `install/` folder again.
+Upload new files over the old ones, but keep `app/config.php`, `storage/` and `uploads/`. Do not upload the `install/` folder again. Database changes are applied automatically on the next page visit (you will see the new menu items in the admin).

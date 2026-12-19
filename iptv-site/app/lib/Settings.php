@@ -75,6 +75,39 @@ final class Settings
             'smtp_secure'      => 'tls',
             'reminder_days'    => '7,3,1',
             'referral_days'    => '30',
+            'db_version'       => '1',
+            // Appearance
+            'theme_font'       => 'Plus Jakarta Sans',
+            'theme_bg'         => '#0a0e17',
+            'theme_card'       => '#111a2b',
+            'theme_radius'     => '14',
+            'header_style'     => 'floating',
+            'nav_menu'         => "Home|/\nPlans|/#plans\nDevices|/devices\nBlog|/blog\nFAQ|/#faq\nContact|/contact",
+            'header_cta_text'  => 'Start watching',
+            'header_cta_url'   => '/#plans',
+            'footer_about'     => '',
+            'footer_menu'      => "Product|Plans & pricing|/pricing\nProduct|Features|/features\nProduct|Devices & apps|/devices\nProduct|Blog|/blog\nSupport|FAQ|/faq\nSupport|Contact support|/contact\nSupport|Sign in|/login\nSupport|Create account|/register\nLegal|Terms of Service|/terms\nLegal|Privacy Policy|/privacy\nLegal|Refund Policy|/refund-policy\nLegal|About us|/about",
+            'social_facebook'  => '',
+            'social_instagram' => '',
+            'social_x'         => '',
+            'social_youtube'   => '',
+            'social_tiktok'    => '',
+            'announce_on'      => '0',
+            'announce_text'    => '',
+            'announce_url'     => '',
+            'announce_color'   => '#7c5cff',
+            'chat_on'          => '1',
+            'chat_text'        => "Questions? We're here.",
+            'chat_url'         => '/contact',
+            'custom_css'       => '',
+            'head_code'        => '',
+            'body_code'        => '',
+            // Analytics
+            'analytics_enabled'     => '1',
+            'analytics_cookies'     => '1',
+            'analytics_dnt'         => '1',
+            'analytics_exclude_ips' => '',
+            'analytics_retention'   => '395',
         ];
     }
 
@@ -95,6 +128,11 @@ final class Settings
             self::$cache = array_merge(self::defaults(), $rows);
         }
         return self::$cache;
+    }
+
+    public static function flush(): void
+    {
+        self::$cache = null;
     }
 
     public static function get(string $key, mixed $default = null): mixed
