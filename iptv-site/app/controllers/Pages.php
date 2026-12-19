@@ -190,6 +190,6 @@ final class Pages
     {
         header('Content-Type: text/plain; charset=UTF-8');
         $b = base_path();
-        echo "User-agent: *\nDisallow: $b/account\nDisallow: $b/admin\nDisallow: $b/checkout\nDisallow: $b/order\nDisallow: $b/install\nDisallow: $b/webhook\nAllow: $b/\n\nSitemap: " . abs_url('sitemap.xml') . "\n";
+        echo "User-agent: *\nDisallow: $b/account\nDisallow: $b/admin\nDisallow: $b/checkout\nDisallow: $b/order\nDisallow: $b/install\nDisallow: $b/webhook\nDisallow: $b/btcpay-connect\nAllow: $b/\n\nSitemap: " . abs_url('sitemap.xml') . "\n";
     }
 }

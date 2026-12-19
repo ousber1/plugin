@@ -49,6 +49,10 @@ final class Settings
             'btcpay_store'     => '',
             'btcpay_api_key'   => '',
             'btcpay_webhook_secret' => '',
+            'btcpay_webhook_id' => '',
+            'btcpay_pending_key' => '',
+            'btcpay_pending_stores' => '',
+            'btcpay_connect_state' => '',
             'pay_manual'       => '0',
             'manual_wallets'   => "USDT (TRC20)|\nBitcoin (BTC)|",
             'manual_note'      => 'Send the exact amount, then paste the transaction ID (TXID). Our team confirms the payment and your account activates.',
@@ -73,7 +77,7 @@ final class Settings
     }
 
     /** Keys stored encrypted at rest. */
-    public const SECRET_KEYS = ['nowp_api_key', 'nowp_ipn_secret', 'btcpay_api_key', 'btcpay_webhook_secret', 'megaott_token', 'smtp_pass'];
+    public const SECRET_KEYS = ['nowp_api_key', 'nowp_ipn_secret', 'btcpay_api_key', 'btcpay_webhook_secret', 'megaott_token', 'smtp_pass', 'btcpay_pending_key'];
 
     public static function all(): array
     {

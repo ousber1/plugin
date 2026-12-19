@@ -74,3 +74,7 @@
 }
 @media (max-width:560px){.kpis{grid-template-columns:1fr}.dl div{grid-template-columns:1fr;gap:.1rem}.qa{grid-template-columns:1fr 1fr}}
 @media (min-width:901px){.adm{background:linear-gradient(to right,#fff 248px,var(--bg) 248px)}}
+.connect-card{max-width:980px;margin-bottom:1.1rem;display:grid;gap:1rem;border-color:#fde2a7;background:linear-gradient(135deg,#fffaf0,#fff 60%)}
+.connect-head{display:flex;gap:1rem;align-items:flex-start}.connect-head>div{flex:1}.connect-head h2{margin:0 0 .2rem}.connect-head p{margin:0}
+.connect-row{display:flex;gap:.6rem;flex-wrap:wrap}.connect-row input{flex:1;min-width:220px}
+.connect-actions{display:flex;gap:.6rem;flex-wrap:wrap}

@@ -10,6 +10,30 @@ $chk = static fn(string $k, string $label) => '<label class="check"><input type=
 ?>
 <div class="a-title"><div><h1>Settings</h1><p>Branding, content, SEO, payments and activation.</p></div></div>
 <nav class="a-tabs"><?php foreach ($tabs as $k => $l) : ?><a href="<?= e(url('admin/settings?tab=' . $k)) ?>"<?= $tab === $k ? ' aria-current="page"' : '' ?>><?= e($l) ?></a><?php endforeach; ?></nav>
+<?php if ($tab === 'payments') :
+    $btConnected = (string) App\Settings::get('btcpay_api_key', '') !== '' && (string) App\Settings::get('btcpay_webhook_secret', '') !== '';
+    $pending = json_decode((string) App\Settings::get('btcpay_pending_stores', ''), true) ?: []; ?>
+<section class="a-card connect-card">
+    <div class="connect-head"><span class="k-ic amber"><?= icon('bolt', 22) ?></span><div><h2>BTCPay Server — one-click connect</h2><p class="muted small">Sign in to your BTCPay, click <strong>Authorize</strong>, and the API key, store and webhook are set up for you.</p></div>
+        <?php if ($btConnected) : ?><span class="pill pill-ok">Connected</span><?php endif; ?></div>
+    <?php if ($pending) : ?>
+        <form class="form" method="post" action="<?= e(url('admin/btcpay/store')) ?>"><?= App\Csrf::field() ?>
+            <label>Which store should receive payments?<select name="store"><?php foreach ($pending as $id => $name) : ?><option value="<?= e($id) ?>"><?= e($name) ?></option><?php endforeach; ?></select></label>
+            <div class="btn-row"><button class="btn btn-primary">Use this store</button></div>
+        </form>
+    <?php elseif ($btConnected) : ?>
+        <dl class="dl"><div><dt>Server</dt><dd><?= $v('btcpay_url') ?></dd></div><div><dt>Store ID</dt><dd class="mono"><?= $v('btcpay_store') ?></dd></div><div><dt>Webhook</dt><dd><?= App\Settings::get('btcpay_webhook_id') ? 'Created automatically (#' . $v('btcpay_webhook_id') . ')' : 'Entered manually' ?> → <code><?= e(abs_url('webhook/btcpay')) ?></code></dd></div></dl>
+        <div class="connect-actions"><form method="post" action="<?= e(url('admin/btcpay/disconnect')) ?>"><?= App\Csrf::field() ?><button class="btn btn-ghost btn-sm" data-confirm="Disconnect BTCPay and revoke its API key?">Disconnect</button></form>
+        <form method="post" action="<?= e(url('admin/btcpay/connect')) ?>"><?= App\Csrf::field() ?><input type="hidden" name="btcpay_url" value="<?= $v('btcpay_url') ?>"><button class="btn btn-ghost btn-sm"><?= icon('refresh', 16) ?> Reconnect</button></form></div>
+    <?php else : ?>
+        <form class="connect-row" method="post" action="<?= e(url('admin/btcpay/connect')) ?>"><?= App\Csrf::field() ?>
+            <input name="btcpay_url" value="<?= $v('btcpay_url') ?>" placeholder="https://btcpay.yourdomain.com" required aria-label="BTCPay Server address">
+            <button class="btn btn-primary"><?= icon('bolt', 18) ?> Connect BTCPay</button>
+        </form>
+        <p class="muted small">Don't have a server? Use a BTCPay host, or install it with BTCPay's one-click deployment. You need a store with a wallet set up.</p>
+    <?php endif; ?>
+</section>
+<?php endif; ?>
 <form class="a-card form settings" method="post" action="<?= e(url('admin/settings')) ?>"><?= App\Csrf::field() ?><input type="hidden" name="tab" value="<?= e($tab) ?>">
 <?php if ($tab === 'general') : ?>
     <div class="row2"><label>Site name<input name="site_name" value="<?= $v('site_name') ?>" required></label><label>Tagline<input name="tagline" value="<?= $v('tagline') ?>"></label></div>
@@ -45,7 +69,8 @@ $chk = static fn(string $k, string $label) => '<label class="check"><input type=
         <label>Activate when status is<select name="nowp_accept"><option value="finished"<?= App\Settings::get('nowp_accept') === 'finished' ? ' selected' : '' ?>>finished (recommended)</option><option value="confirmed"<?= App\Settings::get('nowp_accept') === 'confirmed' ? ' selected' : '' ?>>confirmed or finished</option></select></label>
         <p class="hint">In NOWPayments → Store settings, set the <strong>IPN callback URL</strong> to <code><?= e(abs_url('webhook/nowpayments')) ?></code> and copy the IPN secret here.</p>
     </fieldset>
-    <fieldset><legend>BTCPay Server (Bitcoin / Lightning, self-hosted)</legend>
+    <fieldset><legend>BTCPay Server — advanced (manual setup)</legend>
+        <p class="hint">Easiest: use <strong>Connect BTCPay</strong> above. These fields are filled in automatically.</p>
         <?= $chk('pay_btcpay', 'Enable BTCPay') ?>
         <div class="row2"><label>Server URL<input name="btcpay_url" value="<?= $v('btcpay_url') ?>" placeholder="https://btcpay.example.com"></label><label>Store ID<input name="btcpay_store" value="<?= $v('btcpay_store') ?>"></label></div>
         <div class="row2"><?= $secret('btcpay_api_key', 'API key (btcpay.store.cancreateinvoice + canviewinvoices)') ?><?= $secret('btcpay_webhook_secret', 'Webhook secret') ?></div>

@@ -31,3 +31,15 @@ Covered:
 - **Errors:** no JavaScript errors; no PHP warnings, notices or uncaught errors.
 
 Not tested here: real Apache/LiteSpeed with `.htaccess`, real cPanel cron, real email delivery, live gateways and MegaOTT.
+
+## BTCPay one-click connect
+
+`node tests/btcpay-connect.js …` → **14 passed, 0 failed**.
+
+The test follows the authorize redirect and checks that only 4 permissions are requested. The fake BTCPay "Authorize" form posts back to the site. The test then checks that the key is saved encrypted, the store is picked, and the webhook is created with the right URL and events. It also checks:
+- the secrets are never shown on the page;
+- the callback link works only once, and a forged callback is refused;
+- with several stores, the store picker appears;
+- Disconnect revokes the key.
+
+The authorize URL, the callback form fields (`apiKey`, `permissions[]`), `GET /api/v1/stores`, `POST /api/v1/stores/{id}/webhooks` and `DELETE /api/v1/api-keys/current` follow BTCPay's published swagger. **They were not tried against a real BTCPay server.**

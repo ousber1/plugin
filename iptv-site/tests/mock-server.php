@@ -12,7 +12,7 @@ $m = $_SERVER['REQUEST_METHOD'];
 $raw = file_get_contents('php://input');
 $in = json_decode($raw, true) ?: [];
 if ($m === 'POST' && !$in) { parse_str($raw, $in); }
-$st['log'][] = "$m $path";
+$st["log"][] = "$m $path " . ($_SERVER["HTTP_AUTHORIZATION"] ?? "-");
 $out = function ($code, $data) use ($save) { $save(); http_response_code($code); header('Content-Type: application/json'); echo json_encode($data); exit; };
 if ($path === '/_ctl') { foreach ($in as $k => $v) { $st[$k] = $v; } $out(200, ['ok' => true]); }
 if ($path === '/_state') { $out(200, $st); }
@@ -30,6 +30,15 @@ if (str_starts_with($path, '/np/v1/')) {
         $p ? $out(200, $p) : $out(404, ['message' => 'not found']);
     }
 }
+// ---- BTCPay authorize page (the real one asks the user to log in and click Authorize)
+if ($m === 'GET' && $path === '/api-keys/authorize') {
+    $st['authorize_q'] = $_SERVER['QUERY_STRING'];
+    $save();
+    $to = htmlspecialchars($_GET['redirect'] ?? '', ENT_QUOTES);
+    header('Content-Type: text/html');
+    echo '<h1>Authorize ' . htmlspecialchars($_GET['applicationName'] ?? '') . '</h1><form method="post" action="' . $to . '"><input type="hidden" name="apiKey" value="bt_test_key"><input type="hidden" name="userId" value="u1"><input type="hidden" name="permissions[]" value="btcpay.store.cancreateinvoice"><button id="authorize">Authorize app</button></form>';
+    exit;
+}
 // ---- BTCPay Greenfield
 if (str_starts_with($path, '/api/v1/')) {
     if (($_SERVER['HTTP_AUTHORIZATION'] ?? '') !== 'token bt_test_key') { $out(401, ['message' => 'unauthorized']); }
@@ -38,6 +47,12 @@ if (str_starts_with($path, '/api/v1/')) {
         $st['bt'][$id] = ['id' => $id, 'amount' => $in['amount'], 'currency' => $in['currency'], 'metadata' => $in['metadata'], 'status' => 'New', 'additionalStatus' => 'None', 'checkoutLink' => 'https://btcpay.example/i/' . $id];
         $out(200, $st['bt'][$id]);
     }
+    if ($m === 'GET' && $path === '/api/v1/stores') { $out(200, $st['stores'] ?? [['id' => 'Store1', 'name' => 'Main store']]); }
+    if ($m === 'POST' && preg_match('#^/api/v1/stores/([^/]+)/webhooks$#', $path, $mm)) {
+        $st['webhook'] = ['store' => $mm[1]] + $in;
+        $out(200, ['id' => 'WH' . substr(md5($raw), 0, 6), 'url' => $in['url'], 'enabled' => true, 'secret' => 'bt_wh_secret']);
+    }
+    if ($m === 'DELETE' && $path === '/api/v1/api-keys/current') { $st['revoked'] = true; $out(200, ['apiKey' => 'bt_test_key']); }
     if ($m === 'GET' && preg_match('#^/api/v1/invoices/([A-Za-z0-9]+)$#', $path, $mm)) {
         isset($st['bt'][$mm[1]]) ? $out(200, $st['bt'][$mm[1]]) : $out(404, ['message' => 'not found']);
     }

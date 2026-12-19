@@ -46,10 +46,12 @@ You can enable one or more methods.
 2. In *Store settings → IPN*, generate an **IPN secret** and set the IPN callback URL to `https://your-domain.com/webhook/nowpayments`.
 3. Paste the API key and IPN secret, tick *Enable*, Save.
 
-**BTCPay Server** — Bitcoin / Lightning, self-hosted or with a host:
-1. In BTCPay → *Account → API keys*, create a key with `btcpay.store.cancreateinvoice` and `btcpay.store.canviewinvoices`.
-2. In *Store → Settings → Webhooks*, add `https://your-domain.com/webhook/btcpay` with the invoice events and copy the secret.
-3. Paste server URL, store ID, API key and webhook secret, tick *Enable*, Save.
+**BTCPay Server** — Bitcoin / Lightning, on your own server or with a BTCPay host:
+1. At the top of **Settings → Crypto payments**, enter your BTCPay address (e.g. `https://btcpay.yourdomain.com`) and click **Connect BTCPay**.
+2. BTCPay opens: sign in and click **Authorize**. The site asks only for: view stores, create invoices, view invoices, manage webhooks.
+3. You come back to Settings. The API key is saved (encrypted), and the webhook `https://your-domain.com/webhook/btcpay` is created with its secret. BTCPay payments are switched on. If you have several stores, choose one first.
+
+**Disconnect** removes the settings and revokes the key in BTCPay. The manual fields under *BTCPay Server — advanced* still work if you prefer to paste the API key, store ID and webhook secret yourself. Your site must use HTTPS, because BTCPay must be able to reach the webhook URL.
 
 **Direct wallet transfer** — no third party. Add lines like `USDT (TRC20)|Txxxx…`. Customers paste their TXID. Check it on a block explorer, then click **Confirm payment & activate** on the order.
 

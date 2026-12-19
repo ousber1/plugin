@@ -12,6 +12,10 @@ use App\Log;
  *       body { amount, currency, metadata: { orderId }, checkout: { redirectURL } } → { id, checkoutLink, status }
  *  GET  {server}/api/v1/invoices/{invoiceId}  (older servers: /api/v1/stores/{storeId}/invoices/{invoiceId})
  *  status ∈ New, Processing, Settled, Expired, Invalid ; additionalStatus ∈ None, PaidLate, PaidPartial, Marked, Invalid, PaidOver
+ *  Connect flow: browser → GET {server}/api-keys/authorize?applicationName&permissions=…&strict=true&redirect=URL
+ *       → BTCPay form-POSTs apiKey, userId, permissions[] to URL. Then GET /api/v1/stores (canviewstoresettings)
+ *       and POST /api/v1/stores/{storeId}/webhooks { url, enabled, automaticRedelivery, authorizedEvents } → { id, secret }
+ *       (btcpay.store.webhooks.canmodifywebhooks). DELETE /api/v1/api-keys/current revokes the key.
  *  Webhook: header BTCPay-Sig = "sha256=" + hex HMAC-SHA256(webhook secret, raw body); body { deliveryId, type, invoiceId, storeId, metadata }
  */
 final class BtcPay
@@ -21,9 +25,66 @@ final class BtcPay
         return rtrim((string) setting('btcpay_url'), '/');
     }
 
-    private static function headers(): array
+    private static function headers(?string $key = null): array
     {
-        return ['Authorization: token ' . setting('btcpay_api_key'), 'Content-Type: application/json'];
+        return ['Authorization: token ' . ($key ?? setting('btcpay_api_key')), 'Content-Type: application/json'];
+    }
+
+    public const PERMISSIONS = ['btcpay.store.canviewstoresettings', 'btcpay.store.cancreateinvoice', 'btcpay.store.canviewinvoices', 'btcpay.store.webhooks.canmodifywebhooks'];
+    public const EVENTS = ['InvoiceReceivedPayment', 'InvoiceProcessing', 'InvoiceSettled', 'InvoiceExpired', 'InvoiceInvalid'];
+
+    /** Server URL check: HTTPS only (plain HTTP only for hosts allowed in test config). */
+    public static function validServer(string $url): ?string
+    {
+        $url = rtrim(trim($url), '/');
+        $p   = parse_url($url);
+        $ok  = $p && isset($p['host']) && !isset($p['user']) && !isset($p['query']) && !isset($p['fragment'])
+            && (($p['scheme'] ?? '') === 'https' || (($p['scheme'] ?? '') === 'http' && in_array($p['host'], (array) (CONFIG['http_test_hosts'] ?? []), true)));
+        return $ok ? $url : null;
+    }
+
+    /** Link that opens BTCPay's own "Authorize application" page. */
+    public static function authorizeUrl(string $server, string $redirect): string
+    {
+        $q = 'applicationName=' . rawurlencode((string) setting('site_name')) . '&strict=true&selectiveStores=false&redirect=' . rawurlencode($redirect);
+        foreach (self::PERMISSIONS as $perm) {
+            $q .= '&permissions=' . rawurlencode($perm);
+        }
+        return $server . '/api-keys/authorize?' . $q;
+    }
+
+    /** @return array<string,string>|string  storeId => name, or an error */
+    public static function stores(string $server, string $key): array|string
+    {
+        $r = Http::request('GET', $server . '/api/v1/stores', self::headers($key));
+        if ($r['code'] !== 200 || !is_array($r['json'])) {
+            return 'BTCPay did not accept the key (HTTP ' . $r['code'] . ($r['error'] ? ', ' . $r['error'] : '') . ').';
+        }
+        $out = [];
+        foreach ($r['json'] as $st) {
+            if (isset($st['id'])) {
+                $out[(string) $st['id']] = (string) ($st['name'] ?? $st['id']);
+            }
+        }
+        return $out ?: 'No store is available for this key. Create a store in BTCPay first.';
+    }
+
+    /** @return array{id:string, secret:string}|string */
+    public static function createWebhook(string $server, string $key, string $store, string $url): array|string
+    {
+        $r = Http::request('POST', $server . '/api/v1/stores/' . rawurlencode($store) . '/webhooks', self::headers($key), (string) json_encode([
+            'enabled' => true, 'automaticRedelivery' => true, 'url' => $url,
+            'authorizedEvents' => ['everything' => false, 'specificEvents' => self::EVENTS],
+        ]));
+        if ($r['code'] === 200 && !empty($r['json']['id']) && !empty($r['json']['secret'])) {
+            return ['id' => (string) $r['json']['id'], 'secret' => (string) $r['json']['secret']];
+        }
+        return 'Could not create the webhook (HTTP ' . $r['code'] . '). ' . mb_substr((string) ($r['json']['message'] ?? $r['json'][0]['message'] ?? ''), 0, 200);
+    }
+
+    public static function revokeKey(string $server, string $key): void
+    {
+        Http::request('DELETE', $server . '/api/v1/api-keys/current', self::headers($key));
     }
 
     /** @return array{url:string, ref:string}|string */

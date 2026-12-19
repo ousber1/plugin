@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 defined('APP') || exit;
 
-use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin};
+use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, BtcPayConnect};
 
 return [
     // Public pages (SEO)
@@ -60,6 +60,10 @@ return [
     // Payment webhooks (signature-verified, no CSRF)
     ['POST', '/webhook/nowpayments', [Webhooks::class, 'nowpayments'], ['webhook' => true]],
     ['POST', '/webhook/btcpay', [Webhooks::class, 'btcpay'], ['webhook' => true]],
+    ['POST', '/btcpay-connect/{state}', [BtcPayConnect::class, 'callback'], ['webhook' => true]],
+    ['POST', '/admin/btcpay/connect', [BtcPayConnect::class, 'start']],
+    ['POST', '/admin/btcpay/store', [BtcPayConnect::class, 'chooseStore']],
+    ['POST', '/admin/btcpay/disconnect', [BtcPayConnect::class, 'disconnect']],
 
     // Admin
     ['GET', '/admin', [Admin::class, 'dashboard']],
