@@ -69,3 +69,16 @@ This ran against the fake server. **The real NOWPayments API was not called.**
 After these changes the earlier suites were rerun: e2e **93/93**, BTCPay connect **14/14**, NOWPayments connect **10/10**. Bugs found while testing: CSRF failures on JSON requests redirected instead of returning 419 (fixed), a test-only wallet seed was not restored between runs (fixed), chart date labels could overlap (fixed).
 
 Not tested: real payment gateways, real MegaOTT, Cloudflare country headers, real cPanel hosting.
+
+## Customer portal (dashboard, accounts, apps, billing, gifts, tickets)
+
+`node tests/portal.js http://127.0.0.1:8090 <shots>` → **59 passed, 0 failed**. Covers:
+- New customer lands on the dashboard; greeting, 4 status cards, “No active subscription”, action cards, empty states, sidebar cards, dismissible notice (re-shown when the text changes).
+- Light/dark theme remembered, collapsible sidebar on desktop, drawer on a phone, no sideways scrolling on any portal page on a phone.
+- Plans & Billing: one card per plan, savings with monthly price, no auto-renewal notes, what's included, secure payment, crypto guides; new / renew / gift modes.
+- Gifts: no code before payment; one code even with a duplicate payment event; buyer gets no account; receiver redeems for a new account (zero-amount order through the normal queue); code cannot be reused; **8 simultaneous redemptions → exactly one wins**; gift redemption earns no referral days; refunding an unused gift cancels its code; admin list hides full codes.
+- Referral code entry: own code refused, friend's code saved before the first purchase.
+- Tickets: category, escaped subject, other customers get 404, staff reply → “answered” + “New reply” on the dashboard, internal notes hidden from the customer, customer reply reopens, customer can close.
+- Admin → Customer portal: saves version, downloader code and a new device; `javascript:` links dropped; QR code rendered; Start Watching locked without an active account.
+
+After these changes the other suites were rerun: e2e **93/93**, site builder **83/83**, BTCPay connect **14/14**, NOWPayments connect **10/10**. Bug found while testing: a dismissed notice reappeared because CSS overrode `hidden` (fixed).

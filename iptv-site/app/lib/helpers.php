@@ -123,3 +123,8 @@ function rich(string $text): string
 {
     return (string) preg_replace('/\*\*(.+?)\*\*/u', '<strong>$1</strong>', e($text));
 }
+
+function purpose_label(string $p, bool $short = false): string
+{
+    return ['new' => $short ? 'New' : 'New account', 'renew' => 'Renewal', 'gift' => 'Gift'][$p] ?? ucfirst($p);
+}

@@ -3,7 +3,7 @@ declare(strict_types=1);
 
 defined('APP') || exit;
 
-use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, AdminSite, AdminInsights, BtcPayConnect, NowPaymentsConnect};
+use App\Controllers\{Pages, AuthC, Account, Checkout, Webhooks, Admin, AdminSite, AdminInsights, AdminPortal, BtcPayConnect, NowPaymentsConnect};
 
 return [
     // Public pages (SEO)
@@ -45,6 +45,11 @@ return [
     ['GET', '/account/referrals', [Account::class, 'referrals']],
     ['GET', '/account/support', [Account::class, 'support']],
     ['POST', '/account/support', [Account::class, 'supportSend']],
+    ['GET', '/account/support/{id}', [Account::class, 'ticket']],
+    ['POST', '/account/support/{id}/reply', [Account::class, 'ticketReply']],
+    ['POST', '/account/support/{id}/close', [Account::class, 'ticketClose']],
+    ['POST', '/account/referrals/redeem', [Account::class, 'redeem']],
+    ['POST', '/account/referral-code', [Account::class, 'applyReferral']],
     ['GET', '/account/profile', [Account::class, 'profile']],
     ['POST', '/account/profile', [Account::class, 'profileSave']],
     ['POST', '/account/notifications/read', [Account::class, 'readAll']],
@@ -87,7 +92,13 @@ return [
     ['GET', '/admin/posts', [Admin::class, 'posts']],
     ['GET', '/admin/posts/{id}', [Admin::class, 'postEdit']],
     ['POST', '/admin/posts/{id}', [Admin::class, 'postSave']],
-    ['GET', '/admin/messages', [Admin::class, 'messages']],
+    ['GET', '/admin/messages', [AdminPortal::class, 'tickets']],
+    ['GET', '/admin/messages/{id}', [AdminPortal::class, 'ticket']],
+    ['POST', '/admin/messages/{id}', [AdminPortal::class, 'ticketAction']],
+    ['GET', '/admin/gifts', [AdminPortal::class, 'gifts']],
+    ['POST', '/admin/gifts/{id}/void', [AdminPortal::class, 'giftVoid']],
+    ['GET', '/admin/portal', [AdminPortal::class, 'portal']],
+    ['POST', '/admin/portal', [AdminPortal::class, 'portalSave']],
     ['GET', '/admin/settings', [Admin::class, 'settings']],
     ['POST', '/admin/settings', [Admin::class, 'settingsSave']],
     ['POST', '/admin/provider', [Admin::class, 'providerAction']],

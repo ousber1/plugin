@@ -14,7 +14,7 @@
             <td><a href="<?= e(url('admin/orders/' . $o['number'])) ?>"><strong><?= e($o['number']) ?></strong></a></td>
             <td><?= e($o['uname']) ?><small class="muted d-block"><?= e($o['email']) ?></small></td>
             <td><?= e(json_decode($o['plan_snapshot'], true)['name'] ?? '') ?></td>
-            <td><?= $o['purpose'] === 'renew' ? 'Renewal' : 'New' ?></td>
+            <td><?= e(purpose_label($o['purpose'], true)) ?></td>
             <td><?= e(money($o['amount'], $o['currency'])) ?></td>
             <td><?= e($o['gateway']) ?></td>
             <td><?php include __DIR__ . '/../partials/order-status.php'; ?></td>

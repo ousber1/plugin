@@ -19,8 +19,8 @@ final class Checkout
         Seo::noindex('Checkout');
         $renewable = DB::all("SELECT * FROM subscriptions WHERE user_id = ? AND status IN ('active','expired') AND provider_id IS NOT NULL ORDER BY expires_at", [$u['id']]);
         $code  = strtoupper(mb_substr(query('coupon'), 0, 40));
-        $promo = $code !== '' ? Coupons::check($code, $u, $plan, query('renew') !== '' ? 'renew' : 'new') : null;
-        View::render('account/checkout', ['user' => $u, 'active' => 'pricing', 'plan' => $plan, 'renewable' => $renewable, 'gateways' => Gateway::enabled(), 'target' => query('renew'), 'code' => $code, 'promo' => $promo, 'notes' => [], 'unread' => 0], 'account');
+        $promo = $code !== '' ? Coupons::check($code, $u, $plan, query('renew') !== '' ? 'renew' : (query('gift') === '1' ? 'gift' : 'new')) : null;
+        View::render('account/checkout', ['user' => $u, 'active' => 'pricing', 'plan' => $plan, 'renewable' => $renewable, 'gateways' => Gateway::enabled(), 'target' => query('gift') === '1' ? 'gift' : query('renew'), 'code' => $code, 'promo' => $promo, 'notes' => [], 'unread' => 0], 'account');
     }
 
     public static function create(string $slug): void
@@ -40,7 +40,16 @@ final class Checkout
         $target = post('target', 'new');
         $subId  = null;
         $purpose = 'new';
-        if ($target !== 'new') {
+        $extra  = [];
+        if ($target === 'gift') {
+            $purpose = 'gift';
+            $email   = trim(post('gift_email'));
+            if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) {
+                flash('error', 'Enter a valid email for the gift, or leave it empty.');
+                redirect('checkout/' . $slug . '?gift=1');
+            }
+            $extra = ['gift_email' => mb_substr($email, 0, 190)];
+        } elseif ($target !== 'new') {
             $sub = DB::one("SELECT * FROM subscriptions WHERE id = ? AND user_id = ? AND status IN ('active','expired')", [(int) $target, $u['id']]);
             if (!$sub) {
                 flash('error', 'That account cannot be renewed.');
@@ -61,7 +70,7 @@ final class Checkout
                 redirect('checkout/' . $slug);
             }
         }
-        $order = Orders::create($u, $plan, $purpose, $subId, $gw, post('nickname'), $promo);
+        $order = Orders::create($u, $plan, $purpose, $subId, $gw, $purpose === 'gift' ? '' : post('nickname'), $promo, $extra);
         Audit::log('order_created', $order['number'], ['gateway' => $gw, 'purpose' => $purpose]);
         self::startPayment($order);
     }

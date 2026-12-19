@@ -9,7 +9,7 @@ namespace App;
  */
 final class Migrate
 {
-    public const VERSION = 2;
+    public const VERSION = 3;
 
     public static function maybe(): void
     {
@@ -127,5 +127,46 @@ final class Migrate
             $json = json_encode(Builder::homeTemplate(), JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
             DB::insert('pages', ['slug' => 'home', 'title' => 'Home', 'sections' => $json, 'is_home' => 1, 'status' => 'published', 'created_at' => now(), 'updated_at' => now()]);
         }
+    }
+
+    /** v3: support tickets with replies, gift codes, gift orders. */
+    private static function v3(): void
+    {
+        $t = 'ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci';
+        if (!self::hasColumn('messages', 'status')) {
+            DB::q("ALTER TABLE messages ADD status ENUM('open','answered','closed') NOT NULL DEFAULT 'open' AFTER body,
+                ADD category VARCHAR(40) NOT NULL DEFAULT '' AFTER status, ADD order_number VARCHAR(20) NULL AFTER category,
+                ADD subscription_id INT UNSIGNED NULL AFTER order_number, ADD updated_at DATETIME NULL AFTER created_at,
+                ADD user_unread TINYINT(1) NOT NULL DEFAULT 0 AFTER is_read, ADD KEY user_id (user_id)");
+            DB::q('UPDATE messages SET updated_at = created_at WHERE updated_at IS NULL');
+        }
+        DB::q("CREATE TABLE IF NOT EXISTS message_replies (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            message_id INT UNSIGNED NOT NULL,
+            user_id INT UNSIGNED NULL,
+            is_staff TINYINT(1) NOT NULL DEFAULT 0,
+            body TEXT NOT NULL,
+            created_at DATETIME NOT NULL,
+            KEY message_id (message_id)
+        ) $t");
+        DB::q("CREATE TABLE IF NOT EXISTS gift_codes (
+            id INT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY,
+            code VARCHAR(24) NOT NULL,
+            order_id INT UNSIGNED NOT NULL,
+            buyer_id INT UNSIGNED NOT NULL,
+            plan_id INT UNSIGNED NOT NULL,
+            plan_snapshot TEXT NOT NULL,
+            status ENUM('issued','redeemed','void') NOT NULL DEFAULT 'issued',
+            recipient_email VARCHAR(190) NOT NULL DEFAULT '',
+            expires_at DATETIME NOT NULL,
+            redeemed_by INT UNSIGNED NULL,
+            redeemed_order_id INT UNSIGNED NULL,
+            redeemed_at DATETIME NULL,
+            created_at DATETIME NOT NULL,
+            UNIQUE KEY code (code),
+            UNIQUE KEY order_id (order_id),
+            KEY buyer_id (buyer_id)
+        ) $t");
+        DB::q("ALTER TABLE orders MODIFY purpose ENUM('new','renew','gift') NOT NULL DEFAULT 'new'");
     }
 }

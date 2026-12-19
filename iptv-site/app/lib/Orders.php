@@ -6,7 +6,7 @@ namespace App;
 /** Orders: creation with an immutable plan snapshot, and the single atomic "mark paid" path. */
 final class Orders
 {
-    public static function create(array $user, array $plan, string $purpose, ?int $subscriptionId, string $gateway, string $nickname = '', ?array $promo = null): array
+    public static function create(array $user, array $plan, string $purpose, ?int $subscriptionId, string $gateway, string $nickname = '', ?array $promo = null, array $extra = []): array
     {
         do {
             $number = 'ORD-' . random_code(8);
@@ -22,7 +22,7 @@ final class Orders
             'coupon'      => $promo ? $promo['coupon']['code'] : null,
             'discount'    => $promo ? (string) $promo['discount'] : '0',
             'captured_at' => now(),
-        ];
+        ] + $extra;
         $id = DB::insert('orders', [
             'number'          => $number,
             'user_id'         => (int) $user['id'],
@@ -60,8 +60,15 @@ final class Orders
         }
         Audit::log('order_paid', $order['number'], ['source' => $source], 0);
         Coupons::redeemed($order['coupon_code'] ?? null);
-        self::creditReferrer((int) $order['user_id']);
-        Fulfillment::enqueue(DB::one('SELECT * FROM orders WHERE id = ?', [$order['id']]));
+        if ($order['gateway'] !== 'gift' && (float) $order['amount'] > 0) {
+            self::creditReferrer((int) $order['user_id']);
+        }
+        $fresh = DB::one('SELECT * FROM orders WHERE id = ?', [$order['id']]);
+        if ($fresh['purpose'] === 'gift') {
+            Gifts::issue($fresh);
+        } else {
+            Fulfillment::enqueue($fresh);
+        }
         return true;
     }
 

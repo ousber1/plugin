@@ -57,6 +57,7 @@ final class Webhooks
             DB::update('orders', ['status' => 'expired', 'updated_at' => now()], "id = ? AND status = 'pending'", [$order['id']]);
         } elseif ($status === 'refunded') {
             DB::update('orders', ['status' => 'refunded', 'updated_at' => now()], 'id = ?', [$order['id']]);
+            \App\Gifts::onRefund((int) $order['id']);
         }
         self::reply(200);
     }

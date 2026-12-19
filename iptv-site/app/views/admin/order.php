@@ -6,7 +6,7 @@
         <dl class="dl">
             <div><dt>Customer</dt><dd><a href="<?= e(url('admin/customers/' . $cust['id'])) ?>"><?= e($cust['name']) ?></a> · <?= e($cust['email']) ?></dd></div>
             <div><dt>Plan (snapshot)</dt><dd><?= e($snap['name'] ?? '') ?> · <?= (int) ($snap['months'] ?? 0) ?> mo · <?= (int) ($snap['connections'] ?? 1) ?> conn. · package <?= e(($snap['package_id'] ?? '') ?: '—') ?></dd></div>
-            <div><dt>Type</dt><dd><?= $order['purpose'] === 'renew' ? 'Renewal of sub #' . (int) $order['subscription_id'] : 'New account' ?></dd></div>
+            <div><dt>Type</dt><dd><?= $order['purpose'] === 'renew' ? 'Renewal of sub #' . (int) $order['subscription_id'] : e(purpose_label($order['purpose'])) ?></dd></div>
             <div><dt>Amount</dt><dd><?= e(money($order['amount'], $order['currency'])) ?></dd></div>
             <div><dt>Gateway</dt><dd><?= e($order['gateway']) ?><?= $order['gateway_ref'] ? ' · ref ' . e($order['gateway_ref']) : '' ?></dd></div>
             <?php if ($order['txid']) : ?><div><dt>TXID</dt><dd class="mono"><?= e($order['manual_coin']) ?> · <?= e($order['txid']) ?></dd></div><?php endif; ?>

@@ -45,7 +45,7 @@ $step = $st === 'paid' ? 3 : 2;
         <dl>
             <div><dt>Plan</dt><dd><?= e($snap['name'] ?? '') ?></dd></div>
             <div><dt>Duration</dt><dd><?= (int) ($snap['months'] ?? 0) ?> month(s)</dd></div>
-            <div><dt>Type</dt><dd><?= $order['purpose'] === 'renew' ? 'Renewal' . ($sub ? ' of “' . e($sub['nickname']) . '”' : '') : 'New account' ?></dd></div>
+            <div><dt>Type</dt><dd><?= $order['purpose'] === 'renew' ? 'Renewal' . ($sub ? ' of “' . e($sub['nickname']) . '”' : '') : e(purpose_label($order['purpose'])) ?></dd></div>
             <div><dt>Method</dt><dd><?= e(['nowpayments' => 'Crypto', 'btcpay' => 'Bitcoin / Lightning', 'manual' => 'Wallet transfer'][$order['gateway']] ?? $order['gateway']) ?></dd></div>
             <div><dt>Date</dt><dd><?= e(fmt_date($order['created_at'], true)) ?></dd></div>
             <?php if ($order['txid']) : ?><div><dt>TXID</dt><dd class="mono"><?= e(substr($order['txid'], 0, 10)) ?>…</dd></div><?php endif; ?>

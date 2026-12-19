@@ -71,7 +71,7 @@
   // Checkout: hide the account-name field when renewing
   var co = $('[data-checkout]');
   if (co) {
-    var sync = function () { var r = $('input[name="target"]:checked', co); var f = $('[data-new-only]', co); if (f) f.hidden = r && r.value !== 'new'; };
+    var sync = function () { var r = $('input[name="target"]:checked', co); var f = $('[data-new-only]', co); if (f) f.hidden = r && r.value !== 'new'; var g = $('[data-gift-only]', co); if (g) g.hidden = !(r && r.value === 'gift'); };
     $$('input[name="target"]', co).forEach(function (r) { r.addEventListener('change', sync); }); sync();
   }
 

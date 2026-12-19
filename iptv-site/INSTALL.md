@@ -84,6 +84,13 @@ How activation stays safe:
 
 The sample home page text and images are original placeholders. Replace them with your own photos and wording. The "Reviews" section ships hidden with example quotes; only publish real reviews from real customers.
 
+## 8a. Customer portal (what customers see after signing in)
+Customers land on a full-page dashboard: status cards, account details with hidden login details they can reveal, a dismissible notice, quick actions, and recent transactions and tickets. The menu has My Accounts, Apps & Guides, Plans & Billing, Transactions, Referrals & Gifts and Support. There is a light/dark switch and a collapsible menu, and it works on phones.
+- **Admin → Customer portal:** edit the dashboard notice, the web player link (Start Watching), the sidebar cards, gift-code validity, ticket categories, the Apps & Guides page (release banner, QR code link, one tab per device with downloader code, download/store links and numbered steps, what's new, other players) and the Plans & Billing texts (what's included, secure payment, crypto guides). Only add download links and codes you are allowed to distribute, and never put login details in a QR link.
+- **Gift codes (Admin → Sales):** customers buy any plan "as a gift". When the payment is confirmed they get a single-use code (XXXX-XXXX-XXXX) that expires; the recipient redeems it in Referrals & Gifts for a new account or to renew one of theirs, and it is activated through the normal queue. A code can only be used once even with simultaneous attempts. Refunding an unused gift cancels the code; you can also cancel a code with a reason.
+- **Support tickets (Admin → Sales):** customers open private tickets with a category and an optional account/order. You reply from the ticket page (the customer sees it in the portal and gets an email) or add internal notes they never see.
+- **Referral codes:** besides the link, a customer can enter a friend's code on Plans & Billing before their first purchase. Gift redemptions never earn referral days.
+
 ## 8b. Visitor analytics and reports
 - **Visitor analytics** is built in and runs on your own server (no third-party tracker): visitors, page views, sessions, visit time, bounce rate, conversion, live visitors, top pages, traffic sources (Google, social, AI assistants, referrals, UTM campaigns), devices, browsers, operating systems, countries, languages, landing pages, busiest hours and a sign-up → checkout → paid funnel. Each order records the traffic source that brought the customer.
 - Countries only appear when the site is behind Cloudflare (free plan) or your host sends a GeoIP country header.

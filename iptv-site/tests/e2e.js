@@ -236,7 +236,7 @@ const noErrors = () => execSync(`cat ${ROOT}/storage/logs/php-error.log ${ROOT}/
   await Promise.all([pm.waitForURL(/\/account/), pm.click('form button')]);
   for (const u of ['/account', '/account/subscriptions', '/account/orders', '/account/plans', '/checkout/standard']) { await pm.goto(BASE + u); ok(await pm.evaluate(() => document.documentElement.scrollWidth <= innerWidth + 1), 'no sideways scroll on ' + u); }
   await pm.goto(BASE + '/account'); await pm.screenshot({ path: SHOTS + '/mobile-dashboard.png' });
-  await pm.click('[data-sidebar-toggle]'); await pm.waitForTimeout(300); await pm.screenshot({ path: SHOTS + '/mobile-menu.png' });
+  await pm.click('[data-side-collapse]'); await pm.waitForTimeout(300); await pm.screenshot({ path: SHOTS + '/mobile-menu.png' });
   await mob.close();
 
   await page.goto(BASE + '/account'); await page.setViewportSize({ width: 1440, height: 900 }); await page.screenshot({ path: SHOTS + '/account-dashboard.png', fullPage: true });

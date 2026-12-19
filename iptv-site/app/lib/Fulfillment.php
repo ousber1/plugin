@@ -18,6 +18,9 @@ final class Fulfillment
 
     public static function enqueue(array $order): void
     {
+        if (($order['purpose'] ?? '') === 'gift') {
+            return; // gift purchases issue a code instead (Gifts::issue)
+        }
         $lock = 'ord_' . $order['id'];
         if ((string) DB::val('SELECT GET_LOCK(?, 10)', [$lock]) !== '1') {
             return;

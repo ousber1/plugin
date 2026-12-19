@@ -132,6 +132,7 @@ final class Admin
             case 'refunded':
                 DB::update('orders', ['status' => 'refunded', 'updated_at' => now()], 'id = ?', [$o['id']]);
                 Audit::log('order_refunded', $number, ['reason' => $reason]);
+                \App\Gifts::onRefund((int) $o['id']);
                 flash('success', 'Order marked as refunded. Suspend the line in MegaOTT if needed.');
                 break;
         }
@@ -327,14 +328,6 @@ final class Admin
         }
         flash('success', 'Post saved.');
         redirect('admin/posts/' . $newId);
-    }
-
-    public static function messages(): void
-    {
-        Auth::requireAdmin();
-        $rows = DB::all('SELECT * FROM messages ORDER BY id DESC LIMIT 100');
-        DB::q('UPDATE messages SET is_read = 1 WHERE is_read = 0');
-        self::render('messages', 'messages', ['rows' => $rows]);
     }
 
     public static function settings(): void

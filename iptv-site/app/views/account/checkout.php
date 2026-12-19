@@ -16,7 +16,9 @@ $total = $ok ? $promo['amount'] : (float) $plan['price'];
             <?php foreach ($renewable as $r) : ?>
                 <label class="opt"><input type="radio" name="target" value="<?= (int) $r['id'] ?>"<?= $sel === (string) $r['id'] ? ' checked' : '' ?>><span><strong>Renew “<?= e($r['nickname']) ?>”</strong><small>Expires <?= e(fmt_date($r['expires_at'])) ?> · keeps the same login</small></span></label>
             <?php endforeach; ?>
+            <label class="opt"><input type="radio" name="target" value="gift"<?= $sel === 'gift' ? ' checked' : '' ?>><span><strong>As a gift</strong><small>You get a single-use code to give to someone</small></span></label>
         </fieldset>
+        <label data-gift-only<?= $sel === 'gift' ? '' : ' hidden' ?>>Send the code to <small class="muted">(optional email)</small><input type="email" name="gift_email" maxlength="190" placeholder="friend@example.com"></label>
         <label data-new-only>Account name <small class="muted">(optional)</small><input name="nickname" maxlength="80" placeholder="e.g. Living room TV"></label>
         <fieldset>
             <legend>Payment method</legend>
@@ -34,7 +36,7 @@ $total = $ok ? $promo['amount'] : (float) $plan['price'];
         <div class="sum-plan"><span class="sub-ic"><?= icon('tv', 22) ?></span><div><strong><?= e($plan['name']) ?></strong><small class="muted"><?= (int) $plan['months'] ?> month<?= (int) $plan['months'] > 1 ? 's' : '' ?> · <?= (int) $plan['connections'] ?> connection<?= (int) $plan['connections'] > 1 ? 's' : '' ?></small></div></div>
         <dl><div><dt>Price</dt><dd><?= e(money($plan['price'])) ?></dd></div><?php if ((int) $plan['months'] > 1) : ?><div><dt>Per month</dt><dd><?= e(money($monthly)) ?></dd></div><?php endif; ?><?php if ($ok) : ?><div class="disc"><dt>Promo <?= e($code) ?></dt><dd>−<?= e(money($promo['discount'])) ?></dd></div><?php endif; ?><div class="total"><dt>Total</dt><dd><?= e(money($total)) ?></dd></div></dl>
         <form class="promo" method="get" action="<?= e(url('checkout/' . $plan['slug'])) ?>">
-            <?php if ($target !== '') : ?><input type="hidden" name="renew" value="<?= e($target) ?>"><?php endif; ?>
+            <?php if ($target === 'gift') : ?><input type="hidden" name="gift" value="1"><?php elseif ($target !== '') : ?><input type="hidden" name="renew" value="<?= e($target) ?>"><?php endif; ?>
             <label for="promo-code" class="small">Promo code</label>
             <div class="promo-row"><input id="promo-code" name="coupon" value="<?= e($code ?? '') ?>" maxlength="40" placeholder="Enter code" autocomplete="off"><button class="btn btn-ghost btn-sm">Apply</button></div>
             <?php if (is_string($promo ?? null)) : ?><p class="promo-msg bad"><?= e($promo) ?></p><?php elseif ($ok) : ?><p class="promo-msg good">Code applied: you save <?= e(money($promo['discount'])) ?>.</p><?php endif; ?>

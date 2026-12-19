@@ -5,11 +5,12 @@ $nav = [
     ],
     'Sales' => [
         'orders' => ['admin/orders', 'Orders', 'receipt', $counts['orders']], 'customers' => ['admin/customers', 'Customers', 'users', 0], 'subscriptions' => ['admin/subscriptions', 'Subscriptions', 'tv', 0],
-        'jobs' => ['admin/jobs', 'Activation queue', 'queue', $counts['jobs']], 'plans' => ['admin/plans', 'Plans & Prices', 'card', 0], 'coupons' => ['admin/coupons', 'Promo codes', 'gift', 0],
+        'jobs' => ['admin/jobs', 'Activation queue', 'queue', $counts['jobs']], 'plans' => ['admin/plans', 'Plans & Prices', 'card', 0], 'coupons' => ['admin/coupons', 'Promo codes', 'gift', 0], 'gifts' => ['admin/gifts', 'Gift codes', 'heart', 0],
+        'messages' => ['admin/messages', 'Support tickets', 'support', $counts['messages']],
     ],
     'Website' => [
         'pages' => ['admin/pages', 'Pages & builder', 'grid', 0], 'appearance' => ['admin/settings?tab=appearance', 'Appearance & menus', 'star', 0], 'media' => ['admin/media', 'Media library', 'box', 0],
-        'posts' => ['admin/posts', 'Blog (SEO)', 'doc', 0], 'messages' => ['admin/messages', 'Messages', 'mail', $counts['messages']],
+        'posts' => ['admin/posts', 'Blog (SEO)', 'doc', 0], 'portal' => ['admin/portal', 'Customer portal', 'users', 0],
     ],
     'System' => [
         'settings' => ['admin/settings', 'Settings', 'cog', 0], 'audit' => ['admin/audit', 'Audit log', 'shield', 0], 'system' => ['admin/system', 'System status', 'monitor', 0],

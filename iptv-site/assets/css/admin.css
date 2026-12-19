@@ -127,3 +127,22 @@
 .row4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1rem}@media (max-width:700px){.row4{grid-template-columns:1fr 1fr}}
 .settings .mono{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:.82rem}
 .spark-row{margin-top:.6rem;border-top:1px solid var(--line);padding-top:.6rem}.spark-row .chart{height:110px}
+/* Customer portal editor, tickets, gifts */
+.a-card.span3{grid-column:1/-1}
+.row3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:.8rem}
+.adm .row2{display:grid;grid-template-columns:1fr 1fr;gap:.8rem}
+.rp{display:grid;gap:.7rem}
+.rp-row{border:1px solid var(--line);border-radius:12px;padding:.8rem;background:#fafbff;display:grid;gap:.5rem}
+.rp-fields{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:.6rem}
+.rp-fields label{margin:0}.rp-fields label.wide{grid-column:1/-1}
+.rp-tools{display:flex;gap:.4rem;justify-content:flex-end}
+.rp>[data-rp-add]{justify-self:start}
+.sticky-save{position:sticky;bottom:0;padding:.9rem 0;background:linear-gradient(transparent,var(--bg) 35%);z-index:5;display:flex;justify-content:flex-end}
+.thread{display:grid;gap:.8rem;margin-bottom:1.2rem}
+.t-msg{border:1px solid var(--line);border-radius:12px;padding:.8rem 1rem;background:#fff}
+.t-msg header{display:flex;gap:.6rem;align-items:center;margin-bottom:.35rem}.t-msg header time{margin-left:auto;color:var(--muted);font-size:.8rem}
+.t-msg p{margin:0;white-space:normal}
+.t-msg.staff{background:#f4f1ff;border-color:#e0d8ff}
+.t-msg.note{background:#fff8e8;border-color:#f6e2b3}
+.a-table tr.unread td{background:#f8f6ff}
+@media (max-width:760px){.row3,.adm .row2{grid-template-columns:1fr}}
