@@ -33,3 +33,4 @@ $billed = (bool) array_filter($invoices, static fn($i) => $i['status'] !== 'canc
   </div>
 </div>
 <?php if (can('quotations.send')) { \App\Core\View::partial('doc_send', ['type' => 'sales_order', 'id' => (int) $so['id'], 'send' => $send]); } ?>
+<?php \App\Core\View::partial('qr_panel', ['field' => 'sales_order_id', 'id' => (int) $so['id']]); ?>

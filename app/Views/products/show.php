@@ -59,3 +59,4 @@ $ttc = (float) $p['selling_price'] * (1 + (float) $p['tax_rate'] / 100);
     <?php \App\Core\View::partial('stock_movements', ['movements' => $movements, 'showItem' => false]); ?></div></div><?php endif; ?>
   <?php if (can('products.delete')): ?><div class="col-12 text-end"><form method="post" action="<?= e(url('products/' . $p['id'] . '/delete')) ?>" data-confirm="Supprimer « <?= e($p['name']) ?> » du catalogue ?"><?= csrf_field() ?><button class="btn btn-sm btn-outline-danger"><i class="bi bi-trash"></i> Supprimer du catalogue</button></form></div><?php endif; ?>
 </div>
+<?php \App\Core\View::partial('qr_panel', ['field' => 'product_id', 'id' => (int) $p['id']]); ?>

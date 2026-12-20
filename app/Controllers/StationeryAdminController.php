@@ -482,7 +482,12 @@ final class StationeryAdminController extends Controller
 
     public function portalLogo(int $id): void
     {
-        $r = StationeryPortal::request($id);
+        try {
+            $r = StationeryPortal::request($id);
+        } catch (\DomainException) {
+            http_response_code(404);
+            exit;
+        }
         $path = $r['logo'] ? \App\Services\BonDesigner\BonAssets::path((string) $r['logo']) : null;
         if (!$path) {
             http_response_code(404);

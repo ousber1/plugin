@@ -30,6 +30,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Client Proof Approval Pro (BAT client en ligne)](docs/CLIENT_PROOFS.md)
 - [Smart Order Portal Pro (commande en ligne des clients)](docs/ORDER_PORTAL.md)
 - [Smart Stationery & Document Designer (papeterie, carnets NCR, documents d'entreprise)](docs/STATIONERY.md)
+- [Smart QR Code Generator (QR statiques / dynamiques, campagnes, lots, planches)](docs/QR_CODES.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 

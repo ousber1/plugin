@@ -58,6 +58,7 @@ final class Scheduler
                 'Production numérotée'        => static fn() => \App\Services\Serial\SerialProduction::processQueued(20),
                 'BAT : relances et échéances' => static fn() => \App\Services\Proof\ProofNotifier::runDue(),
                 'Portail client : relances'   => static fn() => \App\Services\Portal\PortalNotifier::runDue(),
+                'QR codes : scans anciens'    => static fn() => \App\Services\Qr\QrScans::purge(),
                 'Nettoyage'                   => static fn() => self::cleanup(),
             ];
             foreach ($tasks as $label => $task) {

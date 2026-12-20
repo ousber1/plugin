@@ -1,0 +1,101 @@
+/* SMART QR CODE GENERATOR — pages du module et studio */
+@font-face { font-family: 'DejaVu Sans'; src: url('../fonts/bon/DejaVuSans.ttf') format('truetype'); font-weight: normal; font-display: swap; }
+@font-face { font-family: 'DejaVu Sans'; src: url('../fonts/bon/DejaVuSans-Bold.ttf') format('truetype'); font-weight: bold; font-display: swap; }
+
+.qr { --qr-brand: #1f3a93; --qr-accent: #ff6a00; --qr-soft: rgba(31, 58, 147, .07); --qr-line: var(--bs-border-color); }
+.qr-head { display: flex; flex-wrap: wrap; gap: .75rem; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+.qr-head h1 { font-size: 1.35rem; margin: 0; display: flex; gap: .5rem; align-items: center; }
+.qr-head h1 i { color: #1f3a93; }
+[data-bs-theme="dark"] .qr-head h1 i { color: #8ea8ff; }
+.qr-head p { margin: .15rem 0 0; color: var(--bs-secondary-color); font-size: .9rem; }
+.qr-actions { display: flex; flex-wrap: wrap; gap: .5rem; align-items: center; }
+
+.qr-card { background: var(--bs-body-bg); border: 1px solid var(--qr-line); border-radius: .85rem; padding: 1rem 1.1rem; margin-bottom: 1rem; }
+.qr-card > h2 { font-size: 1rem; font-weight: 600; display: flex; align-items: center; gap: .45rem; margin: 0 0 .8rem; }
+.qr-card > h2 i { color: var(--qr-brand); }
+[data-bs-theme="dark"] .qr-card > h2 i { color: #8ea8ff; }
+.qr-kpis { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: .75rem; margin-bottom: 1rem; }
+.qr-kpi { display: flex; flex-direction: column; gap: .15rem; padding: .85rem 1rem; border-radius: .8rem; background: var(--bs-body-bg); border: 1px solid var(--qr-line);
+  border-inline-start: 4px solid var(--k, #1f3a93); color: inherit; text-decoration: none; transition: transform .15s, box-shadow .15s; }
+.qr-kpi:hover { transform: translateY(-1px); box-shadow: 0 4px 14px rgba(0, 0, 0, .06); color: inherit; }
+.qr-kpi b { font-size: 1.45rem; line-height: 1.1; }
+.qr-kpi small { color: var(--bs-secondary-color); }
+.qr-num { font-family: 'DejaVu Sans Mono', ui-monospace, monospace; font-weight: 600; text-decoration: none; }
+.qr-table td { vertical-align: middle; }
+.qr-mono { font-family: ui-monospace, 'DejaVu Sans Mono', monospace; font-size: .82rem; word-break: break-all; white-space: pre-wrap; }
+.qr-note { background: var(--qr-soft); border-radius: .6rem; padding: .6rem .8rem; font-size: .88rem; }
+
+/* Sélecteur de type */
+.qr-types { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: .75rem; }
+.qr-type { display: flex; flex-direction: column; gap: .35rem; padding: 1rem; border: 1px solid var(--qr-line); border-radius: .85rem; background: var(--bs-body-bg);
+  color: inherit; text-decoration: none; transition: border-color .15s, transform .15s, box-shadow .15s; min-height: 118px; }
+.qr-type:hover, .qr-type:focus-visible { border-color: #1f3a93; transform: translateY(-2px); box-shadow: 0 6px 18px rgba(31, 58, 147, .12); color: inherit; }
+.qr-type i { font-size: 1.6rem; color: #1f3a93; }
+[data-bs-theme="dark"] .qr-type i { color: #8ea8ff; }
+.qr-type b { font-size: .98rem; }
+.qr-type small { color: var(--bs-secondary-color); line-height: 1.3; }
+.qr-type .badge { align-self: flex-start; }
+
+/* Studio */
+.qr-studio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(320px, 420px); gap: 1rem; align-items: start; }
+@media (max-width: 991.98px) { .qr-studio { grid-template-columns: minmax(0, 1fr); } .qr-stage-wrap { position: static !important; } }
+.qr-stage-wrap { position: sticky; top: 72px; }
+.qr-stage { background: repeating-conic-gradient(#f1f3f5 0% 25%, #fff 0% 50%) 50% / 18px 18px; border-radius: .85rem; border: 1px solid var(--qr-line);
+  display: flex; align-items: center; justify-content: center; padding: 1.25rem; min-height: 300px; }
+[data-bs-theme="dark"] .qr-stage { background: repeating-conic-gradient(#2b3035 0% 25%, #343a40 0% 50%) 50% / 18px 18px; }
+.qr-stage svg { width: 100%; max-width: 300px; height: auto; display: block; filter: drop-shadow(0 6px 16px rgba(0, 0, 0, .12)); }
+.qr-stage.is-busy { opacity: .55; }
+.qr-dims { display: grid; grid-template-columns: repeat(3, 1fr); gap: .4rem; margin: .75rem 0; }
+.qr-dims div { background: var(--qr-soft); border-radius: .55rem; padding: .4rem .5rem; text-align: center; }
+.qr-dims small { display: block; color: var(--bs-secondary-color); font-size: .72rem; }
+.qr-dims b { font-size: .95rem; }
+.qr-checks { list-style: none; padding: 0; margin: 0; font-size: .85rem; }
+.qr-checks li { display: flex; gap: .45rem; padding: .3rem 0; border-bottom: 1px dashed var(--qr-line); }
+.qr-checks li:last-child { border-bottom: 0; }
+.qr-checks .bi-x-octagon-fill { color: #dc3545; }
+.qr-checks .bi-exclamation-triangle-fill { color: #d39e00; }
+.qr-checks .bi-check-circle-fill { color: #198754; }
+.qr-verify { border-radius: .7rem; padding: .7rem .85rem; font-size: .88rem; }
+.qr-verify.ok { background: rgba(25, 135, 84, .1); border: 1px solid rgba(25, 135, 84, .35); }
+.qr-verify.ko { background: rgba(220, 53, 69, .08); border: 1px solid rgba(220, 53, 69, .35); }
+.qr-verify.none { background: var(--qr-soft); border: 1px dashed var(--qr-line); }
+.qr-swatches { display: flex; flex-wrap: wrap; gap: .3rem; margin-top: .35rem; }
+.qr-swatch { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--bs-body-bg); box-shadow: 0 0 0 1px var(--qr-line); cursor: pointer; padding: 0; }
+.qr-swatch:focus-visible { outline: 2px solid #1f3a93; outline-offset: 2px; }
+.qr-opts { display: grid; grid-template-columns: repeat(auto-fill, minmax(86px, 1fr)); gap: .4rem; }
+.qr-opt { position: relative; }
+.qr-opt input { position: absolute; opacity: 0; inset: 0; pointer-events: none; }
+.qr-opt label { display: flex; flex-direction: column; align-items: center; gap: .2rem; padding: .45rem .3rem; border: 1px solid var(--qr-line); border-radius: .6rem;
+  font-size: .78rem; cursor: pointer; text-align: center; background: var(--bs-body-bg); }
+.qr-opt label svg { width: 34px; height: 34px; }
+.qr-opt input:checked + label { border-color: #1f3a93; box-shadow: 0 0 0 2px rgba(31, 58, 147, .25); background: var(--qr-soft); }
+.qr-opt input:focus-visible + label { outline: 2px solid #1f3a93; outline-offset: 1px; }
+.qr-field-error { color: #dc3545; font-size: .8rem; margin-top: .15rem; }
+.qr-studio .accordion-button { font-weight: 600; font-size: .95rem; }
+.qr-studio .accordion-button i { margin-inline-end: .45rem; color: #1f3a93; }
+[data-bs-theme="dark"] .qr-studio .accordion-button i { color: #8ea8ff; }
+.qr-payload { max-height: 150px; overflow: auto; }
+
+/* Fiche */
+.qr-preview-box { background: #fff; border-radius: .8rem; border: 1px solid var(--qr-line); padding: 1rem; display: flex; justify-content: center; }
+.qr-preview-box svg { width: 100%; max-width: 260px; height: auto; }
+.qr-dl { display: grid; grid-template-columns: max-content 1fr; gap: .3rem .9rem; font-size: .9rem; margin: 0; }
+.qr-dl dt { color: var(--bs-secondary-color); font-weight: 500; }
+.qr-dl dd { margin: 0; word-break: break-word; }
+.qr-chart .qr-bar { fill: #1f3a93; }
+[data-bs-theme="dark"] .qr-chart .qr-bar { fill: #8ea8ff; }
+.qr-chart .qr-grid { stroke: var(--qr-line, #dee2e6); stroke-width: 1; stroke-dasharray: 3 3; }
+.qr-chart-x { display: grid; font-size: .68rem; color: var(--bs-secondary-color); margin-top: .2rem; }
+.qr-chart-x span { text-align: center; white-space: nowrap; overflow: visible; }
+.qr-tpl { display: flex; flex-direction: column; border: 1px solid var(--qr-line); border-radius: .85rem; background: var(--bs-body-bg); overflow: hidden; height: 100%; }
+.qr-tpl .qr-tpl-img { background: #f8f9fa; display: flex; justify-content: center; padding: .9rem; }
+[data-bs-theme="dark"] .qr-tpl .qr-tpl-img { background: #2b3035; }
+.qr-tpl .qr-tpl-img svg { width: 120px; height: auto; max-height: 150px; }
+.qr-tpl .qr-tpl-body { padding: .75rem .9rem; display: flex; flex-direction: column; gap: .3rem; flex: 1; }
+
+/* Page publique */
+.qr-public { max-width: 460px; margin: 2rem auto; text-align: center; }
+.qr-public .qr-public-icon { font-size: 3rem; color: #1f3a93; }
+
+[dir="rtl"] .qr-checks li, [dir="rtl"] .qr-dl { text-align: right; }
+@media print { .qr-actions, .hoc-sidebar, .hoc-topbar { display: none !important; } }

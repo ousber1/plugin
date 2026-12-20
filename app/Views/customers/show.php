@@ -219,3 +219,4 @@ $empty = static fn(string $t) => '<div class="hoc-empty"><i class="bi bi-inbox">
     </tbody></table></div><?php endif; ?>
   </div></div>
 </div>
+<?php \App\Core\View::partial('qr_panel', ['field' => 'customer_id', 'id' => (int) $c['id']]); ?>

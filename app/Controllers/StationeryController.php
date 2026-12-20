@@ -383,7 +383,12 @@ final class StationeryController extends Controller
     public function versionPdf(int $id, int $vid): void
     {
         $d = $this->design($id);
-        $v = StationeryDesigns::version($id, $vid);
+        try {
+            $v = StationeryDesigns::version($id, $vid);
+        } catch (\DomainException) {
+            http_response_code(404);
+            $this->fail(t('st.err.not_found'), 'stationery/designs/' . $id);
+        }
         self::fileResponse(StationeryDesigns::dir() . '/' . basename((string) $v['pdf_path']), StationeryDesigns::fileName($d, 'proof', (int) $v['version_no']), 'application/pdf', Request::string('dl') === '1');
     }
 

@@ -355,3 +355,13 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Portail B2B dans l'espace client : modèles autorisés avec aperçu, demandes, sur mesure avec logo, recommande, BAT ; isolation stricte et droits par client.
 - Tableau de bord KPI, 10 rapports CSV / PDF, notifications et WhatsApp existants ; 13 permissions ; interface FR / AR (RTL), mobile.
 - Tests : 10 (235 assertions) ; retour arrière testé sur une copie de la base. Doc : `docs/STATIONERY.md`.
+
+## Ajout — Smart QR Code Generator ✅
+- 16 types de contenu validés et encodés selon leur format (URL, WhatsApp, vCard 3.0, Wi-Fi, e-mail, téléphone, SMS, texte, GPS, Google Maps, document PDF hébergé, produit, menu, réseau social, événement iCalendar, paiement EPC) ; erreurs par champ.
+- Studio avec aperçu en direct : modules carrés / arrondis / points, yeux, couleurs, dégradés, fond transparent, palette de marque du client, logo, cadre, légende ; correction L / M / Q / H, taille en mm, dpi, zone de silence ; contrôles de contraste, logo, capacité, taille minimale.
+- **Test de lecture réel** (décodage ZXing de l'image finale à 8 et 3 px / module, contenu identique exigé) avant tout statut « prêt » ; exports SVG / PNG / PDF bloqués sinon.
+- QR dynamiques : adresse courte aléatoire `/q/…`, destination modifiable sans changer l'image, activation, dates, mot de passe, limite de débit, statistiques respectueuses de la vie privée (aucune IP stockée, robots exclus).
+- Campagnes (UTM, comparaison, CSV), génération en masse (CSV, Excel, saisie, produits / clients / commandes POS) avec doublons et erreurs, ZIP + rapport ; planches PDF avec traits de coupe ; 11 modèles + modèles personnalisés.
+- Intégration POS : encart sur les fiches client / produit / bon de commande, insertion dans le studio de papeterie, envoi en production (ordre unique avec PDF + SVG), espace client B2B isolé.
+- Interface FR / AR (RTL), mobile ; 12 permissions. Tests : 9 (≈ 470 assertions) ; retour arrière testé sur une copie de la base. Doc : `docs/QR_CODES.md`.
+- Corrigé au passage : deux routes de la papeterie renvoyaient 500 au lieu de 404 pour un élément inexistant.

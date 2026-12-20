@@ -6,7 +6,7 @@ namespace App\Core;
 /**
  * Routeur minimaliste compatible hébergement mutualisé.
  * - Motifs : "customers", "customers/{id}", "customers/{id}/files/{id2}"
- *   ({id}, {id2} = entiers, {slug} = [a-z0-9-_], {token} = [A-Za-z0-9]{16,64}).
+ *   ({id}, {id2} = entiers, {slug} = [a-z0-9-_], {token} = [A-Za-z0-9]{16,64}, {code} = [A-Za-z0-9]{6,16}).
  * - Middlewares : "auth", "guest", "can:permission.code".
  * - Toute requête POST est soumise à la vérification CSRF.
  */
@@ -29,8 +29,8 @@ final class Router
         $pattern = trim($pattern, '/');
         // preg_quote échappe les accolades : on remplace les jetons sur la version échappée
         $regex = str_replace(
-            ['\{id\}', '\{id2\}', '\{slug\}', '\{token\}'],
-            ['(?P<id>\d+)', '(?P<id2>\d+)', '(?P<slug>[a-z0-9_\-]+)', '(?P<token>[A-Za-z0-9]{16,64})'],
+            ['\{id\}', '\{id2\}', '\{slug\}', '\{token\}', '\{code\}'],
+            ['(?P<id>\d+)', '(?P<id2>\d+)', '(?P<slug>[a-z0-9_\-]+)', '(?P<token>[A-Za-z0-9]{16,64})', '(?P<code>[A-Za-z0-9]{6,16})'],
             preg_quote($pattern, '#')
         );
         $this->routes[] = [
