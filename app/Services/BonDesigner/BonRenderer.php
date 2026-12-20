@@ -246,6 +246,9 @@ final class BonRenderer
 
     private function fontKey(string $family, bool $bold, bool $italic): string
     {
+        if (str_starts_with($family, 'cf_') && $this->pdf->hasFont($family)) {
+            return $family;
+        }
         return match ($family) {
             'serif' => $bold ? 'serif-bold' : 'serif',
             'mono' => 'mono',

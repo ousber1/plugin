@@ -27,6 +27,8 @@ final class PdfWriter
     private array $spots = [];
     /** @var array<string,string> calques (groupes de contenu optionnel) : nom affiché => ressource */
     private array $layers = [];
+    /** @var array<string,string> polices ajoutées (clé => chemin TTF), ex. polices client de la papeterie */
+    private array $extraFonts = [];
     public string $producer = 'HO CREATIVE Bon Designer';
 
     public function __construct(private string $title = 'Document', private ?string $fontDir = null)
@@ -46,8 +48,24 @@ final class PdfWriter
         return $s === '-0' || $s === '' ? '0' : $s;
     }
 
+    /** Ajoute une police TrueType utilisable sous la clé $key (incorporée en sous-ensemble comme les autres). */
+    public function registerFont(string $key, string $path): void
+    {
+        if (is_file($path)) {
+            $this->extraFonts[$key] = $path;
+        }
+    }
+
+    public function hasFont(string $key): bool
+    {
+        return isset(self::FONT_FILES[$key]) || isset($this->extraFonts[$key]);
+    }
+
     public function fontObject(string $key): TtfFont
     {
+        if (isset($this->extraFonts[$key])) {
+            return TtfFont::load($this->extraFonts[$key]);
+        }
         if (!isset(self::FONT_FILES[$key])) {
             $key = 'sans';
         }
@@ -57,7 +75,7 @@ final class PdfWriter
     /** Nom de ressource (/F1…) d'une police ; l'enregistre au besoin. */
     public function fontName(string $key): string
     {
-        if (!isset(self::FONT_FILES[$key])) {
+        if (!$this->hasFont($key)) {
             $key = 'sans';
         }
         if (!isset($this->fonts[$key])) {

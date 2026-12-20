@@ -343,3 +343,15 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Administration : tableau de bord KPI, demandes, fiche guidée (prochaine étape), paiements à vérifier, catalogue et constructeur du configurateur, comptes et invitations, modèles, réglages.
 - Paiement en ligne : interface prévue, aucun prestataire bancaire branché.
 - 7 tests (238 assertions) ; suite complète 225 tests verte ; retour arrière testé sur une copie de la base.
+
+## Ajout — Smart Stationery & Document Designer (papeterie et documents d'entreprise) ✅
+- Catalogue de 46 types (entreprise, médical, comptabilité, carnets numérotés / NCR, 11 secteurs), formats A3 / A4 / A5 / A6 / Letter / DL / C5 / C4 / sur mesure ; 65 modèles de base ; bibliothèque avec filtres, favoris, récents, duplication, versions, export / import JSON.
+- Profils de marque par client (plusieurs filiales / enseignes) : identité FR / AR, ICE / IF / RC / patente / CNSS, couleurs, police, réseaux, contact autorisé ; pré-remplis depuis la fiche POS.
+- Design Studio SVG en mm : texte, images, formes, QR, codes-barres, tableaux, champs dynamiques ; redimensionner, pivoter, aligner / répartir, grouper, verrouiller, calques, annuler / rétablir, zoom, règles, grille et repères, recto / verso, fond perdu, zone de sécurité, polices importées, arabe RTL ; enregistrement automatique avec contrôle de version.
+- Contrôle d'impression, BAT par le module BAT client (version figée SHA-256), PDF d'impression aux dimensions exactes avec traits de coupe, SVG vectoriel, PNG / JPEG 300 dpi, imposition SRA3 / A3 / A4 en ordre de coupe.
+- Numérotation : séries indépendantes, remise à zéro annuelle, plages réservées sous verrou, trous / chevauchements / doublons détectés ; carnets NCR (exemplaires colorés, même numéro par jeu, perforation, reliure, couverture) avec calcul de production.
+- Coûts aux tarifs réels du POS (papiers, machines, façonnage), marge, prix imposé avec motif ; devis ou commande + ordre de fabrication une seule fois ; production pilotée sur l'ordre POS avec checklist ; recommande en un clic ; alerte stock papier.
+- Documents médicaux réservés aux professionnels vérifiés (aucune ordonnance, signature ou cachet générés).
+- Portail B2B dans l'espace client : modèles autorisés avec aperçu, demandes, sur mesure avec logo, recommande, BAT ; isolation stricte et droits par client.
+- Tableau de bord KPI, 10 rapports CSV / PDF, notifications et WhatsApp existants ; 13 permissions ; interface FR / AR (RTL), mobile.
+- Tests : 10 (235 assertions) ; retour arrière testé sur une copie de la base. Doc : `docs/STATIONERY.md`.

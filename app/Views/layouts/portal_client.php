@@ -43,6 +43,7 @@ $nav = static fn(string $r) => $route === $r || str_starts_with($route, $r . '/'
         <?php if (!empty($pc)): ?>
           <a class="<?= trim($nav('client/dashboard')) ?>" href="<?= e(url('client/dashboard')) ?>"><?= e(t('op.dashboard')) ?></a>
           <a class="<?= trim($nav('client/orders')) ?>" href="<?= e(url('client/orders')) ?>"><?= e(t('op.my_orders')) ?></a>
+          <?php if (\App\Services\Stationery\StationeryPortal::enabled()): ?><a class="<?= trim($nav('client/papeterie')) ?>" href="<?= e(url('client/papeterie')) ?>"><?= e(t('st.c.nav')) ?></a><?php endif; ?>
         <?php endif; ?>
       </nav>
       <div class="op-actions">
@@ -61,6 +62,7 @@ $nav = static fn(string $r) => $route === $r || str_starts_with($route, $r . '/'
               <li><hr class="dropdown-divider"></li>
               <li><a class="dropdown-item" href="<?= e(url('client/dashboard')) ?>"><i class="bi bi-speedometer2"></i> <?= e(t('op.dashboard')) ?></a></li>
               <li><a class="dropdown-item" href="<?= e(url('client/orders')) ?>"><i class="bi bi-box-seam"></i> <?= e(t('op.my_orders')) ?></a></li>
+              <?php if (\App\Services\Stationery\StationeryPortal::enabled()): ?><li><a class="dropdown-item" href="<?= e(url('client/papeterie')) ?>"><i class="bi bi-journal-bookmark"></i> <?= e(t('st.c.nav')) ?></a></li><?php endif; ?>
               <li><a class="dropdown-item" href="<?= e(url('client/files')) ?>"><i class="bi bi-folder2"></i> <?= e(t('op.my_files')) ?></a></li>
               <li><a class="dropdown-item" href="<?= e(url('client/favorites')) ?>"><i class="bi bi-heart"></i> <?= e(t('op.favorites')) ?></a></li>
               <li><a class="dropdown-item" href="<?= e(url('client/account')) ?>"><i class="bi bi-person-gear"></i> <?= e(t('op.account')) ?></a></li>

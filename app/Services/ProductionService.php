@@ -203,6 +203,8 @@ final class ProductionService
         \App\Services\WhatsApp\WaAutomation::productionStatus($id, $to);
         // Suivi en ligne du portail client
         \App\Services\Portal\PortalSync::production($id, $to);
+        // Papeterie : l'étape de la création suit l'atelier
+        \App\Services\Stationery\StationeryWorkflow::onProduction($id, $to);
     }
 
     public static function history(int $id, ?string $from, string $to, ?string $note): void

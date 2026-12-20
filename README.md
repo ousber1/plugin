@@ -29,6 +29,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Smart Numbering & Serial Designer Pro (billets et cartes numérotés)](docs/SERIAL_DESIGNER.md)
 - [Client Proof Approval Pro (BAT client en ligne)](docs/CLIENT_PROOFS.md)
 - [Smart Order Portal Pro (commande en ligne des clients)](docs/ORDER_PORTAL.md)
+- [Smart Stationery & Document Designer (papeterie, carnets NCR, documents d'entreprise)](docs/STATIONERY.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 

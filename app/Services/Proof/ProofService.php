@@ -692,6 +692,8 @@ final class ProofService
         }
         ProofNotifier::afterDecision($proofId, $versionId, $decision, $name, $comment);
         \App\Services\Portal\PortalSync::proof($proofId, $decision);
+        // Papeterie : l'accord verrouille la version de la création liée
+        \App\Services\Stationery\StationeryWorkflow::onProofDecision($proofId, $decision);
         return $result['id'];
     }
 
