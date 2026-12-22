@@ -45,6 +45,7 @@ $nav = static fn(string $r) => $route === $r || str_starts_with($route, $r . '/'
           <a class="<?= trim($nav('client/orders')) ?>" href="<?= e(url('client/orders')) ?>"><?= e(t('op.my_orders')) ?></a>
           <?php if (\App\Services\Stationery\StationeryPortal::enabled()): ?><a class="<?= trim($nav('client/papeterie')) ?>" href="<?= e(url('client/papeterie')) ?>"><?= e(t('st.c.nav')) ?></a><?php endif; ?>
           <a class="<?= trim($nav('client/qr')) ?>" href="<?= e(url('client/qr')) ?>"><?= e(t('qr.c.nav')) ?></a>
+          <?php if (\App\Services\Nfc\NfcSetup::tablesExist()): ?><a class="<?= trim($nav('client/nfc')) ?>" href="<?= e(url('client/nfc')) ?>"><?= e(t('nfc.c.nav')) ?></a><?php endif; ?>
         <?php endif; ?>
       </nav>
       <div class="op-actions">

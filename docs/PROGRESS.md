@@ -365,3 +365,12 @@ Légende : ✅ terminé et testé · 🟡 base posée (schéma prêt, interface 
 - Intégration POS : encart sur les fiches client / produit / bon de commande, insertion dans le studio de papeterie, envoi en production (ordre unique avec PDF + SVG), espace client B2B isolé.
 - Interface FR / AR (RTL), mobile ; 12 permissions. Tests : 9 (≈ 470 assertions) ; retour arrière testé sur une copie de la base. Doc : `docs/QR_CODES.md`.
 - Corrigé au passage : deux routes de la papeterie renvoyaient 500 au lieu de 404 pour un élément inexistant.
+
+## Ajout — Smart NFC Business Card Studio ✅ (logiciel) / ⚠️ matériel non essayé
+- Deux parcours : A carte NFC prête (PVC avec puce) et B fabrication sur mesure (matière + puce + assemblage) ; produits, matières, finitions, modèles de puces NTAG213 / 215 / 216, fournisseurs, prix par paliers, chiffrage en direct (matière, puces, impression, assemblage, main-d'œuvre, emballage, hébergement, marge).
+- Stock de puces par lot et par UID (import, statuts, mouvements, alertes) ; carte vierge consommée une seule fois.
+- Profils numériques hébergés sur `https://card.hocreative.shop/p/<jeton>` : FR / AR (RTL), contacts, réseaux, boutons, vCard, QR SVG / PNG / PDF décodé, versions, suspension / révocation (410 sans données), abonnements d'hébergement ; modifiables sans réécrire la puce ; espace client isolé.
+- Conception 85 × 55 mm dans le studio de la papeterie, zones antenne / puce / dorure, contrôle (QR décodé dans le PDF), BAT par le module BAT client ; impression bloquée sans accord.
+- Pont NFC local Python (PC/SC, ACR122U) avec API signée HMAC + anti-rejeu ; écriture NDEF URI puis **relecture décodée par le serveur** avant le statut « programmée » ; aucun verrouillage automatique ; mode DÉMO clairement signalé, interdit par défaut et exclu du contrôle qualité / de la livraison.
+- Production en 11 étapes liée au devis, au bon de commande et à l'ordre de production POS ; contrôle qualité, reprise, livraison avec activation du profil ; statistiques sans IP, export CSV ; 14 pages, 12 permissions, FR / AR, mobile.
+- Tests : 11 PHP (669 assertions) + 9 Python ; retour arrière testé sur une copie de la base. **Non essayé sur un vrai lecteur, de vraies puces ni des téléphones** (essai de réception décrit dans `docs/NFC_CARDS.md`). Doc : `docs/NFC_CARDS.md`.

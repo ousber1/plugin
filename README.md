@@ -31,6 +31,7 @@ Guide complet (cPanel, cron, sauvegardes, mise à jour, dépannage, liste de con
 - [Smart Order Portal Pro (commande en ligne des clients)](docs/ORDER_PORTAL.md)
 - [Smart Stationery & Document Designer (papeterie, carnets NCR, documents d'entreprise)](docs/STATIONERY.md)
 - [Smart QR Code Generator (QR statiques / dynamiques, campagnes, lots, planches)](docs/QR_CODES.md)
+- [Smart NFC Business Card Studio (cartes NFC NTAG, profils hébergés, programmation vérifiée, production A / B)](docs/NFC_CARDS.md)
 - [Tests](docs/TESTING.md)
 - [Avancement](docs/PROGRESS.md)
 

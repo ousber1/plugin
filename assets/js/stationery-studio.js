@@ -276,6 +276,16 @@
       svg('rect', { class: 'zone-bleed', x: 0, y: 0, width: pg.w, height: pg.h }, canvas);
       if (pg.safe > 0) svg('rect', { class: 'zone-safe', x: pg.safe, y: pg.safe, width: pg.w - 2 * pg.safe, height: pg.h - 2 * pg.safe }, canvas);
     }
+    // Cartes NFC : zones antenne / puce (fabrication), non imprimées
+    (B.nfcZones || []).filter((z) => z.side === side).forEach((z) => {
+      const g = svg('g', { class: 'nfc-zone', 'pointer-events': 'none' }, canvas);
+      const round = z.kind === 'antenna_zone' || z.kind === 'chip_zone';
+      svg(round ? 'ellipse' : 'rect', round ? { cx: z.x + z.w / 2, cy: z.y + z.h / 2, rx: z.w / 2, ry: z.h / 2 } : { x: z.x, y: z.y, width: z.w, height: z.h },
+        g).setAttribute('style', 'fill:rgba(255,106,0,.08);stroke:#ff6a00;stroke-width:.35;stroke-dasharray:1.2 .8');
+      const t = svg('text', { x: z.x + z.w / 2, y: z.y + z.h / 2 + 1, 'text-anchor': 'middle' }, g);
+      t.setAttribute('style', 'font-size:2.4px;fill:#c2410c;font-family:sans-serif');
+      t.textContent = (B.nfcLabels && B.nfcLabels[z.kind]) || z.kind;
+    });
     drawSelection();
     rulers();
   }

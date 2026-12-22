@@ -694,6 +694,8 @@ final class ProofService
         \App\Services\Portal\PortalSync::proof($proofId, $decision);
         // Papeterie : l'accord verrouille la version de la création liée
         \App\Services\Stationery\StationeryWorkflow::onProofDecision($proofId, $decision);
+        // Cartes NFC : la carte liée suit le BAT (accord / modification / refus)
+        \App\Services\Nfc\NfcDesigns::onProofDecision($proofId);
         return $result['id'];
     }
 

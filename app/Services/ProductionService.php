@@ -160,6 +160,8 @@ final class ProductionService
                 \App\Services\Proof\ProofService::assertProductionAllowed($id, $to);
                 // Demande du portail client exigeant un BAT : pas de fabrication sans accord
                 \App\Services\Portal\PortalSync::assertProductionAllowed($id, $to);
+                // Cartes NFC : ni prêt ni livré tant que chaque carte n'a pas passé le contrôle qualité
+                \App\Services\Nfc\NfcJobs::assertProductionAllowed($id, $to);
             }
             $upd = ['status' => $to];
             $idx = array_search($to, self::FLOW, true);

@@ -271,7 +271,21 @@ final class StationeryController extends Controller
                 'check' => url('stationery/designs/' . $id . '/check'), 'svg' => url('stationery/designs/' . $id . '/svg'),
                 'back' => url('stationery/designs/' . $id), 'template' => can('stationery.templates.manage') ? url('stationery/designs/' . $id . '/save-template') : null],
             'title' => $d['title'] . ' — ' . $d['number'], 'crumb' => [$d['number'], url('stationery/designs/' . $id)],
-        ]);
+        ] + self::nfcBoot($id));
+    }
+
+    /** Carte NFC : zones antenne / puce affichées dans le studio, retour vers la commande NFC. */
+    private static function nfcBoot(int $designId): array
+    {
+        if (!\App\Services\Nfc\NfcSetup::tablesExist()) {
+            return [];
+        }
+        $n = \App\Core\Database::instance()->fetch('SELECT id, card_job_id FROM nfc_card_designs WHERE stationery_design_id = ?', [$designId]);
+        if (!$n) {
+            return [];
+        }
+        return ['nfcZones' => \App\Services\Nfc\NfcDesigns::zones((int) $n['id']),
+            'nfcLabels' => array_combine(\App\Services\Nfc\NfcDesigns::ZONE_KINDS, array_map(static fn($k) => t('nfc.zone.' . $k), \App\Services\Nfc\NfcDesigns::ZONE_KINDS))];
     }
 
     /** Studio commun aux créations et aux modèles. */

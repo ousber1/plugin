@@ -59,6 +59,9 @@ final class Scheduler
                 'BAT : relances et échéances' => static fn() => \App\Services\Proof\ProofNotifier::runDue(),
                 'Portail client : relances'   => static fn() => \App\Services\Portal\PortalNotifier::runDue(),
                 'QR codes : scans anciens'    => static fn() => \App\Services\Qr\QrScans::purge(),
+                'Cartes NFC : abonnements, stats, stock' => static fn() => \App\Services\Nfc\NfcSetup::tablesExist()
+                    ? \App\Services\Nfc\NfcProfiles::expireSubscriptions() . ' expiré(s), ' . \App\Services\Nfc\NfcAnalytics::purge() . ' visite(s) purgée(s), ' . \App\Services\Nfc\NfcInventory::lowStockAlerts() . ' alerte(s)'
+                    : 'module absent',
                 'Nettoyage'                   => static fn() => self::cleanup(),
             ];
             foreach ($tasks as $label => $task) {

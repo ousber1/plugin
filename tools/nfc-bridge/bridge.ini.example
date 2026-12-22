@@ -1,0 +1,16 @@
+; HO CREATIVE — pont NFC : copiez ce fichier en bridge.ini (ne le partagez pas : il contient la clé du poste)
+[server]
+; adresse du POS (HTTPS obligatoire, sauf serveur local)
+url = https://pos.hocreative.shop
+; identifiant et clé affichés UNE fois à la création du poste (Cartes NFC → Matériel)
+key_id = 0123456789abcdef
+secret = colle-ici-la-cle-secrete
+; certificat d'autorité si le serveur utilise une autorité interne (optionnel)
+ca_file =
+
+[reader]
+; numéro du lecteur PC/SC (python bridge.py --list-readers) et filtre sur son nom
+index = 0
+name_filter = ACR122
+poll_seconds = 1.5
+tag_timeout = 60
